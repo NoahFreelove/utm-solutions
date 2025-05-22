@@ -1,0 +1,10 @@
+Who are your partners? What’s their name, title, and email? 
+
+Identify the primary partner contact (e.g., developer you are working with and meeting regularly) or secondary partner contact (e.g., executive director who you met once) 
+
+Primary Partner is John Leadston. He is a project manager at Ontario Parks. His email is john.leadston@ontario.ca
+We do not have a secondary partner. 
+
+Who is your TA and what’s their email? 
+
+Our TA is Pritish Mishra. His email is pritish.mishra@mail.utoronto.ca
