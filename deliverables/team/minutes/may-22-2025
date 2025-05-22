@@ -1,0 +1,61 @@
+# 7:04 PM — Meeting Start
+
+## Deliverable 1 Discussion & Sprint Planning
+
+### FIGMA
+- Decide who’s doing which pages (e.g., Profile, Logins, etc.)
+- **Action Item**: Discuss and assign roles
+
+### `planning.md`
+- Discuss contents and structure of `planning.md`
+
+---
+
+## Coding
+- Align on a clear vision
+- Email John for clarification
+- Begin coding ASAP
+
+---
+
+## Wednesday Tutorial
+- FIGMA demo
+- Each member prepares a presentation slide
+
+---
+
+## Backend — *Ahsan, George, Noah*
+- Express.js setup (template/schema discussion)
+- Authentication ready by next week
+- Only allow Ontario government emails
+- Discuss support for municipal governments (e.g., Oakville)
+- User table/database expected by late next week
+
+---
+
+## Frontend — *Michal, Nathan, Zikora*
+- Build the front-end app
+- Implement filtering functionality
+- Add project tags
+
+### All Pages
+- Login  
+- Feed (Suggestions, Challenges, Projects) — Twitter-style  
+- Explore (by tags)  
+- Profile  
+- Settings  
+- View Post  
+- Create Post  
+- Create Challenge  
+- Join Project Interest  
+- Join Challenge  
+
+---
+
+## Upcoming Sprint Goals
+- Authentication
+- Basic schema and database setup
+- Clarify expectations from John
+- Initialize React app
+
+# 7:56 PM — Meeting End
