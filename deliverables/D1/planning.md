@@ -11,52 +11,45 @@ will not tolerate political views or any harassment. John - our partner, has ext
 like this tool to enable collaboration between any members in the OPS and to get rid of the borders which ministries 
 and managers create to limit collaboration.
 
- > Short (1 - 2 min' read)
- * Start with a single sentence, high-level description of the product.
- * Be clear - Describe the problem you are solving in simple terms.
- * Specify if you have a partner and who they are.
- * Be concrete. For example:
-    * What are you planning to build? Is it a website, mobile app, browser extension, command-line app, etc.?      
-    * When describing the problem/need, give concrete examples of common use cases.
-    * Assume your the reader knows nothing about the partner or the problem domain and provide the necessary context. 
- * Focus on *what* your product does, and avoid discussing *how* you're going to implement it.      
-   For example: This is not the time or the place to talk about which programming language and/or framework you are planning to use.
- * **Feel free (and very much encouraged) to include useful diagrams, mock-ups and/or links**.
-
 
 #### Q2: Who are your target users?
 Anyone who works for the ontario public service:
 All public servants 
-#### Q3: Why would your users choose your product? What are they using today to solve their problem/need?
 
-> Short (1 - 2 min' read max)
- * We want you to "connect the dots" for us - Why does your product (as described in your answer to Q1) fits the needs of your users (as described in your answer to Q2)?
- * Explain the benefits of your product explicitly & clearly. For example:
-    * Save users time (how and how much?)
-    * Allow users to discover new information (which information? And, why couldn't they discover it before?)
-    * Provide users with more accurate and/or informative data (what kind of data? Why is it useful to them?)
-    * Does this application exist in another form? If so, how does your differ and provide value to the users?
-    * How does this align with your partner's organization's values/mission/mandate?
+#### Q3: Why would your users choose your product? What are they using today to solve their problem/need?
+OPS users would choose your website because there used to be a platform (Microsoft Yammer) to communicate amongst OPS members
+which gathered a large and consistent userbase. People could share ideas, and it led to successful programs, however it was
+unfocused and got shut down due to political issues. Since the platform has been removed, nothing has taken its place. 
+We aim to be a platform focused on idea sharing and collaboration which is free of politics. This will let OPS workers
+feel free and comfortable to share their ideas on improving public service. We will make the website accessible and easy
+to use to make sure that there are no hurdles in the transition to our platform.
+
 
 #### Q4: What are the user stories that make up the Minimum Viable Product (MVP)?
-as a member of the public service i would like to participate and crowdsource my thinking to help problems that affect the public service
-I want to be able to vote anonymously and chat free of politics
-I want to be able to collaborate with other service workers
-I want to be able to explore things I have an affinity for 
-I want to be able to collaborate in an accessible and inclusive environment
+1. As a member of the public service I would like to participate and crowdsource my thinking to help problems that affect the public service
+by posting on a forum
 
- * At least 5 user stories concerning the main features of the application - note that this can broken down further
- * You must follow proper user story format (as taught in lecture) ```As a <user of the app>, I want to <do something in the app> in order to <accomplish some goal>```
- * User stories must contain acceptance criteria. Examples of user stories with different formats can be found here: https://www.justinmind.com/blog/user-story-examples/. **It is important that you provide a link to an artifact containing your user stories**.
- * If you have a partner, these must be reviewed and accepted by them. You need to include the evidence of partner approval (e.g., screenshot from email) or at least communication to the partner (e.g., email you sent)
+2. I want to be able to voice my ideas anonymously and followup with others in a discussion form like page.
+
+3. I want to be able to collaborate with other service workers on featured OPS challenges which appear on my dashboard.
+4. As a user of the app I want access to an explore page where I can explore projects I have an affinity for
+5. As a user of the app I'd like to be able to find people based on what they have an affinity for on an explore page.
+6. I want to be able to collaborate in an accessible and inclusive environment to accommodate my needs
+7. I would like to be able to view a page which has only posts from people I follow so I can keep up to date with their projects
 
 #### Q5: Have you decided on how you will build it? Share what you know now or tell us the options you are considering.
-up to us
-> Short (1-2 min' read max)
- * What is the technology stack? Specify languages, frameworks, libraries, PaaS products or tools to be used or being considered. 
- * How will you deploy the application?
- * Describe the architecture - what are the high level components or patterns you will use? Diagrams are useful here. 
- * Will you be using third party applications or APIs? If so, what are they?
+We will use Node.js with express, drizzle (ORM), and TypeScript for our backend. We will store data using a MySQL database.
+
+The front end will interact with the backend using HTTP requests (Get, Post, Patch, Put, Delete, etc.). The API from there
+will interact with our MySQL database using the Drizzle ORM to ensure we handle our data properly using Models. This keeps
+the website secure from SQL Injection Vulnerabilities.
+
+Our frontend will consist of React.js and Tailwind css. We are considering using the Material UI component library.
+
+The application will be deployed to a Microsoft Azure server which we will run Nginx on to host the website, and then
+create a reverse proxy to our api. The database will be running on the server as a daemon.
+
+OpenAI's api will be used for the use of AI to filter content and messages on the platform.
 
 ----
 ## Intellectual Property Confidentiality Agreement 
@@ -64,15 +57,17 @@ up to us
 >  
 **By default, you own any work that you do as part of your coursework.** However, some partners may want you to keep the project confidential after the course is complete. As part of your first deliverable, you should discuss and agree upon an option with your partner. Examples include:
 1. You can share the software and the code freely with anyone with or without a license, regardless of domain, for any use.
-***2. You can upload the code to GitHub or other similar publicly available domains.
+>2. You can upload the code to GitHub or other similar publicly available domains.
 3. You will only share the code under an open-source license with the partner but agree to not distribute it in any way to any other entity or individual. 
 4. You will share the code under an open-source license and distribute it as you wish but only the partner can access the system deployed during the course.
 5. You will only reference the work you did in your resume, interviews, etc. You agree to not share the code or software in any capacity with anyone unless your partner has agreed to it.
 
-**Your partner cannot ask you to sign any legal agreements or documents pertaining to non-disclosure, confidentiality, IP ownership, etc.**
 
-Briefly describe which option you have agreed to.
+**Briefly describe which option you have agreed to.**
 
+We are using the GPL-3 license. We chose this license because we agreed to make the software free to use and distribute,
+but wanted to make sure that other entities couldn't copy the project then make a closed source version.
+The GPL-3 License enforces that anyone is free to copy the code so long as they make their source also available to the public.
 ----
 
 ## Teamwork Details
