@@ -186,21 +186,21 @@ List/describe the artifacts you will produce in order to organize your team.
    - Task Board (Jira): A shared digital board where tasks are created, assigned, prioritized, and tracked across different stages (e.g., To Do, In Progress, Done).
    - Meeting Minutes: Summaries of each meeting that capture key decisions, discussion points, and assigned action items, ensuring clarity and accountability.
  * We want to understand:
-   * How do you keep track of what needs to get done? (You must grant your TA and partner access to systems you use to manage work)
+   * How do you keep track of what needs to get done? (You must grant your TA and partner access to systems you use to manage work) <br>
    We use Jira to keep track of what needs to get done, organizing our work into user stories, tasks, and bugs within sprints. This helps us stay aligned as a team, prioritize effectively, and ensure nothing falls through the cracks as we move through the development cycle.
-   * **How do you prioritize tasks?**
+   * **How do you prioritize tasks?** <br>
      We prioritize tasks by first addressing critical bugs and core features that impact the user experience. We rely on agile boards and task management tools to stay organized, ensuring that high-impact work is completed before turning to performance tuning and design enhancements.
-   * How do tasks get assigned to team members?
+   * How do tasks get assigned to team members? <br>
    Team members are assigned tasks based on their role. For example, if a task is related to the backend, the team member whose role is related to backend developement will be assigned the task since it is related to their role.
-   * How do you determine the status of work from inception to completion?
+   * How do you determine the status of work from inception to completion? <br>
      To determine the status of work, we use the Board feature on Jira, which starts of a task with a status of "Not started", then moves it to "In Progress", after that to "Almost Done" and when the task is finished it obtains a status of "Done". If there is a issue with the task (for example if a Team Member is delayed or the task cannot be completed until a preceding task is completed), the task can get a status of "Blocked".
 
 #### Q10: What are the rules regarding how your team works?
 
 **Communications:**
- * What is the expected frequency? What methods/channels will be used?
+ * What is the expected frequency? What methods/channels will be used? <br>
    We communicate 3 times a week. On Tuesdays, we communicate with our partner John through Zoom, on Wednesday, we communicate with our TA Pritish through Zoom. On Thursdays, we communicate as a team together through Discord. We also have a group messaging thread on Discord.
- * If you have a partner project, what is your process for communicating with your partner?
+ * If you have a partner project, what is your process for communicating with your partner? <br>
    We communicate with our partner every Tuesday through Zoom.
  
 **Collaboration: (Share your responses to Q8 & Q9 from A1)**
