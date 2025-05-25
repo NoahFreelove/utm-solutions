@@ -110,19 +110,27 @@ List/describe the artifacts you will produce in order to organize your team.
  * Artifacts can be To-Do lists, Task boards, schedule(s), meeting minutes, etc.
  * We want to understand:
    * How do you keep track of what needs to get done? (You must grant your TA and partner access to systems you use to manage work)
+   We use Jira to keep track of what needs to get done, organizing our work into user stories, tasks, and bugs within sprints. This helps us stay aligned as a team, prioritize effectively, and ensure nothing falls through the cracks as we move through the development cycle.
    * **How do you prioritize tasks?**
+     We prioritize tasks by first addressing critical bugs and core features that impact the user experience. We rely on agile boards and task management tools to stay organized, ensuring that high-impact work is completed before turning to performance tuning and design enhancements.
    * How do tasks get assigned to team members?
+   Team members are assigned tasks based on their role. For example, if a task is related to the backend, the team member whose role is related to backend developement will be assigned the task since it is related to their role.
    * How do you determine the status of work from inception to completion?
+     To determine the status of work, we use the Board feature on Jira, which starts of a task with a status of "Not started", then moves it to "In Progress", after that to "Almost Done" and when the task is finished it obtains a status of "Done". If there is a issue with the task (for example if a Team Member is delayed or the task cannot be completed until a preceding task is completed), the task can get a status of "Blocked".
 
 #### Q10: What are the rules regarding how your team works?
 
 **Communications:**
- * What is the expected frequency? What methods/channels will be used? 
+ * What is the expected frequency? What methods/channels will be used?
+   We communicate 3 times a week. On Tuesdays, we communicate with our partner John through Zoom, on Wednesday, we communicate with our TA Pritish through Zoom. On Thursdays, we communicate as a team together through Discord. We also have a group messaging thread on Discord.
  * If you have a partner project, what is your process for communicating with your partner?
+   We communicate with our partner every Tuesday through Zoom.
  
 **Collaboration: (Share your responses to Q8 & Q9 from A1)**
  * How are people held accountable for attending meetings, completing action items? Is there a moderator or process?
+  People are held accountable through clearly assigned action items in our Jira board, where responsibilities and due dates are tracked and visible to the whole team. During meetings, a designated moderator helps guide the discussion, ensures everyone is heard, and follows up on outstanding tasks.
  * How will you address the issue if one person doesn't contribute or is not responsive?
+   If someone isn’t contributing or is unresponsive, we would first reach out directly to check in and understand if there’s a reason for the delay. If the issue persists, we’d bring it up in a team setting or with a supervisor to find a fair solution and redistribute the work if necessary.
 
 ## Organisation Details
 
