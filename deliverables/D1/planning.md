@@ -92,6 +92,79 @@ List each team member and:
  * A description of their role(s) and responsibilities including the components they'll work on and non-software related work
  * Why did you choose them to take that role? Specify if they are interested in learning that part, experienced in it, or any other reasons. Do no make things up. This part is not graded but may be reviewed later.
 
+ ### Michal Buczek (`buczekmi`)
+**Role:** Full Stack Developer  
+**Responsibilities:**
+- Works across the frontend and backend.
+- Assists in integrating UI components with backend APIs.
+- Helps with testing and debugging site functionality.  
+
+**Why:** 
+Michal is interested in becoming proficient in full-stack development and contributing across the board.
+
+---
+
+### Zikora Chinedu (`chineduz`)
+**Role:** Full Stack Developer  
+**Responsibilities:**
+- Develops and maintains core features across both frontend and backend.
+- Works on connecting UI components to backend services using API calls.
+- Helps build responsive layouts and dynamic user interactions.
+- Contributes to overall code quality and project documentation.  
+
+**Why:** 
+Zikora is interested in improving as a full-stack developer and is focused on gaining hands-on experience in full-stack development.
+
+---
+
+### Noah Freelove (`freelove`)  
+**Role:** Full Stack Developer / **Project Manager** / **Partner Liaison**  
+**Responsibilities:**
+- Manages team organization, deadlines, and task assignments.
+- Acts as the main point of contact with the project partner.
+- Builds features across the stack and supports deployment workflows.  
+
+**Why:**
+Noah is organized, communicates effectively, and volunteered to lead project coordination while staying hands on with the code.
+
+---
+
+### George Ghobros (`ghobrosg`)  
+**Role:** Backend Developer  
+**Responsibilities:**
+- Develops REST APIs.
+- Designs and maintains database schema and query efficiency.
+- Ensures backend services are secure. 
+
+**Why:** 
+George has backend experience and is focused on improving his skills in backend and API architecture.
+
+---
+
+### Ahsan Malik (`malika91`)  
+**Role:** Backend Developer  
+**Responsibilities:**
+- Leads API development, including route planning and creating endpoints.
+- Ensures consistent and scalable backend structure.
+- Works closely with frontend devs for API integration.  
+
+**Why:** 
+Ahsan is specifically interested in learning to design and build APIs and wants to lead this portion of the system.
+
+---
+
+### Nathan Carlo Maniego (`maniegon`)  
+**Role:** Frontend Developer  
+**Responsibilities:**
+- Implements interactive UI components using React.
+- Ensures the frontend is responsive and user-friendly.
+- Integrates frontend with backend APIs.  
+
+**Why:**
+Nathan enjoys UI/UX development and wants to build up his frontend skills during this project.
+
+---
+
 
 #### Q8: How will you work as a team?
 
