@@ -79,6 +79,17 @@ Do a team-building activity in-person or online. This can be playing an online g
 * Provide a few sentences on what you did and share a picture or other evidence of your team building activity.
 * Share at least three fun facts from members of you team (total not 3 for each member).
 
+Yes! Our team met in person at the UTM campus for a team building session. We grabbed some food from blind duck and spent time together on campus getting to know each other outside of our project work. It was a fun and relaxed way to build team chemistry.
+
+**Fun Facts:**
+1. George was once an anthem buddy at a Toronto Raptors game and stood in front of Fred Vanvleet during the national anthem.
+2. Ahsan went on a 2 month long trip with his family, visiting over 10 countries across Europe and the Middle East, including England, Wales,
+   Saudi Arabia, and Oman.
+3. One of us makes digital art as a hobby and is currently working on a personal webcomic.
+
+**Evidence of our activity:**
+
+![Team Building Activity](./team_activity_proof.jpg)
 
 #### Q7: What are the roles & responsibilities on the team?
 
@@ -175,6 +186,11 @@ Describe meetings (and other events) you are planning to have.
  * You should have 2 meetings with your project partner (if you have one) before D1 is due. Describe them here:
    * You must keep track of meeting minutes and add them to your repo under "deliverables/minutes" folder
    * You must have a regular meeting schedule established for the rest of the term.  
+
+Our team will meet with our project partner every Tuesday at 7:00 PM via a recurring Zoom meeting to discuss progress, clarify requirements,
+and gather feedback. In addition, we hold internal team meetings every Thursday at 7:00 PM online to review work, assign tasks,
+and plan for sprints. Beyond these, we may schedule ad hoc coding sessions or code reviews as needed.
+Meeting minutes will be documented and stored in the deliverables/minutes folder. 
   
 #### Q9: How will you organize your team?
 
@@ -213,14 +229,22 @@ List/describe the artifacts you will produce in order to organize your team.
 
 #### Q11. How does your team fit within the overall team organisation of the partner?
 * Given the team structure of your partner, what role do you think your team will play?
+  - Given that our partner John is an individual with a lot of experience in the Ontario Public Service and doesn’t have a big team, our team acts as his dedicated software development team. We help take his ideas and knowledge and turn them into a working and deployable project.
+  - Our team will focus on product development, building new features and the core functionality of the website.
 * Examples include product development that includes developing new features, or quality assurance that includes developing features that test the product reliability, or software maintenance that includes fixing crucial bugs in the product.
 * Provide examples of why you think you fit this role.
+  - We have experience building full products from scratch, including both frontend and backend, which fits the partner’s need for a complete solution.
+  - Besides development, we also have experience in QA. We build testing tools and run tests to make sure features work well and stay reliable.
+
 
 #### Q12. How does your project fit within the overall product from the partner?
 * Look at the big picture of the product and think about how your project fits into this product.
 * Is your project the first step towards building this product? Is it the first prototype? Are you developing the frontend of a product whose backend is developed by the partner? Are you building the release pipelines for a product that is developed by the partner? Are you building a core feature set and take full ownership of these features?
 * You should also provide details of who else is contributing to what parts of the product, if you have this information. This is more important if the project that you will be working on has strong coupling with parts that will be contributed to by members other than your team (e.g. from partner).
 * You can be creative for these questions and even use a graphical or pictorial representation to demonstrate the fit.
+
+Our project is the first step towards building the overall product. We are developing the first prototype that demonstrates the key features and core functionality.We are building both the frontend and backend from scratch, leading the development of main features, including user authentication, discussion forums, and collaboration tools. Since our partner is an experienced OPS professional but not a large development team, our team provides the main technical expertise and development capacity. Currently, there are no other contributors involved in the development. We handle all development tasks, including architecture, coding, testing, and deployment. We plan to maintain close communication with the partner to ensure our work aligns with their vision of the product.
+
 
 ## Potential Risks
 
@@ -239,3 +263,15 @@ List/describe the artifacts you will produce in order to organize your team.
   * Adding more details for an user story might make it less abstract.
   * Adding an extra user story might increase the project complexity, making it less simple.
 * It's ok if you are unable to find mitigation strategies for all the risks right now.
+
+* Clarify content and moderation policies:
+  - Work closely with John to define clear content guidelines and combine automated filtering with human review.
+
+* Manage anonymous posting risks: 
+  - Implement an anonymity system, add community moderation features, and establish clear consequences to balance user privacy and accountability.
+
+* Refine project scope and user stories: 
+  - Work closely with John to turn vague user stories into clear, simple tasks and use wireframes or mockups to make sure everyone understands what needs to be built.
+
+* Security and scalability:
+  - Follow strong security practices, set up special testing areas to catch issues early, keep an eye on how the system performs under stress, and roll out the product in stages to make sure everything runs smoothly.
