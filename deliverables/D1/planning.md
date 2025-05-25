@@ -233,7 +233,7 @@ List/describe the artifacts you will produce in order to organize your team.
   - Our team will focus on product development, building new features and the core functionality of the website.
 * Examples include product development that includes developing new features, or quality assurance that includes developing features that test the product reliability, or software maintenance that includes fixing crucial bugs in the product.
 * Provide examples of why you think you fit this role.
-  - We have experience building full products from scratch, including both frontend and backend, which fits the partner’s need for a complete solution.
+  - We have experience building full products from scratch, including both frontend and backend, which fits the partner’s need for a website.
   - Besides development, we also have experience in QA. We build testing tools and run tests to make sure features work well and stay reliable.
 
 
