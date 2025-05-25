@@ -79,13 +79,13 @@ Do a team-building activity in-person or online. This can be playing an online g
 * Provide a few sentences on what you did and share a picture or other evidence of your team building activity.
 * Share at least three fun facts from members of you team (total not 3 for each member).
 
-Yes! Our team met in person at the UTM campus for a team building session. We grabbed some food from blind duck and spent time together on campus getting to know each other outside of our project work. It was a fun and relaxed way to build team chemistry.
+Yes! Our team met in person at the UTM campus for a team building session. We grabbed some food from blind duck and spent time together on campus getting to know each other outside of our project work.
 
 **Fun Facts:**
 1. George was once an anthem buddy at a Toronto Raptors game and stood in front of Fred Vanvleet during the national anthem.
 2. Ahsan went on a 2 month long trip with his family, visiting over 10 countries across Europe and the Middle East, including England, Wales,
    Saudi Arabia, and Oman.
-3. One of us makes digital art as a hobby and is currently working on a personal webcomic.
+3. Nathan likes playing sports like volleyball and basketball during his free time.
 
 **Evidence of our activity:**
 
@@ -187,8 +187,8 @@ Describe meetings (and other events) you are planning to have.
    * You must keep track of meeting minutes and add them to your repo under "deliverables/minutes" folder
    * You must have a regular meeting schedule established for the rest of the term.  
 
-Our team will meet with our project partner every Tuesday at 7:00 PM via a recurring Zoom meeting to discuss progress, clarify requirements,
-and gather feedback. In addition, we hold internal team meetings every Thursday at 7:00 PM online to review work, assign tasks,
+Our team will meet with our project partner every Tuesday at 6:30 PM via a recurring Zoom meeting to discuss progress, clarify requirements,
+and gather feedback. In addition to that, we hold team meetings every Thursday at 7:00 PM online to review work, assign tasks,
 and plan for sprints. Beyond these, we may schedule ad hoc coding sessions or code reviews as needed.
 Meeting minutes will be documented and stored in the deliverables/minutes folder. 
   
@@ -243,8 +243,7 @@ List/describe the artifacts you will produce in order to organize your team.
 * You should also provide details of who else is contributing to what parts of the product, if you have this information. This is more important if the project that you will be working on has strong coupling with parts that will be contributed to by members other than your team (e.g. from partner).
 * You can be creative for these questions and even use a graphical or pictorial representation to demonstrate the fit.
 
-Our project is the first step towards building the overall product. We are developing the first prototype that demonstrates the key features and core functionality.We are building both the frontend and backend from scratch, leading the development of main features, including user authentication, discussion forums, and collaboration tools. Since our partner is an experienced OPS professional but not a large development team, our team provides the main technical expertise and development capacity. Currently, there are no other contributors involved in the development. We handle all development tasks, including architecture, coding, testing, and deployment. We plan to maintain close communication with the partner to ensure our work aligns with their vision of the product.
-
+Our project is the first step towards building the overall product. We are developing the first prototype that demonstrates the key features and core functionality. We are building both the frontend and backend from scratch, leading the development of main features, including user authentication, discussion forums, and moderation tools. Since our partner is an experienced OPS professional but doesn't have a large development team, our team provides the main technical expertise. Currently, there are no other contributors involved in the development. We handle all development tasks, including architecture, coding, testing, and deployment. We plan to maintain close communication with the partner to ensure our work aligns with their vision of the product.
 
 ## Potential Risks
 
@@ -260,7 +259,7 @@ Our project is the first step towards building the overall product. We are devel
 **Some potential risks to our project include:**
 
 - **Unclear boundaries on acceptable content and moderation policies**  
-  While the site aims to exclude political content and harassment, enforcing this effectively is a challenge. The line between political commentary and constructive criticism can be blurry, and relying solely on OpenAI’s API for moderation may lead to inconsistent filtering or over-censorship, which could discourage users from participating.
+  While the site aims to exclude political content and harassment, enforcing this effectively is a challenge. The line between political commentary and constructive criticism can be blurry, and relying solely on OpenAI’s API for moderation may lead to inconsistent filtering or over censorship, which could discourage users from participating.
 
 - **Over-reliance on anonymous posting**  
   Anonymous features are crucial for safety and openness, but they may also reduce accountability and make moderation more difficult. Striking the right balance between anonymity and responsibility is essential to prevent misuse and maintain a respectful, constructive space.
