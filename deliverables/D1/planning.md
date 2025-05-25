@@ -107,7 +107,11 @@ Describe meetings (and other events) you are planning to have.
 
 List/describe the artifacts you will produce in order to organize your team.       
 
- * Artifacts can be To-Do lists, Task boards, schedule(s), meeting minutes, etc.
+ * Artifacts can be To-Do lists, Task boards, schedule(s), meeting minutes, etc. <br>
+  To organize our team effectively, we will produce the following artifacts:
+
+   - Task Board (Jira): A shared digital board where tasks are created, assigned, prioritized, and tracked across different stages (e.g., To Do, In Progress, Done).
+   - Meeting Minutes: Summaries of each meeting that capture key decisions, discussion points, and assigned action items, ensuring clarity and accountability.
  * We want to understand:
    * How do you keep track of what needs to get done? (You must grant your TA and partner access to systems you use to manage work)
    We use Jira to keep track of what needs to get done, organizing our work into user stories, tasks, and bugs within sprints. This helps us stay aligned as a team, prioritize effectively, and ensure nothing falls through the cracks as we move through the development cycle.
