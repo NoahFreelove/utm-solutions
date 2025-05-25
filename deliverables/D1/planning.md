@@ -231,7 +231,27 @@ List/describe the artifacts you will produce in order to organize your team.
   * Lack of clarity in execution
   * Insufficient discussion with partners
   * User stories that are too abstract or too simple
-* For each risk, provide a brief bullet point and then explain the risk in detail. 
+* For each risk, provide a brief bullet point and then explain the risk in detail. <br>
+
+**Some potential risks to our project include:**
+
+- **Unclear boundaries on acceptable content and moderation policies**  
+  While the site aims to exclude political content and harassment, enforcing this effectively is a challenge. The line between political commentary and constructive criticism can be blurry, and relying solely on OpenAI’s API for moderation may lead to inconsistent filtering or over-censorship, which could discourage users from participating.
+
+- **Over-reliance on anonymous posting**  
+  Anonymous features are crucial for safety and openness, but they may also reduce accountability and make moderation more difficult. Striking the right balance between anonymity and responsibility is essential to prevent misuse and maintain a respectful, constructive space.
+
+- **Ambiguity in user stories and MVP scope**  
+  Some user stories are abstract (e.g., "I want to collaborate in an accessible and inclusive environment"), which can make it difficult to translate them into concrete features. This could lead to scope creep or underdeveloped implementations that don't meet user needs.
+
+- **Integration complexity and security concerns**  
+  Integrating OpenAI's API for content filtering, hosting on Azure with Nginx, and connecting a custom backend through a reverse proxy adds technical complexity. Misconfigurations or overlooked security flaws (e.g., in user authentication or data storage) could introduce vulnerabilities that compromise user data or platform integrity.
+
+- **Lack of real-time feedback from OPS users**  
+  Without continuous validation from actual OPS members during development, we risk building a product that doesn’t align with their workflows or expectations. Early and ongoing feedback is crucial to ensure relevance and usability.
+
+- **Scalability and server performance under load**  
+  As the platform aims to serve all OPS members, sudden spikes in usage could lead to server strain or downtime if performance optimization and load balancing are not adequately planned for in advance.
 
 #### Q14. What are some potential mitigation strategies for the risks you identified?
 * Examples of mitigation strategies:
