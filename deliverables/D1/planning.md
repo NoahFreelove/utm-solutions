@@ -204,9 +204,9 @@ List/describe the artifacts you will produce in order to organize your team.
    We communicate with our partner every Tuesday through Zoom.
  
 **Collaboration: (Share your responses to Q8 & Q9 from A1)**
- * How are people held accountable for attending meetings, completing action items? Is there a moderator or process?
+ * How are people held accountable for attending meetings, completing action items? Is there a moderator or process? <br>
   People are held accountable through clearly assigned action items in our Jira board, where responsibilities and due dates are tracked and visible to the whole team. During meetings, a designated moderator helps guide the discussion, ensures everyone is heard, and follows up on outstanding tasks.
- * How will you address the issue if one person doesn't contribute or is not responsive?
+ * How will you address the issue if one person doesn't contribute or is not responsive? <br>
    If someone isn’t contributing or is unresponsive, we would first reach out directly to check in and understand if there’s a reason for the delay. If the issue persists, we’d bring it up in a team setting or with a supervisor to find a fair solution and redistribute the work if necessary.
 
 ## Organisation Details
