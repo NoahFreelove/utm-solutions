@@ -86,6 +86,7 @@ Yes! Our team met in person at the UTM campus for a team building session. We gr
 2. Ahsan went on a 2 month long trip with his family, visiting over 10 countries across Europe and the Middle East, including England, Wales,
    Saudi Arabia, and Oman.
 3. Nathan likes playing sports like volleyball and basketball during his free time.
+4. Zikora is a big athletics fan, and got to travel to Paris for the 2024 Olympic Games.
 
 **Evidence of our activity:**
 
