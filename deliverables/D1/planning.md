@@ -38,10 +38,10 @@ by posting on a forum
 7. I would like to be able to view a page which has only posts from people I follow so I can keep up to date with their projects
 
 #### Q5: Have you decided on how you will build it? Share what you know now or tell us the options you are considering.
-We will use Node.js with express, drizzle (ORM), and TypeScript for our backend. We will store data using a MySQL database.
+We will use Node.js with express, drizzle (ORM), and TypeScript for our backend. We will store data using a Postgresql database.
 
 The front end will interact with the backend using HTTP requests (Get, Post, Patch, Put, Delete, etc.). The API from there
-will interact with our MySQL database using the Drizzle ORM to ensure we handle our data properly using Models. This keeps
+will interact with our Postgresql database using the Drizzle ORM to ensure we handle our data properly using Models. This keeps
 the website secure from SQL Injection Vulnerabilities.
 
 Our frontend will consist of React.js and Tailwind css. We are considering using the Material UI component library.
@@ -50,6 +50,10 @@ The application will be deployed to a Microsoft Azure server which we will run N
 create a reverse proxy to our api. The database will be running on the server as a daemon.
 
 OpenAI's api will be used for the use of AI to filter content and messages on the platform.
+
+The following architecture diagram shows the key components and workflow of our full-stack web application, demonstrating how data flows from the React frontend through the Express.js API layer to the Postgres database via Drizzle ORM.
+
+![Architecture Diagram](./architecture.png)
 
 ----
 ## Intellectual Property Confidentiality Agreement 
