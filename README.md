@@ -43,12 +43,7 @@ Public Service Innovators is built to help members of the Ontario Public Service
     
 
 ## Deployment and Github Workflow
- - Tasks are managed on Jira
- - All new code will be done on a new separate branch
- - **Pull Request Process**:
-    1. Create PR from feature branch to `main`
-    2. Review by both the project lead and a peer working on the same component i.e. backend or frontend
-    3. Merge by project lead
+We keep things organized by tracking our tasks in Jira and working on separate branches for each new feature. When you're ready to merge your code, create a pull request to the main branch. Both the project lead and another team member working on the same part of the app will review your changes before the project lead merges everything together. This way, we catch issues early and keep our code consistent across the project.
 
 ## Coding Standards and Guidelines
  - Use meaningful and clear variable and function names; avoid ambiguous or reused identifiers.
