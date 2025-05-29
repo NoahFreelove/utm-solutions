@@ -46,9 +46,9 @@ Public Service Innovators is built to help members of the Ontario Public Service
  - Tasks are managed on Jira
  - All new code will be done on a new separate branch
  - **Pull Request Process**:
-  1. Create PR from feature branch to `main`
-  2. Review by both the project lead and a peer working on the same component i.e. backend or frontend
-  3. Merge by project lead
+    1. Create PR from feature branch to `main`
+    2. Review by both the project lead and a peer working on the same component i.e. backend or frontend
+    3. Merge by project lead
 
 ## Coding Standards and Guidelines
  - Use meaningful and clear variable and function names; avoid ambiguous or reused identifiers.
