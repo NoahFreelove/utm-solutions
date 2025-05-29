@@ -1,6 +1,7 @@
 # Ontario Public Service
 
-### Figma Demo Link: https://www.figma.com/design/8D1Acm9jsm3fGiSUph38qy/OPS-Brainworks-web-design?node-id=150-2486&t=mJvKtXICZHtmgWP3-1
+### Figma Link: https://www.figma.com/design/8D1Acm9jsm3fGiSUph38qy/OPS-Brainworks-web-design?node-id=150-2486&t=mJvKtXICZHtmgWP3-1
+### Demo Link: https://www.figma.com/proto/8D1Acm9jsm3fGiSUph38qy/OPS-Brainworks-web-design?node-id=150-2486&t=soJTQLhxWglwUkh3-0&scaling=min-zoom&content-scaling=fixed&page-id=150%3A2486&starting-point-node-id=150%3A3440
 
 ## Product Details
  
