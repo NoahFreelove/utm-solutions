@@ -26,16 +26,32 @@ to use to make sure that there are no hurdles in the transition to our platform.
 
 
 #### Q4: What are the user stories that make up the Minimum Viable Product (MVP)?
-1. As a member of the public service I would like to participate and crowdsource my thinking to help problems that affect the public service
-by posting on a forum
 
-2. I want to be able to voice my ideas anonymously and followup with others in a discussion form like page.
+Ideas / Challenges
 
-3. I want to be able to collaborate with other service workers on featured OPS challenges which appear on my dashboard.
-4. As a user of the app I want access to an explore page where I can explore projects I have an affinity for
-5. As a user of the app I'd like to be able to find people based on what they have an affinity for on an explore page.
-6. I want to be able to collaborate in an accessible and inclusive environment to accommodate my needs
-7. I would like to be able to view a page which has only posts from people I follow so I can keep up to date with their projects
+- I want to propose Ideas (normal posts) and Challenges (problems seeking a solution) so OPS colleagues can chime in. From the Create a Post page I open a rich-text editor, pick the appropriate category tags, toggle “Idea” or “Challenge,” and press Create to publish it. When I post I want the option to be anonymous with a toggle switch beside the post button.
+
+- I want to see a Dashboard/Main Feed that highlights top-voted Ideas, Challenges, or Projects from people I follow or people I may be interested in. When I land on the Dashboard the “Challenge of the Month” should be pinned to the top and other posts that are aligned with my interests should follow.
+
+- I want to reply to challenges and ideas in a comment thread-style way. When I reply to challenges I also want to be able suggest solutions. Inside a challenge thread I want to click Add Solution or Add Followup and then write my response.
+
+- I want to vote for solutions and leave written feedback on those solutions. As a Challenge owner I want to mark one solution as Accepted. I click the up-arrow to cast my vote, type optional feedback in the follow-up box, while the owner selects Accept Solution from a dropdown to lock in the winning answer.
+
+Projects
+
+- I want to convert an accepted solution into a Project workspace with its own private thread for team members to communicate. After marking a solution as Accepted, I press Start Project, which spins up a dedicated page with task board and thread linked back to the original Challenge solution.
+
+- I want to collaborate anonymously within that Project until it’s complete and I want to know the positions of my teammates once the project is complete. When I join the Project Anonymous Mode is automatically on so only my alias appears in the thread, my real name is shown once the project lead decides that the project is complete.
+
+- I want to explore Projects by category or by “brain type” on the Explore page. I want to find my next project and also be found by other project teams based on my brain type. On Explore I go to the Projects tab and I filter by my brain-type, then click Join on a team that matches my skills. As a project team member I can search for others by their brain type by going to the explore page and then the People tab. They should then get a notification when they next log-in that they are invited to join my team.
+
+Project Management
+
+- I want a simple todo list within each Project to keep the team on track in a way that is easy to understand and accessible. Inside the Project workspace I go to the task tab and I click 'Add Task' and once its done from the Task tab I can click a checkbox to mark it as complete.
+
+- I want to have 3 simple stages to my project management page. I want the stages to be brainstorming, development, and feedback. As the team lead agrees to move to the next stage the project management view should change to accommodate the new stage of the project.
+
+ 
 
 #### Q5: Have you decided on how you will build it? Share what you know now or tell us the options you are considering.
 We will use Node.js with express, drizzle (ORM), and TypeScript for our backend. We will store data using a Postgresql database.
@@ -57,17 +73,7 @@ The following architecture diagram shows the key components and workflow of our 
 
 ----
 ## Intellectual Property Confidentiality Agreement 
-> Note this section is **not marked** but must be completed briefly if you have a partner. If you have any questions, please ask on Piazza.
->  
-**By default, you own any work that you do as part of your coursework.** However, some partners may want you to keep the project confidential after the course is complete. As part of your first deliverable, you should discuss and agree upon an option with your partner. Examples include:
-1. You can share the software and the code freely with anyone with or without a license, regardless of domain, for any use.
->2. You can upload the code to GitHub or other similar publicly available domains.
-3. You will only share the code under an open-source license with the partner but agree to not distribute it in any way to any other entity or individual. 
-4. You will share the code under an open-source license and distribute it as you wish but only the partner can access the system deployed during the course.
-5. You will only reference the work you did in your resume, interviews, etc. You agree to not share the code or software in any capacity with anyone unless your partner has agreed to it.
-
-
-**Briefly describe which option you have agreed to.**
+We will upload the code to GitHub under the GPL-3 license.
 
 We are using the GPL-3 license. We chose this license because we agreed to make the software free to use and distribute,
 but wanted to make sure that other entities couldn't copy the project then make a closed source version.
@@ -78,12 +84,7 @@ The GPL-3 License enforces that anyone is free to copy the code so long as they 
 
 #### Q6: Have you met with your team?
 
-Do a team-building activity in-person or online. This can be playing an online game, meeting for bubble tea, lunch, or any other activity you all enjoy.
-* Get to know each other on a more personal level.
-* Provide a few sentences on what you did and share a picture or other evidence of your team building activity.
-* Share at least three fun facts from members of you team (total not 3 for each member).
-
-Yes! Our team met in person at the UTM campus for a team building session. We grabbed some food from blind duck and spent time together on campus getting to know each other outside of our project work.
+Our team met in person at the UTM campus for a team building session. We grabbed some food from blind duck and spent time together on campus getting to know each other outside of our project work.
 
 **Fun Facts:**
 1. George was once an anthem buddy at a Toronto Raptors game and stood in front of Fred Vanvleet during the national anthem.
@@ -97,16 +98,6 @@ Yes! Our team met in person at the UTM campus for a team building session. We gr
 ![Team Building Activity](./team_activity_proof.jpg)
 
 #### Q7: What are the roles & responsibilities on the team?
-
-Describe the different roles on the team and the responsibilities associated with each role. 
- * Roles should reflect the structure of your team and be appropriate for your project. One person may have multiple roles.  
- * Add role(s) to your Team-[Team_Number]-[Team_Name].csv file on the main folder.
- * At least one person must be identified as the dedicated partner liaison. They need to have great organization and communication skills.
- * Everyone must contribute to code. Students who don't contribute to code enough will receive a lower mark at the end of the term.
-
-List each team member and:
- * A description of their role(s) and responsibilities including the components they'll work on and non-software related work
- * Why did you choose them to take that role? Specify if they are interested in learning that part, experienced in it, or any other reasons. Do no make things up. This part is not graded but may be reviewed later.
 
  ### Michal Buczek (`buczekmi`)
 **Role:** Full Stack Developer  
@@ -184,22 +175,12 @@ Nathan enjoys UI/UX development and wants to build up his frontend skills during
 
 #### Q8: How will you work as a team?
 
-Describe meetings (and other events) you are planning to have. 
- * When and where? Recurring or ad hoc? In-person or online?
- * What's the purpose of each meeting?
- * Other events could be coding sessions, code reviews, quick weekly sync meeting online, etc.
- * You should have 2 meetings with your project partner (if you have one) before D1 is due. Describe them here:
-   * You must keep track of meeting minutes and add them to your repo under "deliverables/minutes" folder
-   * You must have a regular meeting schedule established for the rest of the term.  
-
 Our team will meet with our project partner every Tuesday at 6:30 PM via a recurring Zoom meeting to discuss progress, clarify requirements,
 and gather feedback. In addition to that, we hold team meetings every Thursday at 7:00 PM online to review work, assign tasks,
 and plan for sprints. Beyond these, we may schedule ad hoc coding sessions or code reviews as needed.
 Meeting minutes will be documented and stored in the deliverables/minutes folder. 
   
 #### Q9: How will you organize your team?
-
-List/describe the artifacts you will produce in order to organize your team.       
 
  * Artifacts can be To-Do lists, Task boards, schedule(s), meeting minutes, etc. <br>
   To organize our team effectively, we will produce the following artifacts:
@@ -219,9 +200,7 @@ List/describe the artifacts you will produce in order to organize your team.
 #### Q10: What are the rules regarding how your team works?
 
 **Communications:**
- * What is the expected frequency? What methods/channels will be used? <br>
    We communicate 3 times a week. On Tuesdays, we communicate with our partner John through Zoom, on Wednesday, we communicate with our TA Pritish through Zoom. On Thursdays, we communicate as a team together through Discord. We also have a group messaging thread on Discord.
- * If you have a partner project, what is your process for communicating with your partner? <br>
    We communicate with our partner every Tuesday through Zoom.
  
 **Collaboration: (Share your responses to Q8 & Q9 from A1)**

@@ -4,7 +4,7 @@ CREATE EXTENSION IF NOT EXISTS citext;
 -- ENUMS
 CREATE TYPE post_type AS ENUM ('idea', 'challenge');
 CREATE TYPE challenge_status AS ENUM ('not_started', 'in_progress', 'complete');
-CREATE TYPE reaction_type AS ENUM ('upvote', 'downvote', 'like', 'clap');
+CREATE TYPE reaction_type AS ENUM ('upvote');
 CREATE TYPE member_role AS ENUM ('owner', 'member');
 
 -- USERS & PROFILE
@@ -17,6 +17,12 @@ CREATE TABLE users (
     avatar_url      TEXT,
     created_at      TIMESTAMPTZ DEFAULT now(),
     updated_at      TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE verification_codes (
+    email           citext unique not null,
+    code            varchar(8) not null,
+    expires         timestamp not null
 );
 
 -- SKILLS / BRAIN TYPES
