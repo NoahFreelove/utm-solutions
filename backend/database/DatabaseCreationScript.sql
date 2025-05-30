@@ -4,8 +4,6 @@ CREATE EXTENSION IF NOT EXISTS citext;
 CREATE TYPE post_type        AS ENUM ('idea', 'challenge');
 CREATE TYPE challenge_status AS ENUM ('not_started', 'in_progress', 'complete');
 CREATE TYPE project_stage    AS ENUM ('brainstorming', 'development', 'feedback', 'done');
-CREATE TYPE task_status      AS ENUM ('todo', 'in_progress', 'done', 'blocked');
-CREATE TYPE task_priority    AS ENUM ('low', 'medium', 'high', 'urgent');
 CREATE TYPE reaction_type    AS ENUM ('upvote');
 CREATE TYPE member_role      AS ENUM ('owner', 'member');
 CREATE TYPE notification_type AS ENUM (
@@ -13,8 +11,7 @@ CREATE TYPE notification_type AS ENUM (
     'comment',         -- someone replied
     'solution',        -- solution submitted to your challenge
     'invite',          -- invited to join a team / project
-    'task_update',     -- task status or detail updated
-    'task_comment'     -- new comment on a task
+    'task_update'     -- task done status updated (for proj management)
 );
 
 
@@ -23,7 +20,6 @@ CREATE TABLE users (
     email         CITEXT    UNIQUE NOT NULL,
     password_hash TEXT      NOT NULL,
     full_name     TEXT,
-    username      TEXT UNIQUE,
     avatar_url    TEXT,
     created_at    TIMESTAMPTZ DEFAULT now()
 );
@@ -38,7 +34,6 @@ CREATE TABLE verification_codes (
 CREATE TABLE user_follows (
     follower_id INT REFERENCES users(id) ON DELETE CASCADE,
     followee_id INT REFERENCES users(id) ON DELETE CASCADE,
-    followed_at TIMESTAMPTZ DEFAULT now(),
     PRIMARY KEY (follower_id, followee_id),
     CHECK (follower_id <> followee_id)
 );
@@ -81,15 +76,12 @@ CREATE TABLE post_categories (
 CREATE TABLE challenges (
     post_id       INT PRIMARY KEY REFERENCES posts(id) ON DELETE CASCADE,
     status        challenge_status DEFAULT 'not_started',
-    deadline      DATE,
     max_team_size INT CHECK (max_team_size > 0),
     accepted_solution_id INT UNIQUE -- filled when owner accepts
     -- (i added a fkey after solutions to allow cross-ref)
 );
 
--- ───────────────────────────────
--- SOLUTIONS  (answers to challenges)
--- ───────────────────────────────
+
 CREATE TABLE solutions (
     id           SERIAL PRIMARY KEY,
     challenge_id INT REFERENCES challenges(post_id) ON DELETE CASCADE,
@@ -124,7 +116,8 @@ CREATE TABLE comments (
     body_md        TEXT NOT NULL,
     created_at     TIMESTAMPTZ DEFAULT now(),
     CHECK (
-        (post_id IS NOT NULL)::int + (solution_id IS NOT NULL)::int = 1
+        (post_id IS NOT NULL)::int + (solution_id IS NOT NULL)::int = 1  -- This is an xor, cuz booleans arithmetic either sides evals to 1 or 0 and we want exactly one side to be true
+        -- just a check to ensure that either post_id or solution_id is set, but not both. You can reply to a thread or to a solution, but not both at the same time
     )
 );
 
@@ -167,8 +160,7 @@ CREATE TABLE tasks (
     creator_id   INT  REFERENCES users(id)    ON DELETE SET NULL,
     title        TEXT NOT NULL,
     description  TEXT,
-    priority     task_priority                DEFAULT 'medium',
-    status       task_status                  DEFAULT 'todo',
+    is_done       BOOLEAN                  DEFAULT FALSE,
     order_index  INT                          DEFAULT 0,
     due_date     DATE,
     created_at   TIMESTAMPTZ                  DEFAULT now(),
@@ -178,16 +170,6 @@ CREATE TABLE tasks (
 CREATE INDEX idx_tasks_project_order
 ON tasks (project_id, order_index);
 
-CREATE TABLE task_comments (
-    id         SERIAL PRIMARY KEY,
-    task_id    INT REFERENCES tasks(id)  ON DELETE CASCADE,
-    author_id  INT REFERENCES users(id)  ON DELETE CASCADE,
-    body_md    TEXT NOT NULL,
-    created_at TIMESTAMPTZ DEFAULT now()
-);
-
-CREATE INDEX idx_task_comments_time
-ON task_comments (task_id, created_at);
 
 CREATE TABLE reactions (
     id         SERIAL PRIMARY KEY,
@@ -216,4 +198,4 @@ CREATE INDEX idx_posts_type_created        ON posts(type, created_at DESC);
 CREATE INDEX idx_posts_author_created      ON posts(author_id, created_at DESC);
 CREATE INDEX idx_solutions_challenge_time  ON solutions(challenge_id, created_at DESC);
 CREATE INDEX idx_comments_context_time     ON comments(post_id, solution_id, created_at DESC);
-CREATE INDEX idx_tasks_project_status      ON tasks(project_id, status);
+CREATE INDEX idx_tasks_project_status      ON tasks(project_id);
