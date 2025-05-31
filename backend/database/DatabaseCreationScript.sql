@@ -20,6 +20,7 @@ CREATE TABLE users (
     email         CITEXT    UNIQUE NOT NULL,
     password_hash TEXT      NOT NULL,
     full_name     TEXT,
+    anon_alias    TEXT      NOT NULL,
     avatar_url    TEXT,
     created_at    TIMESTAMPTZ DEFAULT now()
 );
@@ -135,7 +136,6 @@ CREATE TABLE team_members (
     team_id   INT REFERENCES teams(id) ON DELETE CASCADE,
     user_id   INT REFERENCES users(id) ON DELETE CASCADE,
     role      member_role DEFAULT 'member',
-    alias     TEXT NOT NULL,
     revealed  BOOLEAN DEFAULT FALSE,
     joined_at TIMESTAMPTZ DEFAULT now(),
     PRIMARY KEY (team_id, user_id)
