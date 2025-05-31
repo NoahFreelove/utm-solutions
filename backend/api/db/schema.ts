@@ -242,3 +242,4 @@ export const notifications = pgTable('notifications', {
 });
 
 export type UserInsert = typeof users.$inferInsert;
+export type UserSelect = typeof users.$inferSelect;
