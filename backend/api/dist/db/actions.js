@@ -1,10 +1,9 @@
 import { db } from "./index.js";
 import { users } from "./schema.js";
+/**
+ * Creates a new user in the database.
+ */
 export const createUser = async (user) => {
-    try {
-        await db.insert(users).values(user);
-    }
-    catch (error) {
-        throw error;
-    }
+    await db.insert(users)
+        .values(user);
 };
