@@ -20,7 +20,7 @@ CREATE TABLE users (
     email         CITEXT    UNIQUE NOT NULL,
     password_hash TEXT      NOT NULL,
     full_name     TEXT,
-    anon_alias    TEXT      NOT NULL,
+    anon_alias    TEXT      NOT NULL DEFAULT 'Anonymous',
     avatar_url    TEXT,
     created_at    TIMESTAMPTZ DEFAULT now()
 );
