@@ -11,6 +11,7 @@ import {
   primaryKey,
   pgEnum,
   AnyPgColumn,
+  unique,
 } from 'drizzle-orm/pg-core';
 
 
@@ -133,7 +134,7 @@ export const solutions = pgTable('solutions', {
   consMd:       text('cons_md'),
   createdAt:    timestamp('created_at', { withTimezone: true }).defaultNow(),
 }, (table) => ({
-  pk: primaryKey({ columns: [table.challengeId, table.authorId] }),
+  uniqueChallengeAuthor: unique("unique_challenge_author").on(table.challengeId, table.authorId),
 }));
 
 export const solutionVotes = pgTable('solution_votes', {
@@ -239,3 +240,5 @@ export const notifications = pgTable('notifications', {
   createdAt:     timestamp('created_at', { withTimezone: true }).defaultNow(),
   isRead:        boolean('is_read').default(false),
 });
+
+export type UserInsert = typeof users.$inferInsert;

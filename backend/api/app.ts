@@ -1,5 +1,6 @@
 import express from "express";
 import type { Application, Request, Response } from "express";
+import authRoutes from "./routes/auth.js";
 
 const app: Application = express();
 const PORT: number = 3001;
@@ -10,7 +11,8 @@ app.get('/', (req: Request, res: Response) => {
     res.status(200).send("Hello from the OPS Brainworks API!");
 });
 
+app.use('/api/auth', authRoutes);
+
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
 });
-    
