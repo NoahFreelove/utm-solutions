@@ -73,6 +73,7 @@ export const login = async (req, res) => {
             });
         }
         const accessToken = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+        // for me (ahsan): remember to look into accessToken + refreshToken logic tmrw
         res.cookie('accessToken', accessToken, { httpOnly: true, secure: true, sameSite: 'strict' });
         return res.status(200).json({
             success: true,

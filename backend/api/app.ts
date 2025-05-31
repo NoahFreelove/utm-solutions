@@ -1,11 +1,13 @@
 import express from "express";
 import type { Application, Request, Response } from "express";
 import authRoutes from "./routes/auth.js";
+import { verifyToken } from "./middleware/auth.js";
 
 const app: Application = express();
 const PORT: number = 3001;
 
 app.use(express.json());
+app.use(verifyToken);
 
 app.get('/', (req: Request, res: Response) => {
     res.status(200).send("Hello from the OPS Brainworks API!");
