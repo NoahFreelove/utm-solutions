@@ -4,11 +4,31 @@ import { NextFunction, Request, Response } from "express";
 
 dotenv.config();
 
-export const verifyToken = (req: Request, res: Response, next: NextFunction) => {
+export const verifyToken = (req: Request, res: Response, next: NextFunction): void => {
     // only allow login and register routes without authentication
     if(req.path === '/api/auth/login' || req.path === '/api/auth/register'){
-        return next();
+        next();
+        return;
     }
-    console.log('here');
+    const token = req.cookies.accessToken;
+
+    if(!token){
+        res.status(401).json({
+            success: false,
+            message: 'Unauthorized',
+        });
+        return;
+    }
+
+    try {
+        const user = jwt.verify(token, process.env.JWT_SECRET!);
+        req.user = user;
+        next();
+    } catch (error) {
+        res.status(401).json({
+            success: false,
+            message: 'Unauthorized',
+        });
+    }
 }
     
