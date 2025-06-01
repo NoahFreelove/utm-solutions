@@ -3,7 +3,7 @@ import { createBrowserRouter } from 'react-router-dom';
 import App from './App';
 import Home from './pages/Home';
 import Login from './pages/Login';
-import Error from './pages/Error'
+import Error from './pages/Error';
 import Profile from './pages/Profile';
 
 const router = createBrowserRouter([
