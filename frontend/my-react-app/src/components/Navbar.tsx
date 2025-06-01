@@ -24,7 +24,7 @@ export default function Navbar() {
 
         <Link
           to="/login"
-          className="px-4 py-1 bg-black text-white rounded text-sm hover:bg-gray-800 transition"
+          className="px-4 py-1 border rounded bg-black text-white  text-sm hover:bg-gray-800 transition"
         >
           Sign In
         </Link>
