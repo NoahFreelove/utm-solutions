@@ -53,6 +53,7 @@ CREATE TABLE user_brain_types (
 
 CREATE TABLE posts (
     id            SERIAL PRIMARY KEY,
+    project_ref   INT REFERENCES projects(id) ON DELETE SET NULL,
     author_id     INT REFERENCES users(id) ON DELETE CASCADE,
     type          post_type NOT NULL,
     is_anonymous  BOOLEAN DEFAULT FALSE,
@@ -77,7 +78,6 @@ CREATE TABLE post_categories (
 CREATE TABLE challenges (
     post_id       INT PRIMARY KEY REFERENCES posts(id) ON DELETE CASCADE,
     status        challenge_status DEFAULT 'not_started',
-    max_team_size INT CHECK (max_team_size > 0),
     accepted_solution_id INT UNIQUE -- filled when owner accepts
     -- (i added a fkey after solutions to allow cross-ref)
 );
@@ -148,7 +148,6 @@ CREATE TABLE projects (
     solution_id   INT UNIQUE REFERENCES solutions(id) ON DELETE SET NULL,
     name          TEXT NOT NULL,
     description   TEXT,
-    repo_url      TEXT,
     stage         project_stage DEFAULT 'brainstorming',
     updated_at    TIMESTAMPTZ DEFAULT now()
 );
