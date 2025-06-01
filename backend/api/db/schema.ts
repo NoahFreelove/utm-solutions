@@ -44,6 +44,7 @@ export const users = pgTable('users', {
   email:     text('email').notNull().unique(),
   passwordHash: text('password_hash').notNull(),
   fullName:  text('full_name'),
+  anon_alias: text('anon_alias').notNull().default("Anonymous"),
   avatarUrl: text('avatar_url'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
 });
@@ -54,9 +55,6 @@ export const verificationCodes = pgTable('verification_codes', {
   expires: timestamp('expires', { withTimezone: true }).notNull(),
 });
 
-// ───────────────────────────────
-// SOCIAL GRAPH
-// ───────────────────────────────
 export const userFollows = pgTable(
   'user_follows',
   {
@@ -68,28 +66,10 @@ export const userFollows = pgTable(
   })
 );
 
-// ───────────────────────────────
-// BRAIN-TYPE / SKILL TAGS
-// ───────────────────────────────
-export const brainTypes = pgTable('brain_types', {
-  id:   serial('id').primaryKey(),
-  name: text('name').notNull().unique(),
-});
-
-export const userBrainTypes = pgTable(
-  'user_brain_types',
-  {
-    userId:      integer('user_id').notNull().references(() => users.id),
-    brainTypeId: integer('brain_type_id').notNull().references(() => brainTypes.id),
-  },
-  (table) => ({
-    pk: primaryKey({ columns: [table.userId, table.brainTypeId] }),
-  })
-);
-
 
 export const posts = pgTable('posts', {
   id:           serial('id').primaryKey(),
+  project_ref:  integer('project_ref'),
   authorId:     integer('author_id').notNull().references(() => users.id),
   type:         postType('type').notNull(),
   isAnonymous:  boolean('is_anonymous').default(false),
@@ -120,7 +100,6 @@ export const challenges = pgTable(
   {
     postId:             integer('post_id').primaryKey().references(() => posts.id),
     status:             challengeStatus('status').default('not_started'),
-    maxTeamSize:        integer('max_team_size'),       // no .check() here
     acceptedSolutionId: integer('accepted_solution_id').unique(),
   }
 );
@@ -147,10 +126,9 @@ export const solutionVotes = pgTable('solution_votes', {
 }));
 
 
-
 export const comments = pgTable('comments', {
   id:            serial('id').primaryKey(),
-  postId:        integer('post_id').references(() => posts.id),
+  postId:        integer('post_id').references(() => posts.id), // only one of postId or solutionId should be set
   solutionId:    integer('solution_id').references(() => solutions.id),
   authorId:      integer('author_id').notNull().references(() => users.id),
 
@@ -190,7 +168,6 @@ export const projects = pgTable('projects', {
   solutionId:  integer('solution_id').unique().references(() => solutions.id),
   name:        text('name').notNull(),
   description: text('description'),
-  repoUrl:     text('repo_url'),
   stage:       projectStage('stage').default('brainstorming'),
   updatedAt:   timestamp('updated_at', { withTimezone: true }).defaultNow(),
 });
@@ -209,15 +186,6 @@ export const tasks = pgTable('tasks', {
   createdAt:   timestamp('created_at', { withTimezone: true }).defaultNow(),
   updatedAt:   timestamp('updated_at', { withTimezone: true }).defaultNow(),
 });
-
-
-export const taskAssignees = pgTable('task_assignees', {
-  taskId:     integer('task_id').notNull().references(() => tasks.id),
-  userId:     integer('user_id').notNull().references(() => users.id),
-  assignedAt: timestamp('assigned_at', { withTimezone: true }).defaultNow(),
-}, (table) => ({
-  pk: primaryKey({ columns: [table.taskId, table.userId] }),
-}));
 
 
 export const reactions = pgTable('reactions', {
