@@ -10,6 +10,7 @@ export const verifyToken = (req: Request, res: Response, next: NextFunction): vo
         next();
         return;
     }
+
     const token = req.cookies.accessToken;
 
     if(!token){
@@ -22,6 +23,7 @@ export const verifyToken = (req: Request, res: Response, next: NextFunction): vo
 
     try {
         const user = jwt.verify(token, process.env.JWT_SECRET!);
+        // set request to have user property that points to the users id
         req.user = user;
         next();
     } catch (error) {
