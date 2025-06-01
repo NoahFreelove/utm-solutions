@@ -4,6 +4,7 @@ import App from './App';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Error from './pages/Error'
+import Profile from './pages/Profile';
 
 const router = createBrowserRouter([
   {
@@ -13,6 +14,7 @@ const router = createBrowserRouter([
       { path: '', element: <Home /> },
       { path: 'login', element: <Login /> },
       { path: 'error', element: <Error /> },
+      { path: 'profile', element: <Profile /> },
     ],
   },
 ]);
