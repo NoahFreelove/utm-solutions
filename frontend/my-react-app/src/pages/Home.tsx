@@ -1,3 +1,23 @@
+const testimonials = [
+  {
+    quote: "I was able to bring my idea to fruition!",
+    name: "Name",
+    description: "Description",
+    image: "/images/city.png",
+  },
+  {
+    quote: "OPS Brainworks removes all barriers. I feel empowered.",
+    name: "Name",
+    description: "Description",
+    image: "/images/Community.png",
+  },
+  {
+    quote: "Great connecting with other like-minded service workers.",
+    name: "Name",
+    description: "Description",
+    image: "/images/Inclusive.png",
+  },
+];
 
 export default function LandingPage() {
 return (
@@ -31,7 +51,7 @@ return (
 
     {/* About */}
     <section id="About" className="bg-white pt-16">
-      <h2 className="text-3xl font-bold text-gray-900 mb-12 underline px-20 md:text-left text-center">About</h2>
+      <h2 className="text-3xl font-bold text-gray-900 mb-12 px-20 md:text-left text-center">About</h2>
 
 
     <div className="grid grid-cols-1 md:grid-cols-3 gap-10 px-20 pb-16">
@@ -80,6 +100,97 @@ return (
             </div>
           </div>
       </section>
+
+      <section className="bg-[#bad9fa] p-16 flex flex-col md:flex-row items-center justify-between gap-8">
+        {/* Left: Contact Info */}
+      <div className="max-w-md">
+        <h2 className="text-3xl font-bold mb-4">Contact</h2>
+
+        <div className="text-md text-black space-y-3">
+          <p>
+            <a href="mailto:brainworks.support@ontario.ca" className="text-black font-medium underline">
+              brainworks.support@ontario.ca
+            </a>
+            <br />
+            Email recommendations, feedback, inquiries and concerns.
+          </p>
+
+          <p>
+            <span className="font-semibold">1234 Addy Toronto, ON</span>
+            <br />
+            Office open: <br />
+            Mon-Fri: 9:00 AM – 5:00 PM
+          </p>
+
+          <p>
+            <span className="font-semibold">905-000-0000</span>
+            <br />
+            For immediate assistance, speak with one of our customer representatives.
+          </p>
+        </div>
+      </div>
+
+      {/* Right: Image */}
+      <div className="max-w-sm">
+        <img
+          src="/images/contactimage.png"
+          alt="Customer support"
+          className="w-full rounded-xl shadow-lg object-cover"
+        />
+      </div>
+
+
+      </section>
+      <section className="bg-white p-16 items-center md:items-start flex flex-col md:justify-start gap-8">
+      <h2 className="text-3xl font-bold">Statement from Representative</h2>
+      <div className="flex flex-col md:flex-row gap-8 items-center">
+            {/* Right: Image */}
+      <div className="max-w-sm">
+        <img
+          src="/images/johnrep.png"
+          alt="Customer support"
+          className="w-full rounded-xl shadow-lg object-cover"
+        />
+      </div>
+      <div className="text-md text-black space-y-3">
+        <p className="font-semibold">John's Message</p>
+        <p className="max-w-xl">“At OPS Brainworks, we believe that every voice matters. Whether you’re a new employee or a senior leader, your input helps shape the future of Ontario Public Services. Together, we can create more inclusive, effective, and responsive systems that work for everyone. I’m proud to be part of this movement toward positive change.”</p>
+        
+      </div>
+      </div>
+    </section>
+      
+
+    <section className="bg-white p-16 items-center md:items-start flex flex-col md:justify-start gap-8">
+      <h2 className="text-3xl font-bold">Testimonials</h2>
+
+      <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-3">
+      {testimonials.map((t, index) => (
+        <div
+          key={index}
+          className="flex flex-col justify-between p-6  rounded-2xl shadow-sm bg-white"
+        >
+          <p className="text-lg font-medium mb-6 leading-relaxed">“{t.quote}”</p>
+
+          <div className="flex items-center gap-3 mt-auto">
+            <img
+              src={t.image}
+              alt={t.name}
+              className="w-10 h-10 rounded-full object-cover"
+            />
+            <div>
+              <p className="text-sm font-semibold text-gray-900">{t.name}</p>
+              <p className="text-sm text-gray-500">{t.description}</p>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    </section>
+
+
+        
 
 </>
   );

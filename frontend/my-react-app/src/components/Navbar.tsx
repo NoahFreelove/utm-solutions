@@ -6,8 +6,8 @@ export default function Navbar() {
     <nav className="flex items-center justify-between px-10 py-6 border-b">
       {/* Left side - Logo */}
       <Link to="/" className="text-left">
-        <div className="font-bold text-lg">OPS</div>
-        <div className="font-bold text-lg">brainworks.</div>
+        <div className="font-bold text-3xl">OPS</div>
+        <div className="font-bold text-3xl">brainworks.</div>
       </Link>
 
       {/* Right side - Navigation links and buttons */}
