@@ -1,4 +1,5 @@
 import TopBar from '../components/TopBar';
+import InfoField from '../components/InfoField';
 
 export default function Profile() {
   const date = new Date().toLocaleDateString('en-US', {
@@ -11,14 +12,79 @@ export default function Profile() {
     <div className="">
       <TopBar />
       <div
-        className="bg-[#F9F9F9] w-full flex justify-center"
-        style={{ height: 'calc(100vh - 120px)' }}
+        className="bg-[#F9F9F9] w-full flex justify-center h-[104vh]"
+        // style={{ height: 'calc(100vh - 120px)' }}
       >
-        <div className="bg-white h-[91%] w-[96%] my-auto rounded-2xl shadow-md">
-          <div className="ml-[70px] font-inter">
-            <h1 className="mt-[50px] text-[26.5px] underline">Welcome, First Name</h1>
+        <div className="bg-white h-[90%] w-[96%] my-[40px] rounded-2xl shadow-md">
+          <div className="mx-[70px] mt-[50px] font-inter">
+            <h1 className="text-[26.5px] underline text-gray-800">Welcome, First Name</h1>
             <h3 className="underline text-[17px] text-gray-500 font-light">{date}</h3>
-            <div className="h-[100px] w-[100px] rounded-full border border-black mt-[35px] ml-[10px]"></div>
+            <div className="flex justify-between">
+              <div className="flex space-x-8 mt-[35px]">
+                <div className="h-[100px] w-[100px] rounded-full border border-black ml-[10px]"></div>
+                <div className="space-y-[9px] mt-[13px]">
+                  <h4 className="text-[21.7px]">Username</h4>
+                  <h5 className="text-[16.5px] font-light">Full Name</h5>
+                </div>
+              </div>
+              <div className="flex space-x-6">
+                <h1 className="text-[34px] font-semibold">Brain Type: The Architect</h1>
+                <svg
+                  width="25"
+                  height="25"
+                  viewBox="0 0 25 25"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="mr-[50px] mt-[12px]"
+                >
+                  <g clip-path="url(#clip0_232_2918)">
+                    <rect width="25" height="25" fill="white" />
+                    <path
+                      d="M11.4584 4.16668H4.16671C3.61417 4.16668 3.08427 4.38617 2.69357 4.77687C2.30287 5.16757 2.08337 5.69748 2.08337 6.25001V20.8333C2.08337 21.3859 2.30287 21.9158 2.69357 22.3065C3.08427 22.6972 3.61417 22.9167 4.16671 22.9167H18.75C19.3026 22.9167 19.8325 22.6972 20.2232 22.3065C20.6139 21.9158 20.8334 21.3859 20.8334 20.8333V13.5417M19.2709 2.60418C19.6853 2.18978 20.2473 1.95697 20.8334 1.95697C21.4194 1.95697 21.9815 2.18978 22.3959 2.60418C22.8103 3.01858 23.0431 3.58063 23.0431 4.16668C23.0431 4.75273 22.8103 5.31478 22.3959 5.72918L12.5 15.625L8.33337 16.6667L9.37504 12.5L19.2709 2.60418Z"
+                      stroke="#8E8E93"
+                      stroke-width="4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </g>
+                  <defs>
+                    <clipPath id="clip0_232_2918">
+                      <rect width="25" height="25" fill="white" />
+                    </clipPath>
+                  </defs>
+                </svg>
+              </div>
+              <button className="bg-blue-500 text-white font-light h-[44px] w-[100px] rounded-lg mt-[50px] mr-[5px]">
+                Edit
+              </button>
+            </div>
+            <div className="flex mx-[18.5px] mt-[50px] space-x-9 w-full">
+              <div className="space-y-8">
+                <InfoField fieldName="Full Name" placeholder="Your Full Name" />
+                <InfoField fieldName="Date of Birth" placeholder="YYYY-MM-DD" />
+                <InfoField fieldName="Language" placeholder="Enter Language" />
+                <div className="mt-[40px]">
+                  <h3 className="text-[19px] font-semibold font-poppins">My Email Address</h3>
+                  <div className="flex space-x-5 mt-[20px]">
+                    <div className="w-[48px] h-[48px] rounded-full bg-gray-100 border border-gray-200"></div>
+                    <div>
+                      <h4 className="text-[18px] font-poppins">fake_name@gmail.com</h4>
+                      <h5 className="underline font-light text-gray-400 font-poppins text-[17.5px]">
+                        1 month ago
+                      </h5>
+                    </div>
+                  </div>
+                  <button className="bg-blue-100 text-blue-600 py-2 px-5 rounded-lg mt-[17px]">
+                    +Add Email Address
+                  </button>
+                </div>
+              </div>
+              <div className="space-y-8">
+                <InfoField fieldName="Username" placeholder="Enter Username" />
+                <InfoField fieldName="City/Region" placeholder="Enter Location" />
+                <InfoField fieldName="Interests" placeholder="Search" />
+              </div>
+            </div>
           </div>
         </div>
       </div>
