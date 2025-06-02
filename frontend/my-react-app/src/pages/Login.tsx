@@ -8,14 +8,14 @@ export default function LoginPage() {
 
     return (
         <div className="font-poppins flex">
-            <div className="w-[50%]">
+            <div className="hidden lg:flex lg:w-[50%]">
                 <img src={loginImage} alt="Login" className="p-8 pl-10 mt-20"/>
             </div>
-            <div className="w-[50%]">
-                <div className="text-right mb-8 mr-8 mt-8">
+            <div className="w-full lg:w-[50%]">
+                <div className="text-center lg:text-right mb-8 lg:mr-8 mt-8">
                     <h3 className="text-[26px] font-bold">OPS Brainworks</h3>
                 </div>
-                <div className="mt-[82px] justify-center pl-40 pr-40">
+                <div className="mt-[82px] justify-center lg:pl-40 lg:pr-40">
                     <div className="text-center mb-[24px]">
                         <h2 className="text-[16px] mb-3">
                             Welcome to OPS Brainworks!
@@ -49,35 +49,34 @@ export default function LoginPage() {
                         typesetting industry.
                     </p>
                     <form className="items-center justify-center flex flex-col">
+                        <div className="mb-[30px]">
+                            <label
+                                className="block mb-[12px] text-[16px]"
+                                htmlFor="email">
+                                Email Address
+                            </label>
+                            <input
+                                type="email"
+                                id="email"
+                                placeholder="Enter your Email Address"
+                                className="w-[335px] lg:w-[435px] p-3 px-[31px] border border-[#1682FD] rounded-[40px] placeholder:text-[#ACACAC] placeholder:font-light"
+                            />
+                        </div>
                         {activeTab === 'Register' && (
                             <div className="mb-[30px]">
                                 <label
                                     className="block mb-[12px] text-[16px]"
-                                    htmlFor="email">
-                                    Email Address
+                                    htmlFor="name">
+                                    Name
                                 </label>
                                 <input
-                                    type="email"
-                                    id="email"
-                                    placeholder="Enter your Email Address"
-                                    className="w-[435px] p-3 px-[31px] border border-[#1682FD] rounded-[40px] placeholder:text-[#ACACAC] placeholder:font-light"
+                                    type="text"
+                                    id="name"
+                                    placeholder="Enter your name"
+                                    className="w-[335px] lg:w-[435px] p-3 px-[31px] border border-[#1682FD] rounded-[40px] placeholder:text-[#ACACAC] placeholder:font-light"
                                 />
                             </div>
-                        )
-                        }
-                        <div className="mb-[30px]">
-                            <label
-                                className="block mb-[12px] text-[16px]"
-                                htmlFor="username">
-                                User name
-                            </label>
-                            <input
-                                type="email"
-                                id="username"
-                                placeholder="Enter your username"
-                                className="w-[435px] p-3 px-[31px] border border-[#1682FD] rounded-[40px] placeholder:text-[#ACACAC] placeholder:font-light"
-                            />
-                        </div>
+                        )}
                         <div className="mb-[30px]">
                             <label
                                 className="block mb-[12px] text-[16px]"
@@ -89,7 +88,7 @@ export default function LoginPage() {
                                     type={showPassword ? "text" : "password"}
                                     id="password"
                                     placeholder="Enter your password"
-                                    className="w-[435px] p-3 px-[31px] border border-[#1682FD] rounded-[40px] placeholder:text-[#ACACAC] placeholder:font-light"
+                                    className="w-[335px] lg:w-[435px] p-3 px-[31px] border border-[#1682FD] rounded-[40px] placeholder:text-[#ACACAC] placeholder:font-light"
                                 />
                                 <button
                                     type="button"
@@ -107,7 +106,7 @@ export default function LoginPage() {
                             </div>
                             {activeTab === 'Login' && (
                                 <div
-                                    className="w-[435px] flex justify-between items-center text-sm mt-[22px]">
+                                    className="w-[335px] lg:w-[435px] flex justify-between items-center text-sm mt-[22px]">
                                     <div className="flex items-center">
                                         <input
                                             id="remember-me"
@@ -126,10 +125,11 @@ export default function LoginPage() {
                                 </div>
                             )}
                         </div>
-                        <div className="w-[435px] flex justify-end">
+                        <div
+                            className="w-[335px] lg:w-[435px] mb-4 lg:mb-0 flex justify-center lg:justify-end ">
                             <button
                                 type="submit"
-                                className={`w-[232px] bg-[#1682FD] text-white py-[13px] rounded-[36px] font-[16px] ${activeTab === 'Login' ? 'mt-[108px]' : 'mt-[34px]'}`}
+                                className={`w-[232px] bg-[#1682FD] text-white py-[13px] rounded-[36px] font-[16px] ${activeTab === 'Login' ? 'mt-8 lg:mt-[108px] lg:mb-2' : 'mt-8 lg:mt-[34px] lg:mb-2'}`}
                             >
                                 {activeTab === 'Login' ? 'Login' : 'Register'}
                             </button>
