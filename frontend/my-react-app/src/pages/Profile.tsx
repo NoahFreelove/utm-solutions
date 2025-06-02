@@ -60,9 +60,25 @@ export default function Profile() {
             </div>
             <div className="flex mx-[18.5px] mt-[50px] space-x-9 w-full">
               <div className="space-y-8">
-                <InfoField fieldName="Full Name" placeholder="Your Full Name" />
-                <InfoField fieldName="Date of Birth" placeholder="YYYY-MM-DD" />
-                <InfoField fieldName="Language" placeholder="Enter Language" />
+                <InfoField
+                  fieldName="Full Name"
+                  placeholder="Your Full Name"
+                  calendar={false}
+                  dropdown={false}
+                />
+                <InfoField
+                  fieldName="Date of Birth"
+                  placeholder="YYYY-MM-DD"
+                  calendar={true}
+                  dropdown={false}
+                />
+                <InfoField
+                  fieldName="Language"
+                  placeholder="Enter Language"
+                  calendar={false}
+                  dropdown={true}
+                  dropdownOptions={['English', 'French']}
+                />
                 <div className="mt-[40px]">
                   <h3 className="text-[19px] font-semibold font-poppins">My Email Address</h3>
                   <div className="flex space-x-5 mt-[20px]">
@@ -74,15 +90,45 @@ export default function Profile() {
                       </h5>
                     </div>
                   </div>
-                  <button className="bg-blue-100 text-blue-600 py-2 px-5 rounded-lg mt-[17px]">
+                  <button className="bg-blue-100 text-blue-600 py-2 px-5 rounded-lg mt-[18px]">
                     +Add Email Address
                   </button>
                 </div>
               </div>
               <div className="space-y-8">
-                <InfoField fieldName="Username" placeholder="Enter Username" />
-                <InfoField fieldName="City/Region" placeholder="Enter Location" />
-                <InfoField fieldName="Interests" placeholder="Search" />
+                <InfoField
+                  fieldName="Username"
+                  placeholder="Enter Username"
+                  calendar={false}
+                  dropdown={false}
+                />
+                <InfoField
+                  fieldName="City/Region"
+                  placeholder="Enter Location"
+                  calendar={false}
+                  dropdown={true}
+                  dropdownOptions={[
+                    'Toronto',
+                    'Mississauga',
+                    'Oakville',
+                    'Muskoka Region',
+                    'Halton Region',
+                    'Peel Region',
+                  ]}
+                />
+                <InfoField
+                  fieldName="Interests"
+                  placeholder="Search"
+                  calendar={false}
+                  dropdown={true}
+                  dropdownOptions={[
+                    'Technology',
+                    'Art',
+                    'Music',
+                    'Recreation and Sport',
+                    'Environment and Parks',
+                  ]}
+                />
               </div>
             </div>
           </div>
