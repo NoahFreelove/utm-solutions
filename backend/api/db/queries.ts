@@ -12,3 +12,10 @@ export const getUserByEmail = async (email: string): Promise<UserSelect | null> 
                         .where(eq(users.email, email));
     return user?.[0] ?? null;    
 };
+
+export const getUserById = async (id: number): Promise<UserSelect | null> => {
+    const user = await db.select()
+                        .from(users)
+                        .where(eq(users.id, id));
+    return user?.[0] ?? null;    
+};

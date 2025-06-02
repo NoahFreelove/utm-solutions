@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import { createUser } from '../db/actions.js';
-import { getUserByEmail } from '../db/queries.js';
+import { getUserByEmail, getUserById } from '../db/queries.js';
 import jwt from 'jsonwebtoken';
 import dotenv from "dotenv";
 
@@ -108,4 +108,39 @@ export const login = async (req: Request, res: Response): Promise<any> => {
             message: 'Error logging in user',
         });
     }
+}
+
+/**
+ * GET /api/auth/me - Shows a user their own profile when they log on
+ * 
+ */
+
+export const me = async (req: Request, res: Response): Promise<any> =>  {
+    
+    const user = req.user;
+
+    // if (!user) {
+    //     return res.status(401).json({
+    //         success: false,
+    //         message: 'Unauthorized',
+    //     });
+    // }
+    try{
+        const userFromDB = await getUserById(user.userId)
+        
+        
+        return res.status(200).json({
+            success: true,
+            message: 'User profile fetched successfully',
+            data: userFromDB
+        });
+    
+        }
+    catch {
+        return res.status(500).json({
+            success: true,
+            message: 'Internal Server Error'
+        })
+    }
+
 }
