@@ -11,11 +11,8 @@ export default function Profile() {
   return (
     <div className="">
       <TopBar />
-      <div
-        className="bg-[#F9F9F9] w-full flex justify-center h-[104vh]"
-        // style={{ height: 'calc(100vh - 120px)' }}
-      >
-        <div className="bg-white h-[90%] w-[96%] my-[40px] rounded-2xl shadow-md">
+      <div className="bg-[#F9F9F9] w-full flex justify-center h-[104vh]">
+        <div className="bg-white h-[850px] w-[96%] my-[40px] rounded-2xl shadow-md">
           <div className="mx-[70px] mt-[50px] font-inter">
             <h1 className="text-[26.5px] underline text-gray-800">Welcome, First Name</h1>
             <h3 className="underline text-[17px] text-gray-500 font-light">{date}</h3>
@@ -66,12 +63,12 @@ export default function Profile() {
                   calendar={false}
                   dropdown={false}
                 />
-                <InfoField
+                {/* <InfoField
                   fieldName="Date of Birth"
                   placeholder="YYYY-MM-DD"
                   calendar={true}
                   dropdown={false}
-                />
+                /> */}
                 <InfoField
                   fieldName="Language"
                   placeholder="Enter Language"
@@ -127,6 +124,7 @@ export default function Profile() {
                     'Music',
                     'Recreation and Sport',
                     'Environment and Parks',
+                    'Community and Culture',
                   ]}
                 />
               </div>

@@ -1,4 +1,12 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
+import { Calendar } from '@/components/ui/calendar';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
 interface InfoFieldProps {
   fieldName: string;
@@ -16,30 +24,62 @@ export default function InfoField({
   dropdownOptions,
 }: InfoFieldProps) {
   const [dropped, setDropped] = useState(false);
+  // const [showCalendar, setShowCalendar] = useState(false);
+  const [date, setDate] = React.useState<Date | undefined>(new Date());
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+
   return (
     <div>
       <h4 className="font-poppins text-[17px]">{fieldName}</h4>
       <div className="flex">
         <input
-          className="bg-[#F9F9F9] w-[41vw] mt-[8px] h-[45px] text-[16.7px] shadow-sm rounded-md pl-[20px]"
+          className={`bg-[#F9F9F9] w-[41vw] mt-[8px] h-[45px] text-[16.7px] shadow-sm ${
+            !dropped ? 'rounded-md' : 'rounded-t-md'
+          } pl-[20px]`}
           placeholder={placeholder}
+          value={
+            calendar
+              ? date?.toLocaleDateString() || ''
+              : selectedOption
+              ? selectedOption
+              : undefined
+          }
+          readOnly={calendar}
         />
         {calendar && (
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="relative left-[-45px] top-[19px]"
-          >
-            <path
-              fill-rule="evenodd"
-              clip-rule="evenodd"
-              d="M7.5 1C8.05228 1 8.5 1.44772 8.5 2V3H15.5V2C15.5 1.44772 15.9477 1 16.5 1C17.0523 1 17.5 1.44772 17.5 2V3.02469C20.0267 3.27555 22 5.40733 22 8V17C22 19.7614 19.7614 22 17 22H7C4.23858 22 2 19.7614 2 17V8C2 5.40733 3.97334 3.27555 6.5 3.02469V2C6.5 1.44772 6.94772 1 7.5 1ZM4.17071 7H19.8293C19.4175 5.83481 18.3062 5 17 5H7C5.69378 5 4.58254 5.83481 4.17071 7ZM20 9H4V17C4 18.6569 5.34315 20 7 20H17C18.6569 20 20 18.6569 20 17V9Z"
-              fill="#292D32"
-            />
-          </svg>
+          <div>
+            <Dialog>
+              <DialogTrigger>
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="relative left-[-45px] top-[19px]"
+                  // onClick={() => setShowCalendar(!showCalendar)}
+                >
+                  <path
+                    fill-rule="evenodd"
+                    clip-rule="evenodd"
+                    d="M7.5 1C8.05228 1 8.5 1.44772 8.5 2V3H15.5V2C15.5 1.44772 15.9477 1 16.5 1C17.0523 1 17.5 1.44772 17.5 2V3.02469C20.0267 3.27555 22 5.40733 22 8V17C22 19.7614 19.7614 22 17 22H7C4.23858 22 2 19.7614 2 17V8C2 5.40733 3.97334 3.27555 6.5 3.02469V2C6.5 1.44772 6.94772 1 7.5 1ZM4.17071 7H19.8293C19.4175 5.83481 18.3062 5 17 5H7C5.69378 5 4.58254 5.83481 4.17071 7ZM20 9H4V17C4 18.6569 5.34315 20 7 20H17C18.6569 20 20 18.6569 20 17V9Z"
+                    fill="#292D32"
+                  />
+                </svg>
+              </DialogTrigger>
+              <DialogContent className="w-[330px]">
+                <DialogHeader>
+                  <DialogTitle>Select Date</DialogTitle>
+                </DialogHeader>
+                <Calendar
+                  mode="single"
+                  selected={date}
+                  onSelect={setDate}
+                  className="rounded-md border bg-white w-full items-center flex justify-center"
+                />
+              </DialogContent>
+            </Dialog>
+          </div>
         )}
         {dropdown && (
           <svg
@@ -65,9 +105,16 @@ export default function InfoField({
         )}
       </div>
       {dropped && (
-        <div>
+        <div className="absolute bg-white w-[41vw] z-1000 border">
           {dropdownOptions?.map((option, index) => (
-            <div key={index}>
+            <div
+              key={index}
+              className="border py-1 pl-4 hover:bg-gray-100 w-full"
+              onClick={() => {
+                setSelectedOption(option);
+                setDropped(false);
+              }}
+            >
               <button>{option}</button>
             </div>
           ))}
