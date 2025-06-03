@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Calendar } from '@/components/ui/calendar';
 import {
   Dialog,
@@ -27,6 +27,24 @@ export default function InfoField({
   // const [showCalendar, setShowCalendar] = useState(false);
   const [date, setDate] = React.useState<Date | undefined>(new Date());
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
+
+  const refWrapper = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleOuterClick(event: MouseEvent) {
+      if (refWrapper.current && !refWrapper.current.contains(event.target as Node)) {
+        setDropped(false);
+      }
+    }
+    if (dropped) {
+      document.addEventListener('mousedown', handleOuterClick);
+    } else {
+      document.removeEventListener('mousedown', handleOuterClick);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleOuterClick);
+    };
+  }, [dropped]);
 
   return (
     <div>
@@ -105,7 +123,7 @@ export default function InfoField({
         )}
       </div>
       {dropped && (
-        <div className="absolute bg-white w-[41vw] z-1000 border">
+        <div className="absolute bg-white w-[41vw] z-1000 border" ref={refWrapper}>
           {dropdownOptions?.map((option, index) => (
             <div
               key={index}
