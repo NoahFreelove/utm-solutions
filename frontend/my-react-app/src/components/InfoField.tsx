@@ -7,6 +7,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { se } from 'date-fns/locale';
 
 interface InfoFieldProps {
   fieldName: string;
@@ -27,6 +28,15 @@ export default function InfoField({
   // const [showCalendar, setShowCalendar] = useState(false);
   const [date, setDate] = React.useState<Date | undefined>(new Date());
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  // const [search, setSearch] = useState<string>('');
+  const [focused, setFocused] = useState(false);
+  const [inputValue, setInputValue] = useState<string>('');
+
+  useEffect(() => {
+    if (!focused) {
+      setInputValue(selectedOption || '');
+    }
+  }, [focused, selectedOption]);
 
   const refWrapper = useRef<HTMLDivElement>(null);
 
@@ -43,6 +53,7 @@ export default function InfoField({
     }
     return () => {
       document.removeEventListener('mousedown', handleOuterClick);
+      setFocused(false);
     };
   }, [dropped]);
 
@@ -55,14 +66,28 @@ export default function InfoField({
             !dropped ? 'rounded-md' : 'rounded-t-md'
           } pl-[20px]`}
           placeholder={placeholder}
-          value={
-            calendar
-              ? date?.toLocaleDateString() || ''
-              : selectedOption
-              ? selectedOption
-              : undefined
-          }
+          value={calendar ? date?.toLocaleDateString() || '' : inputValue}
           readOnly={calendar}
+          onClick={() => {
+            if (dropdown) {
+              setDropped(!dropped);
+              setFocused(true);
+            }
+          }}
+          onBlur={() => {
+            setFocused(false);
+            if (
+              dropdownOptions &&
+              dropdownOptions.some((option) => option.toLowerCase() === inputValue.toLowerCase())
+            ) {
+              setSelectedOption(
+                inputValue.charAt(0).toUpperCase() + inputValue.slice(1).toLowerCase()
+              );
+            } else {
+              setInputValue(selectedOption || '');
+            }
+          }}
+          onChange={(e) => setInputValue(e.target.value)}
         />
         {calendar && (
           <div>
@@ -124,18 +149,22 @@ export default function InfoField({
       </div>
       {dropped && (
         <div className="absolute bg-white w-[41vw] z-1000 border" ref={refWrapper}>
-          {dropdownOptions?.map((option, index) => (
-            <div
-              key={index}
-              className="border py-1 pl-4 hover:bg-gray-100 w-full"
-              onClick={() => {
-                setSelectedOption(option);
-                setDropped(false);
-              }}
-            >
-              <button>{option}</button>
-            </div>
-          ))}
+          {dropdownOptions
+            ?.filter((option) => option.toLowerCase().includes(inputValue.toLowerCase()))
+            .map((option, index) => (
+              <div
+                key={index}
+                className="border py-[8px] pl-4 hover:bg-gray-100 w-full"
+                onMouseDown={() => {
+                  setSelectedOption(option);
+                  setInputValue(option);
+                  setDropped(false);
+                  setFocused(false);
+                }}
+              >
+                <button type="button">{option}</button>
+              </div>
+            ))}
         </div>
       )}
     </div>
