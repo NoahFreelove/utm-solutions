@@ -7,7 +7,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { se } from 'date-fns/locale';
 
 interface InfoFieldProps {
   fieldName: string;
