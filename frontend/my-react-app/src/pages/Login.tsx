@@ -1,10 +1,25 @@
-import loginImage from '../assets/login_image.png'; // Adjust the path as necessary
-import {useState} from 'react';
-import {EyeIcon, EyeSlashIcon} from "@heroicons/react/24/solid"; // Ensure you have this package installed
+import loginImage from '../assets/login_image.png';
+import {useState, useEffect} from 'react';
+import {EyeIcon, EyeSlashIcon} from "@heroicons/react/24/solid";
+import {useSearchParams} from "react-router-dom";
 
 export default function LoginPage() {
-    const [activeTab, setActiveTab] = useState('Register'); // 'Login' or 'Register'
+    const [searchParams] = useSearchParams();
+    const initialTabFromQuery = searchParams.get('tab');
+
+    const getInitialTab = () => {
+        if (initialTabFromQuery?.toLowerCase() === 'login') {
+            return 'Login';
+        }
+        return 'Register';
+    }
+
+    const [activeTab, setActiveTab] = useState(initialTabFromQuery === 'Login' ? 'Login' : 'Register');
     const [showPassword, setShowPassword] = useState(false);
+
+    useEffect(() => {
+        setActiveTab(getInitialTab());
+    }, [searchParams]);
 
     return (
         <div className="font-poppins flex">
