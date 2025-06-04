@@ -59,11 +59,11 @@ export default function InfoField({
   }, [dropped]);
 
   return (
-    <div>
+    <div className="w-full">
       <h4 className="font-poppins text-[17px]">{fieldName}</h4>
-      <div className="flex">
+      <div className="relative w-full">
         <input
-          className={`bg-[#F9F9F9] w-[41vw] mt-[8px] h-[45px] text-[16.7px] shadow-sm ${
+          className={`bg-[#F9F9F9] w-full mt-[8px] h-[45px] text-[16.7px] shadow-sm ${
             !dropped ? 'rounded-md' : 'rounded-t-md'
           } pl-[20px]`}
           placeholder={placeholder}
@@ -143,14 +143,14 @@ export default function InfoField({
             </Dialog>
           </div>
         )}
-        {dropdown && (
+        {dropdown && edit && (
           <svg
             width="24"
             height="24"
             viewBox="0 0 24 24"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="relative left-[-45px] top-[19px]"
+            className="absolute right-5 -translate-y-8 cursor-pointer"
             onMouseDown={(e) => {
               if (edit) {
                 e.stopPropagation();

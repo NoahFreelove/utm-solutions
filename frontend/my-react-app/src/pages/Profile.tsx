@@ -49,14 +49,14 @@ export default function Profile() {
   };
 
   return (
-    <div className="">
+    <div className="w-full">
       <TopBar />
-      <div className="bg-[#F9F9F9] w-full flex justify-center h-[104vh]">
-        <div className="bg-white h-[850px] w-[96%] my-[40px] rounded-2xl shadow-md">
+      <div className="bg-[#F9F9F9] min-h-screen flex justify-center">
+        <div className="bg-white w-[96%] h-[1400px] lg:h-[850px] my-[40px] rounded-2xl shadow-md">
           <div className="mx-[70px] mt-[50px] font-inter">
             <h1 className="text-[26.5px] underline text-gray-800">Welcome, First Name</h1>
             <h3 className="underline text-[17px] text-gray-500 font-light">{date}</h3>
-            <div className="flex justify-between">
+            <div className="flex flex-col lg:flex-row justify-between">
               <div className="flex space-x-8 mt-[35px]">
                 <div className="h-[100px] w-[100px] rounded-full border border-black ml-[10px]"></div>
                 <div className="space-y-[9px] mt-[13px]">
@@ -64,7 +64,7 @@ export default function Profile() {
                   <h5 className="text-[16.5px] font-light">Full Name</h5>
                 </div>
               </div>
-              <div className="flex space-x-6">
+              <div className="flex space-x-6 max-lg:mt-[15px]">
                 <h1 className="text-[34px] font-semibold">Brain Type: The Architect</h1>
                 <svg
                   width="25"
@@ -93,13 +93,13 @@ export default function Profile() {
               </div>
               <button
                 onClick={() => setEditMode(!editMode)}
-                className="bg-blue-500 text-white font-light h-[44px] w-[100px] rounded-lg mt-[50px] mr-[5px]"
+                className="bg-blue-500 text-white font-light h-[44px] w-[100px] rounded-lg mt-[20px] lg:mt-[50px] mr-[5px]"
               >
                 {!editMode ? 'Edit' : 'Save'}
               </button>
             </div>
-            <div className="flex mx-[18.5px] mt-[50px] space-x-9 w-full">
-              <div className="space-y-8">
+            <div className="flex flex-col md:flex-row mx-[18.5px] mt-[50px] space-x-9 w-full">
+              <div className="space-y-8 md:w-[47.5%] w-[90%]">
                 <InfoField
                   fieldName="First Name"
                   placeholder="Enter First Name"
@@ -180,7 +180,7 @@ export default function Profile() {
                   </Dialog>
                 </div>
               </div>
-              <div className="space-y-8">
+              <div className="space-y-8 md:w-[47.5%] w-[90%] max-md:mt-[30px]">
                 <InfoField
                   fieldName="Username"
                   placeholder="Enter Username"
