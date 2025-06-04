@@ -7,4 +7,19 @@
 @theme {
     --font-inter: 'Inter', sans-serif;
     --font-poppins: 'Poppins', sans-serif;
+    
+    /* 🎨 Primary Colors */
+    --color-primary-blue: #3D9BFF;
+    --color-soft-background: #D1EEFF;
+
+    /* 🍃 Accent Colors */
+    --color-accent-green: #C3F67D;
+    --color-accent-pink: #FFB2B2;
+    --color-alert-red: #F04C4C;
+
+    /* ⚫ Neutral Colors */
+    --color-text-dark: #1C1C1E;
+    --color-text-light: #6E6E73;
+    --color-border: #D2D2D7;
+    --color-background: #FFFFFF;
 }
