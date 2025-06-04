@@ -10,3 +10,9 @@ export const getUserByEmail = async (email) => {
         .where(eq(users.email, email));
     return user?.[0] ?? null;
 };
+export const getUserById = async (userId) => {
+    const userData = await db.select()
+        .from(users)
+        .where(eq(users.id, userId));
+    return userData?.[0] ?? null;
+};

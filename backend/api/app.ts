@@ -1,6 +1,7 @@
 import express from "express";
 import type { Application, Request, Response } from "express";
 import authRoutes from "./routes/auth.js";
+import profileRoutes from "./routes/profile.js";
 import { verifyToken } from "./middleware/auth.js";
 import cookieParser from "cookie-parser";
 
@@ -16,6 +17,7 @@ app.get('/', (req: Request, res: Response) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/profile', profileRoutes);
 
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);

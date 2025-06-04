@@ -4,38 +4,48 @@ import { createUser } from '../db/actions.js';
 import { getUserByEmail } from '../db/queries.js';
 import jwt from 'jsonwebtoken';
 import dotenv from "dotenv";
+import { LoginRequestBody, RegisterRequestBody } from '../dto/auth.dto.js';
+import { UserProfileResponseDto } from '../dto/user.dto.js';
+import { formatErrors } from '../utils/errors.js';
 
 dotenv.config();
-
 /**
  * POST /api/auth/register - Registers a new user
  * 
  */
 export const register = async (req: Request, res: Response): Promise<any> => {
-    const { email, password, fullName } = req.body;
+    const result = RegisterRequestBody.safeParse(req.body);
     
-    if(!email || !password || !fullName ) {
+    if(!result.success) {
         return res.status(400).json({ 
             success: false,
-            message: 'Missing required fields',
+            message: formatErrors(result.error),
         });
     }
+
+    const { email, password, fullName } = result.data;
 
     const hashedPassword = bcrypt.hashSync(password, 10);
         
     try {
-        await createUser({
+        const newUser = await createUser({
             email,
             passwordHash: hashedPassword,
             fullName,
-        });    
+        }); 
+        
+        const userData: UserProfileResponseDto = {
+            id: newUser.id,
+            email: newUser.email,
+            fullName: newUser.fullName,
+            anonAlias: newUser.anon_alias,
+            avatarUrl: newUser.avatarUrl,
+        }
+        
         return res.status(201).json({ 
             success: true,
-            message: 'Register',
-            data: {
-                email,
-                fullName,
-            }
+            message: 'Successfully registered user',
+            data: userData,
         });
     } catch (error) {
 
@@ -57,17 +67,17 @@ export const register = async (req: Request, res: Response): Promise<any> => {
  * 
  */
 export const login = async (req: Request, res: Response): Promise<any> => {
-    const { email, password } = req.body;
+    const result = LoginRequestBody.safeParse(req.body);
     
-    if(!email || !password) {
+    if(!result.success) {
         return res.status(400).json({ 
             success: false,
-            message: 'Missing required fields',
+            message: formatErrors(result.error),
         });
     }
 
     try {
-        const user = await getUserByEmail(email);
+        const user = await getUserByEmail(result.data.email);
         if(!user){
             return res.status(401).json({ 
                 success: false,
@@ -75,7 +85,7 @@ export const login = async (req: Request, res: Response): Promise<any> => {
             });
         }
 
-        const validatePassword = bcrypt.compareSync(password, user.passwordHash);
+        const validatePassword = bcrypt.compareSync(result.data.password, user.passwordHash);
         if(!validatePassword){
             return res.status(401).json({ 
                 success: false,
@@ -93,16 +103,20 @@ export const login = async (req: Request, res: Response): Promise<any> => {
             expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) 
         });
 
+        const userData: UserProfileResponseDto = {
+            id: user.id,
+            email: user.email,
+            fullName: user.fullName,
+            anonAlias: user.anon_alias,
+            avatarUrl: user.avatarUrl,
+        }
+
         return res.status(200).json({ 
             success: true,
             message: 'Successfully logged user in',
-            data: {
-                email,
-                fullName: user.fullName,
-            }
+            data: userData,
         });
     } catch (error) {
-        console.log(error);
         return res.status(500).json({ 
             success: false,
             message: 'Error logging in user',
