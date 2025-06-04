@@ -1,11 +1,12 @@
 import { getUserById } from "../db/queries.js";
-import { idParamsSchema } from "../dto/common.dto.js";
+import { idRequestParams } from "../dto/common.dto.js";
+import { formatErrors } from "../utils/errors.js";
 export const getUserProfile = async (req, res) => {
-    const result = idParamsSchema.safeParse(req.params);
+    const result = idRequestParams.safeParse(req.params);
     if (!result.success) {
         return res.status(400).json({
             success: false,
-            message: result.error.issues,
+            message: formatErrors(result.error),
         });
     }
     // add some sort of auth here to see if the user is allowed to view the profile
@@ -19,9 +20,10 @@ export const getUserProfile = async (req, res) => {
             });
         }
         const userProfile = {
+            id: userData.id,
             email: userData.email,
             fullName: userData.fullName,
-            anonAlias: userData.anon_alias,
+            anonAlias: userData.anonAlias,
             avatarUrl: userData.avatarUrl,
         };
         return res.status(200).json({

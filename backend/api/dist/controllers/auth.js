@@ -3,7 +3,7 @@ import { createUser } from '../db/actions.js';
 import { getUserByEmail } from '../db/queries.js';
 import jwt from 'jsonwebtoken';
 import dotenv from "dotenv";
-import { LoginSchemaRequestBody, RegisterSchemaRequestBody } from '../dto/auth.dto.js';
+import { LoginRequestBody, RegisterRequestBody } from '../dto/auth.dto.js';
 import { formatErrors } from '../utils/errors.js';
 dotenv.config();
 /**
@@ -11,7 +11,7 @@ dotenv.config();
  *
  */
 export const register = async (req, res) => {
-    const result = RegisterSchemaRequestBody.safeParse(req.body);
+    const result = RegisterRequestBody.safeParse(req.body);
     if (!result.success) {
         return res.status(400).json({
             success: false,
@@ -27,9 +27,10 @@ export const register = async (req, res) => {
             fullName,
         });
         const userData = {
+            id: newUser.id,
             email: newUser.email,
             fullName: newUser.fullName,
-            anonAlias: newUser.anon_alias,
+            anonAlias: newUser.anonAlias,
             avatarUrl: newUser.avatarUrl,
         };
         return res.status(201).json({
@@ -45,6 +46,7 @@ export const register = async (req, res) => {
                 message: 'User already exists',
             });
         }
+        console.log(error);
         return res.status(500).json({
             success: false,
             message: 'Error creating user',
@@ -56,11 +58,11 @@ export const register = async (req, res) => {
  *
  */
 export const login = async (req, res) => {
-    const result = LoginSchemaRequestBody.safeParse(req.body);
+    const result = LoginRequestBody.safeParse(req.body);
     if (!result.success) {
         return res.status(400).json({
             success: false,
-            message: result.error.format(),
+            message: formatErrors(result.error),
         });
     }
     try {
@@ -87,9 +89,10 @@ export const login = async (req, res) => {
             expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
         });
         const userData = {
+            id: user.id,
             email: user.email,
             fullName: user.fullName,
-            anonAlias: user.anon_alias,
+            anonAlias: user.anonAlias,
             avatarUrl: user.avatarUrl,
         };
         return res.status(200).json({

@@ -9,6 +9,6 @@ export const createUser = async (user: UserCreateDto): Promise<UserProfileRespon
     const result = await db.insert(users)
                             .values(user)
                             .returning();
-    return result[0];
+    return result[0] as UserProfileResponseDto;
 };
     

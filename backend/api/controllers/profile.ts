@@ -31,7 +31,7 @@ export const getUserProfile = async (req: Request, res: Response): Promise<any> 
             id: userData.id,
             email: userData.email,
             fullName: userData.fullName,
-            anonAlias: userData.anon_alias,
+            anonAlias: userData.anonAlias,
             avatarUrl: userData.avatarUrl,
         };
         

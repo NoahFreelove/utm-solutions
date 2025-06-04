@@ -108,7 +108,7 @@ export const login = async (req: Request, res: Response): Promise<any> => {
             id: user.id,
             email: user.email,
             fullName: user.fullName,
-            anonAlias: user.anon_alias,
+            anonAlias: user.anonAlias,
             avatarUrl: user.avatarUrl,
         }
 

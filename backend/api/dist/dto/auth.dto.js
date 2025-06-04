@@ -1,5 +1,5 @@
 import { z } from "zod";
-export const LoginSchemaRequestBody = z.object({
+export const LoginRequestBody = z.object({
     email: z.string({
         required_error: "Email is required",
         invalid_type_error: "Invalid email",
@@ -8,10 +8,9 @@ export const LoginSchemaRequestBody = z.object({
         required_error: "Password is required",
     }).nonempty(),
 });
-export const RegisterSchemaRequestBody = z.object({
+export const RegisterRequestBody = z.object({
     email: z.string({
         required_error: "Email is required",
-        invalid_type_error: "Invalid email",
     }).email(),
     password: z.string({
         required_error: "Password is required",
