@@ -1,5 +1,13 @@
 import TopBar from '../components/TopBar';
 import InfoField from '../components/InfoField';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { useState } from 'react';
 
 export default function Profile() {
   const date = new Date().toLocaleDateString('en-US', {
@@ -8,6 +16,37 @@ export default function Profile() {
     month: 'long',
     year: 'numeric',
   });
+  const [email, setEmail] = useState('fake_name@ontario.gov');
+  const [newEmail, setNewEmail] = useState('');
+  const [confirmEmail, setConfirmEmail] = useState('');
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  function checkValidEmail(email: string): boolean {
+    const reg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return reg.test(email);
+  }
+
+  const handleSubmit = () => {
+    if (!newEmail || !confirmEmail) {
+      alert('Please fille in both fields.');
+      return;
+    }
+    if (newEmail !== confirmEmail) {
+      alert('Emails do not match.');
+      return;
+    }
+    if (!checkValidEmail(newEmail)) {
+      alert('Please enter a valid email address.');
+      return;
+    }
+    console.log('Email changed to:', newEmail);
+    setEmail(newEmail);
+    // FUTURE: MAKE A POST REQUEST TO CHANGE EMAIL HERE
+    setNewEmail('');
+    setConfirmEmail('');
+    setDialogOpen(false);
+  };
+
   return (
     <div className="">
       <TopBar />
@@ -58,8 +97,14 @@ export default function Profile() {
             <div className="flex mx-[18.5px] mt-[50px] space-x-9 w-full">
               <div className="space-y-8">
                 <InfoField
-                  fieldName="Full Name"
-                  placeholder="Your Full Name"
+                  fieldName="First Name"
+                  placeholder="Enter First Name"
+                  calendar={false}
+                  dropdown={false}
+                />
+                <InfoField
+                  fieldName="Last Name"
+                  placeholder="Enter Last Name"
                   calendar={false}
                   dropdown={false}
                 />
@@ -81,15 +126,51 @@ export default function Profile() {
                   <div className="flex space-x-5 mt-[20px]">
                     <div className="w-[48px] h-[48px] rounded-full bg-gray-100 border border-gray-200"></div>
                     <div>
-                      <h4 className="text-[18px] font-poppins">fake_name@gmail.com</h4>
-                      <h5 className="underline font-light text-gray-400 font-poppins text-[17.5px]">
+                      <h4 className="text-[18px] mt-[11px] font-poppins">{email}</h4>
+                      {/* <h5 className="underline font-light text-gray-400 font-poppins text-[17.5px]">
                         1 month ago
-                      </h5>
+                      </h5> */}
                     </div>
                   </div>
-                  <button className="bg-blue-100 text-blue-600 py-2 px-5 rounded-lg mt-[18px]">
-                    +Add Email Address
-                  </button>
+                  {/* <button className="bg-blue-100 text-blue-600 py-2 px-5 rounded-lg mt-[18px]">
+                    Change Email Address
+                  </button> */}
+                  <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                    <DialogTrigger
+                      className="bg-blue-100 text-blue-600 py-2 px-5 rounded-lg mt-[18px]"
+                      onClick={() => setDialogOpen(true)}
+                    >
+                      Change Email Address
+                    </DialogTrigger>
+                    <DialogContent className="w-[330px]">
+                      <DialogHeader>
+                        <DialogTitle>New Email Address</DialogTitle>
+                      </DialogHeader>
+                      <div className="mt-4">
+                        <h3>New Email</h3>
+                        <input
+                          className="border rounded-md py-1 pl-3 w-full"
+                          placeholder="Enter New Email Address"
+                          onChange={(e) => {
+                            setNewEmail(e.target.value);
+                          }}
+                        />
+                        <h3 className="mt-2">Confirm Email</h3>
+                        <input
+                          className="border rounded-md py-1 pl-3 w-full"
+                          placeholder="Confirm New Email Address"
+                          onChange={(e) => setConfirmEmail(e.target.value)}
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        className="bg-blue-500 text-white w-[100px] mx-auto py-1 rounded-lg"
+                        onClick={() => handleSubmit()}
+                      >
+                        Submit
+                      </button>
+                    </DialogContent>
+                  </Dialog>
                 </div>
               </div>
               <div className="space-y-8">

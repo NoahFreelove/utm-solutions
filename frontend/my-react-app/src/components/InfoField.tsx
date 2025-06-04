@@ -86,7 +86,25 @@ export default function InfoField({
               setInputValue(selectedOption || '');
             }
           }}
-          onChange={(e) => setInputValue(e.target.value)}
+          onChange={(e) => {
+            const val = e.target.value;
+            let cleaned = '';
+            if (fieldName === 'Username') {
+              cleaned = val
+                .replace(/[^a-zA-Z0-9_]/g, '')
+                .trim()
+                .slice(0, 20);
+            } else if (
+              fieldName === 'First Name' ||
+              fieldName === 'Last Name' ||
+              fieldName === 'Language'
+            ) {
+              cleaned = val.replace(/[^a-zA-Z\s]/g, '').trim();
+            } else {
+              cleaned = val.replace(/[^a-zA-Z0-9_ ]/g, '').replace(/\s+/g, ' ');
+            }
+            setInputValue(cleaned);
+          }}
         />
         {calendar && (
           <div>
@@ -186,7 +204,7 @@ export default function InfoField({
               className="bg-gray-100 rounded-xl px-3 py-2 text-sm flex items-center text-center justify-center"
             >
               <div
-                className="pr-2 font-prompt text-gray-500 hover:text-red-500 hover:cursor-pointer"
+                className="pr-2 font-prompt text-gray-500 hover:text-red-500 hover:cursor-pointer text-[18px] mb-1"
                 onClick={() => setInterests(interests.filter((_, i) => i !== index))}
               >
                 x
