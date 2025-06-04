@@ -38,7 +38,7 @@ export const register = async (req: Request, res: Response): Promise<any> => {
             id: newUser.id,
             email: newUser.email,
             fullName: newUser.fullName,
-            anonAlias: newUser.anon_alias,
+            anonAlias: newUser.anonAlias,
             avatarUrl: newUser.avatarUrl,
         }
         
@@ -55,6 +55,7 @@ export const register = async (req: Request, res: Response): Promise<any> => {
                 message: 'User already exists',
             });
         }
+        console.log(error)
         return res.status(500).json({ 
             success: false,
             message: 'Error creating user',

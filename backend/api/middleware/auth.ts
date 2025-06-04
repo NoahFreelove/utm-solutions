@@ -9,7 +9,7 @@ dotenv.config();
 */
 export const verifyToken = (req: Request, res: Response, next: NextFunction): void => {
     // only allow login and register routes without authentication
-    if(req.path === '/api/auth/login' || req.path === '/api/auth/register'){
+    if(req.path === '/api/auth/login' || req.path === '/api/auth/register' || req.path === "/"){
         next();
         return;
     }

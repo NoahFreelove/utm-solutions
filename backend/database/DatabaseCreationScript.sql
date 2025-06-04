@@ -1,200 +1,256 @@
+create schema if not exists ops;
+set search_path to ops;
 CREATE EXTENSION IF NOT EXISTS citext;
 
 
-CREATE TYPE post_type        AS ENUM ('idea', 'challenge');
+CREATE TYPE post_type AS ENUM ('idea', 'challenge');
 CREATE TYPE challenge_status AS ENUM ('not_started', 'in_progress', 'complete');
-CREATE TYPE project_stage    AS ENUM ('brainstorming', 'development', 'feedback', 'done');
-CREATE TYPE reaction_type    AS ENUM ('upvote');
-CREATE TYPE member_role      AS ENUM ('owner', 'member');
+CREATE TYPE project_stage AS ENUM ('brainstorming', 'development', 'feedback', 'done');
+CREATE TYPE reaction_type AS ENUM ('upvote');
+CREATE TYPE member_role AS ENUM ('owner', 'member');
 CREATE TYPE notification_type AS ENUM (
-    'reaction',        -- someone up-voted your post / solution
-    'comment',         -- someone replied
-    'solution',        -- solution submitted to your challenge
-    'invite',          -- invited to join a team / project
-    'task_update'     -- task done status updated (for proj management)
-);
+    'reaction', -- someone up-voted your post / solution
+    'comment', -- someone replied
+    'solution', -- solution submitted to your challenge
+    'invite', -- invited to join a team / project
+    'task_update' -- task done status updated (for proj management)
+    );
+create type procon_type AS ENUM ('pro', 'con');
 
 
-CREATE TABLE users (
+CREATE TABLE users
+(
     id            SERIAL PRIMARY KEY,
-    email         CITEXT    UNIQUE NOT NULL,
-    password_hash TEXT      NOT NULL,
+    email         CITEXT UNIQUE NOT NULL,
+    password_hash TEXT          NOT NULL,
     full_name     TEXT,
-    anon_alias    TEXT      NOT NULL DEFAULT 'Anonymous',
+    anon_alias    TEXT          NOT NULL DEFAULT 'Anonymous',
     avatar_url    TEXT,
-    created_at    TIMESTAMPTZ DEFAULT now()
+    created_at    TIMESTAMPTZ            DEFAULT now()
 );
 
-CREATE TABLE verification_codes (
-    email   CITEXT    PRIMARY KEY,
-    code    VARCHAR(8) NOT NULL,
+CREATE TABLE verification_codes
+(
+    email   CITEXT PRIMARY KEY,
+    code    VARCHAR(8)  NOT NULL,
     expires TIMESTAMPTZ NOT NULL
 );
 
 
-CREATE TABLE user_follows (
-    follower_id INT REFERENCES users(id) ON DELETE CASCADE,
-    followee_id INT REFERENCES users(id) ON DELETE CASCADE,
+CREATE TABLE user_follows
+(
+    follower_id INT REFERENCES users (id) ON DELETE CASCADE,
+    followee_id INT REFERENCES users (id) ON DELETE CASCADE,
     PRIMARY KEY (follower_id, followee_id),
     CHECK (follower_id <> followee_id)
 );
 
-
-CREATE TABLE brain_types (
+CREATE TABLE human_attributes
+(
     id   SERIAL PRIMARY KEY,
     name TEXT UNIQUE NOT NULL
 );
 
-CREATE TABLE user_brain_types (
-    user_id      INT REFERENCES users(id) ON DELETE CASCADE,
-    brain_type_id INT REFERENCES brain_types(id) ON DELETE CASCADE,
-    PRIMARY KEY (user_id, brain_type_id)
+CREATE TABLE user_attributes
+(
+    user_id     INT REFERENCES users (id) ON DELETE CASCADE,
+    category_id INT REFERENCES human_attributes (id) ON DELETE CASCADE,
+    is_weakness BOOLEAN DEFAULT FALSE
 );
 
-CREATE TABLE posts (
-    id            SERIAL PRIMARY KEY,
-    project_ref   INT REFERENCES projects(id) ON DELETE SET NULL,
-    author_id     INT REFERENCES users(id) ON DELETE CASCADE,
-    type          post_type NOT NULL,
-    is_anonymous  BOOLEAN DEFAULT FALSE,
-    title         TEXT NOT NULL,
-    body_md       TEXT NOT NULL,
-    created_at    TIMESTAMPTZ DEFAULT now(),
-    updated_at    TIMESTAMPTZ DEFAULT now()
+CREATE TABLE posts
+(
+    id           SERIAL PRIMARY KEY,
+    author_id    INT REFERENCES users (id) ON DELETE CASCADE,
+    type         post_type NOT NULL,
+    is_anonymous BOOLEAN     DEFAULT FALSE,
+    title        TEXT      NOT NULL,
+    body_md      TEXT      NOT NULL,
+    created_at   TIMESTAMPTZ DEFAULT now(),
+    updated_at   TIMESTAMPTZ DEFAULT now(),
+    score        INT DEFAULT 0 -- upvotes/downvotes
 );
 
-CREATE TABLE categories (
+
+CREATE TABLE post_category_options
+(
     id   SERIAL PRIMARY KEY,
     name TEXT UNIQUE NOT NULL
 );
 
-CREATE TABLE post_categories (
-    post_id     INT REFERENCES posts(id) ON DELETE CASCADE,
-    category_id INT REFERENCES categories(id) ON DELETE CASCADE,
+CREATE TABLE post_categories
+(
+    post_id     INT REFERENCES posts (id) ON DELETE CASCADE,
+    category_id INT REFERENCES post_category_options (id) ON DELETE CASCADE,
     PRIMARY KEY (post_id, category_id)
 );
 
 
-CREATE TABLE challenges (
-    post_id       INT PRIMARY KEY REFERENCES posts(id) ON DELETE CASCADE,
-    status        challenge_status DEFAULT 'not_started',
+CREATE TABLE challenges
+(
+    post_id              INT PRIMARY KEY REFERENCES posts (id) ON DELETE CASCADE,
+    status               challenge_status DEFAULT 'not_started',
     accepted_solution_id INT UNIQUE -- filled when owner accepts
     -- (i added a fkey after solutions to allow cross-ref)
 );
 
-
-CREATE TABLE solutions (
+CREATE TABLE solutions
+(
     id           SERIAL PRIMARY KEY,
-    challenge_id INT REFERENCES challenges(post_id) ON DELETE CASCADE,
-    author_id    INT REFERENCES users(id) ON DELETE CASCADE,
+    challenge_id INT REFERENCES challenges (post_id) ON DELETE CASCADE,
+    author_id    INT REFERENCES users (id) ON DELETE CASCADE,
     body_md      TEXT NOT NULL,
-    pros_md      TEXT,
-    cons_md      TEXT,
     created_at   TIMESTAMPTZ DEFAULT now(),
     UNIQUE (challenge_id, author_id)
 );
 
+CREATE TABLE solutions_pros_cons
+(
+    id      SERIAL PRIMARY KEY,
+    solution_id INT REFERENCES solutions (id) ON DELETE CASCADE,
+    title   TEXT        NOT NULL,
+    body_md TEXT        NOT NULL,
+    type    procon_type NOT NULL default 'pro'
+);
+
+
 -- add the cross-ref for accepted_solution_id
 ALTER TABLE challenges
     ADD CONSTRAINT fk_solution
-    FOREIGN KEY (accepted_solution_id) REFERENCES solutions(id);
+        FOREIGN KEY (accepted_solution_id) REFERENCES solutions (id);
 
-CREATE TABLE solution_votes (
-    solution_id INT REFERENCES solutions(id) ON DELETE CASCADE,
-    voter_id    INT REFERENCES users(id) ON DELETE CASCADE,
+CREATE TABLE solution_votes
+(
+    solution_id INT REFERENCES solutions (id) ON DELETE CASCADE,
+    voter_id    INT REFERENCES users (id) ON DELETE CASCADE,
     feedback_md TEXT,
     created_at  TIMESTAMPTZ DEFAULT now(),
     PRIMARY KEY (solution_id, voter_id)
 );
 
 
-CREATE TABLE comments (
+CREATE TABLE comments
+(
     id             SERIAL PRIMARY KEY,
-    post_id        INT REFERENCES posts(id)      ON DELETE CASCADE,
-    solution_id    INT REFERENCES solutions(id)  ON DELETE CASCADE,
-    author_id      INT REFERENCES users(id)      ON DELETE CASCADE,
-    parent_comment INT REFERENCES comments(id)   ON DELETE CASCADE,
+    post_id        INT REFERENCES posts (id) ON DELETE CASCADE,
+    solution_id    INT REFERENCES solutions (id) ON DELETE CASCADE,
+    author_id      INT REFERENCES users (id) ON DELETE CASCADE,
+    parent_comment INT REFERENCES comments (id) ON DELETE CASCADE,
     body_md        TEXT NOT NULL,
     created_at     TIMESTAMPTZ DEFAULT now(),
     CHECK (
-        (post_id IS NOT NULL)::int + (solution_id IS NOT NULL)::int = 1  -- This is an xor, cuz booleans arithmetic either sides evals to 1 or 0 and we want exactly one side to be true
+        (post_id IS NOT NULL)::int + (solution_id IS NOT NULL)::int = 1 -- This is an xor, cuz booleans arithmetic either sides evals to 1 or 0 and we want exactly one side to be true
         -- just a check to ensure that either post_id or solution_id is set, but not both. You can reply to a thread or to a solution, but not both at the same time
-    )
+        )
 );
 
 
-CREATE TABLE teams (
+CREATE TABLE teams
+(
     id           SERIAL PRIMARY KEY,
-    challenge_id INT REFERENCES challenges(post_id) ON DELETE CASCADE,
     name         TEXT NOT NULL,
     description  TEXT,
-    created_by   INT REFERENCES users(id),
+    revealed  BOOLEAN     DEFAULT FALSE,
+    created_by   INT REFERENCES users (id),
     created_at   TIMESTAMPTZ DEFAULT now()
 );
 
-CREATE TABLE team_members (
-    team_id   INT REFERENCES teams(id) ON DELETE CASCADE,
-    user_id   INT REFERENCES users(id) ON DELETE CASCADE,
+CREATE TABLE team_members
+(
+    team_id   INT REFERENCES teams (id) ON DELETE CASCADE,
+    user_id   INT REFERENCES users (id) ON DELETE CASCADE,
     role      member_role DEFAULT 'member',
-    revealed  BOOLEAN DEFAULT FALSE,
     joined_at TIMESTAMPTZ DEFAULT now(),
     PRIMARY KEY (team_id, user_id)
 );
 
 
-CREATE TABLE projects (
-    id            SERIAL PRIMARY KEY,
-    team_id       INT REFERENCES teams(id)        ON DELETE SET NULL,
-    solution_id   INT UNIQUE REFERENCES solutions(id) ON DELETE SET NULL,
-    name          TEXT NOT NULL,
-    description   TEXT,
-    stage         project_stage DEFAULT 'brainstorming',
-    updated_at    TIMESTAMPTZ DEFAULT now()
+CREATE TABLE projects
+(
+    id          SERIAL PRIMARY KEY,
+    team_id     INT        REFERENCES teams (id) ON DELETE SET NULL,
+    solution_id INT UNIQUE REFERENCES solutions (id) ON DELETE SET NULL,
+    name        TEXT       NOT NULL,
+    description TEXT,
+    stage       project_stage DEFAULT 'brainstorming',
+    updated_at  TIMESTAMPTZ   DEFAULT now()
 );
 
+ALTER TABLE teams
+    ADD COLUMN project_id INT REFERENCES projects (id) ON DELETE SET NULL;
 
-CREATE TABLE tasks (
-    id           SERIAL PRIMARY KEY,
-    project_id   INT  NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-    creator_id   INT  REFERENCES users(id)    ON DELETE SET NULL,
-    title        TEXT NOT NULL,
-    description  TEXT,
-    is_done       BOOLEAN                  DEFAULT FALSE,
-    order_index  INT                          DEFAULT 0,
-    due_date     DATE,
-    created_at   TIMESTAMPTZ                  DEFAULT now(),
-    updated_at   TIMESTAMPTZ                  DEFAULT now()
+
+CREATE TABLE tasks
+(
+    id          SERIAL PRIMARY KEY,
+    project_id  INT  NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+    creator_id  INT  REFERENCES users (id) ON DELETE SET NULL,
+    title       TEXT NOT NULL,
+    description TEXT,
+    is_done     BOOLEAN     DEFAULT FALSE,
+    order_index INT         DEFAULT 0,
+    due_date    DATE,
+    created_at  TIMESTAMPTZ DEFAULT now(),
+    updated_at  TIMESTAMPTZ DEFAULT now()
 );
 
 CREATE INDEX idx_tasks_project_order
-ON tasks (project_id, order_index);
+    ON tasks (project_id, order_index);
+
+CREATE TABLE project_ideas
+(
+    id          SERIAL PRIMARY KEY,
+    project_id  INT REFERENCES projects (id) ON DELETE CASCADE,
+    body        TEXT NOT NULL,
+    upvotes     INT DEFAULT 0
+);
 
 
-CREATE TABLE reactions (
+CREATE TABLE reactions
+(
     id         SERIAL PRIMARY KEY,
-    post_id    INT REFERENCES posts(id) ON DELETE CASCADE,
-    user_id    INT REFERENCES users(id) ON DELETE CASCADE,
+    post_id    INT REFERENCES posts (id) ON DELETE CASCADE,
+    user_id    INT REFERENCES users (id) ON DELETE CASCADE,
     kind       reaction_type NOT NULL,
     created_at TIMESTAMPTZ DEFAULT now(),
     UNIQUE (post_id, user_id, kind)
 );
 
 
-CREATE TABLE notifications (
-    id            SERIAL PRIMARY KEY,
-    recipient_id  INT REFERENCES users(id) ON DELETE CASCADE,
-    actor_id      INT REFERENCES users(id),
-    post_id       INT REFERENCES posts(id),
-    solution_id   INT REFERENCES solutions(id),
-    task_id       INT REFERENCES tasks(id),
-    type          notification_type NOT NULL,
-    created_at    TIMESTAMPTZ DEFAULT now(),
-    is_read       BOOLEAN DEFAULT FALSE
+CREATE TABLE notifications
+(
+    id           SERIAL PRIMARY KEY,
+    recipient_id INT REFERENCES users (id) ON DELETE CASCADE,
+    actor_id     INT REFERENCES users (id),
+    post_id      INT REFERENCES posts (id),
+    solution_id  INT REFERENCES solutions (id),
+    task_id      INT REFERENCES tasks (id),
+    type         notification_type NOT NULL,
+    created_at   TIMESTAMPTZ DEFAULT now(),
+    is_read      BOOLEAN     DEFAULT FALSE
 );
 
 
-CREATE INDEX idx_posts_type_created        ON posts(type, created_at DESC);
-CREATE INDEX idx_posts_author_created      ON posts(author_id, created_at DESC);
-CREATE INDEX idx_solutions_challenge_time  ON solutions(challenge_id, created_at DESC);
-CREATE INDEX idx_comments_context_time     ON comments(post_id, solution_id, created_at DESC);
-CREATE INDEX idx_tasks_project_status      ON tasks(project_id);
+CREATE INDEX idx_posts_type_created ON posts (type, created_at DESC);
+CREATE INDEX idx_posts_author_created ON posts (author_id, created_at DESC);
+CREATE INDEX idx_solutions_challenge_time ON solutions (challenge_id, created_at DESC);
+CREATE INDEX idx_comments_context_time ON comments (post_id, solution_id, created_at DESC);
+CREATE INDEX idx_tasks_project_status ON tasks (project_id);
+
+
+-- make score equal to the sum of reactions which are upvotes minus downvotes
+CREATE OR REPLACE FUNCTION update_post_score()
+    RETURNS TRIGGER AS $$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        UPDATE posts SET score = score + 1 WHERE id = NEW.post_id AND NEW.kind = 'upvote';
+    ELSIF TG_OP = 'DELETE' THEN
+        UPDATE posts SET score = score - 1 WHERE id = OLD.post_id AND OLD.kind = 'upvote';
+    END IF;
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER trg_update_post_score
+    AFTER INSERT OR DELETE ON reactions
+    FOR EACH ROW
+EXECUTE FUNCTION update_post_score();
