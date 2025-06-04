@@ -1,35 +1,68 @@
-// src/components/Navbar.tsx
-import {Link} from 'react-router-dom';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 export default function Navbar() {
-    return (
-        <nav className="flex items-center justify-between px-10 py-6 border-b">
-            {/* Left side - Logo */}
-            <Link to="/" className="text-left">
-                <div className="font-bold text-3xl">OPS</div>
-                <div className="font-bold text-3xl">brainworks.</div>
-            </Link>
+  const [isOpen, setIsOpen] = useState(false);
 
-            {/* Right side - Navigation links and buttons */}
-            <div className="flex items-center gap-6">
-                <a href="/#Contact"
-                   className="text-sm hover:underline">Contact</a>
-                <a href="/#About" className="text-sm hover:underline">About</a>
+  return (
+    <nav className="border-b px-6 py-4 md:px-10 md:py-6">
+      {/* Container */}
+      <div className="flex items-center justify-between">
+        {/* Logo */}
+        <Link to="/" className="text-left">
+          <div className="font-bold text-2xl md:text-3xl leading-tight">
+            OPS
+            <br />
+            brainworks.
+          </div>
+        </Link>
 
-                <Link
-                    to="/login?tab=register"
-                    className="px-3 py-2 border-1 rounded-md text-sm hover:bg-gray-100 transition"
-                >
-                    Sign Up
-                </Link>
+        {/* Hamburger button - only shows on small screens */}
+        <button
+          className="md:hidden cursor-pointer flex items-center text-gray-700"
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2"
+            viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round"
+              d={isOpen
+                ? "M6 18L18 6M6 6l12 12" // X icon
+                : "M4 6h16M4 12h16M4 18h16" // Hamburger
+              }
+            />
+          </svg>
+        </button>
 
-                <Link
-                    to="/login?tab=login"
-                    className="px-3 py-2 border rounded-md bg-black text-white  text-sm hover:bg-gray-800 transition"
-                >
-                    Sign In
-                </Link>
-            </div>
-        </nav>
-    );
+        {/* Menu - desktop */}
+        <div className="hidden md:flex items-center gap-6">
+          <a href="/#Contact" className="text-sm hover:underline">Contact</a>
+          <a href="/#About" className="text-sm hover:underline">About</a>
+
+          <Link
+            to="/login?tab=register"
+            className="px-3 py-2 border rounded-md text-sm hover:bg-gray-100 transition"
+          >
+            Sign Up
+          </Link>
+
+          <Link
+            to="/login?tab=login"
+            className="px-3 py-2 border rounded-md bg-black text-white text-sm hover:bg-gray-800 transition"
+          >
+            Sign In
+          </Link>
+        </div>
+      </div>
+
+      {/* Menu - mobile */}
+      {isOpen && (
+        <div className="flex flex-col mt-4 gap-2 md:hidden">
+          <a href="/#Contact" className="text-sm hover:underline">Contact</a>
+          <a href="/#About" className="text-sm hover:underline">About</a>
+          <Link to="/login?tab=register" className="text-sm hover:underline">Sign Up</Link>
+          <Link to="/login?tab=login" className="text-sm hover:underline">Sign In</Link>
+        </div>
+      )}
+    </nav>
+  );
 }

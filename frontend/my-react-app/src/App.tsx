@@ -4,7 +4,7 @@ export default function App() {
   return (
     <div>
       <main className="">
-        <Outlet />
+        <Outlet />    
       </main>
     </div>
   );
