@@ -14,6 +14,7 @@ interface InfoFieldProps {
   calendar: boolean;
   dropdown: boolean;
   dropdownOptions?: string[];
+  edit: boolean;
 }
 
 export default function InfoField({
@@ -22,6 +23,7 @@ export default function InfoField({
   calendar,
   dropdown,
   dropdownOptions,
+  edit,
 }: InfoFieldProps) {
   const [dropped, setDropped] = useState(false);
   // const [showCalendar, setShowCalendar] = useState(false);
@@ -66,9 +68,9 @@ export default function InfoField({
           } pl-[20px]`}
           placeholder={placeholder}
           value={calendar ? date?.toLocaleDateString() || '' : inputValue}
-          readOnly={calendar}
+          readOnly={!edit}
           onClick={() => {
-            if (dropdown) {
+            if (dropdown && edit) {
               setDropped(!dropped);
               setFocused(true);
             }
@@ -150,8 +152,10 @@ export default function InfoField({
             xmlns="http://www.w3.org/2000/svg"
             className="relative left-[-45px] top-[19px]"
             onMouseDown={(e) => {
-              e.stopPropagation();
-              setDropped(!dropped);
+              if (edit) {
+                e.stopPropagation();
+                setDropped(!dropped);
+              }
             }}
           >
             <g opacity="0.5">

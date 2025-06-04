@@ -20,6 +20,7 @@ export default function Profile() {
   const [newEmail, setNewEmail] = useState('');
   const [confirmEmail, setConfirmEmail] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editMode, setEditMode] = useState(false);
 
   function checkValidEmail(email: string): boolean {
     const reg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -90,8 +91,11 @@ export default function Profile() {
                   </defs>
                 </svg>
               </div>
-              <button className="bg-blue-500 text-white font-light h-[44px] w-[100px] rounded-lg mt-[50px] mr-[5px]">
-                Edit
+              <button
+                onClick={() => setEditMode(!editMode)}
+                className="bg-blue-500 text-white font-light h-[44px] w-[100px] rounded-lg mt-[50px] mr-[5px]"
+              >
+                {!editMode ? 'Edit' : 'Save'}
               </button>
             </div>
             <div className="flex mx-[18.5px] mt-[50px] space-x-9 w-full">
@@ -101,12 +105,14 @@ export default function Profile() {
                   placeholder="Enter First Name"
                   calendar={false}
                   dropdown={false}
+                  edit={editMode}
                 />
                 <InfoField
                   fieldName="Last Name"
                   placeholder="Enter Last Name"
                   calendar={false}
                   dropdown={false}
+                  edit={editMode}
                 />
                 {/* <InfoField
                   fieldName="Date of Birth"
@@ -120,6 +126,7 @@ export default function Profile() {
                   calendar={false}
                   dropdown={true}
                   dropdownOptions={['English', 'French']}
+                  edit={editMode}
                 />
                 <div className="mt-[40px]">
                   <h3 className="text-[19px] font-semibold font-poppins">My Email Address</h3>
@@ -179,6 +186,7 @@ export default function Profile() {
                   placeholder="Enter Username"
                   calendar={false}
                   dropdown={false}
+                  edit={editMode}
                 />
                 <InfoField
                   fieldName="City/Region"
@@ -193,6 +201,7 @@ export default function Profile() {
                     'Halton Region',
                     'Peel Region',
                   ]}
+                  edit={editMode}
                 />
                 <InfoField
                   fieldName="Interests"
@@ -207,6 +216,7 @@ export default function Profile() {
                     'Environment and Parks',
                     'Community and Culture',
                   ]}
+                  edit={editMode}
                 />
               </div>
             </div>
