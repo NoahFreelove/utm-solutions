@@ -29,6 +29,7 @@ export default function InfoField({
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
   const [inputValue, setInputValue] = useState<string>('');
+  const [interests, setInterests] = useState<string[]>([]);
 
   useEffect(() => {
     if (!focused) {
@@ -160,15 +161,39 @@ export default function InfoField({
                 key={index}
                 className="border py-[8px] pl-4 hover:bg-gray-100 w-full"
                 onMouseDown={() => {
-                  setSelectedOption(option);
-                  setInputValue(option);
                   setDropped(false);
                   setFocused(false);
+                  if (fieldName === 'Interests') {
+                    if (!interests.includes(option)) {
+                      setInterests([...interests, option]);
+                    }
+                  } else {
+                    setSelectedOption(option);
+                    setInputValue(option);
+                  }
                 }}
               >
                 <button type="button">{option}</button>
               </div>
             ))}
+        </div>
+      )}
+      {fieldName === 'Interests' && (
+        <div className="flex flex-wrap gap-3 mt-5">
+          {interests.map((interest, index) => (
+            <div
+              key={index}
+              className="bg-gray-100 rounded-xl px-3 py-2 text-sm flex items-center text-center justify-center"
+            >
+              <div
+                className="pr-2 font-prompt text-gray-500 hover:text-red-500 hover:cursor-pointer"
+                onClick={() => setInterests(interests.filter((_, i) => i !== index))}
+              >
+                x
+              </div>
+              {interest}
+            </div>
+          ))}
         </div>
       )}
     </div>
