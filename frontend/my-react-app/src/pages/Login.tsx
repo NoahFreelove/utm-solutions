@@ -60,8 +60,8 @@ export default function LoginPage() {
                         </div>
                     </div>
                     <p className="mb-8 text-[16px] text-center text-[#5B5B5B]">
-                        Lorem Ipsum is simply dummy text of the printing and
-                        typesetting industry.
+                        Sign in to your account using your username and password
+                        to continue.
                     </p>
                     <form className="items-center justify-center flex flex-col">
                         <div className="mb-[30px]">
