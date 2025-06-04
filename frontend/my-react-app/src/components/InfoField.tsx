@@ -27,7 +27,6 @@ export default function InfoField({
   // const [showCalendar, setShowCalendar] = useState(false);
   const [date, setDate] = React.useState<Date | undefined>(new Date());
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  // const [search, setSearch] = useState<string>('');
   const [focused, setFocused] = useState(false);
   const [inputValue, setInputValue] = useState<string>('');
 
@@ -82,7 +81,7 @@ export default function InfoField({
               setSelectedOption(
                 inputValue.charAt(0).toUpperCase() + inputValue.slice(1).toLowerCase()
               );
-            } else {
+            } else if (dropdown) {
               setInputValue(selectedOption || '');
             }
           }}
@@ -130,8 +129,11 @@ export default function InfoField({
             viewBox="0 0 24 24"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            onClick={() => setDropped(!dropped)}
             className="relative left-[-45px] top-[19px]"
+            onMouseDown={(e) => {
+              e.stopPropagation();
+              setDropped(!dropped);
+            }}
           >
             <g opacity="0.5">
               <path
@@ -147,7 +149,10 @@ export default function InfoField({
         )}
       </div>
       {dropped && (
-        <div className="absolute bg-white w-[41vw] z-1000 border" ref={refWrapper}>
+        <div
+          className="absolute bg-white w-[41vw] z-1000 border max-h-[170px] flex flex-col overflow-y-auto"
+          ref={refWrapper}
+        >
           {dropdownOptions
             ?.filter((option) => option.toLowerCase().includes(inputValue.toLowerCase()))
             .map((option, index) => (
