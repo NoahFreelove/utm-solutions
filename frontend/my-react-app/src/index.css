@@ -10,6 +10,20 @@
   --font-inter: 'Inter', sans-serif;
   --font-poppins: 'Poppins', sans-serif;
   --font-prompt: 'Prompt', sans-serif;
+    /* 🎨 Primary Colors */
+  --color-primary-blue: #3d9bff;
+  --color-soft-background: #d1eeff;
+
+  /* 🍃 Accent Colors */
+  --color-accent-green: #c3f67d;
+  --color-accent-pink: #ffb2b2;
+  --color-alert-red: #f04c4c;
+
+  /* ⚫ Neutral Colors */
+  --color-text-dark: #1c1c1e;
+  --color-text-light: #6e6e73;
+  --color-border: #d2d2d7;
+  --color-background: #ffffff;
 }
 
 @theme inline {
@@ -126,20 +140,6 @@
   body {
     @apply bg-background text-foreground;
   }
-  --font-poppins: 'Poppins', sans-serif;
 
-  /* 🎨 Primary Colors */
-  --color-primary-blue: #3d9bff;
-  --color-soft-background: #d1eeff;
 
-  /* 🍃 Accent Colors */
-  --color-accent-green: #c3f67d;
-  --color-accent-pink: #ffb2b2;
-  --color-alert-red: #f04c4c;
-
-  /* ⚫ Neutral Colors */
-  --color-text-dark: #1c1c1e;
-  --color-text-light: #6e6e73;
-  --color-border: #d2d2d7;
-  --color-background: #ffffff;
 }
