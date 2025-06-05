@@ -6,6 +6,7 @@ export const UserProfileSchema = z.object({
     fullName: z.string().nullable(),
     anonAlias: z.string(),
     avatarUrl: z.string().nullable(),
+    adminLevel: z.number().nonnegative("Admin level must be between 0 and 2 inclusive").lte(2, "Admin level must be between 0 and 2 inclusive").default(0).optional(),
 });
 
 const UserCreateSchema = z.object({

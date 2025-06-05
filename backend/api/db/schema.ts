@@ -1,4 +1,3 @@
-// schema.ts
 import {
   pgTable,
   pgEnum,
@@ -26,7 +25,6 @@ export const notificationType = pgEnum('notification_type', [
 ]);
 export const proconType      = pgEnum('procon_type', ['pro', 'con']);
 
-/* ──────────────────  TABLES  ────────────────── */
 
 export const users = pgTable('users', {
   id:           serial('id').primaryKey(),
@@ -36,6 +34,7 @@ export const users = pgTable('users', {
   anonAlias:    text('anon_alias').notNull().default('Anonymous'),
   avatarUrl:    text('avatar_url'),
   createdAt:    timestamp('created_at', { withTimezone: true }).defaultNow(),
+  adminLevel:      integer('adminLevel').default(0),
 }, t => ({
   emailUnique: unique('users_email_uq').on(t.email),
 }));

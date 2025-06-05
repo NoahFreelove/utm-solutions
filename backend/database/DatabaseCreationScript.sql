@@ -26,7 +26,8 @@ CREATE TABLE users
     full_name     TEXT,
     anon_alias    TEXT          NOT NULL DEFAULT 'Anonymous',
     avatar_url    TEXT,
-    created_at    TIMESTAMPTZ            DEFAULT now()
+    created_at    TIMESTAMPTZ            DEFAULT now(),
+    admin_level   INT DEFAULT 0 -- 0 = normal user, 1 = moderator, 2 = admin
 );
 
 CREATE TABLE verification_codes
