@@ -23,7 +23,8 @@ CREATE TABLE users
     id            SERIAL PRIMARY KEY,
     email         CITEXT UNIQUE NOT NULL,
     password_hash TEXT          NOT NULL,
-    full_name     TEXT,
+    first_name     TEXT null,
+    last_name      TEXT null,
     anon_alias    TEXT          NOT NULL DEFAULT 'Anonymous',
     avatar_url    TEXT,
     created_at    TIMESTAMPTZ            DEFAULT now(),
@@ -229,6 +230,18 @@ CREATE TABLE notifications
     type         notification_type NOT NULL,
     created_at   TIMESTAMPTZ DEFAULT now(),
     is_read      BOOLEAN     DEFAULT FALSE
+);
+
+CREATE TABLE post_drafts
+(
+    id         SERIAL PRIMARY KEY,
+    author_id  INT REFERENCES users (id) ON DELETE CASCADE,
+    type       post_type NOT NULL,
+    is_anonymous BOOLEAN DEFAULT FALSE,
+    title      TEXT NOT NULL,
+    body_md    TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now()
 );
 
 

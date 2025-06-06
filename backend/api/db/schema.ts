@@ -1,258 +1,258 @@
 import {
-  pgTable,
-  pgEnum,
-  serial,
-  integer,
-  text,
-  varchar,
-  boolean,
-  timestamp,
-  date,
-  primaryKey,
-  unique,
-  index,
-  check,
+    pgTable,
+    pgEnum,
+    serial,
+    integer,
+    text,
+    varchar,
+    boolean,
+    timestamp,
+    date,
+    primaryKey,
+    unique,
+    index,
 } from 'drizzle-orm/pg-core';
-import {sql} from "drizzle-orm";
 
-export const postType        = pgEnum('post_type', ['idea', 'challenge']);
+export const postType = pgEnum('post_type', ['idea', 'challenge']);
 export const challengeStatus = pgEnum('challenge_status', ['not_started', 'in_progress', 'complete']);
-export const projectStage    = pgEnum('project_stage', ['brainstorming', 'development', 'feedback', 'done']);
-export const reactionType    = pgEnum('reaction_type', ['upvote']);
-export const memberRole      = pgEnum('member_role', ['owner', 'member']);
+export const projectStage = pgEnum('project_stage', ['brainstorming', 'development', 'feedback', 'done']);
+export const reactionType = pgEnum('reaction_type', ['upvote']);
+export const memberRole = pgEnum('member_role', ['owner', 'member']);
 export const notificationType = pgEnum('notification_type', [
-  'reaction', 'comment', 'solution', 'invite', 'task_update',
+    'reaction', 'comment', 'solution', 'invite', 'task_update',
 ]);
-export const proconType      = pgEnum('procon_type', ['pro', 'con']);
+export const proconType = pgEnum('procon_type', ['pro', 'con']);
 
 
 export const users = pgTable('users', {
-  id:           serial('id').primaryKey(),
-  email:        text('email').notNull(),
-  passwordHash: text('password_hash').notNull(),
-  fullName:     text('full_name'),
-  anonAlias:    text('anon_alias').notNull().default('Anonymous'),
-  avatarUrl:    text('avatar_url'),
-  createdAt:    timestamp('created_at', { withTimezone: true }).defaultNow(),
-  adminLevel:      integer('adminLevel').default(0),
+    id: serial('id').primaryKey(),
+    email: text('email').notNull(),
+    passwordHash: text('password_hash').notNull(),
+    first_name: text('first_name'),
+    last_name: text('last_name'),
+    anonAlias: text('anon_alias').notNull().default('Anonymous'),
+    avatarUrl: text('avatar_url'),
+    createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
+    adminLevel: integer('admin_level').default(0),
 }, t => ({
-  emailUnique: unique('users_email_uq').on(t.email),
+    emailUnique: unique('users_email_uq').on(t.email),
 }));
 
 export const verificationCodes = pgTable('verification_codes', {
-  email:   text('email').primaryKey(),
-  code:    varchar('code', { length: 8 }).notNull(),
-  expires: timestamp('expires', { withTimezone: true }).notNull(),
+    email: text('email').primaryKey(),
+    code: varchar('code', {length: 8}).notNull(),
+    expires: timestamp('expires', {withTimezone: true}).notNull(),
 });
 
 export const userFollows = pgTable('user_follows', {
-  followerId: integer('follower_id').notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
-  followeeId: integer('followee_id').notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
+    followerId: integer('follower_id').notNull()
+        .references(() => users.id, {onDelete: 'cascade'}),
+    followeeId: integer('followee_id').notNull()
+        .references(() => users.id, {onDelete: 'cascade'}),
 }, t => ({
-  pk: primaryKey({ columns: [t.followerId, t.followeeId] }),
-  chkNoSelfFollow: check('chk_no_self_follow',
-      sql`${t.followerId} <> ${t.followeeId}`),
+    pk: primaryKey({columns: [t.followerId, t.followeeId]}),
 }));
 
 export const humanAttributes = pgTable('human_attributes', {
-  id:   serial('id').primaryKey(),
-  name: text('name').notNull(),
+    id: serial('id').primaryKey(),
+    name: text('name').notNull(),
 }, t => ({
-  nameUq: unique('human_attr_name_uq').on(t.name),
+    nameUq: unique('human_attr_name_uq').on(t.name),
 }));
 
 export const userAttributes = pgTable('user_attributes', {
-  userId:     integer('user_id').notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
-  categoryId: integer('category_id').notNull()
-      .references(() => humanAttributes.id, { onDelete: 'cascade' }),
-  isWeakness: boolean('is_weakness').default(false),
+    userId: integer('user_id').notNull()
+        .references(() => users.id, {onDelete: 'cascade'}),
+    categoryId: integer('category_id').notNull()
+        .references(() => humanAttributes.id, {onDelete: 'cascade'}),
+    isWeakness: boolean('is_weakness').default(false),
 }, t => ({
-  pk: primaryKey({ columns: [t.userId, t.categoryId] }),
+    pk: primaryKey({columns: [t.userId, t.categoryId]}),
 }));
 
 export const posts = pgTable('posts', {
-  id:         serial('id').primaryKey(),
-  authorId:   integer('author_id').references(() => users.id, { onDelete: 'cascade' }),
-  type:       postType('type').notNull(),
-  isAnonymous:boolean('is_anonymous').default(false),
-  title:      text('title').notNull(),
-  bodyMd:     text('body_md').notNull(),
-  createdAt:  timestamp('created_at',  { withTimezone: true }).defaultNow(),
-  updatedAt:  timestamp('updated_at',  { withTimezone: true }).defaultNow(),
-  score:      integer('score').default(0),
+    id: serial('id').primaryKey(),
+    authorId: integer('author_id').references(() => users.id, {onDelete: 'cascade'}),
+    type: postType('type').notNull(),
+    isAnonymous: boolean('is_anonymous').default(false),
+    title: text('title').notNull(),
+    bodyMd: text('body_md').notNull(),
+    createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
+    updatedAt: timestamp('updated_at', {withTimezone: true}).defaultNow(),
+    score: integer('score').default(0),
 }, t => ({
-  idxTypeCreated:   index('idx_posts_type_created').on(t.type, t.createdAt),
-  idxAuthorCreated: index('idx_posts_author_created').on(t.authorId, t.createdAt),
+    idxTypeCreated: index('idx_posts_type_created').on(t.type, t.createdAt),
+    idxAuthorCreated: index('idx_posts_author_created').on(t.authorId, t.createdAt),
 }));
 
 export const postCategoryOptions = pgTable('post_category_options', {
-  id:   serial('id').primaryKey(),
-  name: text('name').notNull(),
+    id: serial('id').primaryKey(),
+    name: text('name').notNull(),
 }, t => ({
-  nameUq: unique('post_cat_opt_name_uq').on(t.name),
+    nameUq: unique('post_cat_opt_name_uq').on(t.name),
 }));
 
 export const postCategories = pgTable('post_categories', {
-  postId:     integer('post_id').notNull()
-      .references(() => posts.id, { onDelete: 'cascade' }),
-  categoryId: integer('category_id').notNull()
-      .references(() => postCategoryOptions.id, { onDelete: 'cascade' }),
+    postId: integer('post_id').notNull()
+        .references(() => posts.id, {onDelete: 'cascade'}),
+    categoryId: integer('category_id').notNull()
+        .references(() => postCategoryOptions.id, {onDelete: 'cascade'}),
 }, t => ({
-  pk: primaryKey({ columns: [t.postId, t.categoryId] }),
+    pk: primaryKey({columns: [t.postId, t.categoryId]}),
 }));
 
 export const challenges = pgTable('challenges', {
-  postId:             integer('post_id').primaryKey()
-      .references(() => posts.id, { onDelete: 'cascade' }),
-  status:             challengeStatus('status').default('not_started'),
-  acceptedSolutionId: integer('accepted_solution_id').unique(),
+    postId: integer('post_id').primaryKey()
+        .references(() => posts.id, {onDelete: 'cascade'}),
+    status: challengeStatus('status').default('not_started'),
+    acceptedSolutionId: integer('accepted_solution_id').unique(),
 });
 
 export const solutions = pgTable('solutions', {
-  id:          serial('id').primaryKey(),
-  challengeId: integer('challenge_id').notNull()
-      .references(() => challenges.postId, { onDelete: 'cascade' }),
-  authorId:    integer('author_id').notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
-  bodyMd:      text('body_md').notNull(),
-  createdAt:   timestamp('created_at', { withTimezone: true }).defaultNow(),
+    id: serial('id').primaryKey(),
+    challengeId: integer('challenge_id').notNull()
+        .references(() => challenges.postId, {onDelete: 'cascade'}),
+    authorId: integer('author_id').notNull()
+        .references(() => users.id, {onDelete: 'cascade'}),
+    bodyMd: text('body_md').notNull(),
+    createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
 }, t => ({
-  uniqChallengeAuthor: unique('solutions_chal_author_uq')
-      .on(t.challengeId, t.authorId),
-  idxChallengeTime: index('idx_solutions_chal_time')
-      .on(t.challengeId, t.createdAt),
+    uniqChallengeAuthor: unique('solutions_chal_author_uq')
+        .on(t.challengeId, t.authorId),
+    idxChallengeTime: index('idx_solutions_chal_time')
+        .on(t.challengeId, t.createdAt),
 }));
 
-challenges.getSQL().append(
-    sql`FOREIGN KEY ("accepted_solution_id") REFERENCES "solutions" ("id")`
-);
-
 export const solutionsProsCons = pgTable('solutions_pros_cons', {
-  id:         serial('id').primaryKey(),
-  solutionId: integer('solution_id').notNull()
-      .references(() => solutions.id, { onDelete: 'cascade' }),
-  title:      text('title').notNull(),
-  bodyMd:     text('body_md').notNull(),
-  type:       proconType('type').default('pro'),
+    id: serial('id').primaryKey(),
+    solutionId: integer('solution_id').notNull()
+        .references(() => solutions.id, {onDelete: 'cascade'}),
+    title: text('title').notNull(),
+    bodyMd: text('body_md').notNull(),
+    type: proconType('type').default('pro'),
 });
 
 export const solutionVotes = pgTable('solution_votes', {
-  solutionId: integer('solution_id').notNull()
-      .references(() => solutions.id, { onDelete: 'cascade' }),
-  voterId:    integer('voter_id').notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
-  feedbackMd: text('feedback_md'),
-  createdAt:  timestamp('created_at', { withTimezone: true }).defaultNow(),
+    solutionId: integer('solution_id').notNull()
+        .references(() => solutions.id, {onDelete: 'cascade'}),
+    voterId: integer('voter_id').notNull()
+        .references(() => users.id, {onDelete: 'cascade'}),
+    feedbackMd: text('feedback_md'),
+    createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
 }, t => ({
-  pk: primaryKey({ columns: [t.solutionId, t.voterId] }),
+    pk: primaryKey({columns: [t.solutionId, t.voterId]}),
 }));
 
 export const comments = pgTable('comments', {
-  id:            serial('id').primaryKey(),
-  postId:        integer('post_id')
-      .references(() => posts.id, { onDelete: 'cascade' }),
-  solutionId:    integer('solution_id')
-      .references(() => solutions.id, { onDelete: 'cascade' }),
-  authorId:      integer('author_id')
-      .references(() => users.id, { onDelete: 'cascade' }),
-  parentComment: integer('parent_comment')/*
+    id: serial('id').primaryKey(),
+    postId: integer('post_id')
+        .references(() => posts.id, {onDelete: 'cascade'}),
+    solutionId: integer('solution_id')
+        .references(() => solutions.id, {onDelete: 'cascade'}),
+    authorId: integer('author_id')
+        .references(() => users.id, {onDelete: 'cascade'}),
+    parentComment: integer('parent_comment')/*
       .references(() => comments.id, { onDelete: 'cascade' })*/,
-  bodyMd:        text('body_md').notNull(),
-  createdAt:     timestamp('created_at', { withTimezone: true }).defaultNow(),
+    bodyMd: text('body_md').notNull(),
+    createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
 }, t => ({
-  xorCheck: check('chk_comment_context',
-      sql`((${t.postId} IS NOT NULL)::int + (${t.solutionId} IS NOT NULL)::int) = 1`),
-  idxContextTime: index('idx_comments_context_time')
-      .on(t.postId, t.solutionId, t.createdAt),
+    idxContextTime: index('idx_comments_context_time')
+        .on(t.postId, t.solutionId, t.createdAt),
 }));
 
 export const teams = pgTable('teams', {
-  id:          serial('id').primaryKey(),
-  name:        text('name').notNull(),
-  description: text('description'),
-  revealed:    boolean('revealed').default(false),
-  createdBy:   integer('created_by').references(() => users.id),
-  createdAt:   timestamp('created_at', { withTimezone: true }).defaultNow(),
-  projectId:   integer('project_id'),
+    id: serial('id').primaryKey(),
+    name: text('name').notNull(),
+    description: text('description'),
+    revealed: boolean('revealed').default(false),
+    createdBy: integer('created_by').references(() => users.id),
+    createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
+    projectId: integer('project_id'),
 });
 
 export const projects = pgTable('projects', {
-  id:          serial('id').primaryKey(),
-  teamId:      integer('team_id')
-      .references(() => teams.id, { onDelete: 'set null' }),
-  solutionId:  integer('solution_id').unique()
-      .references(() => solutions.id, { onDelete: 'set null' }),
-  name:        text('name').notNull(),
-  description: text('description'),
-  stage:       projectStage('stage').default('brainstorming'),
-  updatedAt:   timestamp('updated_at', { withTimezone: true }).defaultNow(),
+    id: serial('id').primaryKey(),
+    teamId: integer('team_id')
+        .references(() => teams.id, {onDelete: 'set null'}),
+    solutionId: integer('solution_id').unique()
+        .references(() => solutions.id, {onDelete: 'set null'}),
+    name: text('name').notNull(),
+    description: text('description'),
+    stage: projectStage('stage').default('brainstorming'),
+    updatedAt: timestamp('updated_at', {withTimezone: true}).defaultNow(),
 });
 
-teams.getSQL().append(
-    sql`FOREIGN KEY ("created_by") REFERENCES "users" ("id") ON DELETE SET NULL`);
 
 export const teamMembers = pgTable('team_members', {
-  teamId: integer('team_id').notNull()
-      .references(() => teams.id, { onDelete: 'cascade' }),
-  userId: integer('user_id').notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
-  role:   memberRole('role').default('member'),
-  joinedAt: timestamp('joined_at', { withTimezone: true }).defaultNow(),
+    teamId: integer('team_id').notNull()
+        .references(() => teams.id, {onDelete: 'cascade'}),
+    userId: integer('user_id').notNull()
+        .references(() => users.id, {onDelete: 'cascade'}),
+    role: memberRole('role').default('member'),
+    joinedAt: timestamp('joined_at', {withTimezone: true}).defaultNow(),
 }, t => ({
-  pk: primaryKey({ columns: [t.teamId, t.userId] }),
+    pk: primaryKey({columns: [t.teamId, t.userId]}),
 }));
 
 export const tasks = pgTable('tasks', {
-  id:          serial('id').primaryKey(),
-  projectId:   integer('project_id').notNull()
-      .references(() => projects.id, { onDelete: 'cascade' }),
-  creatorId:   integer('creator_id')
-      .references(() => users.id, { onDelete: 'set null' }),
-  title:       text('title').notNull(),
-  description: text('description'),
-  isDone:      boolean('is_done').default(false),
-  orderIndex:  integer('order_index').default(0),
-  dueDate:     date('due_date'),
-  createdAt:   timestamp('created_at', { withTimezone: true }).defaultNow(),
-  updatedAt:   timestamp('updated_at', { withTimezone: true }).defaultNow(),
+    id: serial('id').primaryKey(),
+    projectId: integer('project_id').notNull()
+        .references(() => projects.id, {onDelete: 'cascade'}),
+    creatorId: integer('creator_id')
+        .references(() => users.id, {onDelete: 'set null'}),
+    title: text('title').notNull(),
+    description: text('description'),
+    isDone: boolean('is_done').default(false),
+    orderIndex: integer('order_index').default(0),
+    dueDate: date('due_date'),
+    createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
+    updatedAt: timestamp('updated_at', {withTimezone: true}).defaultNow(),
 }, t => ({
-  idxProjectOrder: index('idx_tasks_project_order').on(t.projectId, t.orderIndex),
-  idxProject:      index('idx_tasks_project_status').on(t.projectId),
+    idxProjectOrder: index('idx_tasks_project_order').on(t.projectId, t.orderIndex),
+    idxProject: index('idx_tasks_project_status').on(t.projectId),
 }));
 
 export const projectIdeas = pgTable('project_ideas', {
-  id:         serial('id').primaryKey(),
-  projectId:  integer('project_id').notNull()
-      .references(() => projects.id, { onDelete: 'cascade' }),
-  body:       text('body').notNull(),
-  upvotes:    integer('upvotes').default(0),
+    id: serial('id').primaryKey(),
+    projectId: integer('project_id').notNull()
+        .references(() => projects.id, {onDelete: 'cascade'}),
+    body: text('body').notNull(),
+    upvotes: integer('upvotes').default(0),
 });
 
 export const reactions = pgTable('reactions', {
-  id:        serial('id').primaryKey(),
-  postId:    integer('post_id').notNull()
-      .references(() => posts.id, { onDelete: 'cascade' }),
-  userId:    integer('user_id').notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
-  kind:      reactionType('kind').notNull(),
-  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+    id: serial('id').primaryKey(),
+    postId: integer('post_id').notNull()
+        .references(() => posts.id, {onDelete: 'cascade'}),
+    userId: integer('user_id').notNull()
+        .references(() => users.id, {onDelete: 'cascade'}),
+    kind: reactionType('kind').notNull(),
+    createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
 }, t => ({
-  uniqPostUserKind: unique('reactions_post_user_kind_uq')
-      .on(t.postId, t.userId, t.kind),
+    uniqPostUserKind: unique('reactions_post_user_kind_uq')
+        .on(t.postId, t.userId, t.kind),
 }));
 
 export const notifications = pgTable('notifications', {
-  id:          serial('id').primaryKey(),
-  recipientId: integer('recipient_id').notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
-  actorId:     integer('actor_id').references(() => users.id),
-  postId:      integer('post_id').references(() => posts.id),
-  solutionId:  integer('solution_id').references(() => solutions.id),
-  taskId:      integer('task_id').references(() => tasks.id),
-  type:        notificationType('type').notNull(),
-  createdAt:   timestamp('created_at', { withTimezone: true }).defaultNow(),
-  isRead:      boolean('is_read').default(false),
+    id: serial('id').primaryKey(),
+    recipientId: integer('recipient_id').notNull()
+        .references(() => users.id, {onDelete: 'cascade'}),
+    actorId: integer('actor_id').references(() => users.id),
+    postId: integer('post_id').references(() => posts.id),
+    solutionId: integer('solution_id').references(() => solutions.id),
+    taskId: integer('task_id').references(() => tasks.id),
+    type: notificationType('type').notNull(),
+    createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
+    isRead: boolean('is_read').default(false),
+});
+
+export const postDrafts = pgTable('post_drafts', {
+    id: serial('id').primaryKey(),
+    authorId: integer('author_id').notNull()
+        .references(() => users.id, {onDelete: 'cascade'}),
+    type: postType('type').notNull(),
+    title: text('title').notNull(),
+    bodyMd: text('body_md').notNull(),
+    createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
+    updatedAt: timestamp('updated_at', {withTimezone: true}).defaultNow(),
 });

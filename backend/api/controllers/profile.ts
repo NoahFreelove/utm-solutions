@@ -30,7 +30,8 @@ export const getUserProfile = async (req: Request, res: Response): Promise<any> 
         const userProfile: UserProfileResponseDto = {
             id: userData.id,
             email: userData.email,
-            fullName: userData.fullName,
+            first_name: userData.first_name,
+            last_name: userData.last_name,
             anonAlias: userData.anonAlias,
             avatarUrl: userData.avatarUrl,
         };

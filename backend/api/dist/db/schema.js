@@ -1,4 +1,3 @@
-// schema.ts
 import { pgTable, pgEnum, serial, integer, text, varchar, boolean, timestamp, date, primaryKey, unique, index, check, } from 'drizzle-orm/pg-core';
 import { sql } from "drizzle-orm";
 export const postType = pgEnum('post_type', ['idea', 'challenge']);
@@ -10,7 +9,6 @@ export const notificationType = pgEnum('notification_type', [
     'reaction', 'comment', 'solution', 'invite', 'task_update',
 ]);
 export const proconType = pgEnum('procon_type', ['pro', 'con']);
-/* ──────────────────  TABLES  ────────────────── */
 export const users = pgTable('users', {
     id: serial('id').primaryKey(),
     email: text('email').notNull(),
@@ -19,6 +17,7 @@ export const users = pgTable('users', {
     anonAlias: text('anon_alias').notNull().default('Anonymous'),
     avatarUrl: text('avatar_url'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+    adminLevel: integer('adminLevel').default(0),
 }, t => ({
     emailUnique: unique('users_email_uq').on(t.email),
 }));

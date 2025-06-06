@@ -94,6 +94,7 @@ export const login = async (req, res) => {
             fullName: user.fullName,
             anonAlias: user.anonAlias,
             avatarUrl: user.avatarUrl,
+            adminLevel: user.adminLevel ?? 0
         };
         return res.status(200).json({
             success: true,

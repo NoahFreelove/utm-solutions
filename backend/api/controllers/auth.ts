@@ -23,21 +23,23 @@ export const register = async (req: Request, res: Response): Promise<any> => {
         });
     }
 
-    const { email, password, fullName } = result.data;
+    const { email, password, first_name, last_name } = result.data;
 
     const hashedPassword = bcrypt.hashSync(password, 10);
         
     try {
         const newUser = await createUser({
-            email,
+            email: email,
             passwordHash: hashedPassword,
-            fullName,
+            first_name: first_name,
+            last_name: last_name,
         }); 
         
         const userData: UserProfileResponseDto = {
             id: newUser.id,
             email: newUser.email,
-            fullName: newUser.fullName,
+             first_name: newUser.first_name,
+            last_name: newUser.last_name,
             anonAlias: newUser.anonAlias,
             avatarUrl: newUser.avatarUrl,
         }
@@ -107,7 +109,8 @@ export const login = async (req: Request, res: Response): Promise<any> => {
         const userData: UserProfileResponseDto = {
             id: user.id,
             email: user.email,
-            fullName: user.fullName,
+            first_name: user.first_name,
+            last_name: user.last_name,
             anonAlias: user.anonAlias,
             avatarUrl: user.avatarUrl,
             adminLevel: user.adminLevel ?? 0
