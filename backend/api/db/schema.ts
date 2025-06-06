@@ -106,6 +106,7 @@ export const challenges = pgTable('challenges', {
         .references(() => posts.id, {onDelete: 'cascade'}),
     status: challengeStatus('status').default('not_started'),
     acceptedSolutionId: integer('accepted_solution_id').unique(),
+    featured: boolean('featured').default(false),
 });
 
 export const solutions = pgTable('solutions', {

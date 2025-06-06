@@ -92,7 +92,8 @@ CREATE TABLE challenges
 (
     post_id              INT PRIMARY KEY REFERENCES posts (id) ON DELETE CASCADE,
     status               challenge_status DEFAULT 'not_started',
-    accepted_solution_id INT UNIQUE -- filled when owner accepts
+    accepted_solution_id INT UNIQUE, -- filled when owner accepts
+    featured            BOOLEAN DEFAULT FALSE,
     -- (i added a fkey after solutions to allow cross-ref)
 );
 
