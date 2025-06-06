@@ -115,7 +115,6 @@ CREATE TABLE solutions_pros_cons
     type    procon_type NOT NULL default 'pro'
 );
 
-
 -- add the cross-ref for accepted_solution_id
 ALTER TABLE challenges
     ADD CONSTRAINT fk_solution
@@ -140,6 +139,7 @@ CREATE TABLE comments
     parent_comment INT REFERENCES comments (id) ON DELETE CASCADE,
     body_md        TEXT NOT NULL,
     created_at     TIMESTAMPTZ DEFAULT now(),
+    locked         BOOLEAN DEFAULT FALSE,
     CHECK (
         (post_id IS NOT NULL)::int + (solution_id IS NOT NULL)::int = 1 -- This is an xor, cuz booleans arithmetic either sides evals to 1 or 0 and we want exactly one side to be true
         -- just a check to ensure that either post_id or solution_id is set, but not both. You can reply to a thread or to a solution, but not both at the same time
