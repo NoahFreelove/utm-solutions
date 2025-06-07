@@ -19,10 +19,11 @@ export const UserCreateSchema = z.object({
 })
 
 export const UpdateUserProfileSchema = z.object({
-    fullName: z.string(),
-    email: z.string().email(),
-    anonAlias: z.string(),
-    avatarUrl: z.string(),
+    first_name: z.string().optional(),
+    last_name: z.string().optional(),
+    email: z.string().email().optional(),
+    anonAlias: z.string().optional(),
+    avatarUrl: z.string().optional(),
 })
 
 export type UserProfileResponseDto = z.infer<typeof UserProfileSchema>;

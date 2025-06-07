@@ -1,9 +1,12 @@
 import express from "express";
-import { getProfile, updateProfile } from "../controllers/profile.js";
+import { getProfile, updateOwnProfile } from "../controllers/profile.js";
 
 const router = express.Router();
 
 router.get("/:id", getProfile);
-router.put("/", updateProfile);
+
+// authenticated user only endpoint
+router.patch("/", updateOwnProfile);
+
 
 export default router;

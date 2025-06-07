@@ -1,10 +1,9 @@
 import bcrypt from 'bcrypt';
-import { createUser } from '../db/actions.js';
-import { getUserByEmail } from '../db/queries.js';
+import { createUser } from '../db/actions/user_actions.js';
+import { getUserByEmail } from '../db/queries/user_queries.js';
 import jwt from 'jsonwebtoken';
 import dotenv from "dotenv";
 import { LoginRequestBody, RegisterRequestBody } from '../dto/auth.dto.js';
-import { UserProfileSchema } from '../dto/user.dto.js';
 import { formatErrors } from '../utils/errors.js';
 dotenv.config();
 /**
@@ -19,15 +18,23 @@ export const register = async (req, res) => {
             message: formatErrors(result.error),
         });
     }
-    const { email, password, fullName } = result.data;
+    const { email, password, first_name, last_name } = result.data;
     const hashedPassword = bcrypt.hashSync(password, 10);
     try {
         const newUser = await createUser({
-            email,
+            email: email,
             passwordHash: hashedPassword,
-            fullName,
+            first_name: first_name,
+            last_name: last_name,
         });
-        const userData = UserProfileSchema.parse(newUser);
+        const userData = {
+            id: newUser.id,
+            email: newUser.email,
+            first_name: newUser.first_name,
+            last_name: newUser.last_name,
+            anonAlias: newUser.anonAlias,
+            avatarUrl: newUser.avatarUrl,
+        };
         return res.status(201).json({
             success: true,
             message: 'Successfully registered user',
@@ -75,7 +82,7 @@ export const login = async (req, res) => {
                 message: 'Invalid password',
             });
         }
-        const accessToken = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+        const accessToken = jwt.sign({ userId: user.id, adminLevel: user.adminLevel }, process.env.JWT_SECRET, { expiresIn: '7d' });
         // for me (ahsan): remember to look into accessToken + refreshToken logic tmrw
         res.cookie('accessToken', accessToken, {
             httpOnly: true,
@@ -86,7 +93,8 @@ export const login = async (req, res) => {
         const userData = {
             id: user.id,
             email: user.email,
-            fullName: user.fullName,
+            first_name: user.first_name,
+            last_name: user.last_name,
             anonAlias: user.anonAlias,
             avatarUrl: user.avatarUrl,
             adminLevel: user.adminLevel ?? 0
