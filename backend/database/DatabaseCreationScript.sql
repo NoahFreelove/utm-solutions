@@ -272,21 +272,3 @@ CREATE INDEX idx_posts_author_created ON posts (author_id, created_at DESC);
 CREATE INDEX idx_solutions_challenge_time ON solutions (challenge_id, created_at DESC);
 CREATE INDEX idx_comments_context_time ON comments (post_id, solution_id, created_at DESC);
 CREATE INDEX idx_tasks_project_status ON tasks (project_id);
-
-
--- make score equal to the sum of reactions which are upvotes minus downvotes
-CREATE OR REPLACE FUNCTION update_post_score()
-    RETURNS TRIGGER AS $$
-BEGIN
-    IF TG_OP = 'INSERT' THEN
-        UPDATE posts SET score = score + 1 WHERE id = NEW.post_id AND NEW.kind = 'upvote';
-    ELSIF TG_OP = 'DELETE' THEN
-        UPDATE posts SET score = score - 1 WHERE id = OLD.post_id AND OLD.kind = 'upvote';
-    END IF;
-    RETURN NULL;
-END;
-$$ LANGUAGE plpgsql;
-CREATE TRIGGER trg_update_post_score
-    AFTER INSERT OR DELETE ON reactions
-    FOR EACH ROW
-EXECUTE FUNCTION update_post_score();
