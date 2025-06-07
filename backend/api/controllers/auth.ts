@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
-import { createUser } from '../db/actions.js';
-import { getUserByEmail } from '../db/queries.js';
+import { createUser } from '../db/actions/user_actions.js';
+import { getUserByEmail } from '../db/queries/user_queries.js';
 import jwt from 'jsonwebtoken';
 import dotenv from "dotenv";
 import { LoginRequestBody, RegisterRequestBody } from '../dto/auth.dto.js';

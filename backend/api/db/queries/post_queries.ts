@@ -1,0 +1,109 @@
+import {db} from "../index.js";
+import {postCategories, postCategoryOptions, posts, postViews, challenges, challengeStatus} from "../schema.js";
+import {and, eq, exists, notExists} from "drizzle-orm";
+
+
+type Post = typeof posts.$inferSelect
+type PostCategory = typeof postCategories.$inferSelect;
+type PostCategoryOption = typeof postCategoryOptions.$inferSelect;
+type PostView = typeof postViews.$inferSelect;
+
+type Challenge = typeof challenges.$inferSelect;
+/**
+ * Gets a post by ID. Will return null if post with the provided ID does not exist.
+ */
+export const getPostById = async (postId: number): Promise<Post | null> => {
+    const postData: Post[] = await db.select()
+                                      .from(posts)
+                                      .where(eq(posts.id, postId));
+    return postData?.[0] ?? null;
+}
+
+/**
+ * Get all posts by a user ID. Will return an empty array if no posts exist for the user.
+ */
+export const getPostsByUserId = async (userId: number): Promise<Post[]> => {
+    return db.select()
+        .from(posts)
+        .where(eq(posts.authorId, userId));
+}
+
+/**
+ * Get posts by category. Will return an empty array if no posts exist for the category.
+ */
+export const getPostsByCategory = async (category: string, limit: number = 10, skip: number = 0): Promise<Post[]> => {
+    const postsData: any[] = await db.select()
+                                       .from(posts)
+                                       .innerJoin(postCategories, eq(posts.id, postCategories.postId))
+                                       .innerJoin(postCategoryOptions, eq(postCategories.categoryId, postCategoryOptions.id))
+                                       .where(eq(postCategoryOptions.name, category))
+                                       .limit(limit)
+                                       .offset(skip);
+    // Map the results to Post type
+    return postsData.map(post => ({
+        ...post,
+        categories: post.categories ? post.categories.split(',') : [],
+    })) as Post[];
+}
+
+/**
+ * Get all posts. Will return an empty array if no posts exist.
+ */
+export const getAllPosts = async (limit: number = 10, skip: number = 0): Promise<Post[]> => {
+    return db.select()
+        .from(posts)
+        .limit(limit)
+        .offset(skip);
+}
+
+/**
+ * Get posts the user hasnt viewed yet.
+ */
+export const getUnviewedPostsByUserId = async (userId: number, limit: number = 10, skip: number = 0): Promise<Post[]> => {
+    const postsData: Post[] = await db.select()
+                                       .from(posts)
+                                       .where(and(eq(posts.authorId, userId)
+                                        , notExists(
+                                            db.select()
+                                                .from(postViews)
+                                                .where(and(eq(postViews.postId, posts.id),
+                                                    eq(postViews.userId, userId)))
+                                        )))
+                                        .limit(limit)
+                                        .offset(skip);
+    return postsData;
+}
+/**
+ * Get posts the user has viewed.
+ */
+export const getViewedPostsByUserId = async (userId: number, limit: number = 10, skip: number = 0): Promise<Post[]> => {
+    return db.select()
+        .from(posts)
+        .where(and(eq(posts.authorId, userId)
+            , exists(
+                db.select()
+                    .from(postViews)
+                    .where(and(eq(postViews.postId, posts.id),
+                        eq(postViews.userId, userId)))
+            )))
+        .limit(limit)
+        .offset(skip);
+}
+
+
+// get challenge by post id
+export const getChallengeByPostId = async (postId: number): Promise<Challenge | null> => {
+    const challengeData: Challenge[] = await db.select()
+                                                .from(challenges)
+                                                .where(eq(challenges.postId, postId));
+    return challengeData?.[0] ?? null;
+}
+
+export const getPostCategories = async (postId: number): Promise<string[]> => {
+    // post categories refer to another table that has the name of the category
+    const postCats = await db.select()
+        .from(postCategories)
+        .innerJoin(postCategoryOptions, eq(postCategories.categoryId, postCategoryOptions.id))
+        .where(eq(postCategories.postId, postId));
+    return postCats.map(cat => cat.post_category_options.name);
+}

@@ -16,7 +16,7 @@ import {
 export const postType = pgEnum('post_type', ['idea', 'challenge']);
 export const challengeStatus = pgEnum('challenge_status', ['not_started', 'in_progress', 'complete']);
 export const projectStage = pgEnum('project_stage', ['brainstorming', 'development', 'feedback', 'done']);
-export const reactionType = pgEnum('reaction_type', ['upvote']);
+export const reactionType = pgEnum('reaction_type', ['upvote', 'downvote']);
 export const memberRole = pgEnum('member_role', ['owner', 'member']);
 export const notificationType = pgEnum('notification_type', [
     'reaction', 'comment', 'solution', 'invite', 'task_update',
@@ -74,12 +74,13 @@ export const posts = pgTable('posts', {
     id: serial('id').primaryKey(),
     authorId: integer('author_id').references(() => users.id, {onDelete: 'cascade'}),
     type: postType('type').notNull(),
-    isAnonymous: boolean('is_anonymous').default(false),
+    isAnonymous: boolean('is_anonymous').default(false).notNull(),
     title: text('title').notNull(),
     bodyMd: text('body_md').notNull(),
-    createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
+    createdAt: timestamp('created_at', {withTimezone: true}).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', {withTimezone: true}).defaultNow(),
-    score: integer('score').default(0),
+    score: integer('score').default(0).notNull(),
+    views: integer('views').default(0).notNull(),
 }, t => ({
     idxTypeCreated: index('idx_posts_type_created').on(t.type, t.createdAt),
     idxAuthorCreated: index('idx_posts_author_created').on(t.authorId, t.createdAt),
@@ -104,7 +105,7 @@ export const postCategories = pgTable('post_categories', {
 export const challenges = pgTable('challenges', {
     postId: integer('post_id').primaryKey()
         .references(() => posts.id, {onDelete: 'cascade'}),
-    status: challengeStatus('status').default('not_started'),
+    status: challengeStatus('status').default('not_started').notNull(),
     acceptedSolutionId: integer('accepted_solution_id').unique(),
     featured: boolean('featured').default(false),
 });
@@ -258,3 +259,19 @@ export const postDrafts = pgTable('post_drafts', {
     createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
     updatedAt: timestamp('updated_at', {withTimezone: true}).defaultNow(),
 });
+
+export const postViews = pgTable(
+  "post_views",
+  {
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    postId: integer("post_id")
+      .notNull()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    seenAt: timestamp("seen_at", { withTimezone: true }).defaultNow(),
+  },
+  (t) => ({
+    pk: primaryKey(t.userId, t.postId),
+  })
+);

@@ -1,24 +1,23 @@
 import { Request, Response } from "express";
-import { getUserById } from "../db/queries.js";
-import { idRequestParams } from "../dto/common.dto.js";
+import { getUserById } from "../db/queries/user_queries.js";
+import {IdRequestParams, idRequestParams, tryParse} from "../dto/common.dto.js";
 import { UserProfileResponseDto } from "../dto/user.dto.js";
 import { formatErrors } from "../utils/errors.js";
 
-export const getUserProfile = async (req: Request, res: Response): Promise<any> => {
-    const result = idRequestParams.safeParse(req.params);
+export const getProfile = async (req: Request, res: Response): Promise<any> => {
 
-    if(!result.success){
-        return res.status(400).json({
-            success: false,
-            message: formatErrors(result.error),
-        });
+    const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+    if ( reqParams === null) {
+        return; // already handled in tryParse
     }
-
-    // add some sort of auth here to see if the user is allowed to view the profile
-    // for e.x if the user is not the owner of the profile and not an admin, they should not be able to view it
-
+    // get user from json web token (JWT) or session
+    const userId = req.user.userId;
+    let hiddenMode = false;
+    if (!userId || userId !== reqParams.id) {
+        hiddenMode = true; // if user is not authenticated or trying to access another user's profile
+    }
     try {
-        const userData = await getUserById(result.data.id);
+        const userData = await getUserById(reqParams.id);
 
         if(!userData){
             return res.status(404).json({
@@ -29,10 +28,10 @@ export const getUserProfile = async (req: Request, res: Response): Promise<any> 
 
         const userProfile: UserProfileResponseDto = {
             id: userData.id,
-            email: userData.email,
+            email: hiddenMode? "Hidden" : userData.email,
             first_name: userData.first_name,
             last_name: userData.last_name,
-            anonAlias: userData.anonAlias,
+            anonAlias: hiddenMode? "Hidden" : userData.anonAlias,
             avatarUrl: userData.avatarUrl,
         };
         

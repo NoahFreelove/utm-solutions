@@ -6,7 +6,7 @@ CREATE EXTENSION IF NOT EXISTS citext;
 CREATE TYPE post_type AS ENUM ('idea', 'challenge');
 CREATE TYPE challenge_status AS ENUM ('not_started', 'in_progress', 'complete');
 CREATE TYPE project_stage AS ENUM ('brainstorming', 'development', 'feedback', 'done');
-CREATE TYPE reaction_type AS ENUM ('upvote');
+CREATE TYPE reaction_type AS ENUM ('upvote', 'downvote');
 CREATE TYPE member_role AS ENUM ('owner', 'member');
 CREATE TYPE notification_type AS ENUM (
     'reaction', -- someone up-voted your post / solution
@@ -65,12 +65,13 @@ CREATE TABLE posts
     id           SERIAL PRIMARY KEY,
     author_id    INT REFERENCES users (id) ON DELETE CASCADE,
     type         post_type NOT NULL,
-    is_anonymous BOOLEAN     DEFAULT FALSE,
+    is_anonymous BOOLEAN  NOT NULL   DEFAULT FALSE,
     title        TEXT      NOT NULL,
     body_md      TEXT      NOT NULL,
-    created_at   TIMESTAMPTZ DEFAULT now(),
+    created_at   TIMESTAMPTZ DEFAULT now() NOT NULL,
     updated_at   TIMESTAMPTZ DEFAULT now(),
-    score        INT DEFAULT 0 -- upvotes/downvotes
+    score        INT DEFAULT 0 not null, -- upvotes/downvotes
+    views        INT DEFAULT 0 not null -- number of views
 );
 
 
@@ -91,9 +92,9 @@ CREATE TABLE post_categories
 CREATE TABLE challenges
 (
     post_id              INT PRIMARY KEY REFERENCES posts (id) ON DELETE CASCADE,
-    status               challenge_status DEFAULT 'not_started',
+    status               challenge_status DEFAULT 'not_started' NOT NULL ,
     accepted_solution_id INT UNIQUE, -- filled when owner accepts
-    featured            BOOLEAN DEFAULT FALSE,
+    featured            BOOLEAN DEFAULT FALSE
     -- (i added a fkey after solutions to allow cross-ref)
 );
 
@@ -136,13 +137,14 @@ CREATE TABLE comments
     id             SERIAL PRIMARY KEY,
     post_id        INT REFERENCES posts (id) ON DELETE CASCADE,
     solution_id    INT REFERENCES solutions (id) ON DELETE CASCADE,
+    project_id     INT REFERENCES projects (id) ON DELETE CASCADE,
     author_id      INT REFERENCES users (id) ON DELETE CASCADE,
     parent_comment INT REFERENCES comments (id) ON DELETE CASCADE,
     body_md        TEXT NOT NULL,
     created_at     TIMESTAMPTZ DEFAULT now(),
     locked         BOOLEAN DEFAULT FALSE,
     CHECK (
-        (post_id IS NOT NULL)::int + (solution_id IS NOT NULL)::int = 1 -- This is an xor, cuz booleans arithmetic either sides evals to 1 or 0 and we want exactly one side to be true
+        (post_id IS NOT NULL)::int + (solution_id IS NOT NULL)::int + (project_id IS NOT NULL)::int = 1 -- This is an xor, cuz booleans arithmetic either sides evals to 1 or 0 and we want exactly one side to be true
         -- just a check to ensure that either post_id or solution_id is set, but not both. You can reply to a thread or to a solution, but not both at the same time
         )
 );
@@ -244,6 +246,18 @@ CREATE TABLE post_drafts
     created_at TIMESTAMPTZ DEFAULT now(),
     updated_at TIMESTAMPTZ DEFAULT now()
 );
+
+CREATE TABLE post_views (
+  user_id INT NOT NULL
+    REFERENCES users(id) ON DELETE CASCADE,
+  post_id INT NOT NULL
+    REFERENCES posts(id) ON DELETE CASCADE,
+  seen_at TIMESTAMPTZ DEFAULT now(),
+  PRIMARY KEY (user_id, post_id)
+);
+
+CREATE INDEX idx_post_views_post
+  ON post_views(post_id);
 
 
 CREATE INDEX idx_posts_type_created ON posts (type, created_at DESC);

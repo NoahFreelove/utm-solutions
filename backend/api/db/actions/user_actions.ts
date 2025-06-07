@@ -1,6 +1,6 @@
-import { db } from "./index.js";
-import { users } from "./schema.js";
-import {UserCreateDto, UserProfileResponseDto} from "../dto/user.dto.js";
+import { db } from "../index.js";
+import { users } from "../schema.js";
+import {UserCreateDto, UserProfileResponseDto} from "../../dto/user.dto.js";
 
 /**
  * Creates a new user in the database.
