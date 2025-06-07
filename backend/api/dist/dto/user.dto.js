@@ -7,8 +7,14 @@ export const UserProfileSchema = z.object({
     avatarUrl: z.string().nullable(),
     adminLevel: z.number().nonnegative("Admin level must be between 0 and 2 inclusive").lte(2, "Admin level must be between 0 and 2 inclusive").default(0).optional(),
 });
-const UserCreateSchema = z.object({
+export const UserCreateSchema = z.object({
     email: z.string().email(),
     fullName: z.string().nullable(),
     passwordHash: z.string(),
+});
+export const UpdateUserProfileSchema = z.object({
+    fullName: z.string(),
+    email: z.string().email(),
+    anonAlias: z.string(),
+    avatarUrl: z.string(),
 });

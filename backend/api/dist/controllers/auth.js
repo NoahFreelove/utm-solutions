@@ -4,6 +4,7 @@ import { getUserByEmail } from '../db/queries.js';
 import jwt from 'jsonwebtoken';
 import dotenv from "dotenv";
 import { LoginRequestBody, RegisterRequestBody } from '../dto/auth.dto.js';
+import { UserProfileSchema } from '../dto/user.dto.js';
 import { formatErrors } from '../utils/errors.js';
 dotenv.config();
 /**
@@ -26,13 +27,7 @@ export const register = async (req, res) => {
             passwordHash: hashedPassword,
             fullName,
         });
-        const userData = {
-            id: newUser.id,
-            email: newUser.email,
-            fullName: newUser.fullName,
-            anonAlias: newUser.anonAlias,
-            avatarUrl: newUser.avatarUrl,
-        };
+        const userData = UserProfileSchema.parse(newUser);
         return res.status(201).json({
             success: true,
             message: 'Successfully registered user',

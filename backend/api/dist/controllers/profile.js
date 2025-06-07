@@ -1,6 +1,11 @@
 import { getUserById } from "../db/queries.js";
 import { idRequestParams } from "../dto/common.dto.js";
+import { UpdateUserProfileSchema, UserProfileSchema } from "../dto/user.dto.js";
 import { formatErrors } from "../utils/errors.js";
+import { updateUserById } from "../db/actions.js";
+/**
+ * GET /api/profile/:id - Retrieves a user's profile
+ */
 export const getUserProfile = async (req, res) => {
     const result = idRequestParams.safeParse(req.params);
     if (!result.success) {
@@ -19,13 +24,7 @@ export const getUserProfile = async (req, res) => {
                 message: 'User not found',
             });
         }
-        const userProfile = {
-            id: userData.id,
-            email: userData.email,
-            fullName: userData.fullName,
-            anonAlias: userData.anonAlias,
-            avatarUrl: userData.avatarUrl,
-        };
+        const userProfile = UserProfileSchema.parse(userData);
         return res.status(200).json({
             success: true,
             message: 'User profile retrieved successfully',
@@ -37,6 +36,35 @@ export const getUserProfile = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: 'Error retrieving user profile',
+        });
+    }
+};
+/**
+ * PUT /api/profile/ - Updates the logged in / authenticated user's profile
+ */
+export const updateUserProfile = async (req, res) => {
+    const body = UpdateUserProfileSchema.safeParse(req.body);
+    if (!body.success) {
+        return res.status(400).json({
+            success: false,
+            message: formatErrors(body.error),
+        });
+    }
+    try {
+        const updatedUser = await updateUserById(req.user.userId, body.data);
+        // remove passwordHash from updatedUser
+        const updatedUserData = UserProfileSchema.parse(updatedUser);
+        return res.status(200).json({
+            success: true,
+            message: 'User profile updated successfully',
+            data: updatedUserData
+        });
+    }
+    catch (error) {
+        console.log(error);
+        return res.status(500).json({
+            success: false,
+            message: 'Error updating user profile',
         });
     }
 };
