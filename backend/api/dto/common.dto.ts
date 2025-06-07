@@ -31,3 +31,32 @@ export const tryParse = <T>(schema: z.ZodType<any>, data: unknown, res: Response
     }
     return result.data;
 }
+
+export const enforceSchema = <T>(schema: z.ZodType<any>, data: unknown, res: Response): T | null => {
+    const result = schema.safeParse(data);
+    if (!result.success) {
+        res.status(400).json({
+            success: false,
+            message: formatErrors(result.error),
+        });
+        return null;
+    }
+    return result.data;
+}
+
+export const enforceEitherSchema = <T, E>(schema: z.ZodType<any>, schema2: z.ZodType<any>, data: unknown, res: Response): T | E | null => {
+    // return null if neither schema matches
+    const result = schema.safeParse(data);
+    if (result.success) {
+        return result.data;
+    }
+    const result2 = schema2.safeParse(data);
+    if (result2.success) {
+        return result2.data;
+    }
+    res.status(400).json({
+        success: false,
+        message: formatErrors(result.error),
+    });
+    return null;
+}

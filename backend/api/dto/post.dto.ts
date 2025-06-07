@@ -1,14 +1,16 @@
 import z from 'zod';
 
 export const CreatePostSchema = z.object({
-    id: z.number(),
     title: z.string().min(1, "Title is required").max(255, "Title must be at most 255 characters long"),
     bodyMd: z.string().min(1, "Content is required"),
     isAnonymous: z.boolean().default(false).optional(),
     categories: z.array(z.string()).optional().default([]),
     type: z.enum(["idea", "challenge"]).default("idea"),
-});
-
+}).required({
+    title: true,
+    bodyMd: true,
+    type: true,
+})
 
 export const PostResponseSchema = z.object({
     id: z.number(),
@@ -30,18 +32,17 @@ export const PostChallengeResponseSchema = PostResponseSchema.extend({
 });
 
 export const PostUpdateSchema = z.object({
-    id: z.number(),
     title: z.string().min(1, "Title is required").max(255, "Title must be at most 255 characters long").optional(),
     bodyMd: z.string().min(1, "Content is required").optional(),
     isAnonymous: z.boolean().default(false).optional(),
     categories: z.array(z.string()).optional().default([]),
-})
+}).partial()
 
 export const PostChallengeUpdateSchema = PostUpdateSchema.extend({
     status: z.enum(["not_started", "in_progress", "complete"]).default("not_started").optional(),
     acceptedSolutionId: z.number().optional(),
     featured: z.boolean().default(false).optional(),
-})
+}).partial()
 
 export type CreatePostDto = z.infer<typeof CreatePostSchema>;
 export type PostResponseDto = z.infer<typeof PostResponseSchema>;

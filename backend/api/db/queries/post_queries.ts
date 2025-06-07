@@ -107,3 +107,14 @@ export const getPostCategories = async (postId: number): Promise<string[]> => {
         .where(eq(postCategories.postId, postId));
     return postCats.map(cat => cat.post_category_options.name);
 }
+
+export const doAllCategoriesExist = async (categories: string[]): Promise<boolean> => {
+    if (categories.length === 0) return true; // No categories to check, so they all exist by default
+    const existingCategories = await db.select()
+        .from(postCategoryOptions)
+        .where(and(
+            eq(postCategoryOptions.name, categories[0]),
+            ...categories.slice(1).map(cat => eq(postCategoryOptions.name, cat))
+        ));
+    return existingCategories.length === categories.length;
+}

@@ -1,19 +1,23 @@
 import {Request, Response} from "express";
 import {
-    CreatePostDto,
+    CreatePostDto, CreatePostSchema,
     PostChallengeResponseDto,
-    PostChallengeUpdateDto,
+    PostChallengeUpdateDto, PostChallengeUpdateSchema,
     PostResponseDto,
-    PostUpdateDto
+    PostUpdateDto, PostUpdateSchema
 } from "../dto/post.dto.js"
-import {idRequestParams, IdRequestParams, tryParse} from "../dto/common.dto.js";
-import {getChallengeByPostId, getPostById, getPostCategories} from "../db/queries/post_queries.js";
+import {enforceEitherSchema, enforceSchema, idRequestParams, IdRequestParams, tryParse} from "../dto/common.dto.js";
+import {
+    doAllCategoriesExist,
+    getChallengeByPostId,
+    getPostById,
+    getPostCategories
+} from "../db/queries/post_queries.js";
 import {posts, challenges, postCategories} from "../db/schema.js";
 import {getUserById} from "../db/queries/user_queries.js";
 import {db} from "../db/index.js";
 import {eq} from "drizzle-orm";
-import {updateChallengePost} from "../db/actions/post_actions.js";
-import {updatePostAction} from "../db/actions/post_actions.js";
+import {addAllCategoriesToPost} from "../db/actions/post_actions.js";
 
 type Post = typeof posts.$inferSelect
 type Challenge = typeof challenges.$inferSelect;
@@ -80,9 +84,8 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
         };
         return postResponse;
     }
-
-
 }
+
 
 export const getPost = async (req: Request, res: Response): Promise<any> => {
     const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -158,73 +161,75 @@ export const deletePost = async (req: Request, res: Response): Promise<any> => {
 
 export const createPost = async (req: Request, res: Response): Promise<any> => {
     const authorId = req.user.userId;
-
-    const postData: CreatePostDto = req.body;
-    if (!postData.title || !postData.bodyMd || !postData.type) {
-        return res.status(400).json({
-            success: false,
-            message: 'title, bodyMd and type are required',
-        });
+    const postData: CreatePostDto | null = enforceSchema<CreatePostDto>(CreatePostSchema, req.body, res);
+    // basic validation
+    if (postData === null) {
+        return;
     }
 
-    const newPost: PostInsert = {
-        title: postData.title,
-        bodyMd: postData.bodyMd,
-        authorId: authorId,
-        isAnonymous: postData.isAnonymous || false,
-        type: postData.type,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-        score: 0,
-        views: 0,
-    };
+    try {
+        // run everything in one transaction
+        const createdPost = await db.transaction(async (tx) => {
+            if (!await doAllCategoriesExist(postData.categories ?? [])) {
+                throw new Error('One or more categories do not exist');
+            }
+            const [post] = await tx.insert(posts).values({
+                title: postData.title,
+                bodyMd: postData.bodyMd,
+                authorId: authorId,
+                isAnonymous: postData.isAnonymous || false,
+                type: postData.type,
+                createdAt: new Date(),
+                updatedAt: new Date(),
+                score: 0,
+                views: 0,
+            }).returning();
+            if (!post) throw new Error('Error creating post');
 
-    const [createdPost] = await db.insert(posts).values(newPost).returning();
-    if (!createdPost) {
+            const added = await addAllCategoriesToPost(post.id, postData.categories);
+            if (!added) throw new Error('Error adding categories');
+
+            if (postData.type === 'challenge') {
+                const [challenge] = await tx.insert(challenges).values({
+                    postId: post.id,
+                    status: 'not_started',
+                    acceptedSolutionId: null,
+                    featured: false,
+                }).returning();
+                if (!challenge) throw new Error('Error creating challenge');
+            }
+
+            return post;
+        });
+
+        // fill and send response
+        const postResponse = await fillPostInfo(createdPost);
+        return res.status(201).json({
+            success: true,
+            message: 'Post created successfully',
+            data: postResponse,
+        });
+    } catch (err: any) {
+        console.error(err);
         return res.status(500).json({
             success: false,
-            message: 'Error creating post',
+            message: err.message || 'Transaction failed',
         });
     }
-
-    // If the post is a challenge, we need to create a challenge entry
-    // create blank challenge entry if post type is challenge
-    if (postData.type === 'challenge') {
-        const challengeData: ChallengeInsert = {
-            postId: createdPost.id,
-            status: 'not_started',
-            acceptedSolutionId: null,
-            featured: false,
-        };
-        const [createdChallenge] = await db.insert(challenges).values(challengeData).returning();
-        if (!createdChallenge) {
-            return res.status(500).json({
-                success: false,
-                message: 'Error creating challenge',
-            });
-        }
-    }
-
-    const postResponse = await fillPostInfo(createdPost);
-    if (postResponse === null) {
-        return res.status(500).json({
-            success: false,
-            message: 'Error filling post information',
-        });
-    }
-
-    return res.status(201).json({
-        success: true,
-        message: 'Post created successfully',
-        data: postResponse,
-    });
-}
+};
 
 export const updatePost = async (req: Request, res: Response): Promise<any> => {
     const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
     if (reqParams === null) {
         return;
     }
+
+    // also make it work for challenge posts
+    const postUpdate: PostUpdateDto | PostChallengeUpdateDto | null = enforceEitherSchema<PostUpdateDto, PostChallengeUpdateDto>(PostUpdateSchema, PostChallengeUpdateSchema, req.body, res);
+    if (postUpdate === null) {
+        return;
+    }
+
     const postId = reqParams.id;
     const userId = req.user.userId;
     if (!userId) {
@@ -249,57 +254,77 @@ export const updatePost = async (req: Request, res: Response): Promise<any> => {
         });
     }
 
-    if(post.type == "challenge") {
-        const postChallenge: PostChallengeUpdateDto|null = req.body;
-        if (postChallenge === null) {
-            return res.status(400).json({
-                success: false,
-                message: 'Invalid post challenge data',
-            });
-        }
-        postChallenge.id = postId;
+    try {
+        const updatedPost = await db.transaction(async (tx) => {
 
-        const result: PostChallengeResponseDto|null = await updateChallengePost(postChallenge, userId);
-        if (result === null) {
-            return res.status(500).json({
-                success: false,
-                message: 'Error updating challenge post',
-            });
-        }
+            // 1. ensure categories are valid
+            if (!await doAllCategoriesExist(postUpdate.categories ?? [])) {
+                throw new Error('One or more categories do not exist');
+            }
+            // 2. update post row
+            let [row]: any = await tx.update(posts)
+                .set({
+                    title: postUpdate.title ?? post.title,
+                    bodyMd: postUpdate.bodyMd ?? post.bodyMd,
+                    isAnonymous: postUpdate.isAnonymous ?? post.isAnonymous,
+                    updatedAt: new Date()
+                })
+                .where(eq(posts.id, postId))
+                .returning();
+            if (!row) throw new Error('Error updating post');
+
+            // 3. clear old categories
+            await tx.delete(postCategories).where(eq(postCategories.postId, postId));
+            // 4. add new categories
+            const added = await addAllCategoriesToPost(postId, postUpdate.categories ?? []);
+            if (!added) throw new Error('Error updating categories');
+
+
+            // 5. if it's a challenge post, update the challenge
+            if (post.type == "challenge") {
+                // ensure its PostChallengeUpdateDto
+                const isValid = enforceSchema<PostChallengeUpdateDto>(PostChallengeUpdateSchema, postUpdate, res);
+                if (!isValid) {
+                    return; // already handled in enforceSchema
+                }
+                const postChallenge: PostChallengeUpdateDto | null = req.body;
+                if (postChallenge === null) {
+                    throw new Error('Invalid post challenge data');
+                }
+                const [challengeRow] = await tx.update(challenges)
+                    .set({
+                        status: postChallenge.status ?? 'not_started',
+                        acceptedSolutionId: postChallenge.acceptedSolutionId ?? null,
+                        featured: postChallenge.featured ?? false,
+                    })
+                    .where(eq(challenges.postId, postId))
+                    .returning();
+
+                if (!challengeRow) {
+                    throw new Error('Error updating challenge');
+                }
+
+                row = {
+                    ...row,
+                    status: challengeRow.status,
+                    acceptedSolutionId: challengeRow.acceptedSolutionId,
+                    featured: challengeRow.featured
+                }
+            }
+            return row;
+        });
+
+        const result = await fillPostInfo(updatedPost);
         return res.status(200).json({
             success: true,
-            message: 'Challenge post updated successfully',
+            message: 'Post updated successfully',
             data: result,
         });
-
-    }
-
-    const postUpdate: PostUpdateDto|null = req.body;
-    if (postUpdate === null) {
-        return res.status(400).json({
-            success: false,
-            message: 'Invalid post data',
-        });
-    }
-    if (!postUpdate.title || !postUpdate.bodyMd) {
-        return res.status(400).json({
-            success: false,
-            message: 'title and bodyMd are required',
-        });
-    }
-    postUpdate.id = postId;
-
-    const result: PostResponseDto|null = await updatePostAction(postUpdate, userId);
-
-    if (result === null) {
+    } catch (err: any) {
+        console.error(err);
         return res.status(500).json({
             success: false,
-            message: 'Error updating post',
+            message: err.message || 'Transaction failed',
         });
     }
-    return res.status(200).json({
-        success: true,
-        message: 'Post updated successfully',
-        data: result,
-    });
 }

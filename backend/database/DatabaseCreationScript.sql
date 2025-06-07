@@ -137,16 +137,15 @@ CREATE TABLE comments
     id             SERIAL PRIMARY KEY,
     post_id        INT REFERENCES posts (id) ON DELETE CASCADE,
     solution_id    INT REFERENCES solutions (id) ON DELETE CASCADE,
-    project_id     INT REFERENCES projects (id) ON DELETE CASCADE,
     author_id      INT REFERENCES users (id) ON DELETE CASCADE,
     parent_comment INT REFERENCES comments (id) ON DELETE CASCADE,
     body_md        TEXT NOT NULL,
     created_at     TIMESTAMPTZ DEFAULT now(),
-    locked         BOOLEAN DEFAULT FALSE,
-    CHECK (
+    locked         BOOLEAN DEFAULT FALSE
+   /* CHECK (
         (post_id IS NOT NULL)::int + (solution_id IS NOT NULL)::int + (project_id IS NOT NULL)::int = 1 -- This is an xor, cuz booleans arithmetic either sides evals to 1 or 0 and we want exactly one side to be true
         -- just a check to ensure that either post_id or solution_id is set, but not both. You can reply to a thread or to a solution, but not both at the same time
-        )
+        )*/
 );
 
 
@@ -183,7 +182,15 @@ CREATE TABLE projects
 
 ALTER TABLE teams
     ADD COLUMN project_id INT REFERENCES projects (id) ON DELETE SET NULL;
-
+-- add to comments     project_id     INT REFERENCES projects (id) ON DELETE CASCADE,
+ALTER TABLE comments
+    ADD COLUMN project_id INT REFERENCES projects (id) ON DELETE CASCADE;
+-- add check to comments
+ALTER TABLE comments
+    ADD CONSTRAINT chk_comments_project_xor
+        CHECK (
+            (post_id IS NOT NULL)::int + (solution_id IS NOT NULL)::int + (project_id IS NOT NULL)::int = 1
+        );
 
 CREATE TABLE tasks
 (
