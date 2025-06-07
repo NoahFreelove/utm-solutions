@@ -4,7 +4,7 @@ import {
     PostChallengeResponseDto,
     PostChallengeUpdateDto, PostChallengeUpdateSchema,
     PostResponseDto,
-    PostUpdateDto, PostUpdateSchema
+    PostUpdateDto, PostUpdateSchema, ReactToPostDto, ReactToPostSchema
 } from "../dto/post.dto.js"
 import {enforceEitherSchema, enforceSchema, idRequestParams, IdRequestParams, tryParse} from "../dto/common.dto.js";
 import {
@@ -17,7 +17,7 @@ import {posts, challenges, postCategories} from "../db/schema.js";
 import {getUserById} from "../db/queries/user_queries.js";
 import {db} from "../db/index.js";
 import {eq} from "drizzle-orm";
-import {addAllCategoriesToPost} from "../db/actions/post_actions.js";
+import {addAllCategoriesToPost, reactToPost, ReactionType, removeReaction} from "../db/actions/post_actions.js";
 
 type Post = typeof posts.$inferSelect
 type Challenge = typeof challenges.$inferSelect;
@@ -327,4 +327,55 @@ export const updatePost = async (req: Request, res: Response): Promise<any> => {
             message: err.message || 'Transaction failed',
         });
     }
+}
+
+export const reactPost = async (req: Request, res: Response): Promise<any> => {
+    // get id
+    const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+    if (reqParams === null) {
+        return;
+    }
+    // enforce ReactToPostSchema
+    const reactionData: ReactToPostDto| null = enforceSchema<ReactToPostDto>(ReactToPostSchema, req.body, res);
+    if (reactionData === null) {
+        return;
+    }
+    const postId = reqParams.id;
+    const userId = req.user.userId;
+    const reaction: ReactionType = (reactionData.reaction == "upvote"? ReactionType.UPVOTE : ReactionType.DOWNVOTE);
+    const result: boolean = await reactToPost(postId, userId, reaction);
+
+    if (!result) {
+        return res.status(500).json({
+            success: false,
+            message: 'Error reacting to post',
+        });
+    }
+    return res.status(200).json({
+        success: true,
+        message: 'Post reacted successfully',
+    });
+}
+
+export const unreactPost = async (req: Request, res: Response): Promise<any> => {
+    // get id
+    const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+    if (reqParams === null) {
+        return;
+    }
+    const postId = reqParams.id;
+    const userId = req.user.userId;
+
+    const result: boolean = await removeReaction(postId, userId);
+
+    if (!result) {
+        return res.status(500).json({
+            success: false,
+            message: 'Error unreacting to post',
+        });
+    }
+    return res.status(200).json({
+        success: true,
+        message: 'Post unreacted successfully',
+    });
 }

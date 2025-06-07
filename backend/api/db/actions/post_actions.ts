@@ -8,7 +8,7 @@ enum PostType {
     CHALLENGE = 'challenge',
 }
 
-enum ReactionType {
+export enum ReactionType {
     UPVOTE = 'upvote',
     DOWNVOTE = 'downvote',
 }
@@ -56,6 +56,14 @@ export const removeReaction = async (postId: number, userId: number): Promise<bo
     if (postRef === null) {
         return false; // Post does not exist
     }
+    return removeReactionPost(postRef, userId); // Call the helper function to remove the reaction
+}
+
+const removeReactionPost = async(postRef: Post, userId: number): Promise<boolean> => {
+    if (postRef === null) {
+        return false; // Post does not exist
+    }
+    const postId = postRef.id;
     // Check if the user has reacted to the post
     const existingReaction = await db.select()
         .from(reactions)
@@ -79,6 +87,9 @@ export const removeReaction = async (postId: number, userId: number): Promise<bo
                 .set({score: postRef.score + 1})
                 .where(eq(posts.id, postId));
         }
+        // refresh the postRef score
+        postRef.score = reactionType === ReactionType.UPVOTE ? postRef.score - 1 : postRef.score + 1;
+
         return true; // Reaction removed successfully
     }
     return false; // No reaction found to remove
@@ -87,15 +98,17 @@ export const removeReaction = async (postId: number, userId: number): Promise<bo
 export const reactToPost = async (postId: number, userId: number, voteType: ReactionType): Promise<boolean> => {
     const postRef: Post | null = await getPostById(postId);
     if (postRef === null) {
+        console.log("Post does not exist");
         return false; // Post does not exist
     }
+
     // Check if the user has already reacted to the post
     const existingReaction = await db.select()
         .from(reactions)
         .where(and(eq(reactions.postId, postId), eq(reactions.userId, userId)))
         .limit(1);
     if (existingReaction.length > 0) {
-        await removeReaction(postId, userId); // Remove existing reaction
+        await removeReactionPost(postRef, userId); // Remove existing reaction
     }
     // Insert the new reaction
     await db.insert(reactions).values({

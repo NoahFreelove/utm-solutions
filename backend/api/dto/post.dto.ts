@@ -44,8 +44,16 @@ export const PostChallengeUpdateSchema = PostUpdateSchema.extend({
     featured: z.boolean().default(false).optional(),
 }).partial()
 
+
+export const ReactToPostSchema = z.object({
+    reaction: z.enum(["upvote", "downvote"]),
+}).required({
+    reaction: true,
+});
+
 export type CreatePostDto = z.infer<typeof CreatePostSchema>;
 export type PostResponseDto = z.infer<typeof PostResponseSchema>;
 export type PostChallengeResponseDto = z.infer<typeof PostChallengeResponseSchema>;
 export type PostUpdateDto = z.infer<typeof PostUpdateSchema>;
 export type PostChallengeUpdateDto = z.infer<typeof PostChallengeUpdateSchema>;
+export type ReactToPostDto = z.infer<typeof ReactToPostSchema>;
