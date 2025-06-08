@@ -1,0 +1,187 @@
+import { Request, Response } from "express";
+/*
+import {
+    PromoteToProjectDto, PromoteToProjectSchema,
+    CreateProjectIdeaDto, CreateProjectIdeaSchema,
+    CreateProjectTaskDto, CreateProjectTaskSchema,
+    UpdateProjectTaskDto, UpdateProjectTaskSchema,
+    VoteForStageChangeDto, VoteForStageChangeSchema,
+} from "../dto/project.dto.js";
+*/
+import {enforceSchema, IdRequestParams, idRequestParams, tryParse} from "../dto/common.dto.js";
+import {
+    promoteSolutionToProject, createProjectIdea, deleteProjectIdea,
+    createProjectTask, updateProjectTaskStatus, deleteTask,
+    recordStageVote, countStageVotes, countTeamMembers, advanceProjectStage,
+} from "../db/actions/project_actions.js";
+import {
+    getProjectById, getProjectIdeas, getProjectTasks,
+    getProjectCategories, getTeamByProjectId, getIdeaById, getTaskById,
+} from "../db/queries/project_queries.js";
+import { getUserById } from "../db/queries/user_queries.js";
+import { UserProfileResponseDto } from "../dto/user.dto.js";
+import {
+    CreateProjectIdeaDto,
+    CreateProjectIdeaSchema,
+    CreateProjectTaskDto,
+    CreateProjectTaskSchema,
+    PromoteToProjectDto,
+    PromoteToProjectSchema,
+    UpdateProjectTaskDto,
+    UpdateProjectTaskSchema,
+    VoteForStageChangeDto,
+    VoteForStageChangeSchema
+} from "../dto/project_dto.js";
+
+const formatUserForProject = (user: any, isRevealed: boolean): UserProfileResponseDto => {
+    if (isRevealed) {
+        return {
+            id: user.id,
+            first_name: user.first_name,
+            last_name: user.last_name,
+            avatarUrl: user.avatarUrl,
+        };
+    }
+    return {
+        id: user.id,
+        first_name: null,
+        last_name: null,
+        avatarUrl: null,
+        anonAlias: user.anonAlias,
+    };
+};
+
+export const promoteToProjectHandler = async (req: Request, res: Response): Promise<any> => {
+    const data = enforceSchema<PromoteToProjectDto>(PromoteToProjectSchema, req.body, res);
+    if (!data) return;
+
+    try {
+        const newProject = await promoteSolutionToProject(data.solutionId, data.name, data.description, req.user.userId, req.user.adminLevel);
+        return res.status(201).json({ success: true, data: newProject });
+    } catch (error: any) {
+        return res.status(400).json({ success: false, message: error.message });
+    }
+};
+
+export const getProjectHandler = async (req: Request, res: Response): Promise<any> => {
+    const params = tryParse(idRequestParams, req.params, res);
+    if (!params) return;
+
+    const project = await getProjectById((params as any).id);
+    if (!project) return res.status(404).json({ success: false, message: "Project not found" });
+
+    const team = await getTeamByProjectId((params as any).id);
+    if (!team) return res.status(404).json({ success: false, message: "Team not found for project" });
+
+    const isRevealed = team.revealed ?? false;
+
+    const ideasRaw = await getProjectIdeas((params as any).id);
+    const ideas = await Promise.all(ideasRaw.map(async (idea) => {
+        const author = await getUserById(idea.ownedBy);
+        return { ...idea, author: formatUserForProject(author, isRevealed) };
+    }));
+
+    const tasksRaw = await getProjectTasks((params as any).id);
+    const tasks = await Promise.all(tasksRaw.map(async (task) => {
+        const creator = task.creatorId ? await getUserById(task.creatorId) : null;
+        return { ...task, creator: formatUserForProject(creator, isRevealed) };
+    }));
+
+    const categories = await getProjectCategories((params as any).id);
+
+    return res.status(200).json({
+        success: true,
+        data: { ...project, team, ideas, tasks, categories }
+    });
+};
+
+export const createIdeaHandler = async (req: Request, res: Response): Promise<any> => {
+    const data = enforceSchema<CreateProjectIdeaDto>(CreateProjectIdeaSchema, req.body, res);
+    if (!data) return;
+
+    const project = await getProjectById(data.projectId);
+    if (!project) return res.status(404).json({ success: false, message: "Project not found" });
+    if (project.stage !== 'brainstorming') return res.status(403).json({ success: false, message: "Ideas can only be created during the brainstorming phase" });
+
+    const newIdea = await createProjectIdea(data.projectId, data.body, req.user.userId);
+    return res.status(201).json({ success: true, data: newIdea });
+};
+
+export const deleteIdeaHandler = async (req: Request, res: Response): Promise<any> => {
+    const params: IdRequestParams| null = tryParse(idRequestParams, req.params, res);
+    if (!params) return;
+    
+    const idea = await getIdeaById(params.id);
+    if (!idea) return res.status(404).json({ success: false, message: "Idea not found" });
+    if (idea.ownedBy !== req.user.userId && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Forbidden" });
+
+    await deleteProjectIdea(params.id);
+    return res.status(200).json({ success: true, message: "Idea deleted" });
+};
+
+export const createTaskHandler = async (req: Request, res: Response): Promise<any> => {
+    const data = enforceSchema<CreateProjectTaskDto>(CreateProjectTaskSchema, req.body, res);
+    if (!data) return;
+
+    const project = await getProjectById(data.projectId);
+    if (!project) return res.status(404).json({ success: false, message: "Project not found" });
+    if (project.stage !== 'development') return res.status(403).json({ success: false, message: "Tasks can only be created during the development phase" });
+    
+    const newTask = await createProjectTask(data.projectId, data.title, data.description, req.user.userId);
+    return res.status(201).json({ success: true, data: newTask });
+};
+
+export const updateTaskHandler = async (req: Request, res: Response): Promise<any> => {
+    const params = tryParse(idRequestParams, req.params, res);
+    if (!params) return;
+
+    const data = enforceSchema<UpdateProjectTaskDto>(UpdateProjectTaskSchema, req.body, res);
+    if (!data) return;
+
+    const task = await getTaskById((params as any).id);
+    if (!task) return res.status(404).json({ success: false, message: "Task not found" });
+
+    const project = await getProjectById(task.projectId);
+    if (project?.stage === 'done') return res.status(403).json({ success: false, message: "Tasks cannot be updated when the project is done" });
+
+    const updatedTask = await updateProjectTaskStatus((params as any).id, data.isDone);
+    return res.status(200).json({ success: true, data: updatedTask });
+};
+
+export const deleteTaskHandler = async (req: Request, res: Response): Promise<any> => {
+    const params = tryParse(idRequestParams, req.params, res);
+    if (!params) return;
+
+    const task = await getTaskById((params as any).id);
+    if (!task) return res.status(404).json({ success: false, message: "Task not found" });
+    if (task.creatorId !== req.user.userId && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Forbidden" });
+
+    const project = await getProjectById(task.projectId);
+    if (project?.stage === 'done') return res.status(403).json({ success: false, message: "Tasks cannot be deleted when the project is done" });
+
+    await deleteTask((params as any).id);
+    return res.status(200).json({ success: true, message: "Task deleted" });
+};
+
+export const voteForStageChangeHandler = async (req: Request, res: Response): Promise<any> => {
+    const data = enforceSchema<VoteForStageChangeDto>(VoteForStageChangeSchema, req.body, res);
+    if (!data) return;
+    const project = await getProjectById(data.projectId);
+    if (!project) return res.status(404).json({ success: false, message: "Project not found" });
+
+    if (project.stage === 'done') return res.status(403).json({ success: false, message: "Project is already done" });
+    if (project.stage === 'brainstorming' && data.stage !== 'development') return res.status(403).json({ success: false, message: "Invalid stage transition" });
+    if (project.stage === 'development' && data.stage !== 'done') return res.status(403).json({ success: false, message: "Invalid stage transition" });
+
+    await recordStageVote(data.projectId, req.user.userId, data.stage);
+
+    const totalMembers = await countTeamMembers(data.projectId);
+    const votes = await countStageVotes(data.projectId, data.stage);
+
+    if (votes / totalMembers > 0.5) {
+        await advanceProjectStage(data.projectId, data.stage);
+        return res.status(200).json({ success: true, message: `Project advanced to ${data.stage} stage` });
+    }
+
+    return res.status(200).json({ success: true, message: "Vote recorded" });
+}; 

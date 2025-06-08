@@ -1,6 +1,6 @@
 import {db} from "../index.js";
-import {postCategories, postCategoryOptions, posts, postViews, challenges, challengeStatus} from "../schema.js";
-import {and, eq, exists, notExists} from "drizzle-orm";
+import {postCategories, postCategoryOptions, posts, postViews, challenges, challengeStatus, solutions} from "../schema.js";
+import {and, eq, exists, notExists, count, sql} from "drizzle-orm";
 
 
 type Post = typeof posts.$inferSelect
@@ -117,4 +117,11 @@ export const doAllCategoriesExist = async (categories: string[]): Promise<boolea
             ...categories.slice(1).map(cat => eq(postCategoryOptions.name, cat))
         ));
     return existingCategories.length === categories.length;
+}
+
+export const getSolutionCountByChallengeId = async (challengeId: number): Promise<number> => {
+    const result = await db.select({
+        count: count(solutions.id)
+    }).from(solutions).where(eq(solutions.challengeId, challengeId));
+    return result[0].count;
 }

@@ -207,7 +207,7 @@ export const updateExistingComment = async (req: Request, res: Response): Promis
     const commentToUpdate = await getCommentById(reqParams.id);
 
     if (!commentToUpdate) return res.status(404).json({ success: false, message: "Comment not found" });
-    if (commentToUpdate.authorId !== userId) return res.status(403).json({ success: false, message: "Forbidden" });
+    if (commentToUpdate.authorId !== userId && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Forbidden" });
     if (commentToUpdate.locked) return res.status(403).json({ success: false, message: "Comment is locked" });
 
     const updated = await updateComment(reqParams.id, commentUpdateData);
@@ -232,7 +232,7 @@ export const deleteExistingComment = async (req: Request, res: Response): Promis
     if (!commentToDelete) return res.status(404).json({ success: false, message: "Comment not found" });
     
     // allow author or admin to delete
-    if (commentToDelete.authorId !== userId && req.user.adminLevel < 1) {
+    if (commentToDelete.authorId !== userId && req.user.adminLevel === 0) {
         return res.status(403).json({ success: false, message: "Forbidden" });
     }
 

@@ -5,7 +5,7 @@ CREATE EXTENSION IF NOT EXISTS citext;
 
 CREATE TYPE post_type AS ENUM ('idea', 'challenge');
 CREATE TYPE challenge_status AS ENUM ('not_started', 'in_progress', 'complete');
-CREATE TYPE project_stage AS ENUM ('brainstorming', 'development', 'feedback', 'done');
+CREATE TYPE project_stage AS ENUM ('brainstorming', 'development', 'done');
 CREATE TYPE reaction_type AS ENUM ('upvote', 'downvote');
 CREATE TYPE notification_type AS ENUM (
     'reaction', -- someone up-voted your post / solution
@@ -189,8 +189,10 @@ ALTER TABLE comments
         CHECK (
             (post_id IS NOT NULL)::int + (solution_id IS NOT NULL)::int + (project_id IS NOT NULL)::int = 1
         );
-
-CREATE TABLE tasks
+-- add project_id to post_categories
+ALTER TABLE post_categories
+    ADD COLUMN project_id INT REFERENCES projects (id) ON DELETE CASCADE;
+CREATE TABLE project_tasks
 (
     id          SERIAL PRIMARY KEY,
     project_id  INT  NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
@@ -205,11 +207,12 @@ CREATE TABLE tasks
 );
 
 CREATE INDEX idx_tasks_project_order
-    ON tasks (project_id, order_index);
+    ON project_tasks (project_id, order_index);
 
 CREATE TABLE project_ideas
 (
     id          SERIAL PRIMARY KEY,
+    owned_by   INT REFERENCES users (id) ON DELETE CASCADE,
     project_id  INT REFERENCES projects (id) ON DELETE CASCADE,
     body        TEXT NOT NULL,
     upvotes     INT DEFAULT 0
@@ -234,7 +237,7 @@ CREATE TABLE notifications
     actor_id     INT REFERENCES users (id),
     post_id      INT REFERENCES posts (id),
     solution_id  INT REFERENCES solutions (id),
-    task_id      INT REFERENCES tasks (id),
+    task_id      INT REFERENCES project_tasks (id),
     type         notification_type NOT NULL,
     created_at   TIMESTAMPTZ DEFAULT now(),
     is_read      BOOLEAN     DEFAULT FALSE
@@ -261,6 +264,15 @@ CREATE TABLE post_views (
   PRIMARY KEY (user_id, post_id)
 );
 
+CREATE TABLE stage_votes (
+    user_id INT NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+    project_id INT NOT NULL
+        REFERENCES projects(id) ON DELETE CASCADE,
+    stage project_stage NOT NULL,
+    PRIMARY KEY (user_id, project_id)
+);
+
 CREATE INDEX idx_post_views_post
   ON post_views(post_id);
 
@@ -269,4 +281,4 @@ CREATE INDEX idx_posts_type_created ON posts (type, created_at DESC);
 CREATE INDEX idx_posts_author_created ON posts (author_id, created_at DESC);
 CREATE INDEX idx_solutions_challenge_time ON solutions (challenge_id, created_at DESC);
 CREATE INDEX idx_comments_context_time ON comments (post_id, solution_id, created_at DESC);
-CREATE INDEX idx_tasks_project_status ON tasks (project_id);
+CREATE INDEX idx_tasks_project_status ON project_tasks (project_id);

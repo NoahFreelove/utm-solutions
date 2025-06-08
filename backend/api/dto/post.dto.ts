@@ -2,16 +2,16 @@ import z from 'zod';
 import {UserProfileSchema} from "./user.dto.js";
 
 export const CreatePostSchema = z.object({
-    title: z.string().min(1, "Title is required").max(255, "Title must be at most 255 characters long"),
-    bodyMd: z.string().min(1, "Content is required"),
+    title: z.string({ required_error: "Title is required." }).min(1, "Title cannot be empty.").max(255, "Title must be at most 255 characters long"),
+    bodyMd: z.string({ required_error: "Body content is required." }).min(1, "Body content cannot be empty."),
     isAnonymous: z.boolean().default(false).optional(),
     categories: z.array(z.string()).optional().default([]),
-    type: z.enum(["idea", "challenge"]).default("idea"),
-}).required({
+    type: z.enum(["idea", "challenge"], { errorMap: () => ({ message: "Post type must be either 'idea' or 'challenge'." }) }).default("idea"),
+}).strict().required({
     title: true,
     bodyMd: true,
     type: true,
-})
+});
 
 export const PostResponseSchema = z.object({
     id: z.number(),
@@ -25,30 +25,32 @@ export const PostResponseSchema = z.object({
     updatedAt: z.string().datetime().optional(),
     categories: z.array(z.string()).default([]).optional(),
     type : z.enum(["idea", "challenge"]).default("idea"),
-})
+});
+
 export const PostChallengeResponseSchema = PostResponseSchema.extend({
-   status: z.enum(["not_started", "in_progress", "complete"]).default("not_started"),
+    status: z.enum(["not_started", "in_progress", "complete"]).default("not_started"),
+    solutionCount: z.number().default(0),
     acceptedSolutionId: z.number().optional(),
     featured: z.boolean().default(false),
 });
 
 export const PostUpdateSchema = z.object({
-    title: z.string().min(1, "Title is required").max(255, "Title must be at most 255 characters long").optional(),
-    bodyMd: z.string().min(1, "Content is required").optional(),
+    title: z.string().min(1, "Title cannot be empty.").max(255, "Title must be at most 255 characters long").optional(),
+    bodyMd: z.string().min(1, "Body content cannot be empty.").optional(),
     isAnonymous: z.boolean().default(false).optional(),
     categories: z.array(z.string()).optional().default([]),
-}).partial()
+}).partial().strict();
 
 export const PostChallengeUpdateSchema = PostUpdateSchema.extend({
-    status: z.enum(["not_started", "in_progress", "complete"]).default("not_started").optional(),
+    status: z.enum(["not_started", "in_progress", "complete"], { errorMap: () => ({ message: "Invalid challenge status." }) }).default("not_started").optional(),
     acceptedSolutionId: z.number().optional(),
     featured: z.boolean().default(false).optional(),
-}).partial()
+}).partial().strict();
 
 
 export const ReactToPostSchema = z.object({
-    reaction: z.enum(["upvote", "downvote"]),
-}).required({
+    reaction: z.enum(["upvote", "downvote"], { required_error: "Reaction type is required and must be 'upvote' or 'downvote'." }),
+}).strict().required({
     reaction: true,
 });
 

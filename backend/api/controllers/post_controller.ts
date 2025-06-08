@@ -12,7 +12,7 @@ import {
     doAllCategoriesExist,
     getChallengeByPostId,
     getPostById,
-    getPostCategories
+    getPostCategories, getSolutionCountByChallengeId
 } from "../db/queries/post_queries.js";
 import {posts, challenges, postCategories} from "../db/schema.js";
 import {getUserById} from "../db/queries/user_queries.js";
@@ -72,6 +72,8 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
             return null
         }
 
+        const solutionCount = await getSolutionCountByChallengeId(post.id);
+
         const postChallengeResponse: PostChallengeResponseDto = {
             id: post.id,
             title: post.title,
@@ -84,8 +86,9 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
             views: post.views,
             type: post.type,
             status: challenge.status,
-            acceptedSolutionId: challenge.acceptedSolutionId || undefined,
-            featured: challenge.featured || false,
+            solutionCount: solutionCount,
+            acceptedSolutionId: challenge.acceptedSolutionId ?? undefined,
+            featured: challenge.featured ?? false,
             categories: postCats
         }
         return postChallengeResponse;
@@ -101,7 +104,7 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
             score: post.score,
             views: post.views,
             type: post.type,
-            categories: postCats
+            categories: postCats,
         };
         return postResponse;
     }
@@ -158,7 +161,7 @@ export const deletePost = async (req: Request, res: Response): Promise<any> => {
         });
     }
 
-    if (post.authorId !== userId) {
+    if (post.authorId !== userId && req.user.adminLevel === 0) {
         return res.status(403).json({
             success: false,
             message: 'Forbidden: You can only delete your own posts',
@@ -268,7 +271,7 @@ export const updatePost = async (req: Request, res: Response): Promise<any> => {
         });
     }
 
-    if (post.authorId !== userId) {
+    if (post.authorId !== userId && req.user.adminLevel === 0) {
         return res.status(403).json({
             success: false,
             message: 'Forbidden: You can only delete your own posts',
@@ -304,19 +307,13 @@ export const updatePost = async (req: Request, res: Response): Promise<any> => {
             // 5. if it's a challenge post, update the challenge
             if (post.type == "challenge") {
                 // ensure its PostChallengeUpdateDto
-                const isValid = enforceSchema<PostChallengeUpdateDto>(PostChallengeUpdateSchema, postUpdate, res);
-                if (!isValid) {
-                    return; // already handled in enforceSchema
-                }
-                const postChallenge: PostChallengeUpdateDto | null = req.body;
-                if (postChallenge === null) {
-                    throw new Error('Invalid post challenge data');
-                }
+                const postChallenge = postUpdate as PostChallengeUpdateDto;
+
                 const [challengeRow] = await tx.update(challenges)
                     .set({
-                        status: postChallenge.status ?? 'not_started',
-                        acceptedSolutionId: postChallenge.acceptedSolutionId ?? null,
-                        featured: postChallenge.featured ?? false,
+                        status: postChallenge.status,
+                        acceptedSolutionId: postChallenge.acceptedSolutionId,
+                        featured: postChallenge.featured,
                     })
                     .where(eq(challenges.postId, postId))
                     .returning();

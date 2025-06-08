@@ -39,13 +39,13 @@ export const CommentResponseSchema: z.ZodType<CommentWithChildren> = BaseComment
 });
 
 export const CreateCommentSchema = z.object({
-    postId: z.number().optional(),
-    projectId: z.number().optional(),
+    postId: z.number({invalid_type_error: "Post ID must be a number."}).optional(),
+    projectId: z.number({invalid_type_error: "Project ID must be a number."}).optional(),
     parentId: z.number().optional(),
-    bodyMd: z.string().min(1, "Comment body cannot be empty"),
+    bodyMd: z.string({ required_error: "Comment body is required." }).min(1, "Comment body cannot be empty"),
     isAnonymous: z.boolean().optional().default(false),
-}).refine(data => {
-    return (data.postId !== undefined && data.projectId === undefined) || (data.postId === undefined && data.projectId !== undefined);
+}).strict().refine(data => {
+    return data.postId !== undefined || data.projectId !== undefined;
 }, {
     message: "Either postId or projectId must be provided, but not both.",
     path: ["postId", "projectId"],
@@ -54,13 +54,14 @@ export const CreateCommentSchema = z.object({
 export const UpdateCommentSchema = z.object({
     bodyMd: z.string().min(1, "Comment body cannot be empty").optional(),
     locked: z.boolean().optional(), // for moderators
-}).partial().refine(data => Object.keys(data).length > 0, {
-    message: "At least one field must be provided for update",
+}).partial().strict().refine(data => Object.keys(data).length > 0, {
+    message: "At least one field must be provided to update",
+    path: [],
 });
 
 export const ReactToCommentSchema = z.object({
-    reaction: z.enum(["upvote", "downvote"]),
-}).required({
+    reaction: z.enum(["upvote", "downvote"], { required_error: "Reaction type is required and must be 'upvote' or 'downvote'." }),
+}).strict().required({
     reaction: true,
 });
 

@@ -6,8 +6,8 @@ import {formatErrors} from "../utils/errors.js";
 // controllers
 
 export const idRequestParams = z.object({
-    id: z.string().regex(/^\d+$/, "Invalid ID").transform(Number)
-});
+    id: z.string().regex(/^\d+$/, "ID must be a positive integer.").transform(Number)
+}).strict();
 
 // id, limit, skip, sort
 export const bulkRequestParams = z.object({
@@ -15,7 +15,7 @@ export const bulkRequestParams = z.object({
     limit: z.number().int().min(1, "Limit must be at least 1").max(100, "Limit must be at most 100").default(10).optional(),
     skip: z.number().int().min(0, "Skip must be at least 0").default(0).optional(),
     sort: z.enum(["asc", "desc"]).default("desc").optional(),
-});
+}).strict();
 
 export type IdRequestParams = z.infer<typeof idRequestParams>;
 export type BulkRequestParams = z.infer<typeof bulkRequestParams>;

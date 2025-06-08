@@ -1,6 +1,6 @@
 import { db } from "../index.js";
-import { users } from "../schema.js";
-import { eq } from "drizzle-orm";
+import { users, userAttributes, humanAttributes, userFollows } from "../schema.js";
+import { eq, and, count } from "drizzle-orm";
 
 type User = typeof users.$inferSelect;
 
@@ -20,3 +20,44 @@ export const getUserById = async (userId: number): Promise<User | null> => {
                                         .where(eq(users.id, userId));
     return userData?.[0] ?? null;    
 }
+
+export const getUserAttributes = async (userId: number): Promise<{ strengths: string[], weaknesses: string[] }> => {
+    const results = await db.select({
+        name: humanAttributes.name,
+        isWeakness: userAttributes.isWeakness
+    })
+    .from(userAttributes)
+    .innerJoin(humanAttributes, eq(userAttributes.categoryId, humanAttributes.id))
+    .where(eq(userAttributes.userId, userId));
+
+    const strengths = results.filter(r => !r.isWeakness).map(r => r.name);
+    const weaknesses = results.filter(r => r.isWeakness).map(r => r.name);
+
+    return { strengths, weaknesses };
+};
+
+export const getFollowerCount = async (userId: number): Promise<number> => {
+    const result = await db.select({ value: count() })
+        .from(userFollows)
+        .where(eq(userFollows.followeeId, userId));
+    return result[0].value;
+};
+
+export const getFollowingCount = async (userId: number): Promise<number> => {
+    const result = await db.select({ value: count() })
+        .from(userFollows)
+        .where(eq(userFollows.followerId, userId));
+    return result[0].value;
+};
+
+export const isFollowing = async (followerId: number, followeeId: number): Promise<boolean> => {
+    if (followerId === followeeId) return false;
+    const result = await db.select()
+        .from(userFollows)
+        .where(and(
+            eq(userFollows.followerId, followerId),
+            eq(userFollows.followeeId, followeeId)
+        ))
+        .limit(1);
+    return result.length > 0;
+};

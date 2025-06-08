@@ -1,0 +1,41 @@
+import { db } from "../index.js";
+import { projects, projectIdeas, project_tasks, postCategories, postCategoryOptions, teams } from "../schema.js";
+import { eq, inArray } from "drizzle-orm";
+
+export const getProjectById = async (projectId: number) => {
+    const project = await db.select().from(projects).where(eq(projects.id, projectId)).limit(1);
+    return project[0] ?? null;
+};
+
+export const getProjectIdeas = async (projectId: number) => {
+    return db.select().from(projectIdeas).where(eq(projectIdeas.projectId, projectId));
+};
+
+export const getProjectTasks = async (projectId: number) => {
+    return db.select().from(project_tasks).where(eq(project_tasks.projectId, projectId));
+};
+
+export const getProjectCategories = async (projectId: number): Promise<string[]> => {
+    const categories = await db.select({ name: postCategoryOptions.name })
+        .from(postCategories)
+        .innerJoin(postCategoryOptions, eq(postCategories.categoryId, postCategoryOptions.id))
+        .where(eq(postCategories.projectId, projectId));
+    return categories.map(c => c.name);
+};
+
+export const getTeamByProjectId = async (projectId: number) => {
+    const project = await getProjectById(projectId);
+    if (!project || !project.teamId) return null;
+    const team = await db.select().from(teams).where(eq(teams.id, project.teamId)).limit(1);
+    return team[0] ?? null;
+};
+
+export const getIdeaById = async (ideaId: number) => {
+    const idea = await db.select().from(projectIdeas).where(eq(projectIdeas.id, ideaId)).limit(1);
+    return idea[0] ?? null;
+};
+
+export const getTaskById = async (taskId: number) => {
+    const task = await db.select().from(project_tasks).where(eq(project_tasks.id, taskId)).limit(1);
+    return task[0] ?? null;
+}; 

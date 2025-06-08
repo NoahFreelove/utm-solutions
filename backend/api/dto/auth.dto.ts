@@ -8,7 +8,7 @@ export const LoginRequestBody = z.object({
     password: z.string({
         required_error: "Password is required",
     }).nonempty(),
-});
+}).strict();
 
 export const RegisterRequestBody = z.object({
     email: z.string({
@@ -24,5 +24,5 @@ export const RegisterRequestBody = z.object({
         required_error: "Last name is required",
     }).nonempty(),
 
-});
+}).strict();
 
