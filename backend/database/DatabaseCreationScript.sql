@@ -141,11 +141,11 @@ CREATE TABLE comments
     parent_comment INT REFERENCES comments (id) ON DELETE CASCADE,
     body_md        TEXT NOT NULL,
     created_at     TIMESTAMPTZ DEFAULT now(),
-    locked         BOOLEAN DEFAULT FALSE
-   /* CHECK (
-        (post_id IS NOT NULL)::int + (solution_id IS NOT NULL)::int + (project_id IS NOT NULL)::int = 1 -- This is an xor, cuz booleans arithmetic either sides evals to 1 or 0 and we want exactly one side to be true
-        -- just a check to ensure that either post_id or solution_id is set, but not both. You can reply to a thread or to a solution, but not both at the same time
-        )*/
+    edited_at      TIMESTAMPTZ DEFAULT now(),
+    is_anonymous   BOOLEAN DEFAULT FALSE,
+    previous_body_md TEXT, -- for edit history, append to this when editing
+    locked         BOOLEAN DEFAULT FALSE,
+    score         INT DEFAULT 0 NOT NULL -- upvotes/downvotes
 );
 
 

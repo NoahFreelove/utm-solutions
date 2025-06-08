@@ -157,6 +157,9 @@ export const comments = pgTable('comments', {
       .references(() => comments.id, { onDelete: 'cascade' })*/,
     bodyMd: text('body_md').notNull(),
     createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
+    editedAt: timestamp('edited_at', {withTimezone: true}),
+    isAnonymous: boolean('is_anonymous').default(false).notNull(),
+    previousBodyMd: text('previous_body_md'),
     locked: boolean('locked').default(false),
 }, t => ({
     idxContextTime: index('idx_comments_context_time')

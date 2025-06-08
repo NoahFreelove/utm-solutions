@@ -1,4 +1,5 @@
-import {createPost, deletePost, getPost, reactPost, unreactPost, updatePost} from "../controllers/post.js";
+import {createPost, deletePost, getPost,
+    reactPost, unreactPost, updatePost} from "../controllers/post_controller.js";
 
 import express from "express";
 

@@ -1,0 +1,67 @@
+import {db} from "../index.js";
+import {comments} from "../schema.js";
+import {eq} from "drizzle-orm";
+import {getCommentById} from "../queries/comment_queries.js";
+
+export enum ReactionType {
+    UPVOTE = 'upvote',
+    DOWNVOTE = 'downvote',
+}
+
+type Comment = typeof comments.$inferSelect;
+
+export const createComment = async (
+    postId: number,
+    authorId: number,
+    bodyMd: string,
+    isAnonymous: boolean = false,
+    parentId: number | null = null,
+): Promise<Comment> => {
+    const [newComment] = await db.insert(comments).values({
+        postId,
+        authorId,
+        bodyMd,
+        parentComment: parentId,
+        isAnonymous,
+        createdAt: new Date(),
+        editedAt: new Date(),
+        locked: false,
+        score: 0,
+        previousBodyMd: "",
+    }).returning();
+    return newComment;
+};
+
+export const updateComment = async (commentId: number, updates: { bodyMd?: string; locked?: boolean }): Promise<Comment | null> => {
+    const currentComment = await getCommentById(commentId);
+    if (!currentComment || currentComment.locked) return null;
+
+    let previousBodyMd = currentComment.previousBodyMd || '';
+    if (updates.bodyMd && updates.bodyMd !== currentComment.bodyMd) {
+        const timestamp = new Date().toISOString();
+        previousBodyMd += `\n\n--- Edit on ${timestamp} ---\n\n${currentComment.bodyMd}`;
+    }
+
+    const [updatedComment] = await db.update(comments)
+        .set({
+            ...updates,
+            editedAt: new Date(),
+            previousBodyMd: updates.bodyMd ? previousBodyMd : currentComment.previousBodyMd,
+        })
+        .where(eq(comments.id, commentId))
+        .returning();
+
+    return updatedComment ?? null;
+};
+
+// soft delete
+export const deleteComment = async (commentId: number): Promise<boolean> => {
+    const result = await db.update(comments)
+        .set({
+            bodyMd: '[deleted]',
+            authorId: null,
+            isAnonymous: true,
+        })
+        .where(eq(comments.id, commentId));
+    return (result.rowCount ?? 0) > 0;
+};
