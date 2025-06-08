@@ -6,6 +6,7 @@ import {
     PostResponseDto,
     PostUpdateDto, PostUpdateSchema, ReactToPostDto, ReactToPostSchema
 } from "../dto/post.dto.js"
+import {UserProfileResponseDto} from "../dto/user.dto.js";
 import {enforceEitherSchema, enforceSchema, idRequestParams, IdRequestParams, tryParse} from "../dto/common.dto.js";
 import {
     doAllCategoriesExist,
@@ -32,14 +33,34 @@ type ChallengeInsert = typeof challenges.$inferInsert;
  */
 const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallengeResponseDto | null> => {
 
-    const hiddenMode: boolean = post.isAnonymous;
-    let name = "No Author";
-    if (post.authorId !== null) {
-        const author = await getUserById(post.authorId)
-        if (author) {
-            name = hiddenMode ? author.anonAlias || "Unknown" : `${author.first_name} ${author.last_name}`;
-        } else {
-            name = "Unknown";
+    const author = post.authorId ? await getUserById(post.authorId) : null;
+    let authorDto: UserProfileResponseDto;
+
+    if (author === null) {
+        authorDto = {
+            id: -1,
+            first_name: "Deleted",
+            last_name: "User",
+            avatarUrl: null,
+        };
+    } else {
+        if (post.isAnonymous) {
+            authorDto = {
+                id: author.id,
+                first_name: "Anonymous",
+                last_name: "",
+                anonAlias: author.anonAlias,
+                avatarUrl: null,
+                adminLevel: author.adminLevel ?? 0
+            };
+        } else { // not anonymous
+            authorDto = {
+                id: author.id,
+                first_name: author.first_name,
+                last_name: author.last_name,
+                avatarUrl: author.avatarUrl,
+                adminLevel: author.adminLevel ?? 0
+            };
         }
     }
     const postCats = await getPostCategories(post.id);
@@ -55,8 +76,8 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
             id: post.id,
             title: post.title,
             bodyMd: post.bodyMd,
-            isAnonymous: hiddenMode,
-            authorName: name,
+            isAnonymous: post.isAnonymous,
+            author: authorDto,
             createdAt: post.createdAt.toISOString(),
             updatedAt: post.updatedAt?.toISOString() || "",
             score: post.score,
@@ -73,8 +94,8 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
             id: post.id,
             title: post.title,
             bodyMd: post.bodyMd,
-            isAnonymous: hiddenMode,
-            authorName: name,
+            isAnonymous: post.isAnonymous,
+            author: authorDto,
             createdAt: post.createdAt.toISOString(),
             updatedAt: post.updatedAt?.toISOString() || "",
             score: post.score,

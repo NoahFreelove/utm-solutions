@@ -11,14 +11,15 @@ export enum ReactionType {
 type Comment = typeof comments.$inferSelect;
 
 export const createComment = async (
-    postId: number,
     authorId: number,
     bodyMd: string,
     isAnonymous: boolean = false,
-    parentId: number | null = null,
+    options: { postId?: number; projectId?: number; parentId?: number },
 ): Promise<Comment> => {
+    const { postId, projectId, parentId } = options;
     const [newComment] = await db.insert(comments).values({
-        postId,
+        postId: postId ?? null,
+        projectId: projectId ?? null,
         authorId,
         bodyMd,
         parentComment: parentId,
@@ -28,7 +29,7 @@ export const createComment = async (
         locked: false,
         score: 0,
         previousBodyMd: "",
-    }).returning();
+    } as any).returning();
     return newComment;
 };
 

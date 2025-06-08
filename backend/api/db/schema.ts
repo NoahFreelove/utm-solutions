@@ -17,7 +17,6 @@ export const postType = pgEnum('post_type', ['idea', 'challenge']);
 export const challengeStatus = pgEnum('challenge_status', ['not_started', 'in_progress', 'complete']);
 export const projectStage = pgEnum('project_stage', ['brainstorming', 'development', 'feedback', 'done']);
 export const reactionType = pgEnum('reaction_type', ['upvote', 'downvote']);
-export const memberRole = pgEnum('member_role', ['owner', 'member']);
 export const notificationType = pgEnum('notification_type', [
     'reaction', 'comment', 'solution', 'invite', 'task_update',
 ]);
@@ -160,6 +159,7 @@ export const comments = pgTable('comments', {
     editedAt: timestamp('edited_at', {withTimezone: true}),
     isAnonymous: boolean('is_anonymous').default(false).notNull(),
     previousBodyMd: text('previous_body_md'),
+    score: integer('score').default(0).notNull(),
     locked: boolean('locked').default(false),
 }, t => ({
     idxContextTime: index('idx_comments_context_time')
@@ -194,7 +194,6 @@ export const teamMembers = pgTable('team_members', {
         .references(() => teams.id, {onDelete: 'cascade'}),
     userId: integer('user_id').notNull()
         .references(() => users.id, {onDelete: 'cascade'}),
-    role: memberRole('role').default('member'),
     joinedAt: timestamp('joined_at', {withTimezone: true}).defaultNow(),
 }, t => ({
     pk: primaryKey({columns: [t.teamId, t.userId]}),
@@ -237,6 +236,19 @@ export const reactions = pgTable('reactions', {
 }, t => ({
     uniqPostUserKind: unique('reactions_post_user_kind_uq')
         .on(t.postId, t.userId, t.kind),
+}));
+
+export const commentReactions = pgTable('reactions', {
+    id: serial('id').primaryKey(),
+    commentId: integer('post_id').notNull()
+        .references(() => posts.id, {onDelete: 'cascade'}),
+    userId: integer('user_id').notNull()
+        .references(() => users.id, {onDelete: 'cascade'}),
+    kind: reactionType('kind').notNull(),
+    createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
+}, t => ({
+    uniqPostUserKind: unique('reactions_comment_user_kind_uq')
+        .on(t.commentId, t.userId, t.kind),
 }));
 
 export const notifications = pgTable('notifications', {

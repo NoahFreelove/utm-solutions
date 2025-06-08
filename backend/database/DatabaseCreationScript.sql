@@ -7,7 +7,6 @@ CREATE TYPE post_type AS ENUM ('idea', 'challenge');
 CREATE TYPE challenge_status AS ENUM ('not_started', 'in_progress', 'complete');
 CREATE TYPE project_stage AS ENUM ('brainstorming', 'development', 'feedback', 'done');
 CREATE TYPE reaction_type AS ENUM ('upvote', 'downvote');
-CREATE TYPE member_role AS ENUM ('owner', 'member');
 CREATE TYPE notification_type AS ENUM (
     'reaction', -- someone up-voted your post / solution
     'comment', -- someone replied
@@ -163,7 +162,6 @@ CREATE TABLE team_members
 (
     team_id   INT REFERENCES teams (id) ON DELETE CASCADE,
     user_id   INT REFERENCES users (id) ON DELETE CASCADE,
-    role      member_role DEFAULT 'member',
     joined_at TIMESTAMPTZ DEFAULT now(),
     PRIMARY KEY (team_id, user_id)
 );

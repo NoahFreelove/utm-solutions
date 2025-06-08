@@ -1,7 +1,6 @@
 import z from 'zod';
 import { UserProfileSchema } from './user.dto.js';
 
-// The user wants:
 // Comment{
 //  id: int
 //  author: User // (if isAnonymous is true make sure to erase everything but the anonymous alias)
@@ -22,10 +21,12 @@ const BaseCommentResponseSchema = z.object({
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime().optional().nullable(),
     locked: z.boolean(),
+    hasEdited: z.boolean().optional(), // Indicates if the comment has been edited
     previousBodyMd: z.string().optional().nullable(),
     score: z.number(),
     isAnonymous: z.boolean(),
-    postId: z.number(),
+    postId: z.number().nullable(),
+    projectId: z.number().optional().nullable(),
     parentId: z.number().nullable(),
 });
 
@@ -38,10 +39,16 @@ export const CommentResponseSchema: z.ZodType<CommentWithChildren> = BaseComment
 });
 
 export const CreateCommentSchema = z.object({
-    postId: z.number(),
+    postId: z.number().optional(),
+    projectId: z.number().optional(),
     parentId: z.number().optional(),
     bodyMd: z.string().min(1, "Comment body cannot be empty"),
     isAnonymous: z.boolean().optional().default(false),
+}).refine(data => {
+    return (data.postId !== undefined && data.projectId === undefined) || (data.postId === undefined && data.projectId !== undefined);
+}, {
+    message: "Either postId or projectId must be provided, but not both.",
+    path: ["postId", "projectId"],
 });
 
 export const UpdateCommentSchema = z.object({

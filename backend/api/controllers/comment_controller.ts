@@ -10,12 +10,13 @@ import {
 } from "../dto/comment.dto.js";
 import {enforceSchema, idRequestParams, IdRequestParams, tryParse} from "../dto/common.dto.js";
 import {createComment, deleteComment, updateComment} from "../db/actions/comment_actions.js";
-import {getCommentsByPostId, getCommentById} from "../db/queries/comment_queries.js";
+import {getCommentsByPostId, getCommentById, getCommentsByProjectId} from "../db/queries/comment_queries.js";
 import {getUserById} from "../db/queries/user_queries.js";
 import {UserProfileResponseDto} from "../dto/user.dto.js";
 import {ReactionType} from "../db/actions/post_actions.js";
 import {comments} from "../db/schema.js";
 import { reactToComment, removeReaction } from "../db/actions/comment_reaction_actions.js";
+import { checkProjectMembership } from "../db/actions/project_actions.js";
 
 type Comment = typeof comments.$inferSelect;
 
@@ -34,44 +35,51 @@ const buildCommentTree = (comments: FlatCommentResponseDto[]): CommentResponseDt
     return tree;
 }
 
-const fillCommentInfo = async (comment: Comment): Promise<FlatCommentResponseDto | null> => {
+const fillCommentInfo = async (
+    comment: Comment,
+    options?: { forceAnonymous: boolean }
+): Promise<FlatCommentResponseDto | null> => {
     const author = comment.authorId ? await getUserById(comment.authorId) : null;
 
     let authorDto: UserProfileResponseDto;
+    
+    // Determine the effective anonymity state
+    let effectiveIsAnonymous = comment.isAnonymous;
+    if (options?.forceAnonymous !== undefined) {
+        effectiveIsAnonymous = options.forceAnonymous;
+    }
+
 
     if (author === null) {
         authorDto = {
             id: -1,
-            email: "",
             first_name: "Deleted",
             last_name: "User",
-            anonAlias: "Deleted User",
             avatarUrl: null,
-            adminLevel: 0,
-        }
+        };
     } else {
-        authorDto = {
-            id: author.id,
-            email: author.email,
-            first_name: author.first_name,
-            last_name: author.last_name,
-            anonAlias: author.anonAlias,
-            avatarUrl: author.avatarUrl,
-            adminLevel: author.adminLevel ?? 0,
-        }
-    }
-
-    if (author === null) {
-        authorDto = {
-            ...authorDto,
-            email: "",
-            first_name: "Anonymous",
-            last_name: "",
-            avatarUrl: null, // or a default anonymous avatar
+        if (effectiveIsAnonymous) {
+            authorDto = {
+                id: author.id,
+                first_name: "Anonymous",
+                last_name: "",
+                anonAlias: author.anonAlias,
+                avatarUrl: null,
+                adminLevel: author.adminLevel ?? 0
+            };
+        } else { // not anonymous
+            authorDto = {
+                id: author.id,
+                first_name: author.first_name,
+                last_name: author.last_name,
+                avatarUrl: author.avatarUrl,
+                adminLevel: author.adminLevel ?? 0
+            };
         }
     }
     
-    if (comment.createdAt === null || comment.postId === null) return null;
+    if (comment.createdAt === null || (comment.postId === null && (comment as any).projectId === null)) return null;
+
 
     return {
         id: comment.id,
@@ -82,8 +90,9 @@ const fillCommentInfo = async (comment: Comment): Promise<FlatCommentResponseDto
         locked: comment.locked ?? false,
         previousBodyMd: comment.previousBodyMd,
         score: comment.score,
-        isAnonymous: comment.isAnonymous,
+        isAnonymous: effectiveIsAnonymous, // Return the effective state
         postId: comment.postId,
+        projectId: (comment as any).projectId,
         parentId: (comment as any).parentComment,
     };
 }
@@ -107,19 +116,75 @@ export const getCommentsByPost = async (req: Request, res: Response): Promise<an
     });
 }
 
-export const createNewComment = async (req: Request, res: Response): Promise<any> => {
-    const commentData: CreateCommentDto | null = enforceSchema(CreateCommentSchema, req.body, res);
-    if (!commentData) return;
+export const getCommentsByProject = async (req: Request, res: Response): Promise < any > => {
+    const reqParams: IdRequestParams | null = tryParse < IdRequestParams > (idRequestParams, req.params, res);
+    if (reqParams === null) return;
 
     const authorId = req.user.userId;
     if (!authorId) return res.status(401).json({ success: false, message: "Unauthorized" });
 
+    const { isMember, isRevealed } = await checkProjectMembership(authorId, reqParams.id);
+
+    if (!isMember) {
+        return res.status(403).json({
+            success: false,
+            message: "Forbidden: You must be a member of the project's team to view comments."
+        });
+    }
+
+    const allComments = await getCommentsByProjectId(reqParams.id);
+    const filledComments: FlatCommentResponseDto[] = [];
+    
+    // If team is revealed, force anonymous off. If not revealed, force on.
+    const forceAnonymous = !isRevealed;
+
+    for (const comment of allComments) {
+        const filled = await fillCommentInfo(comment, { forceAnonymous });
+        if (filled) filledComments.push(filled);
+    }
+
+    const commentTree = buildCommentTree(filledComments);
+
+    return res.status(200).json({
+        success: true,
+        data: commentTree,
+    });
+};
+
+export const createNewComment = async (req: Request, res: Response): Promise < any > => {
+    const commentData: CreateCommentDto | null = enforceSchema(CreateCommentSchema, req.body, res);
+    if (!commentData) return;
+
+    const authorId = req.user.userId;
+    if (!authorId) return res.status(401).json({
+        success: false,
+        message: "Unauthorized"
+    });
+
+    let isAnonymous;
+
+    if (commentData.projectId) {
+        const { isMember, isRevealed } = await checkProjectMembership(authorId, commentData.projectId);
+        if (!isMember) {
+            return res.status(403).json({
+                success: false,
+                message: "Forbidden: You must be a member of the project's team to comment."
+            });
+        }
+        // If team is revealed, force anonymous OFF. Otherwise, force ON.
+        isAnonymous = !isRevealed;
+    } else {
+        isAnonymous = commentData.isAnonymous ?? false;
+    }
+
     const newComment = await createComment(
-        commentData.postId,
         authorId,
         commentData.bodyMd,
-        commentData.isAnonymous ?? false,
-        commentData.parentId
+        isAnonymous, {
+            postId: commentData.postId,
+            projectId: commentData.projectId,
+            parentId: commentData.parentId,
+        }
     );
 
     const filledComment = await fillCommentInfo(newComment);

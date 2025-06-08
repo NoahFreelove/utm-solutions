@@ -17,3 +17,9 @@ export const getCommentsByPostId = async (postId: number): Promise<Comment[]> =>
         .from(comments)
         .where(eq(comments.postId, postId));
 }
+
+export const getCommentsByProjectId = async (projectId: number): Promise<Comment[]> => {
+    return db.select()
+        .from(comments)
+        .where(eq((comments as any).projectId, projectId));
+}

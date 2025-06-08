@@ -2,10 +2,10 @@ import z from 'zod';
 
 export const UserProfileSchema = z.object({
     id: z.number(),
-    email: z.string().email(),
+    email: z.string().email().optional(),
     first_name: z.string().nullable(),
     last_name: z.string().nullable(),
-    anonAlias: z.string(),
+    anonAlias: z.string().optional(),
     avatarUrl: z.string().nullable(),
     adminLevel: z.number().nonnegative("Admin level must be between 0 and 2 inclusive").lte(2, "Admin level must be between 0 and 2 inclusive").default(0).optional(),
 });
