@@ -54,9 +54,22 @@ export const ReactToPostSchema = z.object({
     reaction: true,
 });
 
+export const DraftCreateSchema = z.object({
+    title: z.string().min(1, "Title is required").max(255, "Title must be at most 255 characters long"),
+    bodyMd: z.string().min(1, "Content is required"),
+    type: z.enum(["idea", "challenge"]).default("idea"),
+}).required({
+    title: true,
+    bodyMd: true,
+    type: true,
+});
+
+
+
 export type CreatePostDto = z.infer<typeof CreatePostSchema>;
 export type PostResponseDto = z.infer<typeof PostResponseSchema>;
 export type PostChallengeResponseDto = z.infer<typeof PostChallengeResponseSchema>;
 export type PostUpdateDto = z.infer<typeof PostUpdateSchema>;
 export type PostChallengeUpdateDto = z.infer<typeof PostChallengeUpdateSchema>;
 export type ReactToPostDto = z.infer<typeof ReactToPostSchema>;
+export type DraftCreateDto = z.infer<typeof DraftCreateSchema>;

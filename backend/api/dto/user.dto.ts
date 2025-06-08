@@ -1,4 +1,6 @@
+import { type } from 'os';
 import z from 'zod';
+import { atleastOneFieldRequired } from './common.dto.js';
 
 export const UserAttributeSchema = z.object({
     name: z.string(),
@@ -26,13 +28,22 @@ export const UserProfileSchema = z.object({
     }).optional(),
 }).strict();
 
-const UserCreateSchema = z.object({
+export const UserCreateSchema = z.object({
     email: z.string().email(),
     first_name: z.string().nullable(),
     last_name: z.string().nullable(),
     passwordHash: z.string(),
 })
 
+export const UpdateUserProfileSchema = z.object({
+    first_name: z.string().optional(),
+    last_name: z.string().optional(),
+    email: z.string().email().optional(),
+    anonAlias: z.string().optional(),
+    avatarUrl: z.string().optional(),
+}).refine((data) => atleastOneFieldRequired(data), "At least one field is required");
+
 export type UserProfileResponseDto = z.infer<typeof UserProfileSchema>;
 export type UserCreateDto = z.infer<typeof UserCreateSchema>;
+export type UpdateUserProfileDto = z.infer<typeof UpdateUserProfileSchema>;
 export type UpdateUserAttributesDto = z.infer<typeof UpdateUserAttributesSchema>;

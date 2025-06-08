@@ -1,6 +1,6 @@
 import {Request, Response} from "express";
 import {
-    CreatePostDto, CreatePostSchema,
+    CreatePostDto, CreatePostSchema, DraftCreateDto, DraftCreateSchema,
     PostChallengeResponseDto,
     PostChallengeUpdateDto, PostChallengeUpdateSchema,
     PostResponseDto,
@@ -18,7 +18,13 @@ import {posts, challenges, postCategories} from "../db/schema.js";
 import {getUserById} from "../db/queries/user_queries.js";
 import {db} from "../db/index.js";
 import {eq} from "drizzle-orm";
-import {addAllCategoriesToPost, reactToPost, ReactionType, removeReaction} from "../db/actions/post_actions.js";
+import {
+    addAllCategoriesToPost,
+    reactToPost,
+    ReactionType,
+    removeReaction,
+    createDraft, getDraft, deleteDraft
+} from "../db/actions/post_actions.js";
 
 type Post = typeof posts.$inferSelect
 type Challenge = typeof challenges.$inferSelect;
@@ -354,13 +360,13 @@ export const reactPost = async (req: Request, res: Response): Promise<any> => {
         return;
     }
     // enforce ReactToPostSchema
-    const reactionData: ReactToPostDto| null = enforceSchema<ReactToPostDto>(ReactToPostSchema, req.body, res);
+    const reactionData: ReactToPostDto | null = enforceSchema<ReactToPostDto>(ReactToPostSchema, req.body, res);
     if (reactionData === null) {
         return;
     }
     const postId = reqParams.id;
     const userId = req.user.userId;
-    const reaction: ReactionType = (reactionData.reaction == "upvote"? ReactionType.UPVOTE : ReactionType.DOWNVOTE);
+    const reaction: ReactionType = (reactionData.reaction == "upvote" ? ReactionType.UPVOTE : ReactionType.DOWNVOTE);
     const result: boolean = await reactToPost(postId, userId, reaction);
 
     if (!result) {
@@ -395,5 +401,75 @@ export const unreactPost = async (req: Request, res: Response): Promise<any> => 
     return res.status(200).json({
         success: true,
         message: 'Post unreacted successfully',
+    });
+}
+
+export const createDraftPost = async (req: Request, res: Response): Promise<any> => {
+    const draftData: DraftCreateDto | null = enforceSchema<DraftCreateDto>(DraftCreateSchema, req.body, res);
+    if (draftData === null) {
+        return;
+    }
+
+    enum PostType {
+        IDEA = 'idea',
+        CHALLENGE = 'challenge',
+    }
+
+    const authorId = req.user.userId;
+    let postType: PostType = draftData.type == "challenge" ? PostType.CHALLENGE : PostType.IDEA;
+
+    const result = await createDraft(authorId, draftData.title, draftData.bodyMd, postType)
+    if (!result) {
+        return res.status(500).json({
+            success: false,
+            message: 'Error creating draft post',
+        });
+    }
+    return res.status(200).json({
+        success: true,
+        message: 'Draft post created successfully'
+    });
+}
+
+export const getDraftPost = async (req: Request, res: Response): Promise<any> => {
+    const userId = req.user.userId;
+    if (!userId) {
+        return res.status(401).json({
+            success: false,
+            message: 'Unauthorized',
+        });
+    }
+    const draft = await getDraft(userId);
+    if (draft === null) {
+        return res.status(404).json({
+            success: false,
+            message: 'No draft found',
+        });
+    }
+    return res.status(200).json({
+        success: true,
+        message: 'Draft retrieved successfully',
+        data: draft
+    });
+}
+
+export const deleteDraftPost = async (req: Request, res: Response): Promise<any> => {
+    const userId = req.user.userId;
+    if (!userId) {
+        return res.status(401).json({
+            success: false,
+            message: 'Unauthorized',
+        });
+    }
+    const result = await deleteDraft(userId);
+    if (!result) {
+        return res.status(500).json({
+            success: false,
+            message: 'Error deleting draft post',
+        });
+    }
+    return res.status(200).json({
+        success: true,
+        message: 'Draft post deleted successfully',
     });
 }

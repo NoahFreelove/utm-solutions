@@ -60,3 +60,8 @@ export const enforceEitherSchema = <T, E>(schema: z.ZodType<any>, schema2: z.Zod
     });
     return null;
 }
+export const atleastOneFieldRequired = (data: any) => {
+    // check if any field is not null or undefined. will be used in zod schemas to enforce at least 
+    // one field is required
+    return Object.values(data).some((value) => value !== null && value !== undefined);
+};
