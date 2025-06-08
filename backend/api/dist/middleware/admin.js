@@ -1,3 +1,7 @@
+/*
+ * Middleware: Verify the JWT token and insure that the user is an admin or super admin
+ * before allowing access to protected routes
+ */
 export const requireAdminOrSuperAdmin = (req, res, next) => {
     const adminLevel = req.user.adminLevel;
     if (adminLevel === 1 || adminLevel === 2) {
@@ -12,6 +16,10 @@ export const requireAdminOrSuperAdmin = (req, res, next) => {
         return;
     }
 };
+/*
+ * Middleware: Verify the JWT token and insure that the user is a super admin
+ * before allowing access to protected routes
+ */
 export const requireSuperAdmin = (req, res, next) => {
     if (req.user.adminLevel === 2) {
         next();

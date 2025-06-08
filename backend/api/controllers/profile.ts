@@ -2,7 +2,6 @@ import { Request, Response } from "express";
 import { getUserById } from "../db/queries/user_queries.js";
 import {IdRequestParams, idRequestParams, tryParse} from "../dto/common.dto.js";
 import { UserProfileResponseDto, UserProfileSchema, UpdateUserProfileSchema, UpdateUserProfileDto } from "../dto/user.dto.js";
-import { formatErrors } from "../utils/errors.js";
 import { updateUserAction } from "../db/actions/user_actions.js";
 
 export const getProfile = async (req: Request, res: Response): Promise<any> => {
@@ -52,7 +51,7 @@ export const getProfile = async (req: Request, res: Response): Promise<any> => {
 }
 
 /**
- * PATCH /api/profile/:id - Updates the authenticated user's profile
+ * PATCH /api/profile/:id - Updates the user's profile with the given data
  */
 export const updateProfile = async (req: Request, res: Response): Promise<any> => {
 
@@ -64,7 +63,7 @@ export const updateProfile = async (req: Request, res: Response): Promise<any> =
     const requestedUserId = reqParams.id;
     const authenticatedUserId = req.user.userId;
 
-    if (requestedUserId !== authenticatedUserId || req.user.adminLevel < 1) {
+    if (requestedUserId !== authenticatedUserId && req.user.adminLevel < 1) {
         return res.status(403).json({
             success: false,
             message: 'Unauthorized! You can only update your own profile',

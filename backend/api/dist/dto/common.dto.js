@@ -23,3 +23,6 @@ export const tryParse = (schema, data, res) => {
     }
     return result.data;
 };
+export const atleastOneFieldRequired = (data) => {
+    return Object.values(data).some((value) => value !== null && value !== undefined);
+};

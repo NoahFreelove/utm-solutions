@@ -31,3 +31,7 @@ export const tryParse = <T>(schema: z.ZodType<any>, data: unknown, res: Response
     }
     return result.data;
 }
+
+export const atleastOneFieldRequired = (data: any) => {
+    return Object.values(data).some((value) => value !== null && value !== undefined);
+};

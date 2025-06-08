@@ -44,16 +44,27 @@ export const getProfile = async (req, res) => {
     }
 };
 /**
- * PATCH /api/profile/ - Updates the authenticated user's profile
+ * PATCH /api/profile/:id - Updates the user's profile with the given data
  */
-export const updateOwnProfile = async (req, res) => {
-    const userId = req.user.userId;
+export const updateProfile = async (req, res) => {
+    const reqParams = tryParse(idRequestParams, req.params, res);
+    if (reqParams === null) {
+        return;
+    }
+    const requestedUserId = reqParams.id;
+    const authenticatedUserId = req.user.userId;
+    if (requestedUserId !== authenticatedUserId && req.user.adminLevel < 1) {
+        return res.status(403).json({
+            success: false,
+            message: 'Unauthorized! You can only update your own profile',
+        });
+    }
     const body = tryParse(UpdateUserProfileSchema, req.body, res);
     if (body === null) {
         return;
     }
     try {
-        const updatedUser = await updateUserAction(userId, body);
+        const updatedUser = await updateUserAction(requestedUserId, body);
         return res.status(200).json({
             success: true,
             message: 'User profile updated successfully',
