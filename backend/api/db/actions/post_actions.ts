@@ -1,5 +1,5 @@
 import {db} from "../index.js";
-import {posts, postViews, reactions, postCategories, postCategoryOptions} from "../schema.js";
+import {posts, postViews, reactions, postCategories, postCategoryOptions, postDrafts} from "../schema.js";
 import {and, eq} from "drizzle-orm";
 import {getPostById} from "../queries/post_queries.js";
 
@@ -148,4 +148,52 @@ export const addAllCategoriesToPost = async (postId: number, categories: string[
     }));
     await db.insert(postCategories).values(categoriesToInsert);
     return true; // All categories added successfully
+}
+
+export const createDraft = async (userId: number, title: string, body: string, postType: PostType): Promise<boolean> => {
+    const existingDraft = await db.select()
+        .from(postDrafts)
+        .where(eq(postDrafts.authorId, userId))
+        .limit(1);
+
+    if (existingDraft.length > 0) {
+        // If a draft already exists, update it
+        await db.update(postDrafts)
+            .set({
+                title: title,
+                bodyMd: body,
+                type: postType,
+            })
+            .where(eq(postDrafts.authorId, userId));
+    } else {
+        // If no draft exists, create a new one
+        await db.insert(postDrafts).values({
+            authorId: userId,
+            title: title,
+            bodyMd: body,
+            type: postType,
+        });
+    }
+    return true; // Draft created or updated successfully
+}
+export const getDraft = async (userId: number): Promise<{ title: string, bodyMd: string, type: string } | null> => {
+    const draft = await db.select()
+        .from(postDrafts)
+        .where(eq(postDrafts.authorId, userId))
+        .limit(1);
+
+    if (draft.length > 0) {
+        return {
+            title: draft[0].title,
+            bodyMd: draft[0].bodyMd,
+            type: draft[0].type,
+        };
+    }
+    return null; // No draft found for the user
+}
+
+export const deleteDraft = async (userId: number): Promise<boolean> => {
+    const deletedDrafts = await db.delete(postDrafts)
+        .where(eq(postDrafts.authorId, userId)).returning();
+    return deletedDrafts.length > 0; // Return true if a draft was deleted
 }

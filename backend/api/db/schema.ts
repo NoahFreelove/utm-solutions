@@ -151,6 +151,8 @@ export const comments = pgTable('comments', {
         .references(() => posts.id, {onDelete: 'cascade'}),
     solutionId: integer('solution_id')
         .references(() => solutions.id, {onDelete: 'cascade'}),
+    projectId: integer('project_id')
+        .references(() => projects.id, {onDelete: 'cascade'}),
     authorId: integer('author_id')
         .references(() => users.id, {onDelete: 'cascade'}),
     parentComment: integer('parent_comment')/*
@@ -158,6 +160,7 @@ export const comments = pgTable('comments', {
     bodyMd: text('body_md').notNull(),
     createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
     locked: boolean('locked').default(false),
+    score: integer('score').default(0).notNull(),
 }, t => ({
     idxContextTime: index('idx_comments_context_time')
         .on(t.postId, t.solutionId, t.createdAt),
@@ -256,8 +259,6 @@ export const postDrafts = pgTable('post_drafts', {
     type: postType('type').notNull(),
     title: text('title').notNull(),
     bodyMd: text('body_md').notNull(),
-    createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
-    updatedAt: timestamp('updated_at', {withTimezone: true}).defaultNow(),
 });
 
 export const postViews = pgTable(
@@ -272,6 +273,6 @@ export const postViews = pgTable(
     seenAt: timestamp("seen_at", { withTimezone: true }).defaultNow(),
   },
   (t) => ({
-    pk: primaryKey(t.userId, t.postId),
+    primaryKey: primaryKey({ columns: [t.userId, t.postId] }),
   })
 );
