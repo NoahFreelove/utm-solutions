@@ -6,12 +6,13 @@
       "lastName": "Smith",
       "alias": "",
       "isAnonymous": false,
-      "avatarUrl": "https://example.com/avatars/alice.jpg"
+      "avatarUrl": "https://i.pravatar.cc/48?u=1"
     },
     "title": "Great work on the new UI!",
     "body": "I really like the new feature you added. It makes the UI so much smoother.\n\n- 👍 Well done\n- 🚀 Super fast!",
     "created_at": "2025-06-07T19:30:00.000Z",
     "locked": false,
+    "score": 9,
     "children": [
       {
         "id": 2,
@@ -20,12 +21,13 @@
           "lastName": "Jones",
           "alias": "",
           "isAnonymous": false,
-          "avatarUrl": "https://example.com/avatars/bob.png"
+          "avatarUrl": "https://i.pravatar.cc/48?u=2"
         },
         "title": "Re: Great work!",
         "body": "Agreed! The only thing I'd tweak is the responsiveness on mobile devices.",
         "created_at": "2025-06-07T20:00:00.000Z",
         "locked": false,
+        "score": 5,
         "children": [
           {
             "id": 5,
@@ -34,12 +36,13 @@
               "lastName": "Lin",
               "alias": "",
               "isAnonymous": false,
-              "avatarUrl": "https://example.com/avatars/eve.png"
+              "avatarUrl": "https://i.pravatar.cc/48?u=5"
             },
             "title": "Re: Re: Great work!",
             "body": "I just pushed a quick fix for that mobile glitch—can you give it another look?",
             "created_at": "2025-06-07T20:10:00.000Z",
             "locked": false,
+            "score": 7,
             "children": []
           }
         ]
@@ -51,12 +54,13 @@
           "lastName": "",
           "alias": "Guest123",
           "isAnonymous": true,
-          "avatarUrl": ""
+          "avatarUrl": "https://i.pravatar.cc/48?u=3"
         },
         "title": "Re: Great work!",
-        "body": "I have some ideas for additional improvements—happy to share if you’re interested.",
+        "body": "I have some ideas for additional improvements—happy to share if you're interested.",
         "created_at": "2025-06-07T20:15:00.000Z",
         "locked": true,
+        "score": 2,
         "children": []
       }
     ]
@@ -68,12 +72,13 @@
       "lastName": "Danvers",
       "alias": "",
       "isAnonymous": false,
-      "avatarUrl": "https://example.com/avatars/carol.jpg"
+      "avatarUrl": "https://i.pravatar.cc/48?u=4"
     },
     "title": "Bug report: login not responding",
     "body": "I found a bug when I tried to log in. Here's what happened:\n\n1. Visit **/login** page\n2. Enter credentials\n3. Click **Login**, and nothing happens\n\nPlease look into it.",
     "created_at": "2025-06-06T14:45:00.000Z",
     "locked": false,
+    "score": 13,
     "children": []
   },
   {
@@ -83,12 +88,13 @@
       "lastName": "",
       "alias": "daveT",
       "isAnonymous": true,
-      "avatarUrl": ""
+      "avatarUrl": "https://i.pravatar.cc/48?u=6"
     },
     "title": "Quick question about styling",
     "body": "Should we use `rem` or `px` for margins in our new component library?",
     "created_at": "2025-06-07T21:00:00.000Z",
     "locked": false,
+    "score": 0,
     "children": []
   }
 ]

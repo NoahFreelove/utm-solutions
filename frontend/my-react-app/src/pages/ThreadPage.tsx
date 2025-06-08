@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Thread from "../components/Thread";
-import { Comment } from "../components/types";
+import type { Comment } from "../components/types";
 
 export default function ThreadPage() {
     const [comments, setComments] = useState<Comment[]>([]);

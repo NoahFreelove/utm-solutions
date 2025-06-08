@@ -1,6 +1,6 @@
 "use client"
 
-export interface User {
+export type User = {
     firstName: string,
     lastName: string,
     alias: string,
@@ -9,13 +9,14 @@ export interface User {
 }
 
 // @ts-ignore
-export interface Comment {
+export type Comment = {
     id: number,
     author: User,
     body: string,
     title: string,
     created_at: Date,
     locked: boolean,
+    score: number,
     children: Comment[]
 }
 
@@ -25,7 +26,7 @@ export enum PostType {
     CHALLENGE = "challenge"
 }
 
-export interface Post {
+export type Post = {
     id: number,
     author: User,
     title: string,
