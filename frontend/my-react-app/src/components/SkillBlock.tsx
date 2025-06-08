@@ -5,9 +5,9 @@ interface SkillProps {
 
 export default function SkillBlock({ name, description }: SkillProps) {
   return (
-    <div>
-      <h1>{name}</h1>
-      <p>{description}</p>
+    <div className="border rounded-xl p-2">
+      <h1 className="font-semibold font-inter">{name}</h1>
+      <p className="font-poppins">{description}</p>
     </div>
   );
 }

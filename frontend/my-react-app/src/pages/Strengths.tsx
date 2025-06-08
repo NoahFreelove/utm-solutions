@@ -63,11 +63,19 @@ export default function StrengthsPage() {
     <div>
       <TopBar />
       <Link to="/Profile">Return</Link>
-      {skills.map((skill) => (
-        <div key={skill.id}>
-          <SkillBlock name={skill.name} description={skill.description} />
-        </div>
-      ))}
+      <div
+        className="grid gap-6 px-[25px]"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(4, 1fr)',
+          gap: '15px',
+          margin: '15px 0',
+        }}
+      >
+        {skills.map((skill) => (
+          <SkillBlock key={skill.id} name={skill.name} description={skill.description} />
+        ))}
+      </div>
     </div>
   );
 }
