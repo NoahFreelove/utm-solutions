@@ -1,0 +1,95 @@
+[
+  {
+    "id": 1,
+    "author": {
+      "firstName": "Alice",
+      "lastName": "Smith",
+      "alias": "",
+      "isAnonymous": false,
+      "avatarUrl": "https://example.com/avatars/alice.jpg"
+    },
+    "title": "Great work on the new UI!",
+    "body": "I really like the new feature you added. It makes the UI so much smoother.\n\n- 👍 Well done\n- 🚀 Super fast!",
+    "created_at": "2025-06-07T19:30:00.000Z",
+    "locked": false,
+    "children": [
+      {
+        "id": 2,
+        "author": {
+          "firstName": "Bob",
+          "lastName": "Jones",
+          "alias": "",
+          "isAnonymous": false,
+          "avatarUrl": "https://example.com/avatars/bob.png"
+        },
+        "title": "Re: Great work!",
+        "body": "Agreed! The only thing I'd tweak is the responsiveness on mobile devices.",
+        "created_at": "2025-06-07T20:00:00.000Z",
+        "locked": false,
+        "children": [
+          {
+            "id": 5,
+            "author": {
+              "firstName": "Eve",
+              "lastName": "Lin",
+              "alias": "",
+              "isAnonymous": false,
+              "avatarUrl": "https://example.com/avatars/eve.png"
+            },
+            "title": "Re: Re: Great work!",
+            "body": "I just pushed a quick fix for that mobile glitch—can you give it another look?",
+            "created_at": "2025-06-07T20:10:00.000Z",
+            "locked": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "author": {
+          "firstName": "",
+          "lastName": "",
+          "alias": "Guest123",
+          "isAnonymous": true,
+          "avatarUrl": ""
+        },
+        "title": "Re: Great work!",
+        "body": "I have some ideas for additional improvements—happy to share if you’re interested.",
+        "created_at": "2025-06-07T20:15:00.000Z",
+        "locked": true,
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "author": {
+      "firstName": "Carol",
+      "lastName": "Danvers",
+      "alias": "",
+      "isAnonymous": false,
+      "avatarUrl": "https://example.com/avatars/carol.jpg"
+    },
+    "title": "Bug report: login not responding",
+    "body": "I found a bug when I tried to log in. Here's what happened:\n\n1. Visit **/login** page\n2. Enter credentials\n3. Click **Login**, and nothing happens\n\nPlease look into it.",
+    "created_at": "2025-06-06T14:45:00.000Z",
+    "locked": false,
+    "children": []
+  },
+  {
+    "id": 6,
+    "author": {
+      "firstName": "",
+      "lastName": "",
+      "alias": "daveT",
+      "isAnonymous": true,
+      "avatarUrl": ""
+    },
+    "title": "Quick question about styling",
+    "body": "Should we use `rem` or `px` for margins in our new component library?",
+    "created_at": "2025-06-07T21:00:00.000Z",
+    "locked": false,
+    "children": []
+  }
+]
+
