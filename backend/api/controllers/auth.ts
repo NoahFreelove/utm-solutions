@@ -5,7 +5,7 @@ import { getUserByEmail } from '../db/queries/user_queries.js';
 import jwt from 'jsonwebtoken';
 import dotenv from "dotenv";
 import { LoginRequestBody, RegisterRequestBody } from '../dto/auth.dto.js';
-import { UserProfileResponseDto } from '../dto/user.dto.js';
+import { UserProfileResponseDto, UserProfileSchema } from '../dto/user.dto.js';
 import { formatErrors } from '../utils/errors.js';
 
 dotenv.config();
@@ -38,7 +38,7 @@ export const register = async (req: Request, res: Response): Promise<any> => {
         const userData: UserProfileResponseDto = {
             id: newUser.id,
             email: newUser.email,
-             first_name: newUser.first_name,
+            first_name: newUser.first_name,
             last_name: newUser.last_name,
             anonAlias: newUser.anonAlias,
             avatarUrl: newUser.avatarUrl,

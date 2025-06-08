@@ -1,9 +1,8 @@
-import { pgTable, pgEnum, serial, integer, text, varchar, boolean, timestamp, date, primaryKey, unique, index, check, } from 'drizzle-orm/pg-core';
-import { sql } from "drizzle-orm";
+import { pgTable, pgEnum, serial, integer, text, varchar, boolean, timestamp, date, primaryKey, unique, index, } from 'drizzle-orm/pg-core';
 export const postType = pgEnum('post_type', ['idea', 'challenge']);
 export const challengeStatus = pgEnum('challenge_status', ['not_started', 'in_progress', 'complete']);
 export const projectStage = pgEnum('project_stage', ['brainstorming', 'development', 'feedback', 'done']);
-export const reactionType = pgEnum('reaction_type', ['upvote']);
+export const reactionType = pgEnum('reaction_type', ['upvote', 'downvote']);
 export const memberRole = pgEnum('member_role', ['owner', 'member']);
 export const notificationType = pgEnum('notification_type', [
     'reaction', 'comment', 'solution', 'invite', 'task_update',
@@ -13,11 +12,12 @@ export const users = pgTable('users', {
     id: serial('id').primaryKey(),
     email: text('email').notNull(),
     passwordHash: text('password_hash').notNull(),
-    fullName: text('full_name'),
+    first_name: text('first_name'),
+    last_name: text('last_name'),
     anonAlias: text('anon_alias').notNull().default('Anonymous'),
     avatarUrl: text('avatar_url'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
-    adminLevel: integer('adminLevel').default(0),
+    adminLevel: integer('admin_level').default(0),
 }, t => ({
     emailUnique: unique('users_email_uq').on(t.email),
 }));
@@ -33,7 +33,6 @@ export const userFollows = pgTable('user_follows', {
         .references(() => users.id, { onDelete: 'cascade' }),
 }, t => ({
     pk: primaryKey({ columns: [t.followerId, t.followeeId] }),
-    chkNoSelfFollow: check('chk_no_self_follow', sql `${t.followerId} <> ${t.followeeId}`),
 }));
 export const humanAttributes = pgTable('human_attributes', {
     id: serial('id').primaryKey(),
@@ -54,12 +53,13 @@ export const posts = pgTable('posts', {
     id: serial('id').primaryKey(),
     authorId: integer('author_id').references(() => users.id, { onDelete: 'cascade' }),
     type: postType('type').notNull(),
-    isAnonymous: boolean('is_anonymous').default(false),
+    isAnonymous: boolean('is_anonymous').default(false).notNull(),
     title: text('title').notNull(),
     bodyMd: text('body_md').notNull(),
-    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
-    score: integer('score').default(0),
+    score: integer('score').default(0).notNull(),
+    views: integer('views').default(0).notNull(),
 }, t => ({
     idxTypeCreated: index('idx_posts_type_created').on(t.type, t.createdAt),
     idxAuthorCreated: index('idx_posts_author_created').on(t.authorId, t.createdAt),
@@ -81,8 +81,9 @@ export const postCategories = pgTable('post_categories', {
 export const challenges = pgTable('challenges', {
     postId: integer('post_id').primaryKey()
         .references(() => posts.id, { onDelete: 'cascade' }),
-    status: challengeStatus('status').default('not_started'),
+    status: challengeStatus('status').default('not_started').notNull(),
     acceptedSolutionId: integer('accepted_solution_id').unique(),
+    featured: boolean('featured').default(false),
 });
 export const solutions = pgTable('solutions', {
     id: serial('id').primaryKey(),
@@ -98,7 +99,6 @@ export const solutions = pgTable('solutions', {
     idxChallengeTime: index('idx_solutions_chal_time')
         .on(t.challengeId, t.createdAt),
 }));
-challenges.getSQL().append(sql `FOREIGN KEY ("accepted_solution_id") REFERENCES "solutions" ("id")`);
 export const solutionsProsCons = pgTable('solutions_pros_cons', {
     id: serial('id').primaryKey(),
     solutionId: integer('solution_id').notNull()
@@ -126,11 +126,11 @@ export const comments = pgTable('comments', {
     authorId: integer('author_id')
         .references(() => users.id, { onDelete: 'cascade' }),
     parentComment: integer('parent_comment') /*
-        .references(() => comments.id, { onDelete: 'cascade' })*/,
+      .references(() => comments.id, { onDelete: 'cascade' })*/,
     bodyMd: text('body_md').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+    locked: boolean('locked').default(false),
 }, t => ({
-    xorCheck: check('chk_comment_context', sql `((${t.postId} IS NOT NULL)::int + (${t.solutionId} IS NOT NULL)::int) = 1`),
     idxContextTime: index('idx_comments_context_time')
         .on(t.postId, t.solutionId, t.createdAt),
 }));
@@ -154,7 +154,6 @@ export const projects = pgTable('projects', {
     stage: projectStage('stage').default('brainstorming'),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
 });
-teams.getSQL().append(sql `FOREIGN KEY ("created_by") REFERENCES "users" ("id") ON DELETE SET NULL`);
 export const teamMembers = pgTable('team_members', {
     teamId: integer('team_id').notNull()
         .references(() => teams.id, { onDelete: 'cascade' }),
@@ -213,3 +212,24 @@ export const notifications = pgTable('notifications', {
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
     isRead: boolean('is_read').default(false),
 });
+export const postDrafts = pgTable('post_drafts', {
+    id: serial('id').primaryKey(),
+    authorId: integer('author_id').notNull()
+        .references(() => users.id, { onDelete: 'cascade' }),
+    type: postType('type').notNull(),
+    title: text('title').notNull(),
+    bodyMd: text('body_md').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
+});
+export const postViews = pgTable("post_views", {
+    userId: integer("user_id")
+        .notNull()
+        .references(() => users.id, { onDelete: "cascade" }),
+    postId: integer("post_id")
+        .notNull()
+        .references(() => posts.id, { onDelete: "cascade" }),
+    seenAt: timestamp("seen_at", { withTimezone: true }).defaultNow(),
+}, (t) => ({
+    pk: primaryKey(t.userId, t.postId),
+}));

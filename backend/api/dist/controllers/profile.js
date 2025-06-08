@@ -1,18 +1,20 @@
-import { getUserById } from "../db/queries.js";
-import { idRequestParams } from "../dto/common.dto.js";
-import { formatErrors } from "../utils/errors.js";
-export const getUserProfile = async (req, res) => {
-    const result = idRequestParams.safeParse(req.params);
-    if (!result.success) {
-        return res.status(400).json({
-            success: false,
-            message: formatErrors(result.error),
-        });
+import { getUserById } from "../db/queries/user_queries.js";
+import { idRequestParams, tryParse } from "../dto/common.dto.js";
+import { UpdateUserProfileSchema } from "../dto/user.dto.js";
+import { updateUserAction } from "../db/actions/user_actions.js";
+export const getProfile = async (req, res) => {
+    const reqParams = tryParse(idRequestParams, req.params, res);
+    if (reqParams === null) {
+        return; // already handled in tryParse
     }
-    // add some sort of auth here to see if the user is allowed to view the profile
-    // for e.x if the user is not the owner of the profile and not an admin, they should not be able to view it
+    // get user from json web token (JWT) or session
+    const userId = req.user.userId;
+    let hiddenMode = false;
+    if (!userId || userId !== reqParams.id) {
+        hiddenMode = true; // if user is not authenticated or trying to access another user's profile
+    }
     try {
-        const userData = await getUserById(result.data.id);
+        const userData = await getUserById(reqParams.id);
         if (!userData) {
             return res.status(404).json({
                 success: false,
@@ -21,9 +23,10 @@ export const getUserProfile = async (req, res) => {
         }
         const userProfile = {
             id: userData.id,
-            email: userData.email,
-            fullName: userData.fullName,
-            anonAlias: userData.anonAlias,
+            email: hiddenMode ? "Hidden" : userData.email,
+            first_name: userData.first_name,
+            last_name: userData.last_name,
+            anonAlias: hiddenMode ? "Hidden" : userData.anonAlias,
             avatarUrl: userData.avatarUrl,
         };
         return res.status(200).json({
@@ -37,6 +40,47 @@ export const getUserProfile = async (req, res) => {
         return res.status(500).json({
             success: false,
             message: 'Error retrieving user profile',
+        });
+    }
+};
+/**
+ * PATCH /api/profile/:id - Updates the user's profile with the given data
+ */
+export const updateProfile = async (req, res) => {
+    const reqParams = tryParse(idRequestParams, req.params, res);
+    if (reqParams === null) {
+        return;
+    }
+    const requestedUserId = reqParams.id;
+    const authenticatedUserId = req.user.userId;
+    if (requestedUserId !== authenticatedUserId && req.user.adminLevel < 1) {
+        return res.status(403).json({
+            success: false,
+            message: 'Unauthorized! You can only update your own profile',
+        });
+    }
+    const body = tryParse(UpdateUserProfileSchema, req.body, res);
+    if (body === null) {
+        return;
+    }
+    try {
+        const updatedUser = await updateUserAction(requestedUserId, body);
+        return res.status(200).json({
+            success: true,
+            message: 'User profile updated successfully',
+            data: updatedUser
+        });
+    }
+    catch (error) {
+        if (error.code === '23505') {
+            return res.status(409).json({
+                success: false,
+                message: 'Email already exists',
+            });
+        }
+        return res.status(500).json({
+            success: false,
+            message: 'Error updating user profile',
         });
     }
 };
