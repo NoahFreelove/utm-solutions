@@ -17,9 +17,20 @@ export const postType = pgEnum('post_type', ['idea', 'challenge']);
 export const challengeStatus = pgEnum('challenge_status', ['not_started', 'in_progress', 'complete']);
 export const projectStage = pgEnum('project_stage', ['brainstorming', 'development', 'done']);
 export const reactionType = pgEnum('reaction_type', ['upvote', 'downvote']);
+
 export const notificationType = pgEnum('notification_type', [
     'reaction', 'comment', 'solution', 'invite', 'project_task_update', 'project_idea_update',
 ]);
+
+export enum NotificationType {
+    REACTION = 'reaction',
+    COMMENT = 'comment',
+    SOLUTION = 'solution',
+    INVITE = 'invite',
+    PROJECT_TASK_UPDATE = 'project_task_update',
+    PROJECT_IDEA_UPDATE = 'project_idea_update',
+}
+
 export const proconType = pgEnum('procon_type', ['pro', 'con']);
 
 

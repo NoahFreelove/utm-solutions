@@ -80,10 +80,19 @@ export const login = async (req: Request, res: Response, next: NextFunction): Pr
             });
         }
         // filter out password from user object
-        const userData: UserProfileResponseDto = UserProfileSchema.parse(user);
+        const userData: UserProfileResponseDto = {
+            id: user.id,
+            email: user.email,
+            first_name: user.first_name,
+            last_name: user.last_name,
+            anonAlias: user.anonAlias,
+            avatarUrl: user.avatarUrl,
+            adminLevel: user.adminLevel || 0,
+        };
+
 
         const token = jwt.sign(
-            { id: user.id },
+            { userId: user.id, adminLevel: user.adminLevel || 0 },
             process.env.JWT_SECRET as string,
             { expiresIn: '1h' }
         );

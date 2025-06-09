@@ -9,6 +9,7 @@ import projectRoutes from "./routes/project.js";
 import { verifyToken } from "./middleware/auth.js";
 import cookieParser from "cookie-parser";
 import { errorHandler } from "./middleware/error.js";
+import notificationRoutes from "./routes/notifications.js";
 
 const app: Application = express();
 const PORT: number = 3001;
@@ -27,6 +28,7 @@ app.use('/api/post', postRoutes)
 app.use('/api/comment', commentRoutes)
 app.use('/api/solution', solutionRoutes);
 app.use('/api/project', projectRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 app.use(errorHandler);
 
