@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import NewSkillField from '@/components/NewSkillField';
 
 interface SkillProps {
   name: string;
@@ -10,6 +11,10 @@ interface SkillProps {
 export default function SkillBlock({ name, description, adder }: SkillProps) {
   const [selected, setSelected] = useState<boolean>(false);
   const [skillAddOpen, setSkillAddOpen] = useState<boolean>(false);
+  const [skillName, setSkillName] = useState('');
+  const skillNameLen = 25;
+  const [skillDesc, setSkillDesc] = useState('');
+  const skillDescLen = 75;
   return (
     <div
       className={`${
@@ -60,14 +65,20 @@ export default function SkillBlock({ name, description, adder }: SkillProps) {
             <DialogTitle className="text-[30px] font-inter">Add Skill</DialogTitle>
           </DialogHeader>
           <div className="w-full space-y-1">
-            <h3 className="font-medium">Skill Name</h3>
-            <input className="border py-1 rounded-md pl-2 w-full" placeholder="Enter Skill" />
+            <NewSkillField
+              type="Name"
+              val={skillName}
+              length={skillNameLen}
+              changeVal={setSkillName}
+            />
           </div>
-          <div className="w-full space-y-1">
-            <h3 className="font-medium">Skill Description</h3>
-            <input className="border py-1 rounded-md pl-2 w-full" placeholder="Enter Description" />
-          </div>
-          <button className="bg-blue-500 shadow-xs shadow-blue-700 text-white w-[100px] h-[28px] mx-auto rounded-md">
+          <NewSkillField
+            type="Description"
+            val={skillDesc}
+            length={skillDescLen}
+            changeVal={setSkillDesc}
+          />
+          <button className="bg-blue-500 shadow-xs shadow-blue-700 text-white w-[100px] h-[30px] mx-auto rounded-md">
             Add
           </button>
         </DialogContent>
