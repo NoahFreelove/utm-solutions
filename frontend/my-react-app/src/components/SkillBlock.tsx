@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 interface SkillProps {
   name: string;
@@ -9,6 +9,7 @@ interface SkillProps {
 
 export default function SkillBlock({ name, description, adder }: SkillProps) {
   const [selected, setSelected] = useState<boolean>(false);
+  const [skillAddOpen, setSkillAddOpen] = useState<boolean>(false);
   return (
     <div
       className={`${
@@ -20,11 +21,11 @@ export default function SkillBlock({ name, description, adder }: SkillProps) {
       }`}
     >
       <div
-        onClick={() => setSelected(!selected)}
+        onClick={() => (!adder ? setSelected(!selected) : setSkillAddOpen(true))}
         className={`${
           !adder
             ? `${selected ? 'bg-blue-100 border-blue-500 border-2' : ''} border `
-            : 'border-[2.5px] border-dashed'
+            : 'border-[2.5px] border-dashed hover:scale-101'
         } p-2 min-h-[100px] h-[100px] flex justify-between rounded-xl hover:cursor-pointer`}
       >
         <div>
@@ -53,6 +54,24 @@ export default function SkillBlock({ name, description, adder }: SkillProps) {
           </svg>
         )}
       </div>
+      <Dialog open={skillAddOpen} onOpenChange={setSkillAddOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-[30px] font-inter">Add Skill</DialogTitle>
+          </DialogHeader>
+          <div className="w-full space-y-1">
+            <h3 className="font-medium">Skill Name</h3>
+            <input className="border py-1 rounded-md pl-2 w-full" placeholder="Enter Skill" />
+          </div>
+          <div className="w-full space-y-1">
+            <h3 className="font-medium">Skill Description</h3>
+            <input className="border py-1 rounded-md pl-2 w-full" placeholder="Enter Description" />
+          </div>
+          <button className="bg-blue-500 shadow-xs shadow-blue-700 text-white w-[100px] h-[28px] mx-auto rounded-md">
+            Add
+          </button>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
