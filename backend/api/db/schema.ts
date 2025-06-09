@@ -18,7 +18,7 @@ export const challengeStatus = pgEnum('challenge_status', ['not_started', 'in_pr
 export const projectStage = pgEnum('project_stage', ['brainstorming', 'development', 'done']);
 export const reactionType = pgEnum('reaction_type', ['upvote', 'downvote']);
 export const notificationType = pgEnum('notification_type', [
-    'reaction', 'comment', 'solution', 'invite', 'task_update',
+    'reaction', 'comment', 'solution', 'invite', 'project_task_update', 'project_idea_update',
 ]);
 export const proconType = pgEnum('procon_type', ['pro', 'con']);
 
@@ -247,6 +247,7 @@ export const notifications = pgTable('notifications', {
     postId: integer('post_id').references(() => posts.id),
     solutionId: integer('solution_id').references(() => solutions.id),
     taskId: integer('task_id').references(() => project_tasks.id),
+    projectIdeaId: integer('project_idea_id').references(() => projectIdeas.id),
     type: notificationType('type').notNull(),
     createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
     isRead: boolean('is_read').default(false),
