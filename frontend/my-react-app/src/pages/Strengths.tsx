@@ -62,9 +62,17 @@ export default function StrengthsPage() {
   return (
     <div>
       <TopBar />
-      <Link to="/Profile">Return</Link>
+      <div className="flex justify-end px-[50px] pt-[35px] pb-[15px]">
+        <h1 className="mx-auto text-[40px] font-inter font-bold">Select Your Strengths</h1>
+        <Link
+          className="h-[45px] mt-[40px] w-[100px] flex justify-center items-center border bg-blue-600 text-white rounded-lg"
+          to="/Profile"
+        >
+          Return
+        </Link>
+      </div>
       <div
-        className="grid gap-6 px-[25px]"
+        className="grid gap-6 px-[50px]"
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(4, 1fr)',
@@ -73,8 +81,14 @@ export default function StrengthsPage() {
         }}
       >
         {skills.map((skill) => (
-          <SkillBlock key={skill.id} name={skill.name} description={skill.description} />
+          <SkillBlock
+            key={skill.id}
+            name={skill.name}
+            description={skill.description}
+            adder={false}
+          />
         ))}
+        <SkillBlock name="Add Skill" description="Add a custom skill" adder={true} />
       </div>
     </div>
   );
