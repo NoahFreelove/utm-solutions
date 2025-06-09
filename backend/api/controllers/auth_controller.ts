@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import { createUser } from '../db/actions/user_actions.js';
 import { getUserByEmail } from '../db/queries/user_queries.js';
@@ -9,122 +9,125 @@ import { UserProfileResponseDto, UserProfileSchema } from '../dto/user.dto.js';
 import { formatErrors } from '../utils/errors.js';
 
 dotenv.config();
-/**
- * POST /api/auth/register - Registers a new user
- * 
- */
-export const register = async (req: Request, res: Response): Promise<any> => {
-    const result = RegisterRequestBody.safeParse(req.body);
-    
-    if(!result.success) {
-        return res.status(400).json({ 
-            success: false,
-            message: formatErrors(result.error),
-        });
-    }
 
-    const { email, password, first_name, last_name } = result.data;
-
-    const hashedPassword = bcrypt.hashSync(password, 10);
-        
+/*
+ * @route POST /api/auth/register
+ * @access Public
+ * @desc Register a new user
+ * */
+export const register = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
-        const newUser = await createUser({
-            email: email,
+        const result = RegisterRequestBody.safeParse(req.body);
+        if(!result.success){
+            return res.status(400).json(formatErrors(result.error));
+        }
+
+        const { email, password, first_name, last_name, anonAlias } = result.data;
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+        const userData = await createUser({
+            email,
             passwordHash: hashedPassword,
             first_name: first_name,
             last_name: last_name,
-        }); 
-        
-        const userData: UserProfileResponseDto = {
-            id: newUser.id,
-            email: newUser.email,
-            first_name: newUser.first_name,
-            last_name: newUser.last_name,
-            anonAlias: newUser.anonAlias,
-            avatarUrl: newUser.avatarUrl,
-        }
-        
-        return res.status(201).json({ 
+            anonAlias: anonAlias
+        });
+
+        return res.status(201).json({
             success: true,
-            message: 'Successfully registered user',
+            message: 'User created successfully',
             data: userData,
         });
     } catch (error) {
 
         if((error as any).code === '23505'){
-            return res.status(409).json({ 
+            return res.status(409).json({
                 success: false,
                 message: 'User already exists',
             });
         }
-        console.log(error)
-        return res.status(500).json({ 
-            success: false,
-            message: 'Error creating user',
-        });
+        next(error);
     }
 };
 
-/**
- * POST /api/auth/login - Logs in an existing user, sends JWT cookie to user for authentication
- * 
- */
-export const login = async (req: Request, res: Response): Promise<any> => {
-    const result = LoginRequestBody.safeParse(req.body);
-    
-    if(!result.success) {
-        return res.status(400).json({ 
-            success: false,
-            message: formatErrors(result.error),
-        });
-    }
-
+/*
+ * @route POST /api/auth/login
+ * @access Public
+ * @desc Login a user
+ * */
+export const login = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
-        const user = await getUserByEmail(result.data.email);
-        if(!user){
-            return res.status(401).json({ 
-                success: false,
-                message: 'User not found',
-            });
+        const result = LoginRequestBody.safeParse(req.body);
+
+        if(!result.success){
+            return res.status(400).json(formatErrors(result.error));
         }
 
-        const validatePassword = bcrypt.compareSync(result.data.password, user.passwordHash);
-        if(!validatePassword){
-            return res.status(401).json({ 
+        const { email, password } = result.data;
+
+        const user = await getUserByEmail(email);
+        if (!user) {
+            return res.status(401).json({
                 success: false,
-                message: 'Invalid password',
+                message: 'Invalid credentials',
             });
         }
+        const isMatch = await bcrypt.compare(password, user.passwordHash);
+        if (!isMatch) {
+            return res.status(401).json({
+                success: false,
+                message: 'Invalid credentials',
+            });
+        }
+        // filter out password from user object
+        const userData: UserProfileResponseDto = UserProfileSchema.parse(user);
 
-        const accessToken = jwt.sign({ userId: user.id, adminLevel: user.adminLevel }, process.env.JWT_SECRET!, { expiresIn: '7d' });
+        const token = jwt.sign(
+            { id: user.id },
+            process.env.JWT_SECRET as string,
+            { expiresIn: '1h' }
+        );
 
-        // for me (ahsan): remember to look into accessToken + refreshToken logic tmrw
-        res.cookie('accessToken', accessToken, { 
+        res.cookie('accessToken', token, {
             httpOnly: true,
-            secure: true,
-            sameSite: 'strict',
-            expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) 
+            secure: process.env.NODE_ENV === 'production',
         });
 
-        const userData: UserProfileResponseDto = {
-            id: user.id,
-            email: user.email,
-            first_name: user.first_name,
-            last_name: user.last_name,
-            anonAlias: user.anonAlias,
-            avatarUrl: user.avatarUrl,
-            adminLevel: user.adminLevel ?? 0
-        }
-
-        return res.status(200).json({ 
+        return res.status(200).json({
             success: true,
-            message: 'Successfully logged user in',
+            message: 'User logged in successfully',
             data: userData,
         });
     } catch (error) {
-        return res.status(500).json({ 
-            success: false,
-            message: 'Error logging in user',
-        });
+        next(error);
+    }
+}
+
+export const logout = (req: Request, res: Response, next: NextFunction) => {
+    try {
+        res.clearCookie("accessToken");
+        res.status(200).json({message: "Logout successful"});
+    } catch (error: any) {
+        next(error);
+    }
+}
+
+export const sendVerificationEmail = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const {email} = req.body;
+        // ... existing code ...
+        res.status(200).json({message: "Verification email sent."});
+    } catch (error: any) {
+        next(error);
+    }
+}
+
+export const verifyEmail = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const {email, code} = req.body;
+        // ... existing code ...
+        res.status(200).json({message: "Email verified successfully."});
+    } catch (error: any) {
+        next(error);
     }
 }

@@ -1,4 +1,4 @@
-import {Request, Response} from "express";
+import {NextFunction, Request, Response} from "express";
 import {
     CreateCommentDto,
     CreateCommentSchema,
@@ -97,178 +97,206 @@ const fillCommentInfo = async (
     };
 }
 
-export const getCommentsByPost = async (req: Request, res: Response): Promise<any> => {
-    const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
-    if (reqParams === null) return;
+export const getCommentsByPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (reqParams === null) return;
 
-    const allComments = await getCommentsByPostId(reqParams.id);
-    const filledComments: FlatCommentResponseDto[] = [];
-    for(const comment of allComments) {
-        const filled = await fillCommentInfo(comment);
-        if(filled) filledComments.push(filled);
+        const allComments = await getCommentsByPostId(reqParams.id);
+        const filledComments: FlatCommentResponseDto[] = [];
+        for(const comment of allComments) {
+            const filled = await fillCommentInfo(comment);
+            if(filled) filledComments.push(filled);
+        }
+        
+        const commentTree = buildCommentTree(filledComments);
+
+        return res.status(200).json({
+            success: true,
+            data: commentTree,
+        });
+    } catch (error: any) {
+        next(error);
     }
-    
-    const commentTree = buildCommentTree(filledComments);
-
-    return res.status(200).json({
-        success: true,
-        data: commentTree,
-    });
 }
 
-export const getCommentsByProject = async (req: Request, res: Response): Promise < any > => {
-    const reqParams: IdRequestParams | null = tryParse < IdRequestParams > (idRequestParams, req.params, res);
-    if (reqParams === null) return;
+export const getCommentsByProject = async (req: Request, res: Response, next: NextFunction): Promise < any > => {
+    try {
+        const reqParams: IdRequestParams | null = tryParse < IdRequestParams > (idRequestParams, req.params, res);
+        if (reqParams === null) return;
 
-    const authorId = req.user.userId;
-    if (!authorId) return res.status(401).json({ success: false, message: "Unauthorized" });
+        const authorId = req.user.userId;
+        if (!authorId) return res.status(401).json({ success: false, message: "Unauthorized" });
 
-    const { isMember, isRevealed } = await checkProjectMembership(authorId, reqParams.id);
+        const { isMember, isRevealed } = await checkProjectMembership(authorId, reqParams.id);
 
-    if (!isMember) {
-        return res.status(403).json({
-            success: false,
-            message: "Forbidden: You must be a member of the project's team to view comments."
-        });
-    }
-
-    const allComments = await getCommentsByProjectId(reqParams.id);
-    const filledComments: FlatCommentResponseDto[] = [];
-    
-    // If team is revealed, force anonymous off. If not revealed, force on.
-    const forceAnonymous = !isRevealed;
-
-    for (const comment of allComments) {
-        const filled = await fillCommentInfo(comment, { forceAnonymous });
-        if (filled) filledComments.push(filled);
-    }
-
-    const commentTree = buildCommentTree(filledComments);
-
-    return res.status(200).json({
-        success: true,
-        data: commentTree,
-    });
-};
-
-export const createNewComment = async (req: Request, res: Response): Promise < any > => {
-    const commentData: CreateCommentDto | null = enforceSchema(CreateCommentSchema, req.body, res);
-    if (!commentData) return;
-
-    const authorId = req.user.userId;
-    if (!authorId) return res.status(401).json({
-        success: false,
-        message: "Unauthorized"
-    });
-
-    let isAnonymous;
-
-    if (commentData.projectId) {
-        const { isMember, isRevealed } = await checkProjectMembership(authorId, commentData.projectId);
         if (!isMember) {
             return res.status(403).json({
                 success: false,
-                message: "Forbidden: You must be a member of the project's team to comment."
+                message: "Forbidden: You must be a member of the project's team to view comments."
             });
         }
-        // If team is revealed, force anonymous OFF. Otherwise, force ON.
-        isAnonymous = !isRevealed;
-    } else {
-        isAnonymous = commentData.isAnonymous ?? false;
-    }
 
-    const newComment = await createComment(
-        authorId,
-        commentData.bodyMd,
-        isAnonymous, {
-            postId: commentData.postId,
-            projectId: commentData.projectId,
-            parentId: commentData.parentId,
+        const allComments = await getCommentsByProjectId(reqParams.id);
+        const filledComments: FlatCommentResponseDto[] = [];
+        
+        // If team is revealed, force anonymous off. If not revealed, force on.
+        const forceAnonymous = !isRevealed;
+
+        for (const comment of allComments) {
+            const filled = await fillCommentInfo(comment, { forceAnonymous });
+            if (filled) filledComments.push(filled);
         }
-    );
 
-    const filledComment = await fillCommentInfo(newComment);
+        const commentTree = buildCommentTree(filledComments);
 
-    return res.status(201).json({
-        success: true,
-        message: "Comment created successfully",
-        data: filledComment
-    });
-}
-
-export const updateExistingComment = async (req: Request, res: Response): Promise<any> => {
-    const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
-    if (!reqParams) return;
-
-    const commentUpdateData = enforceSchema<UpdateCommentDto>(UpdateCommentSchema, req.body, res);
-    if (!commentUpdateData) return;
-
-    const userId = req.user.userId;
-    const commentToUpdate = await getCommentById(reqParams.id);
-
-    if (!commentToUpdate) return res.status(404).json({ success: false, message: "Comment not found" });
-    if (commentToUpdate.authorId !== userId && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Forbidden" });
-    if (commentToUpdate.locked) return res.status(403).json({ success: false, message: "Comment is locked" });
-
-    const updated = await updateComment(reqParams.id, commentUpdateData);
-    if(!updated) return res.status(500).json({ success: false, message: "Failed to update comment" });
-
-    const filledComment = await fillCommentInfo(updated);
-
-    return res.status(200).json({
-        success: true,
-        message: "Comment updated",
-        data: filledComment,
-    });
-}
-
-export const deleteExistingComment = async (req: Request, res: Response): Promise<any> => {
-    const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
-    if (!reqParams) return;
-
-    const userId = req.user.userId;
-    const commentToDelete = await getCommentById(reqParams.id);
-
-    if (!commentToDelete) return res.status(404).json({ success: false, message: "Comment not found" });
-    
-    // allow author or admin to delete
-    if (commentToDelete.authorId !== userId && req.user.adminLevel === 0) {
-        return res.status(403).json({ success: false, message: "Forbidden" });
+        return res.status(200).json({
+            success: true,
+            data: commentTree,
+        });
+    } catch (error: any) {
+        next(error);
     }
+};
 
-    const deleted = await deleteComment(reqParams.id);
-    if (!deleted) return res.status(500).json({ success: false, message: "Failed to delete comment" });
+export const createNewComment = async (req: Request, res: Response, next: NextFunction): Promise < any > => {
+    try {
+        const commentData: CreateCommentDto | null = enforceSchema(CreateCommentSchema, req.body, res);
+        if (!commentData) return;
 
-    return res.status(200).json({ success: true, message: "Comment deleted" });
+        const authorId = req.user.userId;
+        if (!authorId) return res.status(401).json({
+            success: false,
+            message: "Unauthorized"
+        });
+
+        let isAnonymous;
+
+        if (commentData.projectId) {
+            const { isMember, isRevealed } = await checkProjectMembership(authorId, commentData.projectId);
+            if (!isMember) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Forbidden: You must be a member of the project's team to comment."
+                });
+            }
+            // If team is revealed, force anonymous OFF. Otherwise, force ON.
+            isAnonymous = !isRevealed;
+        } else {
+            isAnonymous = commentData.isAnonymous ?? false;
+        }
+
+        const newComment = await createComment(
+            authorId,
+            commentData.bodyMd,
+            isAnonymous, {
+                postId: commentData.postId,
+                projectId: commentData.projectId,
+                parentId: commentData.parentId,
+            }
+        );
+
+        const filledComment = await fillCommentInfo(newComment);
+
+        return res.status(201).json({
+            success: true,
+            message: "Comment created successfully",
+            data: filledComment
+        });
+    } catch (error: any) {
+        next(error);
+    }
 }
 
-export const reactToExistingComment = async (req: Request, res: Response): Promise<any> => {
-    const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
-    if (!reqParams) return;
+export const updateExistingComment = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (!reqParams) return;
 
-    const reactionData = enforceSchema<ReactToCommentDto>(ReactToCommentSchema, req.body, res);
-    if (!reactionData) return;
+        const commentUpdateData = enforceSchema<UpdateCommentDto>(UpdateCommentSchema, req.body, res);
+        if (!commentUpdateData) return;
 
-    const userId = req.user.userId;
-    if (!userId) return res.status(401).json({ success: false, message: "Unauthorized" });
+        const userId = req.user.userId;
+        const commentToUpdate = await getCommentById(reqParams.id);
 
-    const reactionType = reactionData.reaction === "upvote" ? ReactionType.UPVOTE : ReactionType.DOWNVOTE;
-    const success = await reactToComment(reqParams.id, userId, reactionType);
+        if (!commentToUpdate) return res.status(404).json({ success: false, message: "Comment not found" });
+        if (commentToUpdate.authorId !== userId && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Forbidden" });
+        if (commentToUpdate.locked) return res.status(403).json({ success: false, message: "Comment is locked" });
 
-    if (!success) return res.status(500).json({ success: false, message: "Failed to apply reaction" });
-    
-    return res.status(200).json({ success: true, message: "Reaction applied" });
+        const updated = await updateComment(reqParams.id, commentUpdateData);
+        if(!updated) return res.status(500).json({ success: false, message: "Failed to update comment" });
+
+        const filledComment = await fillCommentInfo(updated);
+
+        return res.status(200).json({
+            success: true,
+            message: "Comment updated",
+            data: filledComment,
+        });
+    } catch (error: any) {
+        next(error);
+    }
 }
 
-export const unreactToExistingComment = async (req: Request, res: Response): Promise<any> => {
-    const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
-    if (!reqParams) return;
+export const deleteExistingComment = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (!reqParams) return;
 
-    const userId = req.user.userId;
-    if (!userId) return res.status(401).json({ success: false, message: "Unauthorized" });
+        const userId = req.user.userId;
+        const commentToDelete = await getCommentById(reqParams.id);
 
-    const success = await removeReaction(reqParams.id, userId);
-    if (!success) return res.status(500).json({ success: false, message: "Failed to remove reaction" });
-    
-    return res.status(200).json({ success: true, message: "Reaction removed" });
+        if (!commentToDelete) return res.status(404).json({ success: false, message: "Comment not found" });
+        
+        // allow author or admin to delete
+        if (commentToDelete.authorId !== userId && req.user.adminLevel === 0) {
+            return res.status(403).json({ success: false, message: "Forbidden" });
+        }
+
+        const deleted = await deleteComment(reqParams.id);
+        if (!deleted) return res.status(500).json({ success: false, message: "Failed to delete comment" });
+
+        return res.status(200).json({ success: true, message: "Comment deleted" });
+    } catch (error: any) {
+        next(error);
+    }
+}
+
+export const reactToExistingComment = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (!reqParams) return;
+
+        const reactionData = enforceSchema<ReactToCommentDto>(ReactToCommentSchema, req.body, res);
+        if (!reactionData) return;
+
+        const userId = req.user.userId;
+        if (!userId) return res.status(401).json({ success: false, message: "Unauthorized" });
+
+        const reactionType = reactionData.reaction === "upvote" ? ReactionType.UPVOTE : ReactionType.DOWNVOTE;
+        const success = await reactToComment(reqParams.id, userId, reactionType);
+
+        if (!success) return res.status(500).json({ success: false, message: "Failed to apply reaction" });
+        
+        return res.status(200).json({ success: true, message: "Reaction applied" });
+    } catch (error: any) {
+        next(error);
+    }
+}
+
+export const unreactToExistingComment = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (!reqParams) return;
+
+        const userId = req.user.userId;
+        if (!userId) return res.status(401).json({ success: false, message: "Unauthorized" });
+
+        const success = await removeReaction(reqParams.id, userId);
+        if (!success) return res.status(500).json({ success: false, message: "Failed to remove reaction" });
+        
+        return res.status(200).json({ success: true, message: "Reaction removed" });
+    } catch (error: any) {
+        next(error);
+    }
 }

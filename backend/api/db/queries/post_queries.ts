@@ -1,5 +1,13 @@
 import {db} from "../index.js";
-import {postCategories, postCategoryOptions, posts, postViews, challenges, challengeStatus, solutions} from "../schema.js";
+import {
+    postCategories,
+    postCategoryOptions,
+    posts,
+    postViews,
+    challenges,
+    challengeStatus,
+    solutions
+} from "../schema.js";
 import {and, eq, exists, notExists, count, sql} from "drizzle-orm";
 
 
@@ -14,8 +22,8 @@ type Challenge = typeof challenges.$inferSelect;
  */
 export const getPostById = async (postId: number): Promise<Post | null> => {
     const postData: Post[] = await db.select()
-                                      .from(posts)
-                                      .where(eq(posts.id, postId));
+        .from(posts)
+        .where(eq(posts.id, postId));
     return postData?.[0] ?? null;
 }
 
@@ -33,12 +41,12 @@ export const getPostsByUserId = async (userId: number): Promise<Post[]> => {
  */
 export const getPostsByCategory = async (category: string, limit: number = 10, skip: number = 0): Promise<Post[]> => {
     const postsData: any[] = await db.select()
-                                       .from(posts)
-                                       .innerJoin(postCategories, eq(posts.id, postCategories.postId))
-                                       .innerJoin(postCategoryOptions, eq(postCategories.categoryId, postCategoryOptions.id))
-                                       .where(eq(postCategoryOptions.name, category))
-                                       .limit(limit)
-                                       .offset(skip);
+        .from(posts)
+        .innerJoin(postCategories, eq(posts.id, postCategories.postId))
+        .innerJoin(postCategoryOptions, eq(postCategories.categoryId, postCategoryOptions.id))
+        .where(eq(postCategoryOptions.name, category))
+        .limit(limit)
+        .offset(skip);
     // Map the results to Post type
     return postsData.map(post => ({
         ...post,
@@ -61,16 +69,16 @@ export const getAllPosts = async (limit: number = 10, skip: number = 0): Promise
  */
 export const getUnviewedPostsByUserId = async (userId: number, limit: number = 10, skip: number = 0): Promise<Post[]> => {
     const postsData: Post[] = await db.select()
-                                       .from(posts)
-                                       .where(and(eq(posts.authorId, userId)
-                                        , notExists(
-                                            db.select()
-                                                .from(postViews)
-                                                .where(and(eq(postViews.postId, posts.id),
-                                                    eq(postViews.userId, userId)))
-                                        )))
-                                        .limit(limit)
-                                        .offset(skip);
+        .from(posts)
+        .where(and(eq(posts.authorId, userId)
+            , notExists(
+                db.select()
+                    .from(postViews)
+                    .where(and(eq(postViews.postId, posts.id),
+                        eq(postViews.userId, userId)))
+            )))
+        .limit(limit)
+        .offset(skip);
     return postsData;
 }
 /**
@@ -94,8 +102,8 @@ export const getViewedPostsByUserId = async (userId: number, limit: number = 10,
 // get challenge by post id
 export const getChallengeByPostId = async (postId: number): Promise<Challenge | null> => {
     const challengeData: Challenge[] = await db.select()
-                                                .from(challenges)
-                                                .where(eq(challenges.postId, postId));
+        .from(challenges)
+        .where(eq(challenges.postId, postId));
     return challengeData?.[0] ?? null;
 }
 

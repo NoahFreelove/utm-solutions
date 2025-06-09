@@ -1,4 +1,4 @@
-import {Request, Response} from "express";
+import {NextFunction, Request, Response} from "express";
 import {
     CreatePostDto, CreatePostSchema, DraftCreateDto, DraftCreateSchema,
     PostChallengeResponseDto,
@@ -35,7 +35,6 @@ type ChallengeInsert = typeof challenges.$inferInsert;
  * Ideas are simple posts with a title and body.
  * Challenges require data from a whole other table and a different response type.
  * This function fills the post information based on the type of post.
- * @param post
  */
 const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallengeResponseDto | null> => {
 
@@ -117,87 +116,95 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
 }
 
 
-export const getPost = async (req: Request, res: Response): Promise<any> => {
-    const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
-    if (reqParams === null) {
-        return;
-    }
-    const postId = reqParams.id;
-    const post: Post | null = await getPostById(postId);
-    if (post === null) {
-        return res.status(404).json({
-            success: false,
-            message: 'Post not found',
-        });
-    }
-
-    const postResponse: PostResponseDto | PostChallengeResponseDto | null = await fillPostInfo(post);
-    if (postResponse === null) {
-        return res.status(404).json({
-            success: false,
-            message: 'Post not found or challenge not found',
-        });
-    }
-    return res.status(200).json({
-        success: true,
-        message: 'Post retrieved successfully',
-        data: postResponse,
-    });
-}
-
-export const deletePost = async (req: Request, res: Response): Promise<any> => {
-    const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
-    if (reqParams === null) {
-        return;
-    }
-    const postId = reqParams.id;
-    const userId = req.user.userId; // 
-    if (!userId) {
-        return res.status(401).json({
-            success: false,
-            message: 'Unauthorized',
-        });
-    }
-
-    const post: Post | null = await getPostById(postId);
-    if (post === null) {
-        return res.status(404).json({
-            success: false,
-            message: 'Post not found',
-        });
-    }
-
-    if (post.authorId !== userId && req.user.adminLevel === 0) {
-        return res.status(403).json({
-            success: false,
-            message: 'Forbidden: You can only delete your own posts',
-        });
-    }
-
-    // Delete the post
-    const deleted = await db.delete(posts).where(eq(posts.id, postId)).returning();
-    if (deleted.length === 0) {
-        return res.status(500).json({
-            success: false,
-            message: 'Error deleting post',
-        });
-    }
-
-    return res.status(200).json({
-        success: true,
-        message: 'Post deleted successfully',
-    });
-}
-
-export const createPost = async (req: Request, res: Response): Promise<any> => {
-    const authorId = req.user.userId;
-    const postData: CreatePostDto | null = enforceSchema<CreatePostDto>(CreatePostSchema, req.body, res);
-    // basic validation
-    if (postData === null) {
-        return;
-    }
-
+export const getPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
+        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (reqParams === null) {
+            return;
+        }
+        const postId = reqParams.id;
+        const post: Post | null = await getPostById(postId);
+        if (post === null) {
+            return res.status(404).json({
+                success: false,
+                message: 'Post not found',
+            });
+        }
+
+        const postResponse: PostResponseDto | PostChallengeResponseDto | null = await fillPostInfo(post);
+        if (postResponse === null) {
+            return res.status(404).json({
+                success: false,
+                message: 'Post not found or challenge not found',
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            message: 'Post retrieved successfully',
+            data: postResponse,
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const deletePost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (reqParams === null) {
+            return;
+        }
+        const postId = reqParams.id;
+        const userId = req.user.userId; // 
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: 'Unauthorized',
+            });
+        }
+
+        const post: Post | null = await getPostById(postId);
+        if (post === null) {
+            return res.status(404).json({
+                success: false,
+                message: 'Post not found',
+            });
+        }
+
+        if (post.authorId !== userId && req.user.adminLevel === 0) {
+            return res.status(403).json({
+                success: false,
+                message: 'Forbidden: You can only delete your own posts',
+            });
+        }
+
+        // Delete the post
+        const deleted = await db.delete(posts).where(eq(posts.id, postId)).returning();
+        if (deleted.length === 0) {
+            return res.status(500).json({
+                success: false,
+                message: 'Error deleting post',
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: 'Post deleted successfully',
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const createPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const authorId = req.user.userId;
+        const postData: CreatePostDto | null = enforceSchema<CreatePostDto>(CreatePostSchema, req.body, res);
+        // basic validation
+        if (postData === null) {
+            return;
+        }
+
         // run everything in one transaction
         const createdPost = await db.transaction(async (tx) => {
             if (!await doAllCategoriesExist(postData.categories ?? [])) {
@@ -239,59 +246,55 @@ export const createPost = async (req: Request, res: Response): Promise<any> => {
             message: 'Post created successfully',
             data: postResponse,
         });
-    } catch (err: any) {
-        console.error(err);
-        return res.status(500).json({
-            success: false,
-            message: err.message || 'Transaction failed',
-        });
+    } catch (error) {
+        next(error);
     }
 };
 
-export const updatePost = async (req: Request, res: Response): Promise<any> => {
-    const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
-    if (reqParams === null) {
-        return;
-    }
-
-    // also make it work for challenge posts
-    const postUpdate: PostUpdateDto | PostChallengeUpdateDto | null = enforceEitherSchema<PostUpdateDto, PostChallengeUpdateDto>(PostUpdateSchema, PostChallengeUpdateSchema, req.body, res);
-    if (postUpdate === null) {
-        return;
-    }
-
-    const postId = reqParams.id;
-    const userId = req.user.userId;
-    if (!userId) {
-        return res.status(401).json({
-            success: false,
-            message: 'Unauthorized',
-        });
-    }
-    // get post
-    const post: Post | null = await getPostById(postId);
-    if (post === null) {
-        return res.status(404).json({
-            success: false,
-            message: 'Post not found',
-        });
-    }
-
-    if (post.authorId !== userId && req.user.adminLevel === 0) {
-        return res.status(403).json({
-            success: false,
-            message: 'Forbidden: You can only delete your own posts',
-        });
-    }
-
+export const updatePost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
+        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (reqParams === null) {
+            return;
+        }
+
+        // also make it work for challenge posts
+        const postUpdate: PostUpdateDto | PostChallengeUpdateDto | null = enforceEitherSchema<PostUpdateDto, PostChallengeUpdateDto>(PostUpdateSchema, PostChallengeUpdateSchema, req.body, res);
+        if (postUpdate === null) {
+            return;
+        }
+
+        const postId = reqParams.id;
+        const userId = req.user.userId;
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: 'Unauthorized',
+            });
+        }
+        // get post
+        const post: Post | null = await getPostById(postId);
+        if (post === null) {
+            return res.status(404).json({
+                success: false,
+                message: 'Post not found',
+            });
+        }
+
+        if (post.authorId !== userId && req.user.adminLevel === 0) {
+            return res.status(403).json({
+                success: false,
+                message: 'Forbidden: You can only delete your own posts',
+            });
+        }
+
         const updatedPost = await db.transaction(async (tx) => {
 
-            // 1. ensure categories are valid
+            // first ensure categories are valid
             if (!await doAllCategoriesExist(postUpdate.categories ?? [])) {
                 throw new Error('One or more categories do not exist');
             }
-            // 2. update post row
+            // update post content
             let [row]: any = await tx.update(posts)
                 .set({
                     title: postUpdate.title ?? post.title,
@@ -303,14 +306,19 @@ export const updatePost = async (req: Request, res: Response): Promise<any> => {
                 .returning();
             if (!row) throw new Error('Error updating post');
 
-            // 3. clear old categories
+            const oldCategories = await getPostCategories(postId);
+
+            // clear old categories
             await tx.delete(postCategories).where(eq(postCategories.postId, postId));
-            // 4. add new categories
-            const added = await addAllCategoriesToPost(postId, postUpdate.categories ?? []);
+
+            // add new categories
+            // we union the old categories with the new ones to avoid duplicates
+            const union = [...new Set([...oldCategories, ...(postUpdate.categories ?? [])])];
+            const added = await addAllCategoriesToPost(postId, union);
             if (!added) throw new Error('Error updating categories');
 
 
-            // 5. if it's a challenge post, update the challenge
+            // if it's a challenge post, update the challenge
             if (post.type == "challenge") {
                 // ensure its PostChallengeUpdateDto
                 const postChallenge = postUpdate as PostChallengeUpdateDto;
@@ -344,132 +352,148 @@ export const updatePost = async (req: Request, res: Response): Promise<any> => {
             message: 'Post updated successfully',
             data: result,
         });
-    } catch (err: any) {
-        console.error(err);
-        return res.status(500).json({
-            success: false,
-            message: err.message || 'Transaction failed',
-        });
+    } catch (error) {
+        next(error);
     }
 }
 
-export const reactPost = async (req: Request, res: Response): Promise<any> => {
-    // get id
-    const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
-    if (reqParams === null) {
-        return;
-    }
-    // enforce ReactToPostSchema
-    const reactionData: ReactToPostDto | null = enforceSchema<ReactToPostDto>(ReactToPostSchema, req.body, res);
-    if (reactionData === null) {
-        return;
-    }
-    const postId = reqParams.id;
-    const userId = req.user.userId;
-    const reaction: ReactionType = (reactionData.reaction == "upvote" ? ReactionType.UPVOTE : ReactionType.DOWNVOTE);
-    const result: boolean = await reactToPost(postId, userId, reaction);
+export const reactPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        // get id
+        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (reqParams === null) {
+            return;
+        }
+        // enforce ReactToPostSchema
+        const reactionData: ReactToPostDto | null = enforceSchema<ReactToPostDto>(ReactToPostSchema, req.body, res);
+        if (reactionData === null) {
+            return;
+        }
+        const postId = reqParams.id;
+        const userId = req.user.userId;
+        const reaction: ReactionType = (reactionData.reaction == "upvote" ? ReactionType.UPVOTE : ReactionType.DOWNVOTE);
+        const result: boolean = await reactToPost(postId, userId, reaction);
 
-    if (!result) {
-        return res.status(500).json({
-            success: false,
-            message: 'Error reacting to post',
+        if (!result) {
+            return res.status(500).json({
+                success: false,
+                message: 'Error reacting to post',
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            message: 'Post reacted successfully',
         });
+    } catch (error) {
+        next(error);
     }
-    return res.status(200).json({
-        success: true,
-        message: 'Post reacted successfully',
-    });
 }
 
-export const unreactPost = async (req: Request, res: Response): Promise<any> => {
-    // get id
-    const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
-    if (reqParams === null) {
-        return;
-    }
-    const postId = reqParams.id;
-    const userId = req.user.userId;
+export const unreactPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        // get id
+        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (reqParams === null) {
+            return;
+        }
+        const postId = reqParams.id;
+        const userId = req.user.userId;
 
-    const result: boolean = await removeReaction(postId, userId);
+        const result: boolean = await removeReaction(postId, userId);
 
-    if (!result) {
-        return res.status(500).json({
-            success: false,
-            message: 'Error unreacting to post',
+        if (!result) {
+            return res.status(500).json({
+                success: false,
+                message: 'Error unreacting to post',
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            message: 'Post unreacted successfully',
         });
+    } catch (error) {
+        next(error);
     }
-    return res.status(200).json({
-        success: true,
-        message: 'Post unreacted successfully',
-    });
 }
 
-export const createDraftPost = async (req: Request, res: Response): Promise<any> => {
-    const draftData: DraftCreateDto | null = enforceSchema<DraftCreateDto>(DraftCreateSchema, req.body, res);
-    if (draftData === null) {
-        return;
-    }
+export const createDraftPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const draftData: DraftCreateDto | null = enforceSchema<DraftCreateDto>(DraftCreateSchema, req.body, res);
+        if (draftData === null) {
+            return;
+        }
 
-    enum PostType {
-        IDEA = 'idea',
-        CHALLENGE = 'challenge',
-    }
+        enum PostType {
+            IDEA = 'idea',
+            CHALLENGE = 'challenge',
+        }
 
-    const authorId = req.user.userId;
-    let postType: PostType = draftData.type == "challenge" ? PostType.CHALLENGE : PostType.IDEA;
+        const authorId = req.user.userId;
+        let postType: PostType = draftData.type == "challenge" ? PostType.CHALLENGE : PostType.IDEA;
 
-    const result = await createDraft(authorId, draftData.title, draftData.bodyMd, postType)
-    if (!result) {
-        return res.status(500).json({
-            success: false,
-            message: 'Error creating draft post',
+        const result = await createDraft(authorId, draftData.title, draftData.bodyMd, postType)
+        if (!result) {
+            return res.status(500).json({
+                success: false,
+                message: 'Error creating draft post',
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            message: 'Draft post created successfully'
         });
+    } catch (error) {
+        next(error);
     }
-    return res.status(200).json({
-        success: true,
-        message: 'Draft post created successfully'
-    });
 }
 
-export const getDraftPost = async (req: Request, res: Response): Promise<any> => {
-    const userId = req.user.userId;
-    if (!userId) {
-        return res.status(401).json({
-            success: false,
-            message: 'Unauthorized',
+export const getDraftPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = req.user.userId;
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: 'Unauthorized',
+            });
+        }
+        const draft = await getDraft(userId);
+        if (draft === null) {
+            return res.status(404).json({
+                success: false,
+                message: 'No draft found',
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            message: 'Draft retrieved successfully',
+            data: draft
         });
+    } catch (error) {
+        next(error);
     }
-    const draft = await getDraft(userId);
-    if (draft === null) {
-        return res.status(404).json({
-            success: false,
-            message: 'No draft found',
-        });
-    }
-    return res.status(200).json({
-        success: true,
-        message: 'Draft retrieved successfully',
-        data: draft
-    });
 }
 
-export const deleteDraftPost = async (req: Request, res: Response): Promise<any> => {
-    const userId = req.user.userId;
-    if (!userId) {
-        return res.status(401).json({
-            success: false,
-            message: 'Unauthorized',
+export const deleteDraftPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = req.user.userId;
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: 'Unauthorized',
+            });
+        }
+        const result = await deleteDraft(userId);
+        if (!result) {
+            return res.status(500).json({
+                success: false,
+                message: 'Error deleting draft post',
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            message: 'Draft post deleted successfully',
         });
+    } catch (error) {
+        next(error);
     }
-    const result = await deleteDraft(userId);
-    if (!result) {
-        return res.status(500).json({
-            success: false,
-            message: 'Error deleting draft post',
-        });
-    }
-    return res.status(200).json({
-        success: true,
-        message: 'Draft post deleted successfully',
-    });
 }

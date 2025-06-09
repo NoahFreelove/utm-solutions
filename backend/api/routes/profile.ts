@@ -2,9 +2,9 @@ import express from "express";
 import {
     followUserHandler,
     unfollowUserHandler,
-    updateAttributesHandler
+    updateAttributesHandler,
+    getProfile, updateProfile
 } from "../controllers/profile_controller.js";
-import { getProfile, updateProfile } from "../controllers/profile.js";
 
 const router = express.Router();
 

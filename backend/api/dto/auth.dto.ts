@@ -23,6 +23,6 @@ export const RegisterRequestBody = z.object({
     last_name: z.string({
         required_error: "Last name is required",
     }).nonempty(),
-
+    anonAlias: z.string().optional(),
 }).strict();
 

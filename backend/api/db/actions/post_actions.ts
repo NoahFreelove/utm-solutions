@@ -15,7 +15,7 @@ export enum ReactionType {
 
 type Post = typeof posts.$inferSelect
 
-// Delete a post
+// just delete a post
 export const deletePost = async (postId: number): Promise<boolean> => {
     const deletedPosts: Post[] = await db.delete(posts)
         .where(eq(posts.id, postId)).returning();
@@ -48,7 +48,7 @@ export const viewPost = async (postId: number, userId: number): Promise<boolean>
             .where(eq(posts.id, postId));
         return true; // Post viewed successfully
     }
-    return false; // Post already viewed by the user
+    return false; // Post already viewed by the user - we dont re-record views
 }
 
 export const removeReaction = async (postId: number, userId: number): Promise<boolean> => {

@@ -105,9 +105,9 @@ export const solutions = pgTable('solutions', {
         .references(() => users.id, {onDelete: 'cascade'}),
     bodyMd: text('body_md').notNull(),
     createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
+    editedAt: timestamp('edited_at', {withTimezone: true}),
+    isAnonymous: boolean('is_anonymous').default(false).notNull(),
 }, t => [
-    unique('solutions_chal_author_uq')
-        .on(t.challengeId, t.authorId),
     index('idx_solutions_chal_time')
         .on(t.challengeId, t.createdAt)
 ]);
@@ -116,6 +116,8 @@ export const solutionsProsCons = pgTable('solutions_pros_cons', {
     id: serial('id').primaryKey(),
     solutionId: integer('solution_id').notNull()
         .references(() => solutions.id, {onDelete: 'cascade'}),
+    authorId: integer('author_id').notNull()
+        .references(() => users.id, {onDelete: 'cascade'}),
     title: text('title').notNull(),
     bodyMd: text('body_md').notNull(),
     type: proconType('type').default('pro'),
@@ -130,6 +132,13 @@ export const solutionVotes = pgTable('solution_votes', {
     createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
 }, t => [primaryKey({columns: [t.solutionId, t.voterId]})]);
 
+export const stage_votes = pgTable('stage_votes', {
+    project_id: integer('project_id').notNull().references(() => projects.id, {onDelete: 'cascade'}),
+    user_id: integer('user_id').notNull().references(() => users.id, {onDelete: 'cascade'}),
+    stage: projectStage('stage').notNull()
+}, t => [
+    primaryKey({columns: [t.project_id, t.user_id, t.stage]}),
+]);
 export const comments = pgTable('comments', {
     id: serial('id').primaryKey(),
     postId: integer('post_id')

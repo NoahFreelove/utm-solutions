@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { 
     getUserById, 
     getUserAttributes, 
@@ -15,17 +15,18 @@ import { IdRequestParams, idRequestParams, tryParse, enforceSchema } from "../dt
 import { 
     UserProfileResponseDto, 
     UpdateUserAttributesDto, 
-    UpdateUserAttributesSchema 
+    UpdateUserAttributesSchema,
+    UserProfileSchema, UpdateUserProfileSchema, UpdateUserProfileDto
 } from "../dto/user.dto.js";
+import { updateUserAction } from "../db/actions/user_actions.js";
 
-export const getProfile = async (req: Request, res: Response): Promise<any> => {
-    const params = tryParse(idRequestParams, req.params, res);
-    if (params === null) return;
-
-    const profileUserId = (params as any).id;
-    const requestingUserId = req.user?.userId;
-
+export const getProfile = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
+        const params = tryParse(idRequestParams, req.params, res);
+        if (params === null) return;
+
+        const profileUserId = (params as any).id;
+        const requestingUserId = req.user?.userId;
         const userData = await getUserById(profileUserId);
         if (!userData) {
             return res.status(404).json({ success: false, message: 'User not found' });
@@ -57,63 +58,104 @@ export const getProfile = async (req: Request, res: Response): Promise<any> => {
         
         return res.status(200).json({ success: true, message: 'User profile retrieved successfully', data: userProfile });
     } catch (error) {
-        console.log(error);
-        return res.status(500).json({ success: false, message: 'Error retrieving user profile' });
+        next(error);
     }
 };
 
-export const followUserHandler = async (req: Request, res: Response): Promise<any> => {
-    const params = tryParse(idRequestParams, req.params, res);
-    if (!params) return;
-
-    const followerId = req.user.userId;
-    const followeeId = (params as any).id;
-
-    if (!followerId) return res.status(401).json({ success: false, message: "Unauthorized" });
-
+export const followUserHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
+        const params = tryParse(idRequestParams, req.params, res);
+        if (!params) return;
+
+        const followerId = req.user.userId;
+        const followeeId = (params as any).id;
+
+        if (!followerId) return res.status(401).json({ success: false, message: "Unauthorized" });
         const success = await followUser(followerId, followeeId);
         if (!success) {
             return res.status(400).json({ success: false, message: "Already following or invalid operation." });
         }
         return res.status(200).json({ success: true, message: `Successfully followed user ${followeeId}` });
     } catch (error: any) {
-        return res.status(500).json({ success: false, message: error.message });
+        next(error);
     }
 };
 
-export const unfollowUserHandler = async (req: Request, res: Response): Promise<any> => {
-    const params = tryParse(idRequestParams, req.params, res);
-    if (!params) return;
-
-    const followerId = req.user.userId;
-    const followeeId = (params as any).id;
-
-    if (!followerId) return res.status(401).json({ success: false, message: "Unauthorized" });
-
+export const unfollowUserHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
+        const params = tryParse(idRequestParams, req.params, res);
+        if (!params) return;
+
+        const followerId = req.user.userId;
+        const followeeId = (params as any).id;
+
+        if (!followerId) return res.status(401).json({ success: false, message: "Unauthorized" });
         const success = await unfollowUser(followerId, followeeId);
         if (!success) {
             return res.status(404).json({ success: false, message: "Not following this user." });
         }
         return res.status(200).json({ success: true, message: `Successfully unfollowed user ${followeeId}` });
     } catch (error: any) {
-        return res.status(500).json({ success: false, message: error.message });
+        next(error);
     }
 };
 
-export const updateAttributesHandler = async (req: Request, res: Response): Promise<any> => {
-    const data = enforceSchema<UpdateUserAttributesDto>(UpdateUserAttributesSchema, req.body, res);
-    if (!data) return;
-
-    const userId = req.user.userId;
-    if (!userId) return res.status(401).json({ success: false, message: "Unauthorized" });
-
+export const updateAttributesHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
+        const data = enforceSchema<UpdateUserAttributesDto>(UpdateUserAttributesSchema, req.body, res);
+        if (!data) return;
+
+        const userId = req.user.userId;
+        if (!userId) return res.status(401).json({ success: false, message: "Unauthorized" });
         await setUserAttributes(userId, data.attributes);
         return res.status(200).json({ success: true, message: "Attributes updated successfully" });
     } catch (error: any) {
-        return res.status(400).json({ success: false, message: error.message });
+        next(error);
     }
 };
 
+
+/**
+ * PATCH /api/profile/:id - Updates the user's profile with the given data
+ */
+export const updateProfile = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (reqParams === null) {
+            return;
+        }
+
+        const requestedUserId = reqParams.id;
+        const authenticatedUserId = req.user.userId;
+
+        if (requestedUserId !== authenticatedUserId && req.user.adminLevel < 1) {
+            return res.status(403).json({
+                success: false,
+                message: 'Unauthorized! You can only update your own profile',
+            });
+        }
+
+        const body: UpdateUserProfileDto | null = tryParse<UpdateUserProfileDto>(UpdateUserProfileSchema, req.body, res);
+
+        if (body === null) {
+            return;
+        }
+        const updatedUser = await updateUserAction(requestedUserId, body);
+
+        return res.status(200).json({
+            success: true,
+            message: 'User profile updated successfully',
+            data: updatedUser
+        });
+    } catch (error) {
+
+        if((error as any).code === '23505'){
+            return res.status(409).json({
+                success: false,
+                message: 'Email already exists',
+            });
+        }
+
+        next(error);
+    }
+}

@@ -33,6 +33,7 @@ export const UserCreateSchema = z.object({
     first_name: z.string().nullable(),
     last_name: z.string().nullable(),
     passwordHash: z.string(),
+    anonAlias: z.string().optional(),
 })
 
 export const UpdateUserProfileSchema = z.object({

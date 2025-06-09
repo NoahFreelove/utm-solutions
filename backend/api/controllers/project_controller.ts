@@ -1,13 +1,5 @@
-import { Request, Response } from "express";
-/*
-import {
-    PromoteToProjectDto, PromoteToProjectSchema,
-    CreateProjectIdeaDto, CreateProjectIdeaSchema,
-    CreateProjectTaskDto, CreateProjectTaskSchema,
-    UpdateProjectTaskDto, UpdateProjectTaskSchema,
-    VoteForStageChangeDto, VoteForStageChangeSchema,
-} from "../dto/project.dto.js";
-*/
+import { NextFunction, Request, Response } from "express";
+
 import {enforceSchema, IdRequestParams, idRequestParams, tryParse} from "../dto/common.dto.js";
 import {
     promoteSolutionToProject, createProjectIdea, deleteProjectIdea,
@@ -51,7 +43,7 @@ const formatUserForProject = (user: any, isRevealed: boolean): UserProfileRespon
     };
 };
 
-export const promoteToProjectHandler = async (req: Request, res: Response): Promise<any> => {
+export const promoteToProjectHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const data = enforceSchema<PromoteToProjectDto>(PromoteToProjectSchema, req.body, res);
     if (!data) return;
 
@@ -63,7 +55,7 @@ export const promoteToProjectHandler = async (req: Request, res: Response): Prom
     }
 };
 
-export const getProjectHandler = async (req: Request, res: Response): Promise<any> => {
+export const getProjectHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const params = tryParse(idRequestParams, req.params, res);
     if (!params) return;
 
@@ -95,7 +87,7 @@ export const getProjectHandler = async (req: Request, res: Response): Promise<an
     });
 };
 
-export const createIdeaHandler = async (req: Request, res: Response): Promise<any> => {
+export const createIdeaHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const data = enforceSchema<CreateProjectIdeaDto>(CreateProjectIdeaSchema, req.body, res);
     if (!data) return;
 
@@ -107,7 +99,7 @@ export const createIdeaHandler = async (req: Request, res: Response): Promise<an
     return res.status(201).json({ success: true, data: newIdea });
 };
 
-export const deleteIdeaHandler = async (req: Request, res: Response): Promise<any> => {
+export const deleteIdeaHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const params: IdRequestParams| null = tryParse(idRequestParams, req.params, res);
     if (!params) return;
     
@@ -119,7 +111,7 @@ export const deleteIdeaHandler = async (req: Request, res: Response): Promise<an
     return res.status(200).json({ success: true, message: "Idea deleted" });
 };
 
-export const createTaskHandler = async (req: Request, res: Response): Promise<any> => {
+export const createTaskHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const data = enforceSchema<CreateProjectTaskDto>(CreateProjectTaskSchema, req.body, res);
     if (!data) return;
 
@@ -131,7 +123,7 @@ export const createTaskHandler = async (req: Request, res: Response): Promise<an
     return res.status(201).json({ success: true, data: newTask });
 };
 
-export const updateTaskHandler = async (req: Request, res: Response): Promise<any> => {
+export const updateTaskHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const params = tryParse(idRequestParams, req.params, res);
     if (!params) return;
 
@@ -148,7 +140,7 @@ export const updateTaskHandler = async (req: Request, res: Response): Promise<an
     return res.status(200).json({ success: true, data: updatedTask });
 };
 
-export const deleteTaskHandler = async (req: Request, res: Response): Promise<any> => {
+export const deleteTaskHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const params = tryParse(idRequestParams, req.params, res);
     if (!params) return;
 
@@ -163,7 +155,7 @@ export const deleteTaskHandler = async (req: Request, res: Response): Promise<an
     return res.status(200).json({ success: true, message: "Task deleted" });
 };
 
-export const voteForStageChangeHandler = async (req: Request, res: Response): Promise<any> => {
+export const voteForStageChangeHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const data = enforceSchema<VoteForStageChangeDto>(VoteForStageChangeSchema, req.body, res);
     if (!data) return;
     const project = await getProjectById(data.projectId);

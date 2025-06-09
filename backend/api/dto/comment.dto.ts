@@ -1,19 +1,6 @@
 import z from 'zod';
 import { UserProfileSchema } from './user.dto.js';
 
-// Comment{
-//  id: int
-//  author: User // (if isAnonymous is true make sure to erase everything but the anonymous alias)
-//  body: string
-//  title: string -> OMITTED as comments don't usually have titles
-//  created_at: Date,
-//  edited_at: Date,
-//  locked: bool, // if this is true do NOT allow any edits to this comment or any children
-//  previousBodyMd: string, // append to this when editing a comment
-//  score: number, // sum of upvotes - downvotes. Implemented a similar system in post_actions.
-//  children: Comment[]
-// }
-
 const BaseCommentResponseSchema = z.object({
     id: z.number(),
     author: UserProfileSchema,
@@ -21,7 +8,7 @@ const BaseCommentResponseSchema = z.object({
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime().optional().nullable(),
     locked: z.boolean(),
-    hasEdited: z.boolean().optional(), // Indicates if the comment has been edited
+    hasEdited: z.boolean().optional(),
     previousBodyMd: z.string().optional().nullable(),
     score: z.number(),
     isAnonymous: z.boolean(),

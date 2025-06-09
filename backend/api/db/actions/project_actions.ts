@@ -1,23 +1,23 @@
 import { db } from "../index.js";
-import { projects, teamMembers, teams, solutions, projectIdeas, project_tasks, posts } from "../schema.js";
-import { and, eq, sql } from "drizzle-orm";
+import { projects, teamMembers, teams, solutions, projectIdeas, project_tasks, posts, stage_votes } from "../schema.js";
+import { and, eq, sql, inArray, count } from "drizzle-orm";
 import { getProjectById } from "../queries/project_queries.js";
 
 export const checkProjectMembership = async (userId: number, projectId: number): Promise<{ isMember: boolean; isRevealed: boolean | null }> => {
-    // 1. Get the project to find its teamId
+    // Get teamID by project number
     const project = await db.select({ teamId: projects.teamId })
         .from(projects)
         .where(eq(projects.id, projectId))
         .limit(1);
 
     if (project.length === 0 || !project[0].teamId) {
-        // Project doesn't exist or has no team associated with it.
+        // Project doesn't exist or has no team associated with it (shouldnt happen).
         return { isMember: false, isRevealed: null };
     }
 
     const teamId = project[0].teamId;
 
-    // 2. Check if the user is a member of that team
+    // see if the user is a member of that team
     const membership = await db.select()
         .from(teamMembers)
         .where(and(
@@ -25,12 +25,13 @@ export const checkProjectMembership = async (userId: number, projectId: number):
             eq(teamMembers.userId, userId)
         ))
         .limit(1);
-    
+
+    // they aint, so return false
     if (membership.length === 0) {
         return { isMember: false, isRevealed: null };
     }
 
-    // 3. Get the team's `revealed` status
+    // see if the team is revealed or not - will decide if we show the team member names
     const team = await db.select({ revealed: teams.revealed })
         .from(teams)
         .where(eq(teams.id, teamId))
@@ -42,23 +43,43 @@ export const checkProjectMembership = async (userId: number, projectId: number):
 };
 
 export const promoteSolutionToProject = async (solutionId: number, name: string, description: string | undefined, challengeCreatorId: number, adminLevel: number = 0) => {
-    // Transaction to ensure all or nothing
+    // Transaction to ensure we dont half commit if something fails
+    // I used to not use transactions in sql and it was a nightmare...
     return db.transaction(async (tx) => {
-        // 1. Verify the solution exists and get the challenge creator
-        const solution = await tx.select({ challengeId: solutions.challengeId }).from(solutions).where(eq(solutions.id, solutionId)).limit(1);
-        if (solution.length === 0) throw new Error("Solution not found");
+        // verify the solution actually exists
+        const solutionResult = await tx.select({ challengeId: solutions.challengeId }).from(solutions).where(eq(solutions.id, solutionId)).limit(1);
+        if (solutionResult.length === 0) {
+            throw new Error("Solution not found");
+        }
+        const challengeId = solutionResult[0].challengeId;
 
-        const challengePost = await tx.select({ authorId: posts.authorId }).from(posts).where(eq(posts.id, solution[0].challengeId)).limit(1);
+        // Check if a project has already been created from any solution for this challenge.
+        // I'm assuming we only have one project per challenge, but we could confirm with john TODO: check with john
+        const allSolutionsForChallenge = await tx.select({ id: solutions.id }).from(solutions).where(eq(solutions.challengeId, challengeId));
+        if (allSolutionsForChallenge.length > 0) {
+            const allSolutionIdsForChallenge = allSolutionsForChallenge.map(s => s.id);
+            const existingProject = await tx.select({ id: projects.id })
+                .from(projects)
+                .where(inArray(projects.solutionId, allSolutionIdsForChallenge))
+                .limit(1);
+            
+            if (existingProject.length > 0) {
+                throw new Error("A project has already been created from a solution for this challenge.");
+            }
+        }
+
+        // Verify the promoter is the challenge creator or an admin - we dont want randoms promoting solutions to projects
+        const challengePost = await tx.select({ authorId: posts.authorId }).from(posts).where(eq(posts.id, challengeId)).limit(1);
         if (challengePost.length === 0) throw new Error("Challenge post not found.");
         
         if (challengePost[0].authorId !== challengeCreatorId && adminLevel === 0) {
             throw new Error("Only the challenge creator or an admin can promote a solution.");
         }
 
-        // 2. Create a new team for the project
+        // Create a new team for the project (we will add creator later)
         const [newTeam] = await tx.insert(teams).values({ name: `${name} Team`, createdBy: challengeCreatorId }).returning();
 
-        // 3. Create the project
+        // Create the project
         const [newProject] = await tx.insert(projects).values({
             name,
             description,
@@ -67,7 +88,7 @@ export const promoteSolutionToProject = async (solutionId: number, name: string,
             stage: 'brainstorming',
         }).returning();
         
-        // 4. Add the challenge creator to the team
+        // Add the challenge creator to the team
         await tx.insert(teamMembers).values({ teamId: newTeam.id, userId: challengeCreatorId });
 
         return newProject;
@@ -100,31 +121,33 @@ export const deleteTask = async (taskId: number) => {
 };
 
 export const recordStageVote = async (projectId: number, userId: number, stage: 'development' | 'done') => {
-    // This assumes a `stage_votes` table exists. Since it's not in the schema, I'll use a raw SQL query.
-    // This is NOT ideal and should be replaced with Drizzle syntax once the schema is updated.
-    const result = await db.execute(sql`
-        INSERT INTO stage_votes (project_id, user_id, stage)
-        VALUES (${projectId}, ${userId}, ${stage})
-        ON CONFLICT (project_id, user_id) DO UPDATE SET stage = ${stage};
-    `);
-    return (result.rowCount ?? 0) > 0;
+    const result = await db.insert(stage_votes).values({
+        project_id: projectId,
+        user_id: userId,
+        stage: stage,
+    }).onConflictDoUpdate({
+        target: [stage_votes.project_id, stage_votes.user_id],
+        set: { stage: stage }
+    }).returning();
+
+    return result.length > 0;
 };
 
 export const countStageVotes = async (projectId: number, stage: 'development' | 'done') => {
-    // This also assumes a `stage_votes` table.
-    const result: any = await db.execute(sql`
-        SELECT COUNT(*) FROM stage_votes WHERE project_id = ${projectId} AND stage = ${stage};
-    `);
-    return parseInt(result.rows[0].count, 10);
+    const result = await db.select({ value: count() }).from(stage_votes).where(
+        and(
+            eq(stage_votes.project_id, projectId),
+            eq(stage_votes.stage, stage)
+        )
+    );
+    return result[0].value;
 };
 
 export const countTeamMembers = async (projectId: number) => {
     const project = await getProjectById(projectId);
     if (!project || !project.teamId) return 0;
-    const result: any = await db.execute(sql`
-        SELECT COUNT(*) FROM team_members WHERE team_id = ${project.teamId};
-    `);
-    return parseInt(result.rows[0].count, 10);
+    const result = await db.select({ value: count() }).from(teamMembers).where(eq(teamMembers.teamId, project.teamId));
+    return result[0].value;
 }
 
 export const advanceProjectStage = async (projectId: number, newStage: 'development' | 'done') => {

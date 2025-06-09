@@ -104,7 +104,8 @@ CREATE TABLE solutions
     author_id    INT REFERENCES users (id) ON DELETE CASCADE,
     body_md      TEXT NOT NULL,
     created_at   TIMESTAMPTZ DEFAULT now(),
-    UNIQUE (challenge_id, author_id)
+    edited_at    TIMESTAMPTZ DEFAULT now(),
+    is_anonymous BOOLEAN DEFAULT FALSE
 );
 
 CREATE TABLE solutions_pros_cons
@@ -189,6 +190,16 @@ ALTER TABLE comments
         CHECK (
             (post_id IS NOT NULL)::int + (solution_id IS NOT NULL)::int + (project_id IS NOT NULL)::int = 1
         );
+
+
+CREATE TABLE stage_votes
+(
+    user_id    INT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    project_id INT NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+    stage      project_stage NOT NULL,
+    PRIMARY KEY (project_id, user_id, stage)
+);
+
 -- add project_id to post_categories
 ALTER TABLE post_categories
     ADD COLUMN project_id INT REFERENCES projects (id) ON DELETE CASCADE;

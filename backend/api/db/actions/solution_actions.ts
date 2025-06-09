@@ -1,0 +1,41 @@
+import {db} from "../index.js";
+import {and, eq} from "drizzle-orm";
+import {solutions, solutionsProsCons, solutionVotes} from "../schema.js";
+
+type NewSolution = typeof solutions.$inferInsert;
+export const createSolution = async (solution: NewSolution) => {
+    const newSolutions = await db.insert(solutions).values(solution).returning();
+    return newSolutions[0];
+}
+
+export const deleteSolution = async (solutionId: number) => {
+    const deletedSolutions = await db.delete(solutions).where(eq(solutions.id, solutionId)).returning();
+    return deletedSolutions.length > 0;
+}
+
+type NewProCon = typeof solutionsProsCons.$inferInsert;
+export const createProCon = async (proCon: NewProCon) => {
+    const newProsCons = await db.insert(solutionsProsCons).values(proCon).returning();
+    return newProsCons[0];
+}
+
+export const deleteProCon = async (proConId: number) => {
+    const deletedProsCons = await db.delete(solutionsProsCons).where(eq(solutionsProsCons.id, proConId)).returning();
+    return deletedProsCons.length > 0;
+}
+
+type NewVote = typeof solutionVotes.$inferInsert;
+export const voteOnSolution = async (vote: NewVote) => {
+    await db.insert(solutionVotes).values(vote);
+    return true;
+}
+
+export const removeVoteOnSolution = async (solutionId: number, userId: number) => {
+    const deletedVotes = await db.delete(solutionVotes).where(
+        and(
+            eq(solutionVotes.solutionId, solutionId),
+            eq(solutionVotes.voterId, userId)
+        )
+    ).returning();
+    return deletedVotes.length > 0;
+} 

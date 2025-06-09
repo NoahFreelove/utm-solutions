@@ -5,7 +5,6 @@ import {
 } from "../controllers/comment_controller.js";
 
 const router = express.Router();
-// TODO: add project only fetching to secure the anonymous comments
 
 router.get("/post/by_post/:id", getCommentsByPost);
 router.get("/post/by_project/:id", getCommentsByProject);
