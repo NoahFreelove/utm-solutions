@@ -1,20 +1,34 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import NewSkillField from '@/components/NewSkillField';
+import type { Skill } from '@/pages/Strengths';
 
 interface SkillProps {
   name: string;
   description: string;
   adder: boolean;
+  addSkill?: (skill: Omit<Skill, 'id'>) => void;
 }
 
-export default function SkillBlock({ name, description, adder }: SkillProps) {
+export default function SkillBlock({ name, description, adder, addSkill }: SkillProps) {
   const [selected, setSelected] = useState<boolean>(false);
   const [skillAddOpen, setSkillAddOpen] = useState<boolean>(false);
   const [skillName, setSkillName] = useState('');
   const skillNameLen = 25;
   const [skillDesc, setSkillDesc] = useState('');
   const skillDescLen = 75;
+  const [fillNameWarn, setFillNameWarn] = useState<boolean>(false);
+  const [fillDescWarn, setFillDescWarn] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!skillAddOpen) {
+      setFillDescWarn(false);
+      setFillNameWarn(false);
+      setSkillName('');
+      setSkillDesc('');
+    }
+  }, [skillAddOpen]);
+
   return (
     <div
       className={`${
@@ -64,21 +78,42 @@ export default function SkillBlock({ name, description, adder }: SkillProps) {
           <DialogHeader>
             <DialogTitle className="text-[30px] font-inter">Add Skill</DialogTitle>
           </DialogHeader>
-          <div className="w-full space-y-1">
-            <NewSkillField
-              type="Name"
-              val={skillName}
-              length={skillNameLen}
-              changeVal={setSkillName}
-            />
-          </div>
+          <NewSkillField
+            type="Name"
+            val={skillName}
+            length={skillNameLen}
+            changeVal={setSkillName}
+            warn={fillNameWarn}
+          />
           <NewSkillField
             type="Description"
             val={skillDesc}
             length={skillDescLen}
             changeVal={setSkillDesc}
+            warn={fillDescWarn}
           />
-          <button className="bg-blue-500 shadow-xs shadow-blue-700 text-white w-[100px] h-[30px] mx-auto rounded-md">
+          <button
+            className="bg-blue-500 shadow-xs shadow-blue-700 text-white w-[100px] h-[30px] mx-auto rounded-md"
+            onClick={() => {
+              if (!skillName && !skillDesc) {
+                setFillNameWarn(true);
+                setFillDescWarn(true);
+              } else if (!skillName) {
+                setFillNameWarn(true);
+                setFillDescWarn(false);
+              } else if (!skillDesc) {
+                setFillDescWarn(true);
+                setFillNameWarn(false);
+              } else {
+                if (addSkill) {
+                  addSkill({ name: skillName, description: skillDesc });
+                }
+                setFillNameWarn(false);
+                setFillDescWarn(false);
+                setSkillAddOpen(false);
+              }
+            }}
+          >
             Add
           </button>
         </DialogContent>

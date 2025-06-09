@@ -3,11 +3,12 @@ interface CharCountProps {
   val: string;
   length: number;
   changeVal: (val: string) => void;
+  warn: boolean;
 }
 
-export default function NewSkillField({ type, val, length, changeVal }: CharCountProps) {
+export default function NewSkillField({ type, val, length, changeVal, warn }: CharCountProps) {
   return (
-    <div>
+    <div className="space-y-1">
       <div className="flex justify-between">
         <h3 className="font-medium">Skill {type}</h3>
         <p
@@ -23,6 +24,11 @@ export default function NewSkillField({ type, val, length, changeVal }: CharCoun
         value={val}
         onChange={(e) => changeVal(e.target.value)}
       />
+      {warn && (
+        <p className="text-red-500 text-[13px]">{`${
+          type === 'Name' ? 'Fill in name' : 'Fill in description'
+        }`}</p>
+      )}
     </div>
   );
 }
