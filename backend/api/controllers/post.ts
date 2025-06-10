@@ -7,7 +7,7 @@ import {
     PostUpdateDto
 } from "../dto/post.dto.js"
 import {idRequestParams, IdRequestParams, tryParse} from "../dto/common.dto.js";
-import {getChallengeByPostId, getPostById, getPostCategories} from "../db/queries/post_queries.js";
+import {getChallengeByPostId, getPostById, getPostCategories, getFeaturedChallenge} from "../db/queries/post_queries.js";
 import {posts, challenges, postCategories} from "../db/schema.js";
 import {getUserById} from "../db/queries/user_queries.js";
 import {db} from "../db/index.js";
@@ -303,3 +303,19 @@ export const updatePost = async (req: Request, res: Response): Promise<any> => {
         data: result,
     });
 }
+
+export const getFeaturedChallengeRoute = async (req: Request, res: Response): Promise<any> => {
+  try {
+    const challenge = await getFeaturedChallenge();
+    return res.status(200).json({
+      success: true,
+      message: "Featured challenge retrieved successfully",
+      data: challenge,
+    });
+  } catch (error) {
+    return res.status(404).json({
+      success: false,
+      message: error instanceof Error ? error.message : "Unknown error",
+    });
+  }
+};

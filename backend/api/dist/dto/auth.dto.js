@@ -15,7 +15,10 @@ export const RegisterRequestBody = z.object({
     password: z.string({
         required_error: "Password is required",
     }).nonempty(),
-    fullName: z.string({
-        required_error: "Full name is required",
+    first_name: z.string({
+        required_error: "First name is required",
+    }).nonempty(),
+    last_name: z.string({
+        required_error: "Last name is required",
     }).nonempty(),
 });

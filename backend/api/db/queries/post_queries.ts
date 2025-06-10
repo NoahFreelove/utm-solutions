@@ -107,3 +107,18 @@ export const getPostCategories = async (postId: number): Promise<string[]> => {
         .where(eq(postCategories.postId, postId));
     return postCats.map(cat => cat.post_category_options.name);
 }
+
+//returns a featured challenge
+export const getFeaturedChallenge = async (): Promise<Challenge> => {
+  const result = await db
+    .select()
+    .from(challenges)
+    .where(eq(challenges.featured, true))
+    .limit(1);
+
+  if (result.length === 0) {
+    throw new Error("No featured challenge found");
+  }
+
+  return result[0];
+};

@@ -1,5 +1,5 @@
 import express from "express";
-import { getUserProfile } from "../controllers/profile.js";
+import { getProfile } from "../controllers/profile.js";
 const router = express.Router();
-router.get("/:id", getUserProfile);
+router.get("/:id", getProfile);
 export default router;
