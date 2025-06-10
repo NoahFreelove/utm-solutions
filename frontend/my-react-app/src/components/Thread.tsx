@@ -1,6 +1,7 @@
 import type { Comment, User } from "./types";
 import { useState } from "react";
 import { ThumbsUp, ThumbsDown, MessageSquare, MoreHorizontal, ChevronDown } from "lucide-react";
+import MarkdownRenderer from "./MarkdownRenderer";
 
 interface ThreadProps {
   comment: Comment;
