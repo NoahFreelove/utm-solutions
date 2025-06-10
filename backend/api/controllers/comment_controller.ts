@@ -14,9 +14,10 @@ import {getCommentsByPostId, getCommentById, getCommentsByProjectId} from "../db
 import {getUserById} from "../db/queries/user_queries.js";
 import {UserProfileResponseDto} from "../dto/user.dto.js";
 import {ReactionType} from "../db/actions/post_actions.js";
-import {comments} from "../db/schema.js";
+import {comments, NotificationType} from "../db/schema.js";
 import { reactToComment, removeReaction } from "../db/actions/comment_reaction_actions.js";
 import { checkProjectMembership } from "../db/actions/project_actions.js";
+import { notifyUserPost, removeNotificationPost } from "./notifications_controller.js";
 
 type Comment = typeof comments.$inferSelect;
 
@@ -198,11 +199,15 @@ export const createNewComment = async (req: Request, res: Response, next: NextFu
 
         const filledComment = await fillCommentInfo(newComment);
 
-        return res.status(201).json({
+        res.status(201).json({
             success: true,
             message: "Comment created successfully",
             data: filledComment
         });
+
+        // if the comment is on a post, notify the author
+        // will handle nested comments later
+        if (newComment.postId !== null) notifyUserPost(newComment.postId, authorId, NotificationType.COMMENT);
     } catch (error: any) {
         next(error);
     }
@@ -256,7 +261,11 @@ export const deleteExistingComment = async (req: Request, res: Response, next: N
         const deleted = await deleteComment(reqParams.id);
         if (!deleted) return res.status(500).json({ success: false, message: "Failed to delete comment" });
 
-        return res.status(200).json({ success: true, message: "Comment deleted" });
+        res.status(200).json({ success: true, message: "Comment deleted" });
+
+        // for comments directly on posts, remove the notification 
+        // implement this for nested comments later
+        if (commentToDelete.postId) removeNotificationPost(commentToDelete.postId, userId, NotificationType.COMMENT);
     } catch (error: any) {
         next(error);
     }

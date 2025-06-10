@@ -33,22 +33,26 @@ export const markNotificationAsRead = async (userId: number, notificationId: num
 }
 
 /**
- * Creates a notification in the database.
+ * Inserts a notification or batch of notifications into the database.
  */
-export const createNotification = async (notification: Notification) => {
-    return await db.insert(notifications).values(notification);
+export const createNotification = async (notification: Notification | Notification[]) => {
+    if(Array.isArray(notification)) {
+        return await db.insert(notifications).values(notification);
+    }
+    return await db.insert(notifications).values([notification]);
 }
 
 /**
- * Deletes a notification from the database.
+ * Deletes a reaction notification from the database.
+ * Use this for when user reacts on a post and then undoes it
  */
-export const deleteNotification = async (postId: number, actorId: number) => {
+export const deleteNotification = async (postId: number, actorId: number, type: NotificationType) => {
     return await db.delete(notifications)
                     .where(
                         and(
                             eq(notifications.postId, postId),
                             eq(notifications.actorId, actorId),
-                            eq(notifications.type, NotificationType.REACTION)
+                            eq(notifications.type, type)
                         )
                     );
 }

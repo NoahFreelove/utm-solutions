@@ -25,7 +25,7 @@ import {
     removeReaction,
     createDraft, getDraft, deleteDraft
 } from "../db/actions/post_actions.js";
-import { notifyUserOfNotification } from "./notifications_controller.js";
+import { notifyUserPost, removeNotificationPost } from "./notifications_controller.js";
 
 type Post = typeof posts.$inferSelect
 type Challenge = typeof challenges.$inferSelect;
@@ -389,8 +389,7 @@ export const reactPost = async (req: Request, res: Response, next: NextFunction)
             message: 'Post reacted successfully',
         });
 
-        // notify the author do this after the response is sent to prevent blocking the client
-        notifyUserOfNotification({postId, actorId: userId, type: NotificationType.REACTION});
+        notifyUserPost(postId, userId, NotificationType.REACTION);
     } catch (error) {
         next(error);
     }
@@ -421,7 +420,7 @@ export const unreactPost = async (req: Request, res: Response, next: NextFunctio
         });
 
         // silently remove the notification from the receipient id
-        //return removeReactionNotification(postId, userId);
+        removeNotificationPost(postId, userId, NotificationType.REACTION);
     } catch (error) {
         next(error);
     }
