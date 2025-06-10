@@ -8,6 +8,7 @@ import Profile from './pages/Profile';
 import CreatePost from './pages/CreatePost';
 import StrengthsPage from './pages/Strengths';
 import ThreadPage from './pages/ThreadPage';
+import Skeleton from './components/Skeleton';
 
 const router = createBrowserRouter([
   {
@@ -22,6 +23,7 @@ const router = createBrowserRouter([
       { path: 'createpost', element: <CreatePost /> },
       { path: 'strengths', element: <StrengthsPage /> },
       { path: 'threads', element: <ThreadPage /> },
+      { path: 'skeleton', element: <Skeleton/> },
     ],
   },
 ]);

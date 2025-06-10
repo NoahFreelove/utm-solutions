@@ -5,7 +5,7 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <nav className="border-b px-6 py-4 md:px-10 md:py-6">
+    <nav className="border-b px-6 py-4 md:px-10 md:py-6  bg-white  border-neutral-300 shadow shadow-neutral-300">
       {/* Container */}
       <div className="flex items-center justify-between">
         {/* Logo */}

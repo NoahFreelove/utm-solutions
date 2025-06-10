@@ -28,13 +28,13 @@ export default function LandingPage() {
         <>
             <Navbar></Navbar>
             <section
-                className="flex flex-col items-center justify-between md:flex-row bg-gradient-to-r from-blue-300 to-green-300 py-20 px-12 h-auto">
-
+                className="flex flex-col items-center justify-between md:flex-row bg-gradient-to-r from-[#c2e9fb] to-[#a1c4fd] py-20 px-12 h-auto">
+            
                 {/* Left side */}
                 <div className="text-center md:text-left max-w-md mb-8 md:mb-0">
                     <h1 className="text-6xl font-bold leading-tight text-blue-900 mb-6">
-                        The Platform<br/>
-                        For Ontario<br/>
+                        The Platform 
+                        For Ontario
                         Change Makers
                     </h1>
                     <p className="text-lg text-gray-600 mb-4">
@@ -121,7 +121,7 @@ export default function LandingPage() {
             </section>
 
             <section id="Contact"
-                     className="bg-[#bad9fa] p-16 flex flex-col md:flex-row items-center justify-between gap-8">
+                     className="bg-soft-background p-16 flex flex-col md:flex-row items-center justify-between gap-8">
                 {/* Left: Contact Info */}
                 <div className="max-w-md">
                     <h2 className="text-3xl font-bold mb-4">Contact</h2>
