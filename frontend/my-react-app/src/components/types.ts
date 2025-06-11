@@ -8,7 +8,7 @@ export type User = {
   avatarUrl: string; // or random image URL
 };
 
-// @ts-expect-error
+// @ts-expect-error: Comment type may be recursive
 export type Comment = {
   id: number;
   author: User;
@@ -20,7 +20,7 @@ export type Comment = {
   children: Comment[];
 };
 
-// @ts-expect-error
+// @ts-expect-error: PostType enum may be incomplete
 export enum PostType {
   IDEA = 'idea',
   CHALLENGE = 'challenge',
