@@ -6,15 +6,18 @@ export default function Projects() {
     <Layout>
       <div className="flex justify-center mr-[200px] mt-[70px]">
         <PostCard
-          author="Linuxoid"
-          avatarUrl="images/city.png"
-          timestamp="25 min ago"
           title="Creating a Centralized Mental Health Support Portal for Public Servants"
           body={`Many departments have their own EAP programs, but access and quality vary. What if we created a unified mental health portal with shared resources, anonymous chat, and self-service tools for all OPS employees? Anyone interested in prototyping this? I'd very much like to know the interested people who would like to join!`}
           type="project"
-          views={125}
-          comments={15}
-          upvotes={155}
+          needed_strengths={{
+            'Data Analysis': '#32a852',
+            'Creative Design': '#1c45c9',
+            'Tech Savy': '#c91cbe',
+            'Critical Thinking': '#bf0020',
+            'Project Management': '#c45002',
+            'Project Mangement': '#c45002',
+            'Project Manageent': '#c45002',
+          }}
         />
       </div>
     </Layout>
