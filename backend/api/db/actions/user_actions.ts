@@ -1,3 +1,6 @@
+// DISCLAIMER: This file was created using Cursor (specifically the gemini 2.5-pro model). Functions within this file were enhanced or generated using Cursor.
+// This file was edited, verified, and commented after AI usage to align with project requirements.
+
 import { db } from "../index.js";
 import { userFollows, humanAttributes, userAttributes } from "../schema.js";
 import {UserCreateDto, UpdateUserAttributesDto} from "../../dto/user.dto.js";
@@ -7,7 +10,6 @@ type User = typeof users.$inferSelect;
 import { users } from "../schema.js";
 import {UpdateUserProfileDto, UserProfileResponseDto, UserProfileSchema} from "../../dto/user.dto.js";
 import { getUserById } from "../queries/user_queries.js";
-
 
 /**
  * Creates a new user in the database.
