@@ -86,7 +86,7 @@ export default function Projects() {
 
   return (
     <Layout>
-      <div className="flex justify-center mr-[200px] mt-[70px]">
+      <div className="flex justify-center mr-[200px] mt-[70px] mb-[40px]">
         <PostList posts={posts} />
       </div>
     </Layout>

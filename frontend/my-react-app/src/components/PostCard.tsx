@@ -90,7 +90,7 @@ export default function PostCard({
             {type}
           </span>
           {type === 'project' && needed_strengths && (
-            <div className="flex w-[82%] gap-2">
+            <div className="flex w-[85%] gap-2">
               {(() => {
                 let totalChars = 0;
                 const displayedStrengths: string[] = [];
