@@ -83,11 +83,12 @@ export default function StrengthsPage() {
         </Link>
       </div>
       <div
-        className="grid gap-6 px-[50px]"
+        className="grid gap-6 px-[50px] 
+    grid-cols-1 
+    sm:grid-cols-2 
+    md:grid-cols-3 
+    lg:grid-cols-4"
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: '15px',
           margin: '15px 0',
         }}
       >
