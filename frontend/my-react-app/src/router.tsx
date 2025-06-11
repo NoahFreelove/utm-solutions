@@ -25,7 +25,7 @@ const router = createBrowserRouter([
       { path: 'createpost', element: <CreatePost /> },
       { path: 'strengths', element: <StrengthsPage /> },
       { path: 'threads', element: <ThreadPage /> },
-      { path: 'skeleton', element: <Skeleton /> },
+      // { path: 'skeleton', element: <Skeleton /> },
       { path: 'markdown-demo', element: <MarkdownDemo /> },
       { path: '/projects', element: <Projects /> },
     ],
