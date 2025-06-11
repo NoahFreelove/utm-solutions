@@ -40,7 +40,6 @@ export default function PostList({ posts }: PostListProps) {
           ))
           .slice(pageNum * 4, pageNum * 4 + 4)}
       </div>
-      {/* <button className="font-inter border rounded py-[5px] px-[10px] mt-[25px]">Next Page</button> */}
       <div className="mt-10 flex justify-center">
         <PageController
           pages={Math.ceil(posts.length / 4)}
