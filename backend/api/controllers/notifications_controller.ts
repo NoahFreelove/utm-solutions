@@ -1,14 +1,15 @@
 import { Request, Response, NextFunction } from "express";
 import { 
     createNotification, 
-    deleteNotification, 
+    deleteNotificationPost, 
     markAllNotificationAsRead, 
     markNotificationAsRead, 
 } from "../db/actions/notification_actions.js";
 import { 
     unreadNotificationCount,
     getNotificationsByUserId,
-    getNotification
+    getNotification,
+    getProjectNotificationInfo
  } from "../db/queries/notification_queries.js";
 import { getPostById } from "../db/queries/post_queries.js";
 import { getUserById } from "../db/queries/user_queries.js";
@@ -31,145 +32,211 @@ import {
 type Post = typeof posts.$inferSelect
 type Notification = typeof notifications.$inferInsert;
 
+type NotifyUserInput = {
+    recipientId: number;
+    actorId: number;
+    type: NotificationType;
+    message: string;
+    postId?: number;
+    solutionId?: number;
+    taskId?: number;
+    projectId?: number;
+}
+
 /**
- * Notifies the author of a post of a reaction or comment. 
+ * Notifies a single user of a notification.
  */
-export const notifyUserPost = async (postId: number, actorId: number, type: NotificationType) => {
-    // get the author of the original post
-    const post = await getPostById(postId);
-    if (post === null || post.authorId === null) {
-        return;
-    }
+export const notifyUser = async (props: NotifyUserInput) => {
     const notification: Notification = {
-        recipientId: post.authorId,
-        actorId,
-        postId,
-        type,
+        recipientId: props.recipientId,
+        actorId: props.actorId,
+        type: props.type,
         isRead: false,
+        // take the true value, only one of postId, solutionId, taskId, projectId will be defined
+        ...(props.postId && { postId: props.postId }),
+        ...(props.solutionId && { solutionId: props.solutionId }),
+        ...(props.taskId && { taskId: props.taskId }),
+        ...(props.projectId && { projectId: props.projectId }),
+        message: props.message,
     }
-    const actor = await getUserById(actorId);
-    if (actor === null) {
-        return;
-    }
-    const message = `${actor.first_name} ${actor.last_name} ${type === NotificationType.REACTION ? 'reacted to' : 'commented on'} your post.`
     await createNotification(notification);
 }
 
 /**
- * Notifies the author of a challenge of a solution.
+ * Notifies multiple users at once. Useful for notifications that are sent to a team.
+ */
+export const notifyUserBulk = async (props: NotifyUserInput[]) => {
+    try {   
+    const notifications: Notification[] = props.map((prop) => ({
+        recipientId: prop.recipientId,
+        actorId: prop.actorId,
+        type: prop.type,
+        isRead: false,
+        // if the prop has a postId, solutionId, taskId, or projectId, add it to the notification
+        // only one will be true
+        ...(prop.postId && { postId: prop.postId }),
+        ...(prop.solutionId && { solutionId: prop.solutionId }),
+        ...(prop.taskId && { taskId: prop.taskId }),
+        ...(prop.projectId && { projectId: prop.projectId }),
+        message: prop.message,
+    }))
+
+    await createNotification(notifications);
+    } catch (error) {
+
+        // don't throw error, just log it since this will break the functionality of creating posts,
+        // solutions, tasks, projects etc.
+        console.log(error);
+    }
+}
+
+/**
+ * Notifies the author of a post when the post is interacted with. 
+ */
+export const notifyUserPost = async (postId: number, actorId: number, type: NotificationType) => {
+    // get the author of the original post
+    try {   
+        const post = await getPostById(postId);
+        if (post === null || post.authorId === null) {
+            return;
+        }
+
+        const actor = await getUserById(actorId);
+        if (actor === null) {
+            return;
+        }
+        const message = `
+            ${post.isAnonymous ? actor.anonAlias : `${actor.first_name} ${actor.last_name}`}
+            ${type === NotificationType.REACTION ? 'reacted to' : 'commented on'} your post.
+        `;
+
+        await notifyUser({
+            recipientId: post.authorId,
+            actorId,
+            postId,
+            type,
+            message,
+        });
+    } catch (error) {
+
+        console.log(error);
+    }
+}
+
+/**
+ * Notifies the author of a challenge when the challenge is interacted with.
  */
 export const notifyUserSolution = async (challengeId: number, actorId: number) => {
+    try {
     const post = await getPostById(challengeId);
     if (post === null || post.authorId === null) {
         return;
     }
-    const notification: Notification = {
+
+    const actor = await getUserById(actorId);
+    if (actor === null) {
+        return;
+    }
+    const message = `
+        ${post.isAnonymous ? actor.anonAlias : `${actor.first_name} ${actor.last_name}`}
+        submitted a solution to your challenge.
+    `;
+
+    await notifyUser({
         recipientId: post.authorId,
         actorId,
         postId: challengeId,
         type: NotificationType.SOLUTION,
-        isRead: false,
+        message,
+    });
+    } catch (error) {
+        console.log(error);
     }
-    const actor = await getUserById(actorId);
-    if (actor === null) {
-        return;
-    }
-    const message = `${actor.first_name} ${actor.last_name} submitted a solution to your challenge.`
-    await createNotification(notification);
 }
 
 /**
- * Notifies the author of a comment of a reaction or comment.
+ * Notifies the author of a comment when the comment is interacted with.
  */
 export const notifyUserComment = async (commentId: number, actorId: number, type: NotificationType) => {
-    const comment = await getCommentById(commentId);
-    if (comment === null || comment.authorId === null) {
-        return;
+    try {
+        // TODO: Implement nested comment notifications
+    } catch (error) {
+        console.log(error);
     }
-    const notification: Notification = {
-        recipientId: comment.authorId,
-        actorId,
-        // will need to change this to commentId: commentId but notifications doesnt have that column yet
-        postId: comment.postId!,
-        type,
-        isRead: false,
-    }
-    const actor = await getUserById(actorId);
-    if (actor === null) {
-        return;
-    }
-    const message = `${actor.first_name} ${actor.last_name} ${type === NotificationType.REACTION ? 'reacted to' : 'commented on'} your comment.`
-    await createNotification(notification);
 }
 
-/**
- * Notifies the team of a task update.
+
+/*
+ * Notifies the team of a project when there is an update. Works for all types of project updates.
  */
-export const notifyUserTaskUpdate = async (taskId: number, actorId: number) => {
+const notifyProjectTeam = async (
+    projectId: number,
+    actorId: number,
+    type: NotificationType,
+    // either taskId or projectId will be set for project notifications 
+    // indicating whether a task or project idea was updated
+    extraFields: Partial<Pick<NotifyUserInput, 'taskId' | 'projectId'>>
+) => {
+    try {
+        const { projectName, userIds } = await getProjectNotificationInfo(projectId);
 
-    // get the project id from the task -> use it to get the team id -> use it to get the team members
-    // none of this data will be sent over the network so it's completely safe and wont leak any team
-    // members' ids
-    const task = await getTaskById(taskId);
+        const actor = await getUserById(actorId);
+        if (!actor) return;
 
-    if (!task || !task.projectId){
-        return;
+        const message = `
+            ${actor.anonAlias} updated a task in project ${projectName}.
+        `;
+  
+        const props: NotifyUserInput[] = userIds.map((userId) => ({
+            recipientId: userId,
+            actorId,
+            type,
+            message,
+            ...extraFields,
+        }));
+  
+    await notifyUserBulk(props);
+    } catch (error) {
+        console.log(error);
     }
+};
 
-    const team = await getTeamByProjectId(task.projectId);
-    if (!team || !team.id) return;
+/*
+ * Notifies the team of a project when a project idea is added.
+ */
+export const notifyUserNewProjectIdea = async (taskId: number, projectId: number, actorId: number) => {
+    // TODO: Implement Notifications for when a new idea is added to a project
+    //       gotta add this to the db as an enum value first
+};
 
-    const users = await getTeamMembers(team.id);
-
-    const notifications: Notification[] = users.map((userId) => ({
-        recipientId: userId,
-        actorId,
-        taskId,
-        type: NotificationType.PROJECT_TASK_UPDATE,
-        isRead: false,
-    }));
-      
-    const actor = await getUserById(actorId);
-    if (actor === null) {
-        return;
+/*
+ * Notifies the team of a project when a task is updated.
+ */
+export const notifyUserTaskUpdate = async (taskId: number, projectId: number, actorId: number) => {
+    try {
+        await notifyProjectTeam(projectId, actorId, NotificationType.PROJECT_TASK_UPDATE, { taskId });
+    } catch (error) {
+        console.log(error);
     }
-
-    // use anon alias instead of first and last name since it's a project
-    const message = `${actor.anonAlias} updated your task in project ${task.projectId}.`
-    await createNotification(notifications);
-}
-
+};
+  
+/*
+ * Notifies the team of a project when a project idea is added.
+ */
 export const notifyUserProjectIdea = async (projectId: number, actorId: number) => {
-    const project = await getProjectById(projectId);
-    if (!project || !project.teamId) {
-        return;
+    try {
+        await notifyProjectTeam(projectId, actorId, NotificationType.PROJECT_IDEA_UPDATE, { projectId });
+    } catch (error) {
+        console.log(error);
     }
-    const team = await getTeamByProjectId(projectId);
-    if (!team || !team.id) {
-        return;
-    }
-    const users = await getTeamMembers(team.id);
-    const notifications: Notification[] = users.map((userId) => ({
-        recipientId: userId,
-        actorId,
-        projectId,
-        type: NotificationType.PROJECT_IDEA_UPDATE,
-        isRead: false,
-    }));
-    const actor = await getUserById(actorId);
-    if (actor === null) {
-        return;
-    }
-    const message = `${actor.anonAlias} added an idea to your project ${project.name}.`
-    await createNotification(notifications);
-}
+};
 
 /**
  * Removes a reaction notification for a post.
  */
 export const removeNotificationPost = async (postId: number, actorId: number, type: NotificationType) => {
     try {
-        await deleteNotification(postId, actorId, type);
+        await deleteNotificationPost(postId, actorId, type);
     } catch (error) {
         console.log(error);
     }
@@ -186,7 +253,7 @@ export const getNotifications = async (req: Request, res: Response, next: NextFu
         if (!params) return;
 
         const userId = req.user.userId;
-        if (!userId) {
+        if (!userId || userId !== params.id) {
             return res.status(401).json({
                 success: false,
                 message: 'Unauthorized',
@@ -245,6 +312,9 @@ export const readAllNotifications = async (req: Request, res: Response, next: Ne
     }
 }
     
+/*
+ * Gets the count of unread notifications for a user.
+ */
 export const getUnreadNotificationCount = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const userId = req.user.userId;

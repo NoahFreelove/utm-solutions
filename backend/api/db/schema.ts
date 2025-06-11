@@ -29,6 +29,7 @@ export enum NotificationType {
     INVITE = 'invite',
     PROJECT_TASK_UPDATE = 'project_task_update',
     PROJECT_IDEA_UPDATE = 'project_idea_update',
+    
 }
 
 export const proconType = pgEnum('procon_type', ['pro', 'con']);
@@ -260,6 +261,7 @@ export const notifications = pgTable('notifications', {
     taskId: integer('task_id').references(() => project_tasks.id),
     projectIdeaId: integer('project_idea_id').references(() => projectIdeas.id),
     type: notificationType('type').notNull(),
+    message: text('message').notNull(),
     createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
     isRead: boolean('is_read').default(false),
 });

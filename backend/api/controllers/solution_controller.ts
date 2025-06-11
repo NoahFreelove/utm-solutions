@@ -17,7 +17,7 @@ import {
 } from "../db/queries/solution_queries.js";
 import {CreateProConSchema, CreateSolutionSchema, VoteOnSolutionSchema} from "../dto/solution.dto.js";
 import {NotificationType} from "../db/schema.js";
-import { notifyUserOfNotification } from "./notifications_controller.js";
+import { notifyUserSolution } from "./notifications_controller.js";
 
 export const handleCreateSolution = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -39,11 +39,7 @@ export const handleCreateSolution = async (req: Request, res: Response, next: Ne
 
         res.status(201).json(newSolution);
 
-        return notifyUserOfNotification({
-            actorId: user.userId,
-            challengeId,
-            type: NotificationType.SOLUTION,
-        });
+        return notifyUserSolution(user.userId, challengeId);
     } catch (error: any) {
         next(error);
     }

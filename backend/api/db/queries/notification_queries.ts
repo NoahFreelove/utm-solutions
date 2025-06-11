@@ -1,5 +1,5 @@
 import { db } from "../index.js";
-import { notifications } from "../schema.js";
+import { notifications, projects, teamMembers, teams, users } from "../schema.js";
 import { and, eq, count, desc } from "drizzle-orm";
 
 type Notification = typeof notifications.$inferInsert;
@@ -70,3 +70,36 @@ export const unreadNotificationCount = async (userId: number) => {
                         )
                     )
 }
+
+/**
+ * Query to get project info for bulk notifications
+ * 
+ * might have to move this function to another file, not sure where to put it
+ * since it accesses multiple tables
+ */
+export const getProjectNotificationInfo = async (projectId: number): Promise<
+    {
+        projectName: string;
+        userIds: number[];
+    }
+> => {
+
+    const [project, userIds] = await Promise.all([
+        db.select({ projectName: projects.name }).from(projects).where(eq(projects.id, projectId)).limit(1),
+        db
+          .select({ userId: users.id })
+          .from(projects)
+
+          // finds the users in the team from the project id
+          .innerJoin(teams, eq(projects.teamId, teams.id))
+          .innerJoin(teamMembers, eq(teams.id, teamMembers.teamId))
+          .innerJoin(users, eq(teamMembers.userId, users.id))
+          .where(eq(projects.id, projectId))
+      ]);
+
+    return {
+        projectName: project?.[0].projectName,
+        userIds: userIds.map((user) => user.userId),
+    };
+}
+    

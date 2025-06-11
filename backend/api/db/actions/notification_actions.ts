@@ -46,7 +46,7 @@ export const createNotification = async (notification: Notification | Notificati
  * Deletes a reaction notification from the database.
  * Use this for when user reacts on a post and then undoes it
  */
-export const deleteNotification = async (postId: number, actorId: number, type: NotificationType) => {
+export const deleteNotificationPost = async (postId: number, actorId: number, type: NotificationType) => {
     return await db.delete(notifications)
                     .where(
                         and(
@@ -56,5 +56,4 @@ export const deleteNotification = async (postId: number, actorId: number, type: 
                         )
                     );
 }
-
 

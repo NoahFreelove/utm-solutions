@@ -24,6 +24,7 @@ import {
     VoteForStageChangeDto,
     VoteForStageChangeSchema
 } from "../dto/project_dto.js";
+import { notifyUserProjectIdea, notifyUserTaskUpdate } from "./notifications_controller.js";
 
 const formatUserForProject = (user: any, isRevealed: boolean): UserProfileResponseDto => {
     if (isRevealed) {
@@ -96,7 +97,8 @@ export const createIdeaHandler = async (req: Request, res: Response, next: NextF
     if (project.stage !== 'brainstorming') return res.status(403).json({ success: false, message: "Ideas can only be created during the brainstorming phase" });
 
     const newIdea = await createProjectIdea(data.projectId, data.body, req.user.userId);
-    return res.status(201).json({ success: true, data: newIdea });
+    res.status(201).json({ success: true, data: newIdea });
+    return notifyUserProjectIdea(data.projectId, req.user.userId);
 };
 
 export const deleteIdeaHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
@@ -137,7 +139,8 @@ export const updateTaskHandler = async (req: Request, res: Response, next: NextF
     if (project?.stage === 'done') return res.status(403).json({ success: false, message: "Tasks cannot be updated when the project is done" });
 
     const updatedTask = await updateProjectTaskStatus((params as any).id, data.isDone);
-    return res.status(200).json({ success: true, data: updatedTask });
+    res.status(200).json({ success: true, data: updatedTask });
+    return notifyUserTaskUpdate((params as any).id, task.projectId, req.user.userId);
 };
 
 export const deleteTaskHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
