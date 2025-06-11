@@ -12,7 +12,8 @@ CREATE TYPE notification_type AS ENUM (
     'comment', -- someone replied
     'solution', -- solution submitted to your challenge
     'invite', -- invited to join a team / project
-    'task_update' -- task done status updated (for proj management)
+    'project_task_update', -- task done status updated (for proj management)
+    'project_idea_creation'
     );
 create type procon_type AS ENUM ('pro', 'con');
 
@@ -249,6 +250,7 @@ CREATE TABLE notifications
     post_id      INT REFERENCES posts (id),
     solution_id  INT REFERENCES solutions (id),
     task_id      INT REFERENCES project_tasks (id),
+    project_idea_id INT REFERENCES project_ideas (id),
     type         notification_type NOT NULL,
     created_at   TIMESTAMPTZ DEFAULT now(),
     is_read      BOOLEAN     DEFAULT FALSE

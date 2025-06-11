@@ -1,3 +1,5 @@
+// DISCLAIMER: This file was created using Cursor (specifically the gemini 2.5-pro model). Functions within this file were enhanced or generated using Cursor.
+// This file was edited, verified, and commented after AI usage to align with project requirements.
 import { db } from "../index.js";
 import { projects, teamMembers, teams, solutions, projectIdeas, project_tasks, posts, stage_votes } from "../schema.js";
 import { and, eq, sql, inArray, count } from "drizzle-orm";

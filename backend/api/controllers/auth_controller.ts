@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import { createUser } from '../db/actions/user_actions.js';
-import { getUserByEmail } from '../db/queries/user_queries.js';
+import {getUserByEmail, getUserById} from '../db/queries/user_queries.js';
 import jwt from 'jsonwebtoken';
 import dotenv from "dotenv";
 import { LoginRequestBody, RegisterRequestBody } from '../dto/auth.dto.js';
@@ -130,4 +130,28 @@ export const verifyEmail = async (req: Request, res: Response, next: NextFunctio
     } catch (error: any) {
         next(error);
     }
+}
+
+export const me = async (req: Request, res: Response): Promise<any> =>  {
+
+    const user = req.user;
+
+    try{
+        const userFromDB = await getUserById(user.userId)
+
+
+        return res.status(200).json({
+            success: true,
+            message: 'User profile fetched successfully',
+            data: userFromDB
+        });
+
+        }
+    catch {
+        return res.status(500).json({
+            success: true,
+            message: 'Internal Server Error'
+        })
+    }
+
 }
