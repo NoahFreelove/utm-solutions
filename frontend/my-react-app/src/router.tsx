@@ -10,6 +10,7 @@ import StrengthsPage from './pages/Strengths';
 import ThreadPage from './pages/ThreadPage';
 import Skeleton from './components/Skeleton';
 import MarkdownDemo from './pages/MarkdownDemo';
+import Projects from './pages/Projects';
 
 const router = createBrowserRouter([
   {
@@ -24,8 +25,9 @@ const router = createBrowserRouter([
       { path: 'createpost', element: <CreatePost /> },
       { path: 'strengths', element: <StrengthsPage /> },
       { path: 'threads', element: <ThreadPage /> },
-      { path: 'skeleton', element: <Skeleton/> },
+      { path: 'skeleton', element: <Skeleton /> },
       { path: 'markdown-demo', element: <MarkdownDemo /> },
+      { path: '/projects', element: <Projects /> },
     ],
   },
 ]);
