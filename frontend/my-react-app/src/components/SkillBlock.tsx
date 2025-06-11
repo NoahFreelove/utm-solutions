@@ -45,7 +45,7 @@ export default function SkillBlock({ name, description, adder, addSkill }: Skill
           !adder
             ? `${selected ? 'bg-blue-100 border-blue-500 border-2' : ''} border `
             : 'border-[2.5px] border-dashed hover:scale-101'
-        } p-2 min-h-[100px] h-[100px] flex justify-between rounded-xl hover:cursor-pointer`}
+        } p-2 min-h-[100px] flex justify-between rounded-xl hover:cursor-pointer`}
       >
         <div>
           <h1 className="font-semibold font-inter text-[20px] underline select-none">{name}</h1>
