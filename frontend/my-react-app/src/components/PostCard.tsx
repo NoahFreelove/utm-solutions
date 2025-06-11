@@ -17,7 +17,7 @@ EXAMPLE USE CASE:
         upvotes={155}
 />
 */
-interface PostCardProps {
+export interface PostCardProps {
   author?: string;
   avatarUrl?: string;
   timestamp?: string;
@@ -51,11 +51,12 @@ export default function PostCard({
 }: PostCardProps) {
   // const navigate = useNavigate();
   const [join, setJoin] = useState<boolean>(joined ? joined : false);
+  const maxStrengthChars = 60;
 
   return (
     //insert route here
     <div
-      className="bg-white hover:bg-gray-50 cursor-pointer rounded-xl p-5 shadow-md md:max-w-2xl max-w-lg w-full"
+      className="bg-white hover:bg-gray-50 cursor-pointer rounded-xl p-5 shadow-md border md:max-w-2xl max-w-lg w-full"
       // onClick={() => navigate('/error')}
     >
       {type !== 'project' && (
@@ -90,18 +91,31 @@ export default function PostCard({
           </span>
           {type === 'project' && needed_strengths && (
             <div className="flex w-[82%] gap-2">
-              {Object.keys(needed_strengths)
-                .slice(0, 4)
-                .map((key) => (
-                  <span
-                    key={key}
-                    style={{ backgroundColor: needed_strengths[key] }}
-                    className="text-xs text-white rounded px-3 py-[3px] capitalize"
-                  >
-                    {key}
-                  </span>
-                ))}
-              {Object.keys(needed_strengths).length > 4 && <p className="text-gray-500">. . .</p>}
+              {(() => {
+                let totalChars = 0;
+                const displayedStrengths: string[] = [];
+                for (const key of Object.keys(needed_strengths)) {
+                  if (totalChars + key.length > maxStrengthChars) break;
+                  displayedStrengths.push(key);
+                  totalChars += key.length;
+                }
+                return (
+                  <>
+                    {displayedStrengths.map((key) => (
+                      <span
+                        key={key}
+                        style={{ backgroundColor: needed_strengths[key] }}
+                        className="text-xs text-white rounded px-3 py-[3px] capitalize"
+                      >
+                        {key}
+                      </span>
+                    ))}
+                    {Object.keys(needed_strengths).length > displayedStrengths.length && (
+                      <span className="text-gray-500">. . .</span>
+                    )}
+                  </>
+                );
+              })()}
             </div>
           )}
         </div>
