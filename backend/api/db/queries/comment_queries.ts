@@ -1,7 +1,7 @@
 // DISCLAIMER: This file was created using Cursor (specifically the gemini 2.5-pro model). Functions within this file were enhanced or generated using Cursor.
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 import {db} from "../index.js";
-import {comments} from "../schema.js";
+import {comments, commentFollows, users} from "../schema.js";
 import {and, eq} from "drizzle-orm";
 
 
@@ -25,3 +25,35 @@ export const getCommentsByProjectId = async (projectId: number): Promise<Comment
         .from(comments)
         .where(eq((comments as any).projectId, projectId));
 }
+
+export const isFollowingComment = async (userId: number, commentId: number): Promise<boolean> => {
+    const result = await db.select()
+        .from(commentFollows)
+        .where(and(eq(commentFollows.userId, userId), eq(commentFollows.commentId, commentId)))
+        .limit(1);
+    return result.length > 0;
+};
+
+export const getFollowedComments = async (userId: number, limit: number = 10, skip: number = 0): Promise<Comment[]> => {
+    const result = await db.select()
+        .from(comments)
+        .innerJoin(commentFollows, eq(comments.id, commentFollows.commentId))
+        .where(eq(commentFollows.userId, userId))
+        .limit(limit)
+        .offset(skip);
+    return result.map(r => r.comments);
+};
+
+export const getCommentFollowers = async (commentId: number): Promise<{id: number, email: string, first_name: string | null, last_name: string | null}[]> => {
+    const followers = await db.select({
+        id: users.id,
+        email: users.email,
+        first_name: users.first_name,
+        last_name: users.last_name,
+    })
+    .from(users)
+    .innerJoin(commentFollows, eq(users.id, commentFollows.userId))
+    .where(eq(commentFollows.commentId, commentId));
+
+    return followers;
+};

@@ -1,3 +1,6 @@
+// DISCLAIMER: Select parts of this file were enhanced using Cursor with the gemini 2.5-pro model to make code more concise and clean it up.
+// This file was edited, verified, and commented after AI usage to align with project requirements.
+
 import {db} from "../index.js";
 import {
     postCategories,
@@ -6,7 +9,9 @@ import {
     postViews,
     challenges,
     challengeStatus,
-    solutions
+    solutions,
+    postFollows,
+    users
 } from "../schema.js";
 import {and, eq, exists, notExists, count, sql} from "drizzle-orm";
 
@@ -133,3 +138,35 @@ export const getSolutionCountByChallengeId = async (challengeId: number): Promis
     }).from(solutions).where(eq(solutions.challengeId, challengeId));
     return result[0].count;
 }
+
+export const isFollowingPost = async (userId: number, postId: number): Promise<boolean> => {
+    const result = await db.select()
+        .from(postFollows)
+        .where(and(eq(postFollows.userId, userId), eq(postFollows.postId, postId)))
+        .limit(1);
+    return result.length > 0;
+};
+
+export const getFollowedPosts = async (userId: number, limit: number = 10, skip: number = 0): Promise<Post[]> => {
+    const result = await db.select()
+        .from(posts)
+        .innerJoin(postFollows, eq(posts.id, postFollows.postId))
+        .where(eq(postFollows.userId, userId))
+        .limit(limit)
+        .offset(skip);
+    return result.map(r => r.posts);
+};
+
+export const getPostFollowers = async (postId: number): Promise<{id: number, email: string, first_name: string | null, last_name: string | null}[]> => {
+    const followers = await db.select({
+        id: users.id,
+        email: users.email,
+        first_name: users.first_name,
+        last_name: users.last_name,
+    })
+    .from(users)
+    .innerJoin(postFollows, eq(users.id, postFollows.userId))
+    .where(eq(postFollows.postId, postId));
+
+    return followers;
+};

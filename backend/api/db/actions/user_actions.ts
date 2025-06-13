@@ -2,23 +2,22 @@
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 
 import { db } from "../index.js";
-import { userFollows, humanAttributes, userAttributes } from "../schema.js";
-import {UserCreateDto, UpdateUserAttributesDto} from "../../dto/user.dto.js";
+import { users, userAttributes, humanAttributes, userFollows, userProfileImages } from "../schema.js";
+import { UserCreateDto, UpdateUserAttributesDto } from "../../dto/user.dto.js";
 import { and, eq, inArray } from "drizzle-orm";
 
 type User = typeof users.$inferSelect;
-import { users } from "../schema.js";
-import {UpdateUserProfileDto, UserProfileResponseDto, UserProfileSchema} from "../../dto/user.dto.js";
+import { UpdateUserProfileDto, UserProfileResponseDto, UserProfileSchema } from "../../dto/user.dto.js";
 import { getUserById } from "../queries/user_queries.js";
 
 /**
  * Creates a new user in the database.
  */
-export const createUser = async (user: UserCreateDto): Promise<UserProfileResponseDto> => {
+export const createUser = async (user: UserCreateDto): Promise<User> => {
     const [ result ] = await db.insert(users)
                             .values(user)
                             .returning();
-    return UserProfileSchema.parse(result);
+    return result;
 };
 
 export const followUser = async (followerId: number, followeeId: number): Promise<boolean> => {
@@ -100,5 +99,23 @@ export const updateUserAction = async (userId: number, user: UpdateUserProfileDt
     if (!result) {
         throw new Error(`Failed to update user with ID ${userId}.`);
     }
-    return UserProfileSchema.parse(result);
+    // Format the result to match UserProfileResponseDto
+    const userProfile: UserProfileResponseDto = {
+        email: result.email,
+        first_name: result.first_name,
+        last_name: result.last_name,
+        anonAlias: result.anonAlias,
+        avatarUrl: result.avatarUrl,
+        id: result.id,
+    };
+    return userProfile;
+};
+
+export const setOwnedProfilePicture = async (userId: number, cloudinaryPublicId: string) => {
+    return db.insert(userProfileImages).values({ userId, cloudinaryPublicId })
+        .onConflictDoUpdate({ target: userProfileImages.userId, set: { cloudinaryPublicId } });
+};
+
+export const deleteOwnedProfilePicture = async (userId: number) => {
+    return db.delete(userProfileImages).where(eq(userProfileImages.userId, userId));
 };

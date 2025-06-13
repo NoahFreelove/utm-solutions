@@ -7,6 +7,7 @@ import dotenv from "dotenv";
 import { LoginRequestBody, RegisterRequestBody } from '../dto/auth.dto.js';
 import { UserProfileResponseDto, UserProfileSchema } from '../dto/user.dto.js';
 import { formatErrors } from '../utils/errors.js';
+import { toUserProfileResponse } from '../utils/user.js';
 
 dotenv.config();
 
@@ -36,7 +37,7 @@ export const register = async (req: Request, res: Response, next: NextFunction):
         return res.status(201).json({
             success: true,
             message: 'User created successfully',
-            data: userData,
+            data: toUserProfileResponse(userData),
         });
     } catch (error) {
 
@@ -80,10 +81,10 @@ export const login = async (req: Request, res: Response, next: NextFunction): Pr
             });
         }
         // filter out password from user object
-        const userData: UserProfileResponseDto = UserProfileSchema.parse(user);
+        const userData: UserProfileResponseDto = toUserProfileResponse(user);
 
         const token = jwt.sign(
-            { id: user.id },
+            { userId: user.id },
             process.env.JWT_SECRET as string,
             { expiresIn: '1h' }
         );
@@ -139,11 +140,17 @@ export const me = async (req: Request, res: Response): Promise<any> =>  {
     try{
         const userFromDB = await getUserById(user.userId)
 
+        if(!userFromDB) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
 
         return res.status(200).json({
             success: true,
             message: 'User profile fetched successfully',
-            data: userFromDB
+            data: toUserProfileResponse(userFromDB)
         });
 
         }

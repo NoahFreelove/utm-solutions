@@ -2,7 +2,7 @@
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 
 import { db } from "../index.js";
-import { users, userAttributes, humanAttributes, userFollows } from "../schema.js";
+import { users, userAttributes, humanAttributes, userFollows, userProfileImages } from "../schema.js";
 import { eq, and, count } from "drizzle-orm";
 
 type User = typeof users.$inferSelect;
@@ -64,3 +64,11 @@ export const isFollowing = async (followerId: number, followeeId: number): Promi
         .limit(1);
     return result.length > 0;
 };
+
+export const getOwnedProfilePicture = async (userId: number): Promise<{userId: number, cloudinaryPublicId: string} | null> => {
+    const result = await db.select()
+        .from(userProfileImages)
+        .where(eq(userProfileImages.userId, userId))
+        .limit(1);
+    return result[0] ?? null;
+}
