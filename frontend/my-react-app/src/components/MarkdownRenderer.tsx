@@ -1,5 +1,6 @@
 import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
+import rehypeRaw from 'rehype-raw';
 
 interface MarkdownRendererProps {
   content: string;
@@ -114,6 +115,13 @@ const components: Components = {
     </em>
   ),
   
+  // Underline
+  u: ({ children }) => (
+    <u className="underline">
+      {children}
+    </u>
+  ),
+  
   // Horizontal Rule
   hr: () => (
     <hr className="border-gray-300 my-6" />
@@ -132,7 +140,7 @@ const components: Components = {
 export default function MarkdownRenderer({ content, className = "" }: MarkdownRendererProps) {
   return (
     <div className={`prose prose-sm max-w-none ${className}`}>
-      <ReactMarkdown components={components}>
+      <ReactMarkdown components={components} rehypePlugins={[rehypeRaw]}>
         {content}
       </ReactMarkdown>
     </div>
