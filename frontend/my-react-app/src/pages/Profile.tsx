@@ -55,8 +55,8 @@ export default function Profile() {
       <div className="bg-[#F9F9F9] min-h-screen flex justify-center">
         <div className="bg-white w-[96%] h-[1400px] sm:h-[1350px] md:h-[1000px] lg:h-[850px] my-[40px] rounded-2xl shadow-md">
           <div className="mx-[70px] mt-[50px] font-inter">
-            <h1 className="text-[26.5px] underline text-gray-800">Welcome, First Name</h1>
-            <h3 className="underline text-[17px] text-gray-500 font-light">{date}</h3>
+            <h1 className="text-[26.5px] font-medium text-gray-800">Welcome, First Name</h1>
+            <h3 className="text-[17px] text-gray-500 font-light">{date}</h3>
             <div className="flex flex-col lg:flex-row justify-between">
               <div className="flex space-x-8 mt-[35px]">
                 <div className="h-[100px] w-[100px] rounded-full border border-black ml-[10px]"></div>
