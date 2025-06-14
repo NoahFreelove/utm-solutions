@@ -1,6 +1,7 @@
 import PostCard, { type PostCardProps } from './PostCard';
 import { useState } from 'react';
 import PageController from './PageController';
+import PostFilterCategories from './PostFilterCategories';
 
 interface PostListProps {
   posts: PostCardProps[];
@@ -11,6 +12,9 @@ export default function PostList({ posts }: PostListProps) {
 
   return (
     <div>
+      <div className="mb-10">
+        <PostFilterCategories />
+      </div>
       <div className="space-y-4">
         {posts
           .map((post, key) => (
