@@ -21,6 +21,7 @@ import {
     type BulkRequestParams, 
     tryParse 
 } from "../dto/common.dto.js";
+import { notificationResponseSchema } from "../dto/notifications.dto.js";
 import { getCommentById } from "../db/queries/comment_queries.js";
 import { 
     getTaskById,
@@ -159,7 +160,30 @@ export const notifyUserSolution = async (challengeId: number, actorId: number) =
  */
 export const notifyUserComment = async (commentId: number, actorId: number, type: NotificationType) => {
     try {
-        // TODO: Implement nested comment notifications
+        const comment = await getCommentById(commentId);
+        if (comment === null || comment.authorId === null) {
+            return;
+        }
+
+        const post = await getPostById(comment.postId!);
+
+        const actor = await getUserById(actorId);
+        if (actor === null) {
+            return;
+        }
+        const message = `
+            ${comment.isAnonymous ? actor.anonAlias : `${actor.first_name} ${actor.last_name}`}
+            ${type === NotificationType.REACTION ? 'reacted to' : 'commented on'} your comment
+            under ${post !== null ? post.title : 'post'}.
+        `;
+
+        await notifyUser({
+            recipientId: comment.authorId,
+            actorId,
+            postId: comment.postId!,
+            type,
+            message,
+        });
     } catch (error) {
         console.log(error);
     }
@@ -260,10 +284,11 @@ export const getNotifications = async (req: Request, res: Response, next: NextFu
             });
         }
         const notifications = await getNotificationsByUserId(userId, params.limit, params.skip, params.sort);
+        const notificationDTOs = notifications.map((notification) => notificationResponseSchema.parse(notification));
         return res.status(200).json({
             success: true,
             message: 'Notifications retrieved successfully',
-            data: notifications,
+            data: notificationDTOs,
         });
     } catch (error) {
         next(error);
@@ -283,6 +308,7 @@ export const readNotification = async (req: Request, res: Response, next: NextFu
 
 
         const notification = await markNotificationAsRead(userId, notificationId);
+        const notificationDTO = notificationResponseSchema.parse(notification);
         return res.status(200).json({
             success: true,
             message: 'Notification marked as read successfully',
