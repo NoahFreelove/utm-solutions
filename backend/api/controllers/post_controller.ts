@@ -12,7 +12,7 @@ import {
     doAllCategoriesExist,
     getChallengeByPostId,
     getPostById,
-    getPostCategories, getSolutionCountByChallengeId
+    getPostCategories, getSolutionCountByChallengeId,  getRecommendedPostIdsForUser 
 } from "../db/queries/post_queries.js";
 import {posts, challenges, postCategories} from "../db/schema.js";
 import {getUserById} from "../db/queries/user_queries.js";
@@ -497,3 +497,42 @@ export const deleteDraftPost = async (req: Request, res: Response, next: NextFun
         next(error);
     }
 }
+
+export const recommendPosts = async (req: Request, res: Response): Promise<any> => {
+    const userId = req.user.userId;
+    const { count = 10 } = req.query;
+    const seenPostIds: number[] = req.body.seenPostIds || []; // Passed by frontend
+
+    if (!userId) {
+        return res.status(401).json({
+            success: false,
+            message: 'Unauthorized',
+        });
+    }
+
+    try {
+        const recommendedPostIds = await getRecommendedPostIdsForUser(userId, Number(count), seenPostIds);
+
+        const posts: (PostResponseDto | PostChallengeResponseDto | null)[] = [];
+        for (const postId of recommendedPostIds) {
+            const post = await getPostById(postId);
+            if (post) {
+                const filled = await fillPostInfo(post);
+                if (filled) posts.push(filled);
+            }
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: 'Recommended posts fetched successfully',
+            data: posts,
+        });
+
+    } catch (err) {
+        console.error("Error fetching recommendations:", err);
+        return res.status(500).json({
+            success: false,
+            message: 'Error generating post recommendations',
+        });
+    }
+};

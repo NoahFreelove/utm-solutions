@@ -1,5 +1,5 @@
 import {createPost, deletePost, getPost,
-    reactPost, unreactPost, updatePost} from "../controllers/post_controller.js";
+    reactPost, recommendPosts, unreactPost, updatePost} from "../controllers/post_controller.js";
 
 import express from "express";
 
@@ -11,4 +11,5 @@ router.post("/create", createPost)
 router.patch("/update/:id", updatePost);
 router.post("/react/:id", reactPost)
 router.delete("/react/:id", unreactPost);
+router.post("/recommendPosts", recommendPosts);
 export default router;
