@@ -257,6 +257,7 @@ export const notifications = pgTable('notifications', {
         .references(() => users.id, {onDelete: 'cascade'}),
     actorId: integer('actor_id').references(() => users.id),
     postId: integer('post_id').references(() => posts.id),
+    commentId: integer('comment_id').references(() => comments.id),
     solutionId: integer('solution_id').references(() => solutions.id),
     taskId: integer('task_id').references(() => project_tasks.id),
     projectIdeaId: integer('project_idea_id').references(() => projectIdeas.id),

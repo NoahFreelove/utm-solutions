@@ -174,7 +174,7 @@ export const notifyUserComment = async (commentId: number, actorId: number, type
         const message = `
             ${comment.isAnonymous ? actor.anonAlias : `${actor.first_name} ${actor.last_name}`}
             ${type === NotificationType.REACTION ? 'reacted to' : 'commented on'} your comment
-            under ${post !== null ? post.title : 'post'}.
+            under ${post !== null ? post.title : 'a post'}.
         `;
 
         await notifyUser({
@@ -261,6 +261,14 @@ export const notifyUserProjectIdea = async (projectId: number, actorId: number) 
 export const removeNotificationPost = async (postId: number, actorId: number, type: NotificationType) => {
     try {
         await deleteNotificationPost(postId, actorId, type);
+    } catch (error) {
+        console.log(error);
+    }
+}
+
+export const removeNotificationComment = async (commentId: number, actorId: number, type: NotificationType) => {
+    try {
+        await deleteNotificationComment(commentId, actorId, type);
     } catch (error) {
         console.log(error);
     }

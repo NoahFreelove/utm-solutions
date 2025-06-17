@@ -57,3 +57,14 @@ export const deleteNotificationPost = async (postId: number, actorId: number, ty
                     );
 }
 
+export const deleteNotificationComment = async (commentId: number, actorId: number, type: NotificationType) => {
+    return await db.delete(notifications)
+                    .where(
+                        and(
+                            eq(notifications.postId, commentId),
+                            eq(notifications.actorId, actorId),
+                            eq(notifications.type, type)
+                        )
+                    );
+}
+
