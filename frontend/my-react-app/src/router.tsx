@@ -11,6 +11,7 @@ import ThreadPage from './pages/ThreadPage';
 import MarkdownDemo from './pages/MarkdownDemo';
 import Projects from './pages/Projects';
 import Ideas from './pages/Ideas';
+import FeaturedChallenge from './pages/FeaturedChallenge';
 
 const router = createBrowserRouter([
   {
@@ -27,7 +28,9 @@ const router = createBrowserRouter([
       { path: 'threads', element: <ThreadPage /> },
       { path: 'markdown-demo', element: <MarkdownDemo /> },
       { path: '/projects', element: <Projects /> },
-      { path: '/ideas', element: <Ideas /> },
+      { path: '/ide as', element: <Ideas /> },
+      { path: '/featured', element: <FeaturedChallenge /> },
+
     ],
   },
 ]);
