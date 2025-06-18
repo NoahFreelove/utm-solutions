@@ -17,10 +17,16 @@ import {
     tryParse
 } from "../dto/common.dto.js";
 import {
-    doAllCategoriesExist, getAllPosts,
-    getChallengeByPostId, getFollowedPosts,
+    doAllCategoriesExist,
+    getAllPosts,
+    getChallengeByPostId,
+    getFollowedPosts,
     getPostById,
-    getPostCategories, getPostsFromFollowedUsers, getSolutionCountByChallengeId, getRecommendedPostIdsForUser
+    getPostCategories,
+    getPostsFromFollowedUsers,
+    getSolutionCountByChallengeId,
+    getRecommendedPostIdsForUser,
+    getFeaturedChallenge
 
 } from "../db/queries/post_queries.js";
 import {posts, challenges, postCategories} from "../db/schema.js";
@@ -597,6 +603,23 @@ export const recommendPosts = async (req: Request, res: Response): Promise<any> 
         return res.status(500).json({
             success: false,
             message: 'Error generating post recommendations',
+        });
+    }
+};
+
+export const getFeaturedChallengeRoute = async (req: Request, res: Response): Promise<any> => {
+    try {
+        const challenge = await getFeaturedChallenge();
+        return res.status(200).json({
+            success: true,
+            message: "Featured challenge retrieved successfully",
+            data: challenge,
+        });
+    }
+    catch (error) {
+        return res.status(404).json({
+            success: false,
+            message: error instanceof Error ? error.message : "Unknown error",
         });
     }
 };
