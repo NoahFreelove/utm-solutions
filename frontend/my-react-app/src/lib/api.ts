@@ -29,3 +29,14 @@ export const register = async (name: string, email: string, password: string): P
     return { success: false, failureReason: errorMessage };
   }
 };
+
+// get api/post/bulk/limit/skip
+export const getPosts = async (limit: number, skip: number, type: "idea" | "challenge", form: "recent" | "top"): Promise<{success: boolean, data: any[], message: string}> => {
+  try {
+    const res = await axiosInstance.get(`/post/bulk?limit=${limit}&skip=${skip}&type=${type}&form=${form}`);
+    return res.data;
+  } catch (error) {
+    console.error("Failed to fetch posts", error);
+    return {success: false, message: "Failed to fetch posts", data: []};
+  }
+};

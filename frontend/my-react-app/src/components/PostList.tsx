@@ -5,15 +5,29 @@ import PostFilterCategories from './PostFilterCategories';
 
 interface PostListProps {
   posts: PostCardProps[];
+  onFormChange: (form: string) => void;
 }
 
-export default function PostList({ posts }: PostListProps) {
+export default function PostList({ posts, onFormChange }: PostListProps) {
   const [pageNum, setPageNum] = useState<number>(0);
+
+    function convertToFriendlyTime(updatedAt: string | undefined): string {
+        if(!updatedAt)
+            return "?"
+        const prefix: string = "Updated ";
+        const date = new Date(updatedAt);
+        const now = new Date();
+        const diff = now.getTime() - date.getTime();
+        const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+        if(diffDays < 1)
+            return prefix + "Today";
+        return prefix + date.toLocaleDateString();
+    }
 
   return (
     <div>
       <div className="mb-10">
-        <PostFilterCategories />
+        <PostFilterCategories onFormChange={onFormChange} />
       </div>
       <div className="space-y-4">
         {posts
@@ -22,7 +36,7 @@ export default function PostList({ posts }: PostListProps) {
               {post.type === 'project' ? (
                 <PostCard
                   title={post.title}
-                  body={post.body}
+                  bodyMd={post.bodyMd}
                   type={post.type}
                   needed_strengths={post.needed_strengths}
                   joined={post.joined}
@@ -30,14 +44,13 @@ export default function PostList({ posts }: PostListProps) {
               ) : (
                 <PostCard
                   author={post.author}
-                  avatarUrl={post.avatarUrl}
-                  timestamp={post.timestamp}
+                  updatedAt={convertToFriendlyTime(post.updatedAt)}
                   title={post.title}
-                  body={post.body}
+                  bodyMd={post.bodyMd}
                   type={post.type}
                   views={post.views}
                   comments={post.comments}
-                  upvotes={post.upvotes}
+                  score={post.score}
                 />
               )}
             </div>

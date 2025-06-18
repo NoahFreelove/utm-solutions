@@ -1,25 +1,25 @@
 import Layout from '@/components/Layout';
 import PostList from '@/components/PostList';
 import type { PostCardProps } from '@/components/PostCard';
+import {useEffect, useState} from "react";
+import {getPosts} from "@/lib/api.ts";
 
 export default function Ideas() {
-  const posts: PostCardProps[] = [
-    {
-      author: 'Linuxoid',
-      avatarUrl: 'images/city.png',
-      timestamp: '25 min ago',
-      title: 'Creating a Centralized Mental Health Support Portal for Public Servants',
-      body: "Many departments have their own EAP programs, but access and quality vary. What if we created a unified mental health portal with shared resources, anonymous chat, and self-service tools for all OPS employees? Anyone interested in prototyping this? I'd very much like to know the interested people who would like to join!",
-      type: 'idea',
-      views: 125,
-      comments: 15,
-      upvotes: 155,
-    },
-  ];
+    const [form, setForm] = useState<"recent" | "top">("recent");
+    const tmp = async () => {
+        const res: {success: boolean, data: any[], message: string} = await getPosts(100, 0, "idea", form);
+        setPosts(res.data);
+    }
+  const [posts, setPosts] = useState<PostCardProps[]>([]);
+  useEffect(() => {
+     tmp()
+  }, [form]);
   return (
     <Layout>
       <div className="flex justify-center mr-[200px] mt-[70px] mb-[40px]">
-        <PostList posts={posts} />
+        <PostList posts={posts}  onFormChange={(str) => {
+            setForm(str as "recent" | "top");
+        }}/>
       </div>
     </Layout>
   );

@@ -62,11 +62,23 @@ export const getPostsByCategory = async (category: string, limit: number = 10, s
 /**
  * Get all posts. Will return an empty array if no posts exist.
  */
-export const getAllPosts = async (limit: number = 10, skip: number = 0): Promise<Post[]> => {
+export const getAllPosts = async (limit: number = 10, skip: number = 0, type: "any"| "idea"| "challenge", order: "recent" | "top"): Promise<Post[]> => {
+    if (type !== "any") {
+        return db.select()
+            .from(posts)
+            .where(eq(posts.type, type))
+            .limit(limit)
+            .offset(skip)
+        // reverse the order
+            .orderBy(order === "recent" ? sql`created_at DESC` : sql`score DESC`);
+    }
     return db.select()
         .from(posts)
         .limit(limit)
-        .offset(skip);
+        .offset(skip)
+        // reverse the order
+        .orderBy(order === "recent" ? sql`created_at DESC` : sql`score DESC`);
+
 }
 
 /**

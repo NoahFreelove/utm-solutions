@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, type ReactNode, type Dispatch, type SetStateAction } from 'react';
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { login as apiLogin, register as apiRegister } from '../lib/api';
 import axiosInstance from '../lib/axios';
 import type {User} from "@/components/types.ts";
@@ -6,7 +6,6 @@ import type {User} from "@/components/types.ts";
 
 interface AuthContextType {
   user: User | null;
-  setUser: Dispatch<SetStateAction<User | null>>;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; failureReason: string }>;
   register: (name: string, email: string, password: string) => Promise<{ success: boolean; failureReason: string }>;
@@ -26,10 +25,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       try {
         const response = await axiosInstance.get('/auth/me');
         if (response.data) {
-          setUser(response.data);
+          setUser(response.data.data);
         }
       } catch (error) {
-        // Not logged in, or some other error
+        // Not logged in
         setUser(null);
       } finally {
         setIsLoading(false);
@@ -42,7 +41,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const login = async (email: string, password: string) => {
     const result = await apiLogin(email, password);
     if (result.success && result.user) {
-      setUser(result.user);
+      setUser(result.user.data);
     }
     return { success: result.success, failureReason: result.failureReason };
   };
@@ -63,7 +62,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, setUser, isAuthenticated: !!user, login, register, logout, isLoading }}>
+    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, register, logout, isLoading }}>
       {children}
     </AuthContext.Provider>
   );

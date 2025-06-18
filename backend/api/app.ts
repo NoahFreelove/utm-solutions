@@ -9,6 +9,7 @@ import projectRoutes from "./routes/project.js";
 import { verifyToken } from "./middleware/auth.js";
 import cookieParser from "cookie-parser";
 import { errorHandler } from "./middleware/error.js";
+
 // @ts-ignore
 import cors from 'cors';
 

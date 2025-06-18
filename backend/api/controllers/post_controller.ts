@@ -9,7 +9,7 @@ import {
 import {UserProfileResponseDto} from "../dto/user.dto.js";
 import {
     bulkRequestParams,
-    BulkRequestParams,
+    BulkRequestParams, postBulkRequestParams, PostBulkRequestParams,
     enforceEitherSchema,
     enforceSchema,
     idRequestParams,
@@ -160,12 +160,12 @@ export const getPost = async (req: Request, res: Response, next: NextFunction): 
 export const getBulkPosts = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         // use bulk params
-        const bulkParams: BulkRequestParams | null = tryParse<BulkRequestParams>(bulkRequestParams, req.query, res);
+        const bulkParams: PostBulkRequestParams | null = tryParse<PostBulkRequestParams>(postBulkRequestParams, req.query, res);
         if (bulkParams === null) {
             return;
         }
 
-        const posts = await getAllPosts(bulkParams?.limit ?? 10, bulkParams?.skip ?? 0);
+        const posts = await getAllPosts(bulkParams?.limit ?? 10, bulkParams?.skip ?? 0, bulkParams?.type ?? "any", bulkParams.form ?? "recent");
         // convert posts to PostResponseDto
         const postResponses = await Promise.all(posts.map(async (post) => {
             return await fillPostInfo(post);

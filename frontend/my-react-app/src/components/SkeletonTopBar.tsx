@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function SkeletonTopBar() {
   const [isOpen, setIsOpen] = useState(false); // [variable, function] = initial value
   const [searchQuery, setSearchQuery] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const { logout, user} = useAuth();
 
   // Mock data - replace with real data
   const notifications = [
@@ -110,11 +112,11 @@ export default function SkeletonTopBar() {
               className="flex items-center space-x-2 text-sm hover:bg-gray-100 rounded-md p-2 transition"
             >
               <img
-                src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=32&h=32&fit=crop&crop=face&auto=format"
+                src={user?.avatarUrl?? ""}
                 alt="Profile"
                 className="w-8 h-8 rounded-full object-cover"
               />
-              <span className="hidden lg:block">John Doe</span>
+              <span className="hidden lg:block">{user?.first_name?? "" + user?.last_name??""}</span>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
               </svg>
@@ -127,7 +129,7 @@ export default function SkeletonTopBar() {
                   <Link to="/profile" className="block px-4 py-2 text-sm hover:bg-gray-100">Profile</Link>
                   <Link to="/settings" className="block px-4 py-2 text-sm hover:bg-gray-100">Settings</Link>
                   <hr className="my-1" />
-                  <button className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100">Sign Out</button>
+                  <button onClick={logout} className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100">Sign Out</button>
                 </div>
               </div>
             )}

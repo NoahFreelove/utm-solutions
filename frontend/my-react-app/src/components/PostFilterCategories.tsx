@@ -1,7 +1,19 @@
 import { useState } from 'react';
 
-export default function PostFilterCategories() {
+export default function PostFilterCategories({onFormChange}: {onFormChange: (form: string) => void}){
   const [selectedFilter, setSelectedFilter] = useState('New');
+
+  const handleFilterChange = (filter: string) => {
+    setSelectedFilter(filter);
+    if(filter == 'New') {
+      onFormChange('recent');
+    }
+    else if(filter == 'Top') {
+      onFormChange('top');
+    }
+  }
+
+
   const buttonStyle =
     'shadow-sm rounded-xl w-[80px] h-[25px] font-inter text-[14px] text-black flex items-center justify-center';
   return (
@@ -10,7 +22,7 @@ export default function PostFilterCategories() {
         className={`${buttonStyle} ${
           selectedFilter === 'New' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-black'
         }`}
-        onClick={() => setSelectedFilter('New')}
+        onClick={() => handleFilterChange('New')}
       >
         <svg
           width="13"
@@ -38,7 +50,7 @@ export default function PostFilterCategories() {
         className={`${buttonStyle} ${
           selectedFilter === 'Top' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-black'
         }`}
-        onClick={() => setSelectedFilter('Top')}
+        onClick={() => handleFilterChange('Top')}
       >
         <svg
           width="13"
@@ -66,7 +78,7 @@ export default function PostFilterCategories() {
         className={`${buttonStyle} ${
           selectedFilter === 'Hot' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-black'
         }`}
-        onClick={() => setSelectedFilter('Hot')}
+        onClick={() => handleFilterChange('Hot')}
       >
         <svg
           width="13"
@@ -87,7 +99,7 @@ export default function PostFilterCategories() {
         className={`${buttonStyle} ${
           selectedFilter === 'Closed' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-black'
         }`}
-        onClick={() => setSelectedFilter('Closed')}
+        onClick={() => handleFilterChange('Closed')}
       >
         <svg
           width="13"

@@ -23,8 +23,15 @@ export const bulkRequestParams = z.object({
     sort: z.enum(["asc", "desc"]).default("desc").optional(),
 }).strict();
 
+// id, limit, skip, sort, type
+export const postBulkRequestParams = bulkRequestParams.extend({
+    type: z.enum(["idea", "challenge", "any"]).default("idea").optional(),
+    form: z.enum(["recent", "top"]).default("recent").optional(),
+}).strict();
+
 export type IdRequestParams = z.infer<typeof idRequestParams>;
 export type BulkRequestParams = z.infer<typeof bulkRequestParams>;
+export type PostBulkRequestParams = z.infer<typeof postBulkRequestParams>;
 
 export const tryParse = <T>(schema: z.ZodType<any>, data: unknown, res: Response): T | null => {
     const result = schema.safeParse(data);

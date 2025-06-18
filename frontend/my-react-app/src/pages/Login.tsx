@@ -50,7 +50,7 @@ export default function LoginPage() {
     if (activeTab === 'Login') {
       const result = await login(email, password);
       if (result.success) {
-        navigate('/');
+        navigate('/profile');
       } else {
         setError(result.failureReason);
       }
