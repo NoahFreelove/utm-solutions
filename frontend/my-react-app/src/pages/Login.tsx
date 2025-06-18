@@ -1,16 +1,30 @@
 import loginImage from '../assets/login_image.png';
 import { useState, useEffect } from 'react';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/solid';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function LoginPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { login, register, isAuthenticated, isLoading } = useAuth();
+  
   const initialTabFromQuery = searchParams.get('tab');
-
   const [activeTab, setActiveTab] = useState(
     initialTabFromQuery === 'Login' ? 'Login' : 'Register'
   );
+  
   const [showPassword, setShowPassword] = useState(false);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      navigate('/');
+    }
+  }, [isAuthenticated, isLoading, navigate]);
 
   useEffect(() => {
     const getInitialTab = () => {
@@ -20,7 +34,44 @@ export default function LoginPage() {
       return 'Register';
     };
     setActiveTab(getInitialTab());
+    setError(''); // Clear error on tab change
   }, [searchParams, initialTabFromQuery]);
+  
+  const handleTabChange = (tab: 'Login' | 'Register') => {
+    setActiveTab(tab);
+    setSearchParams({ tab: tab.toLowerCase() });
+    setError('');
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+
+    if (activeTab === 'Login') {
+      const result = await login(email, password);
+      if (result.success) {
+        navigate('/');
+      } else {
+        setError(result.failureReason);
+      }
+    } else {
+      const result = await register(name, email, password);
+      if (result.success) {
+        alert('Registration successful! Please log in.');
+        handleTabChange('Login');
+        // Clear fields after registration
+        setName('');
+        setEmail('');
+        setPassword('');
+      } else {
+        setError(result.failureReason);
+      }
+    }
+  };
+
+  if (isLoading || isAuthenticated) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <div className="font-poppins flex">
@@ -38,7 +89,7 @@ export default function LoginPage() {
           <div className="flex mb-[52px] justify-center">
             <div className="bg-[#BDDCFF] px-[12px] py-[10px] rounded-[33px] flex w-[329px] justify-center">
               <button
-                onClick={() => setActiveTab('Login')}
+                onClick={() => handleTabChange('Login')}
                 className={`py-3 px-8 rounded-[33px] transition-all duration-300 focus:outline-none w-[146px]
                                 ${
                                   activeTab === 'Login'
@@ -49,7 +100,7 @@ export default function LoginPage() {
                 Login
               </button>
               <button
-                onClick={() => setActiveTab('Register')}
+                onClick={() => handleTabChange('Register')}
                 className={`py-1 px-8 rounded-[33px] transition-all duration-300 focus:outline-none w-[146px]
                                 ${
                                   activeTab === 'Register'
@@ -64,7 +115,8 @@ export default function LoginPage() {
           <p className="mb-8 text-[16px] text-center text-[#5B5B5B]">
             Sign in to your account using your username and password to continue.
           </p>
-          <form className="items-center justify-center flex flex-col">
+          {error && <p className="text-red-500 text-center mb-4">{error}</p>}
+          <form className="items-center justify-center flex flex-col" onSubmit={handleSubmit}>
             <div className="mb-[30px]">
               <label className="block mb-[12px] text-[16px]" htmlFor="email">
                 Email Address
@@ -73,7 +125,10 @@ export default function LoginPage() {
                 type="email"
                 id="email"
                 placeholder="Enter your Email Address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 className="w-[335px] lg:w-[435px] p-3 px-[31px] border border-[#1682FD] rounded-[40px] placeholder:text-[#ACACAC] placeholder:font-light"
+                required
               />
             </div>
             {activeTab === 'Register' && (
@@ -85,7 +140,10 @@ export default function LoginPage() {
                   type="text"
                   id="name"
                   placeholder="Enter your name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                   className="w-[335px] lg:w-[435px] p-3 px-[31px] border border-[#1682FD] rounded-[40px] placeholder:text-[#ACACAC] placeholder:font-light"
+                  required
                 />
               </div>
             )}
@@ -98,7 +156,10 @@ export default function LoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   id="password"
                   placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   className="w-[335px] lg:w-[435px] p-3 px-[31px] border border-[#1682FD] rounded-[40px] placeholder:text-[#ACACAC] placeholder:font-light"
+                  required
                 />
                 <button
                   type="button"

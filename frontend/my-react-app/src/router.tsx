@@ -11,6 +11,7 @@ import ThreadPage from './pages/ThreadPage';
 import MarkdownDemo from './pages/MarkdownDemo';
 import Projects from './pages/Projects';
 import Ideas from './pages/Ideas';
+import ProtectedRoute from './components/ProtectedRoute';
 
 const router = createBrowserRouter([
   {
@@ -18,16 +19,23 @@ const router = createBrowserRouter([
     element: <App />,
     errorElement: <Error />,
     children: [
-      { path: '', element: <Home /> },
+      // Unprotected routes
       { path: 'login', element: <Login /> },
-      { path: 'error', element: <Error /> },
-      { path: 'profile', element: <Profile /> },
-      { path: 'createpost', element: <CreatePost /> },
-      { path: 'strengths', element: <StrengthsPage /> },
-      { path: 'threads', element: <ThreadPage /> },
-      { path: 'markdown-demo', element: <MarkdownDemo /> },
-      { path: '/projects', element: <Projects /> },
-      { path: '/ideas', element: <Ideas /> },
+      { path: '', element: <Home /> },
+      // Protected routes
+      { 
+        element: <ProtectedRoute />,
+        children: [
+            { path: 'error', element: <Error /> },
+            { path: 'profile', element: <Profile /> },
+            { path: 'createpost', element: <CreatePost /> },
+            { path: 'strengths', element: <StrengthsPage /> },
+            { path: 'threads', element: <ThreadPage /> },
+            { path: 'markdown-demo', element: <MarkdownDemo /> },
+            { path: '/projects', element: <Projects /> },
+            { path: '/ideas', element: <Ideas /> },
+        ]
+      }
     ],
   },
 ]);

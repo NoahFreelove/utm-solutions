@@ -4,13 +4,7 @@ import { AddImage } from '../assets/AddImage.tsx';
 import { Anonymous } from '../assets/Anonymous.tsx';
 import { Create } from '../assets/Create.tsx';
 import { SaveAsDraft } from '../assets/SaveAsDraft.tsx';
-import { BoldIcon } from '../assets/BoldIcon.tsx';
-import { ItalicIcon } from '../assets/ItalicIcon.tsx';
-import { CodeIcon } from '../assets/CodeIcon.tsx';
-import { LinkIcon } from '../assets/LinkIcon.tsx';
-import { OrderedListIcon } from '../assets/OrderedListIcon.tsx';
-import { UnorderedListIcon } from '../assets/UnorderedListIcon.tsx';
-import { UnderlineIcon } from '../assets/UnderlineIcon.tsx';
+
 
 export default function PostCreation() {
   const [title, setTitle] = useState('');
@@ -33,7 +27,7 @@ export default function PostCreation() {
               className="w-full p-[10px] border-2 border-gray-300 rounded-[5px] bg-white text-[#808080] font-light text-[12px]"
             >
               <option value="" disabled>
-                Choose tags
+                Select Post Type
               </option>
               <option value="Idea">Idea</option>
               <option value="Suggestion">Suggestion</option>

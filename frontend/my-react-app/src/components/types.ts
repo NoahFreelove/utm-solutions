@@ -1,14 +1,18 @@
 'use client';
 
-export type User = {
-  firstName: string;
-  lastName: string;
-  alias: string;
-  isAnonymous: boolean; //when true, only alias is shown
-  avatarUrl: string; // or random image URL
-};
+export interface User {
+  id: string;
+  email: string | undefined;
+  first_name: string | null;
+  last_name: string | null;
+  avatarUrl: string | null;
+  anonAlias: string | undefined;
+  adminLevel: number | undefined;
+  followersCount: number;
+  followingCount: number;
+  attributes: {strengths: string[], weaknesses: string[]} | undefined;
+}
 
-// @ts-expect-error: Comment type may be recursive
 export type Comment = {
   id: number;
   author: User;
@@ -20,7 +24,6 @@ export type Comment = {
   children: Comment[];
 };
 
-// @ts-expect-error: PostType enum may be incomplete
 export enum PostType {
   IDEA = 'idea',
   CHALLENGE = 'challenge',

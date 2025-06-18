@@ -5,13 +5,8 @@ import Link from '@tiptap/extension-link';
 import Underline from '@tiptap/extension-underline';
 import Placeholder from '@tiptap/extension-placeholder';
 import { BoldIcon } from '../assets/BoldIcon';
-import { ItalicIcon } from '../assets/ItalicIcon';
 import { UnderlineIcon } from '../assets/UnderlineIcon';
-import { CodeIcon } from '../assets/CodeIcon';
 import { LinkIcon } from '../assets/LinkIcon';
-import { OrderedListIcon } from '../assets/OrderedListIcon';
-import { UnorderedListIcon } from '../assets/UnorderedListIcon';
-
 interface EditorProps {
   content: string;
   onChange: (content: string) => void;
@@ -31,13 +26,6 @@ const MenuBar = ({ editor }: { editor: TipTapEditor | null }) => {
       >
         <BoldIcon />
       </button>
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().toggleItalic().run()}
-        className={`p-1 hover:bg-gray-200 rounded ${editor.isActive('italic') ? 'bg-gray-300' : ''}`}
-      >
-        <ItalicIcon />
-      </button>
       {/* Note: Tiptap does not have a native underline extension in StarterKit, so this button won't work out of the box. */}
       <button
         type="button"
@@ -46,13 +34,7 @@ const MenuBar = ({ editor }: { editor: TipTapEditor | null }) => {
       >
         <UnderlineIcon />
       </button>
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-        className={`p-1 hover:bg-gray-200 rounded ${editor.isActive('codeBlock') ? 'bg-gray-300' : ''}`}
-      >
-        <CodeIcon />
-      </button>
+
       <button
         type="button"
         onClick={() => {
@@ -65,20 +47,7 @@ const MenuBar = ({ editor }: { editor: TipTapEditor | null }) => {
       >
         <LinkIcon />
       </button>
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().toggleBulletList().run()}
-        className={`p-1 hover:bg-gray-200 rounded ${editor.isActive('bulletList') ? 'bg-gray-300' : ''}`}
-      >
-        <UnorderedListIcon />
-      </button>
-      <button
-        type="button"
-        onClick={() => editor.chain().focus().toggleOrderedList().run()}
-        className={`p-1 hover:bg-gray-200 rounded ${editor.isActive('orderedList') ? 'bg-gray-300' : ''}`}
-      >
-        <OrderedListIcon />
-      </button>
+
     </div>
   );
 };
@@ -88,6 +57,17 @@ export default function Editor({ content, onChange }: EditorProps) {
     extensions: [
       StarterKit.configure({
         history: false,
+        italic: false,
+        codeBlock: false,
+        orderedList: false,
+        bulletList: false,
+        code: false,
+        blockquote: false,
+        dropcursor: false,
+        gapcursor: false,
+        heading: false,
+        horizontalRule: false,
+
       }),
       Link.configure({
         openOnClick: false,

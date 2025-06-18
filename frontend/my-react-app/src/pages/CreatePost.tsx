@@ -12,7 +12,7 @@ export default function CreatePost() {
       <div className="w-full justify-center items-start flex flex-col px-4">
         <div className="w-full flex flex-col items-center font-inter py-8">
           <h1 className="text-[36px] font-semibold text-center mb-[19px]">
-            Create a New Challenge, Project, Suggestion
+            Post an Idea or Challenge
           </h1>
         </div>
         <div className="block lg:hidden">

@@ -1,6 +1,8 @@
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { Link } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
+
 
 const testimonials = [
   {
@@ -23,7 +25,12 @@ const testimonials = [
   },
 ];
 
+
+
 export default function LandingPage() {
+
+  const { isAuthenticated } = useAuth();
+
   return (
     <>
       <Navbar></Navbar>
@@ -38,9 +45,16 @@ export default function LandingPage() {
             <br />
             Make a difference.
           </p>
-          <button className="text-lg mt-2 px-6 py-2 bg-black text-white rounded-full  hover:opacity-70 transition">
-            <Link to="/login?tab=login">Sign In / Up</Link>
-          </button>
+          {
+            (isAuthenticated)?
+                <button className="text-lg mt-2 px-6 py-2 bg-black text-white rounded-full  hover:opacity-70 transition">
+                  <Link to="/profile">Go to Dashboard</Link>
+                </button>
+                : <button className="text-lg mt-2 px-6 py-2 bg-black text-white rounded-full  hover:opacity-70 transition">
+              <Link to="/login?tab=login">Sign In / Up</Link>
+            </button>
+          }
+
         </div>
 
         {/* Right side - Image Grid */}

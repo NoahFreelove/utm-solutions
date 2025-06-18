@@ -7,13 +7,11 @@ interface ThreadProps {
 }
 
 const getAuthorDisplayName = (author: User) => {
-  if (author.isAnonymous) {
-    return author.alias;
+  if (author.anonAlias !== undefined) {
+    return author.anonAlias;
   }
-  if (author.alias) {
-    return author.alias;
-  }
-  return `${author.firstName} ${author.lastName}`;
+
+  return `${author.first_name} ${author.last_name}`;
 };
 
 const formatDate = (dateString: string) => {
@@ -58,7 +56,7 @@ export default function Thread({ comment }: ThreadProps) {
         <div className="w-1.5 bg-orange-400 rounded-full mr-4"></div>
         <div className="flex-shrink-0 mr-4">
           <img
-            src={comment.author.avatarUrl}
+            src={comment.author.avatarUrl?? '/images/johnrep.png'}
             alt={`${authorName}'s avatar`}
             className="w-10 h-10 rounded-full"
           />
