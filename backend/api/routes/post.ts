@@ -1,6 +1,6 @@
 import {
     createPost, deletePost, getBulkPosts, getPost,
-    reactPost, unreactPost, updatePost, createDraftPost, getDraftPost, deleteDraftPost
+    reactPost, unreactPost, updatePost, createDraftPost, getDraftPost, deleteDraftPost, getFollowedPeoplePosts
 } from "../controllers/post_controller.js";
 
 import express from "express";
@@ -9,6 +9,7 @@ const router = express.Router();
 
 router.get("/by_id/:id", getPost);
 router.get('/bulk/', getBulkPosts)
+router.get('/following', getFollowedPeoplePosts);
 router.delete("/by_id/:id", deletePost);
 router.post("/create", createPost)
 router.patch("/update/:id", updatePost);

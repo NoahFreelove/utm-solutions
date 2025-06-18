@@ -1,7 +1,8 @@
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { Link } from 'react-router-dom';
+import {Link, useNavigate} from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import {useEffect} from "react";
 
 
 const testimonials = [
@@ -30,6 +31,13 @@ const testimonials = [
 export default function LandingPage() {
 
   const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if(isAuthenticated) {
+        // Redirect to dashboard if user is authenticated
+        navigate('/dashboard');
+    }
+  }, [isAuthenticated]);
 
   return (
     <>
@@ -48,7 +56,7 @@ export default function LandingPage() {
           {
             (isAuthenticated)?
                 <button className="text-lg mt-2 px-6 py-2 bg-black text-white rounded-full  hover:opacity-70 transition">
-                  <Link to="/profile">Go to Dashboard</Link>
+                  <Link to="/dashboard">Go to Dashboard</Link>
                 </button>
                 : <button className="text-lg mt-2 px-6 py-2 bg-black text-white rounded-full  hover:opacity-70 transition">
               <Link to="/login?tab=login">Sign In / Up</Link>

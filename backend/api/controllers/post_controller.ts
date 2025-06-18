@@ -18,9 +18,9 @@ import {
 } from "../dto/common.dto.js";
 import {
     doAllCategoriesExist, getAllPosts,
-    getChallengeByPostId,
+    getChallengeByPostId, getFollowedPosts,
     getPostById,
-    getPostCategories, getSolutionCountByChallengeId
+    getPostCategories, getPostsFromFollowedUsers, getSolutionCountByChallengeId
 } from "../db/queries/post_queries.js";
 import {posts, challenges, postCategories} from "../db/schema.js";
 import {getUserById} from "../db/queries/user_queries.js";
@@ -180,6 +180,36 @@ export const getBulkPosts = async (req: Request, res: Response, next: NextFuncti
         next(error);
     }
 }
+
+// getFollowedPeoplePosts get posts from users that the current user follows sort by recent
+export const getFollowedPeoplePosts = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = req.user.userId;
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: 'Unauthorized',
+            });
+        }
+        const bulkParams: PostBulkRequestParams | null = tryParse<PostBulkRequestParams>(postBulkRequestParams, req.query, res);
+        if (bulkParams === null) {
+            return;
+        }
+
+        const posts = await getPostsFromFollowedUsers(userId, bulkParams.limit, bulkParams.skip, bulkParams.form?? "recent");
+        const postResponses = await Promise.all(posts.map(async (post) => {
+            return await fillPostInfo(post);
+        }));
+        return res.status(200).json({
+            success: true,
+            message: 'Posts retrieved successfully',
+            data: postResponses,
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
 
 export const deletePost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {

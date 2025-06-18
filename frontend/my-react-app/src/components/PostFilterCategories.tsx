@@ -1,6 +1,11 @@
 import { useState } from 'react';
 
-export default function PostFilterCategories({onFormChange}: {onFormChange: (form: string) => void}){
+interface PostFilterCategoriesProps {
+  onFormChange: (form: string) => void;
+  allowCategories?: string[];
+}
+
+export default function PostFilterCategories({ onFormChange, allowCategories }: PostFilterCategoriesProps) {
   const [selectedFilter, setSelectedFilter] = useState('New');
 
   const handleFilterChange = (filter: string) => {
@@ -18,6 +23,7 @@ export default function PostFilterCategories({onFormChange}: {onFormChange: (for
     'shadow-sm rounded-xl w-[80px] h-[25px] font-inter text-[14px] text-black flex items-center justify-center';
   return (
     <div className="flex space-x-3">
+        {allowCategories && allowCategories.length > 0 && !allowCategories.includes('New') ? null : (
       <button
         className={`${buttonStyle} ${
           selectedFilter === 'New' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-black'
@@ -45,7 +51,8 @@ export default function PostFilterCategories({onFormChange}: {onFormChange: (for
           />
         </svg>
         <p>&nbsp;New</p>
-      </button>
+      </button>)}
+      {allowCategories && allowCategories.length > 0 && !allowCategories.includes('Top') ? null : (
       <button
         className={`${buttonStyle} ${
           selectedFilter === 'Top' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-black'
@@ -74,6 +81,8 @@ export default function PostFilterCategories({onFormChange}: {onFormChange: (for
         </svg>
         <p>&nbsp;Top</p>
       </button>
+      )}
+      {allowCategories && allowCategories.length > 0 && !allowCategories.includes('Hot') ? null : (
       <button
         className={`${buttonStyle} ${
           selectedFilter === 'Hot' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-black'
@@ -95,6 +104,8 @@ export default function PostFilterCategories({onFormChange}: {onFormChange: (for
         </svg>
         <p>&nbsp;Hot</p>
       </button>
+      )}
+      {allowCategories && allowCategories.length > 0 && !allowCategories.includes('Closed') ? null : (
       <button
         className={`${buttonStyle} ${
           selectedFilter === 'Closed' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-black'
@@ -131,6 +142,7 @@ export default function PostFilterCategories({onFormChange}: {onFormChange: (for
 
         <p>&nbsp;Closed</p>
       </button>
+      )}
     </div>
   );
 }

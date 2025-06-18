@@ -40,3 +40,15 @@ export const getPosts = async (limit: number, skip: number, type: "idea" | "chal
     return {success: false, message: "Failed to fetch posts", data: []};
   }
 };
+
+export const getFollowingPosts = async (limit: number, skip: number, form: "recent"|"top"): Promise<{success: boolean, data: any[], message: string}> => {
+    try {
+        const res = await axiosInstance.get(`/post/following?limit=${limit}&skip=${skip}&form=${form}`);
+        console.log(res.data)
+        return res.data;
+    } catch (error) {
+        console.error("Failed to fetch following posts", error);
+        return {success: false, message: "Failed to fetch following posts", data: []};
+    }
+
+}

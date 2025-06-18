@@ -6,9 +6,10 @@ import PostFilterCategories from './PostFilterCategories';
 interface PostListProps {
   posts: PostCardProps[];
   onFormChange: (form: string) => void;
+  allow: string[] | undefined;
 }
 
-export default function PostList({ posts, onFormChange }: PostListProps) {
+export default function PostList({ posts, onFormChange, allow }: PostListProps) {
   const [pageNum, setPageNum] = useState<number>(0);
 
     function convertToFriendlyTime(updatedAt: string | undefined): string {
@@ -27,7 +28,7 @@ export default function PostList({ posts, onFormChange }: PostListProps) {
   return (
     <div>
       <div className="mb-10">
-        <PostFilterCategories onFormChange={onFormChange} />
+        <PostFilterCategories onFormChange={onFormChange} allowCategories={allow} />
       </div>
       <div className="space-y-4">
         {posts

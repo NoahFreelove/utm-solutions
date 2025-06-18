@@ -42,7 +42,7 @@ export default function Navbar() {
 
           {(isAuthenticated)?
               <Link
-                  to="/profile"
+                  to="/dashboard"
                   className="px-3 py-2 border rounded-md text-sm hover:bg-gray-100 transition"
               >
                 Dashboard

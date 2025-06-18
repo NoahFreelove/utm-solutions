@@ -11,7 +11,8 @@ import {
     challengeStatus,
     solutions,
     postFollows,
-    users
+    users,
+    userFollows
 } from "../schema.js";
 import {and, eq, exists, notExists, count, sql} from "drizzle-orm";
 
@@ -165,8 +166,24 @@ export const getFollowedPosts = async (userId: number, limit: number = 10, skip:
         .innerJoin(postFollows, eq(posts.id, postFollows.postId))
         .where(eq(postFollows.userId, userId))
         .limit(limit)
-        .offset(skip);
+        .offset(skip)
+        .orderBy(sql`posts.created_at DESC`); // Order by creation date, most recent first
     return result.map(r => r.posts);
+};
+
+export const getPostsFromFollowedUsers = async (userId: number, limit: number = 10, skip: number = 0, order: "recent" | "top"): Promise<Post[]> => {
+    // follows where followerId = userId and then use the followee id to get their posts. use userFollows table and posts table
+    const orderByCondition = order === 'recent' ? sql`posts.created_at DESC` : sql`posts.score DESC`;
+
+    const result = await db.select()
+        .from(posts)
+        .innerJoin(userFollows, eq(posts.authorId, userFollows.followeeId))
+        .where(eq(userFollows.followerId, userId))
+        .orderBy(orderByCondition)
+        .limit(limit)
+        .offset(skip);
+    
+    return result.map((r) => r.posts);
 };
 
 export const getPostFollowers = async (postId: number): Promise<{id: number, email: string, first_name: string | null, last_name: string | null}[]> => {
