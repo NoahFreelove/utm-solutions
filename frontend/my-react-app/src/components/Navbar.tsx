@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import {useAuth} from "@/contexts/AuthContext.tsx";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const { isAuthenticated } = useAuth();
 
   return (
-    <nav className="border-b px-6 py-4 md:px-10 md:py-6">
+    <nav className="border-b px-6 py-4 md:px-10 md:py-6  bg-white  border-neutral-300 shadow shadow-neutral-300">
       {/* Container */}
       <div className="flex items-center justify-between">
         {/* Logo */}
@@ -38,19 +40,30 @@ export default function Navbar() {
           <a href="/#Contact" className="text-sm hover:underline">Contact</a>
           <a href="/#About" className="text-sm hover:underline">About</a>
 
-          <Link
-            to="/login?tab=register"
-            className="px-3 py-2 border rounded-md text-sm hover:bg-gray-100 transition"
-          >
-            Sign Up
-          </Link>
+          {(isAuthenticated)?
+              <Link
+                  to="/dashboard"
+                  className="px-3 py-2 border rounded-md text-sm hover:bg-gray-100 transition"
+              >
+                Dashboard
+              </Link>
+              :
+         <div>
+           <Link
+               to="/login?tab=register"
+               className="px-3 py-2 border rounded-md text-sm hover:bg-gray-100 transition"
+           >
+             Sign Up
+           </Link>
 
-          <Link
-            to="/login?tab=login"
-            className="px-3 py-2 border rounded-md bg-black text-white text-sm hover:bg-gray-800 transition"
-          >
-            Sign In
-          </Link>
+           <Link
+               to="/login?tab=login"
+               className="px-3 py-2 border rounded-md bg-black text-white text-sm hover:bg-gray-800 transition"
+           >
+             Sign In
+           </Link>
+         </div>
+          }
         </div>
       </div>
 

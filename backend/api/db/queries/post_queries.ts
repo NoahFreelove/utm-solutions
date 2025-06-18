@@ -1,3 +1,6 @@
+// DISCLAIMER: Select parts of this file were enhanced using Cursor with the gemini 2.5-pro model to make code more concise and clean it up.
+// This file was edited, verified, and commented after AI usage to align with project requirements.
+
 import {db} from "../index.js";
 import {
     postCategories,
@@ -6,7 +9,10 @@ import {
     postViews,
     challenges,
     challengeStatus,
-    solutions
+    solutions,
+    postFollows,
+    users,
+    userFollows
 } from "../schema.js";
 import {and, eq, exists, notExists, count, sql, notInArray, inArray, desc} from "drizzle-orm";
 
@@ -57,11 +63,23 @@ export const getPostsByCategory = async (category: string, limit: number = 10, s
 /**
  * Get all posts. Will return an empty array if no posts exist.
  */
-export const getAllPosts = async (limit: number = 10, skip: number = 0): Promise<Post[]> => {
+export const getAllPosts = async (limit: number = 10, skip: number = 0, type: "any"| "idea"| "challenge", order: "recent" | "top"): Promise<Post[]> => {
+    if (type !== "any") {
+        return db.select()
+            .from(posts)
+            .where(eq(posts.type, type))
+            .limit(limit)
+            .offset(skip)
+        // reverse the order
+            .orderBy(order === "recent" ? sql`created_at DESC` : sql`score DESC`);
+    }
     return db.select()
         .from(posts)
         .limit(limit)
-        .offset(skip);
+        .offset(skip)
+        // reverse the order
+        .orderBy(order === "recent" ? sql`created_at DESC` : sql`score DESC`);
+
 }
 
 /**
@@ -135,7 +153,6 @@ export const getSolutionCountByChallengeId = async (challengeId: number): Promis
 }
 
 
-
 export const getUserInterestCategoryIds = async (userId: number): Promise<number[]> => {
     // This is a placeholder function for now
     return [1, 2, 3, 4];
@@ -167,4 +184,52 @@ export const getRecommendedPostIdsForUser = async (
         .limit(count);
 
     return recommended.map(p => p.id);
+}
+export const isFollowingPost = async (userId: number, postId: number): Promise<boolean> => {
+    const result = await db.select()
+        .from(postFollows)
+        .where(and(eq(postFollows.userId, userId), eq(postFollows.postId, postId)))
+        .limit(1);
+    return result.length > 0;
+};
+
+export const getFollowedPosts = async (userId: number, limit: number = 10, skip: number = 0): Promise<Post[]> => {
+    const result = await db.select()
+        .from(posts)
+        .innerJoin(postFollows, eq(posts.id, postFollows.postId))
+        .where(eq(postFollows.userId, userId))
+        .limit(limit)
+        .offset(skip)
+        .orderBy(sql`posts.created_at DESC`); // Order by creation date, most recent first
+    return result.map(r => r.posts);
+};
+
+export const getPostsFromFollowedUsers = async (userId: number, limit: number = 10, skip: number = 0, order: "recent" | "top"): Promise<Post[]> => {
+    // follows where followerId = userId and then use the followee id to get their posts. use userFollows table and posts table
+    const orderByCondition = order === 'recent' ? sql`posts.created_at DESC` : sql`posts.score DESC`;
+
+    const result = await db.select()
+        .from(posts)
+        .innerJoin(userFollows, eq(posts.authorId, userFollows.followeeId))
+        .where(eq(userFollows.followerId, userId))
+        .orderBy(orderByCondition)
+        .limit(limit)
+        .offset(skip);
+    
+    return result.map((r) => r.posts);
+};
+
+export const getPostFollowers = async (postId: number): Promise<{id: number, email: string, first_name: string | null, last_name: string | null}[]> => {
+    const followers = await db.select({
+        id: users.id,
+        email: users.email,
+        first_name: users.first_name,
+        last_name: users.last_name,
+    })
+    .from(users)
+    .innerJoin(postFollows, eq(users.id, postFollows.userId))
+    .where(eq(postFollows.postId, postId));
+
+    return followers;
+
 };

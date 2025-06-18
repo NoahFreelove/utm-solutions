@@ -1,4 +1,3 @@
-import { type } from 'os';
 import z from 'zod';
 import { atleastOneFieldRequired } from './common.dto.js';
 
@@ -41,7 +40,7 @@ export const UpdateUserProfileSchema = z.object({
     last_name: z.string().optional(),
     email: z.string().email().optional(),
     anonAlias: z.string().optional(),
-    avatarUrl: z.string().optional(),
+    avatarUrl: z.string().nullable().optional(),
 }).refine((data) => atleastOneFieldRequired(data), "At least one field is required");
 
 export type UserProfileResponseDto = z.infer<typeof UserProfileSchema>;

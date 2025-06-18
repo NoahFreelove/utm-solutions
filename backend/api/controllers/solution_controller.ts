@@ -15,14 +15,23 @@ import {
     getSolutionsForChallenge,
     getSolutionVote
 } from "../db/queries/solution_queries.js";
-import {CreateProConSchema, CreateSolutionSchema, VoteOnSolutionSchema} from "../dto/solution.dto.js";
+import {
+    CreateProConDto,
+    CreateProConSchema, CreateSolutionDto,
+    CreateSolutionSchema, VoteOnSolutionDto,
+    VoteOnSolutionSchema
+} from "../dto/solution.dto.js";
 import {posts, solutions, solutionsProsCons} from "../db/schema.js";
 import {eq} from "drizzle-orm";
 import {db} from "../db/index.js";
+import {enforceSchema} from "../dto/common.dto.js";
 
 export const handleCreateSolution = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const {challengeId, bodyMd, isAnonymous} = CreateSolutionSchema.parse(req.body);
+        const data = enforceSchema<CreateSolutionDto>(CreateSolutionSchema, req.body, res);
+        if (!data) return;
+
+        const {challengeId, bodyMd, isAnonymous} = data;
         const user = req.user!;
 
         const challenge = await getChallengeById(challengeId);
@@ -84,7 +93,10 @@ export const handleGetSolutionsForChallenge = async (req: Request, res: Response
 export const handleCreateProCon = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const solutionId = parseInt(req.params.solutionId, 10);
-        const {title, bodyMd, type} = CreateProConSchema.parse(req.body);
+        const data = enforceSchema<CreateProConDto>(CreateProConSchema, req.body, res);
+        if (!data) return;
+
+        const {title, bodyMd, type} = data;
         const user = req.user!;
 
         const solution = await getSolutionById(solutionId);
@@ -147,7 +159,10 @@ export const handleGetProsConsForSolution = async (req: Request, res: Response, 
 export const handleVoteOnSolution = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const solutionId = parseInt(req.params.solutionId, 10);
-        const {feedbackMd} = VoteOnSolutionSchema.parse(req.body);
+        const data = enforceSchema<VoteOnSolutionDto>(VoteOnSolutionSchema, req.body, res);
+        if (!data) return;
+
+        const {feedbackMd} = data;
         const user = req.user!;
 
         const solution = await getSolutionById(solutionId);

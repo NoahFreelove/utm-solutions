@@ -35,6 +35,11 @@ export const users = pgTable('users', {
     adminLevel: integer('admin_level').default(0),
 }, t => [unique('users_email_uq').on(t.email)]);
 
+export const userProfileImages = pgTable('user_profile_images', {
+    userId: integer('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
+    cloudinaryPublicId: text('cloudinary_public_id').notNull(),
+});
+
 export const verificationCodes = pgTable('verification_codes', {
     email: text('email').primaryKey(),
     code: varchar('code', {length: 8}).notNull(),
@@ -47,6 +52,21 @@ export const userFollows = pgTable('user_follows', {
     followeeId: integer('followee_id').notNull()
         .references(() => users.id, {onDelete: 'cascade'}),
 }, t => [primaryKey({columns: [t.followerId, t.followeeId]})]);
+
+export const postFollows = pgTable('post_follows', {
+    userId: integer('user_id').notNull()
+        .references(() => users.id, {onDelete: 'cascade'}),
+    postId: integer('post_id').notNull()
+        .references(() => posts.id, {onDelete: 'cascade'}),
+}, t => [primaryKey({columns: [t.userId, t.postId]})]);
+
+export const commentFollows = pgTable('comment_follows', {
+    userId: integer('user_id').notNull()
+        .references(() => users.id, {onDelete: 'cascade'}),
+    commentId: integer('comment_id').notNull()
+        .references(() => comments.id, {onDelete: 'cascade'}),
+}, t => [primaryKey({columns: [t.userId, t.commentId]})]);
+
 
 export const humanAttributes = pgTable('human_attributes', {
     id: serial('id').primaryKey(),
@@ -251,6 +271,7 @@ export const notifications = pgTable('notifications', {
     type: notificationType('type').notNull(),
     createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
     isRead: boolean('is_read').default(false),
+    message: text('message').notNull(),
 });
 
 export const postDrafts = pgTable('post_drafts', {
@@ -263,6 +284,23 @@ export const postDrafts = pgTable('post_drafts', {
     createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
     updatedAt: timestamp('updated_at', {withTimezone: true}).defaultNow(),
 });
+
+export const settings = pgTable('settings', {
+    key: varchar('key', { length: 255 }).primaryKey(),
+    value: text('value').notNull(),
+});
+
+export const reports = pgTable('reports', {
+    id: serial('id').primaryKey(),
+    reporterId: integer('reporter_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    postId: integer('post_id').references(() => posts.id, { onDelete: 'cascade' }),
+    commentId: integer('comment_id').references(() => comments.id, { onDelete: 'cascade' }),
+    reason: text('reason').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+}, t => [
+    index('idx_reports_reporter').on(t.reporterId),
+    index('idx_reports_content').on(t.postId, t.commentId)
+]);
 
 export const postViews = pgTable(
   "post_views",

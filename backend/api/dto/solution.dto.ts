@@ -14,4 +14,8 @@ export const CreateProConSchema = z.object({
 
 export const VoteOnSolutionSchema = z.object({
     feedbackMd: z.string().optional(),
-}).strict(); 
+}).strict();
+
+export type CreateProConDto = z.infer<typeof CreateProConSchema>;
+export type CreateSolutionDto = z.infer<typeof CreateSolutionSchema>;
+export type VoteOnSolutionDto = z.infer<typeof VoteOnSolutionSchema>;

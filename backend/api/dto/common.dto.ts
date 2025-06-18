@@ -12,13 +12,26 @@ export const idRequestParams = z.object({
 // id, limit, skip, sort
 export const bulkRequestParams = z.object({
     id: z.string().regex(/^\d+$/, "Invalid ID").transform(Number).optional(),
-    limit: z.number().int().min(1, "Limit must be at least 1").max(100, "Limit must be at most 100").default(10).optional(),
-    skip: z.number().int().min(0, "Skip must be at least 0").default(0).optional(),
+    limit: z.preprocess(
+        (val) => (val ? Number(val) : undefined),
+        z.number().int().min(1).max(100).optional()
+    ),
+    skip: z.preprocess(
+        (val) => (val ? Number(val) : undefined),
+        z.number().int().min(0).optional()
+    ),
     sort: z.enum(["asc", "desc"]).default("desc").optional(),
+}).strict();
+
+// id, limit, skip, sort, type
+export const postBulkRequestParams = bulkRequestParams.extend({
+    type: z.enum(["idea", "challenge", "any"]).default("idea").optional(),
+    form: z.enum(["recent", "top"]).default("recent").optional(),
 }).strict();
 
 export type IdRequestParams = z.infer<typeof idRequestParams>;
 export type BulkRequestParams = z.infer<typeof bulkRequestParams>;
+export type PostBulkRequestParams = z.infer<typeof postBulkRequestParams>;
 
 export const tryParse = <T>(schema: z.ZodType<any>, data: unknown, res: Response): T | null => {
     const result = schema.safeParse(data);

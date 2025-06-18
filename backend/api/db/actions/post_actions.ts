@@ -1,5 +1,7 @@
+// DISCLAIMER: Select parts of this file were enhanced using Cursor with the gemini 2.5-pro model to make code more concise and clean it up.
+// This file was edited, verified, and commented after AI usage to align with project requirements.
 import {db} from "../index.js";
-import {posts, postViews, reactions, postCategories, postCategoryOptions, postDrafts} from "../schema.js";
+import {posts, postViews, reactions, postCategories, postCategoryOptions, postDrafts, postFollows} from "../schema.js";
 import {and, eq} from "drizzle-orm";
 import {getPostById} from "../queries/post_queries.js";
 
@@ -196,4 +198,35 @@ export const deleteDraft = async (userId: number): Promise<boolean> => {
     const deletedDrafts = await db.delete(postDrafts)
         .where(eq(postDrafts.authorId, userId)).returning();
     return deletedDrafts.length > 0; // Return true if a draft was deleted
+}
+
+export const followPost = async (userId: number, postId: number): Promise<boolean> => {
+    const post = await getPostById(postId);
+    if (!post) {
+        return false;
+    }
+
+    const alreadyFollowing = await db.select().from(postFollows).where(
+        and(
+            eq(postFollows.userId, userId),
+            eq(postFollows.postId, postId)
+        )
+    ).limit(1);
+
+    if (alreadyFollowing.length > 0) {
+        return true;
+    }
+
+    await db.insert(postFollows).values({userId, postId});
+    return true;
+}
+
+export const unfollowPost = async (userId: number, postId: number): Promise<boolean> => {
+    const result = await db.delete(postFollows).where(
+        and(
+            eq(postFollows.userId, userId),
+            eq(postFollows.postId, postId)
+        )
+    );
+    return (result.rowCount ?? 0) > 0;
 }
