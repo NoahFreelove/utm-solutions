@@ -2,11 +2,10 @@
   {
     "id": 1,
     "author": {
-      "firstName": "Alice",
-      "lastName": "Smith",
-      "alias": "",
-      "isAnonymous": false,
-      "avatarUrl": "https://i.pravatar.cc/48?u=1"
+      "first_name": "Alice",
+      "last_name": "Smith",
+      "anonAlias": "",
+      "isAnonymous": false
     },
     "title": "Great work on the new UI!",
     "body": "I really like the new feature you added. It makes the UI so much smoother.\n\n- 👍 Well done\n- 🚀 Super fast!",
@@ -17,11 +16,10 @@
       {
         "id": 2,
         "author": {
-          "firstName": "Bob",
-          "lastName": "Jones",
-          "alias": "",
-          "isAnonymous": false,
-          "avatarUrl": "https://i.pravatar.cc/48?u=2"
+          "first_name": "Bob",
+          "last_name": "Jones",
+          "anonAlias": "",
+          "isAnonymous": false
         },
         "title": "Re: Great work!",
         "body": "Agreed! The only thing I'd tweak is the responsiveness on mobile devices.",
@@ -32,11 +30,10 @@
           {
             "id": 5,
             "author": {
-              "firstName": "Eve",
-              "lastName": "Lin",
-              "alias": "",
-              "isAnonymous": false,
-              "avatarUrl": "https://i.pravatar.cc/48?u=5"
+              "first_name": "Eve",
+              "last_name": "Lin",
+              "anonAlias": "",
+              "isAnonymous": false
             },
             "title": "Re: Re: Great work!",
             "body": "I just pushed a quick fix for that mobile glitch—can you give it another look?",
@@ -50,11 +47,9 @@
       {
         "id": 3,
         "author": {
-          "firstName": "",
-          "lastName": "",
-          "alias": "Guest123",
-          "isAnonymous": true,
-          "avatarUrl": "https://i.pravatar.cc/48?u=3"
+          "first_name": "",
+          "last_name": "",
+          "anonAlias": "Guest123"
         },
         "title": "Re: Great work!",
         "body": "I have some ideas for additional improvements—happy to share if you're interested.",
@@ -68,11 +63,10 @@
   {
     "id": 4,
     "author": {
-      "firstName": "Carol",
-      "lastName": "Danvers",
-      "alias": "",
-      "isAnonymous": false,
-      "avatarUrl": "https://i.pravatar.cc/48?u=4"
+      "first_name": "Carol",
+      "last_name": "Danvers",
+      "anonAlias": "",
+      "isAnonymous": false
     },
     "title": "Bug report: login not responding",
     "body": "I found a bug when I tried to log in. Here's what happened:\n\n1. Visit **/login** page\n2. Enter credentials\n3. Click **Login**, and nothing happens\n\nPlease look into it.",
@@ -84,11 +78,9 @@
   {
     "id": 6,
     "author": {
-      "firstName": "",
-      "lastName": "",
-      "alias": "daveT",
-      "isAnonymous": true,
-      "avatarUrl": "https://i.pravatar.cc/48?u=6"
+      "first_name": "",
+      "last_name": "",
+      "anonAlias": "daveT"
     },
     "title": "Quick question about styling",
     "body": "Should we use `rem` or `px` for margins in our new component library?",

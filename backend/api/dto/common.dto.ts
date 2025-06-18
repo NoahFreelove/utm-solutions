@@ -12,8 +12,14 @@ export const idRequestParams = z.object({
 // id, limit, skip, sort
 export const bulkRequestParams = z.object({
     id: z.string().regex(/^\d+$/, "Invalid ID").transform(Number).optional(),
-    limit: z.number().int().min(1, "Limit must be at least 1").max(100, "Limit must be at most 100").default(10).optional(),
-    skip: z.number().int().min(0, "Skip must be at least 0").default(0).optional(),
+    limit: z.preprocess(
+        (val) => (val ? Number(val) : undefined),
+        z.number().int().min(1).max(100).optional()
+    ),
+    skip: z.preprocess(
+        (val) => (val ? Number(val) : undefined),
+        z.number().int().min(0).optional()
+    ),
     sort: z.enum(["asc", "desc"]).default("desc").optional(),
 }).strict();
 

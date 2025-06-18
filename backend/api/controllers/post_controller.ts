@@ -7,9 +7,17 @@ import {
     PostUpdateDto, PostUpdateSchema, ReactToPostDto, ReactToPostSchema
 } from "../dto/post.dto.js"
 import {UserProfileResponseDto} from "../dto/user.dto.js";
-import {enforceEitherSchema, enforceSchema, idRequestParams, IdRequestParams, tryParse} from "../dto/common.dto.js";
 import {
-    doAllCategoriesExist,
+    bulkRequestParams,
+    BulkRequestParams,
+    enforceEitherSchema,
+    enforceSchema,
+    idRequestParams,
+    IdRequestParams,
+    tryParse
+} from "../dto/common.dto.js";
+import {
+    doAllCategoriesExist, getAllPosts,
     getChallengeByPostId,
     getPostById,
     getPostCategories, getSolutionCountByChallengeId
@@ -144,6 +152,31 @@ export const getPost = async (req: Request, res: Response, next: NextFunction): 
             message: 'Post retrieved successfully',
             data: postResponse,
         });
+    } catch (error) {
+        next(error);
+    }
+}
+
+
+export const getBulkPosts = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        // use bulk params
+        const bulkParams: BulkRequestParams | null = tryParse<BulkRequestParams>(bulkRequestParams, req.query, res);
+        if (bulkParams === null) {
+            return;
+        }
+
+        const posts = await getAllPosts(bulkParams?.limit ?? 10, bulkParams?.skip ?? 0);
+        // convert posts to PostResponseDto
+        const postResponses = await Promise.all(posts.map(async (post) => {
+            return await fillPostInfo(post);
+        }));
+        return res.status(200).json({
+            success: true,
+            message: 'Posts retrieved successfully',
+            data: postResponses,
+        });
+        
     } catch (error) {
         next(error);
     }

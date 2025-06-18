@@ -1,0 +1,31 @@
+import axiosInstance from './axios';
+
+// post api/auth/login
+export const login = async (email: string, password: string): Promise<{
+  success: boolean,
+  failureReason: string,
+  user?: any
+}> => {
+  try {
+    const res = await axiosInstance.post('/auth/login', { email, password });
+    // The HttpOnly cookie is set by the browser automatically.
+    // So we can just return user data from res.
+    return { success: true, failureReason: '', user: res.data };
+
+  } catch (error: any) {
+    const errorMessage = error.response?.data?.message || "An unknown error occured";
+    return { success: false, failureReason: errorMessage };
+  }
+};
+
+// post api/auth/register
+export const register = async (name: string, email: string, password: string): Promise<{success: boolean, failureReason: string}> => {
+  try {
+    await axiosInstance.post('/auth/register', { name, email, password });
+    return { success: true, failureReason: '' };
+  } catch (error: any) {
+    // get message from error
+    const errorMessage = error.response?.data?.message || "An unknown error occured";
+    return { success: false, failureReason: errorMessage };
+  }
+};

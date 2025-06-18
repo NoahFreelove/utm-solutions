@@ -1,6 +1,8 @@
+// DISCLAIMER: This file was enhanced or created using Cursor (specifically the gemini 2.5-pro model). Functions within this file were enhanced or generated using Cursor.
+// This file was edited, verified, and commented after AI usage to align with project requirements.
 import {db} from "../index.js";
-import {comments} from "../schema.js";
-import {eq} from "drizzle-orm";
+import {comments, commentFollows} from "../schema.js";
+import {eq, and} from "drizzle-orm";
 import {getCommentById} from "../queries/comment_queries.js";
 
 export enum ReactionType {
@@ -66,3 +68,34 @@ export const deleteComment = async (commentId: number): Promise<boolean> => {
         .where(eq(comments.id, commentId));
     return (result.rowCount ?? 0) > 0;
 };
+
+export const followComment = async (userId: number, commentId: number): Promise<boolean> => {
+    const comment = await getCommentById(commentId);
+    if (!comment) {
+        return false;
+    }
+
+    const alreadyFollowing = await db.select().from(commentFollows).where(
+        and(
+            eq(commentFollows.userId, userId),
+            eq(commentFollows.commentId, commentId)
+        )
+    ).limit(1);
+
+    if (alreadyFollowing.length > 0) {
+        return true;
+    }
+
+    await db.insert(commentFollows).values({userId, commentId});
+    return true;
+}
+
+export const unfollowComment = async (userId: number, commentId: number): Promise<boolean> => {
+    const result = await db.delete(commentFollows).where(
+        and(
+            eq(commentFollows.userId, userId),
+            eq(commentFollows.commentId, commentId)
+        )
+    );
+    return (result.rowCount ?? 0) > 0;
+}

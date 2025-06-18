@@ -1,5 +1,6 @@
 import TopBar from '../components/TopBar';
 import InfoField from '../components/InfoField';
+import { Link } from 'react-router-dom';
 import {
   Dialog,
   DialogContent,
@@ -54,8 +55,8 @@ export default function Profile() {
       <div className="bg-[#F9F9F9] min-h-screen flex justify-center">
         <div className="bg-white w-[96%] h-[1400px] sm:h-[1350px] md:h-[1000px] lg:h-[850px] my-[40px] rounded-2xl shadow-md">
           <div className="mx-[70px] mt-[50px] font-inter">
-            <h1 className="text-[26.5px] underline text-gray-800">Welcome, First Name</h1>
-            <h3 className="underline text-[17px] text-gray-500 font-light">{date}</h3>
+            <h1 className="text-[26.5px] font-medium text-gray-800">Welcome, First Name</h1>
+            <h3 className="text-[17px] text-gray-500 font-light">{date}</h3>
             <div className="flex flex-col lg:flex-row justify-between">
               <div className="flex space-x-8 mt-[35px]">
                 <div className="h-[100px] w-[100px] rounded-full border border-black ml-[10px]"></div>
@@ -66,30 +67,32 @@ export default function Profile() {
               </div>
               <div className="flex space-x-6 max-lg:mt-[15px]">
                 <h1 className="text-[34px] font-semibold">Brain Type: The Architect</h1>
-                <svg
-                  width="25"
-                  height="25"
-                  viewBox="0 0 25 25"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="mr-[50px] mt-[12px]"
-                >
-                  <g clip-path="url(#clip0_232_2918)">
-                    <rect width="25" height="25" fill="white" />
-                    <path
-                      d="M11.4584 4.16668H4.16671C3.61417 4.16668 3.08427 4.38617 2.69357 4.77687C2.30287 5.16757 2.08337 5.69748 2.08337 6.25001V20.8333C2.08337 21.3859 2.30287 21.9158 2.69357 22.3065C3.08427 22.6972 3.61417 22.9167 4.16671 22.9167H18.75C19.3026 22.9167 19.8325 22.6972 20.2232 22.3065C20.6139 21.9158 20.8334 21.3859 20.8334 20.8333V13.5417M19.2709 2.60418C19.6853 2.18978 20.2473 1.95697 20.8334 1.95697C21.4194 1.95697 21.9815 2.18978 22.3959 2.60418C22.8103 3.01858 23.0431 3.58063 23.0431 4.16668C23.0431 4.75273 22.8103 5.31478 22.3959 5.72918L12.5 15.625L8.33337 16.6667L9.37504 12.5L19.2709 2.60418Z"
-                      stroke="#8E8E93"
-                      stroke-width="4"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </g>
-                  <defs>
-                    <clipPath id="clip0_232_2918">
+                <Link to="/strengths">
+                  <svg
+                    width="25"
+                    height="25"
+                    viewBox="0 0 25 25"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="mr-[50px] mt-[12px]"
+                  >
+                    <g clip-path="url(#clip0_232_2918)">
                       <rect width="25" height="25" fill="white" />
-                    </clipPath>
-                  </defs>
-                </svg>
+                      <path
+                        d="M11.4584 4.16668H4.16671C3.61417 4.16668 3.08427 4.38617 2.69357 4.77687C2.30287 5.16757 2.08337 5.69748 2.08337 6.25001V20.8333C2.08337 21.3859 2.30287 21.9158 2.69357 22.3065C3.08427 22.6972 3.61417 22.9167 4.16671 22.9167H18.75C19.3026 22.9167 19.8325 22.6972 20.2232 22.3065C20.6139 21.9158 20.8334 21.3859 20.8334 20.8333V13.5417M19.2709 2.60418C19.6853 2.18978 20.2473 1.95697 20.8334 1.95697C21.4194 1.95697 21.9815 2.18978 22.3959 2.60418C22.8103 3.01858 23.0431 3.58063 23.0431 4.16668C23.0431 4.75273 22.8103 5.31478 22.3959 5.72918L12.5 15.625L8.33337 16.6667L9.37504 12.5L19.2709 2.60418Z"
+                        stroke="#8E8E93"
+                        stroke-width="4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </g>
+                    <defs>
+                      <clipPath id="clip0_232_2918">
+                        <rect width="25" height="25" fill="white" />
+                      </clipPath>
+                    </defs>
+                  </svg>
+                </Link>
               </div>
               <button
                 onClick={() => setEditMode(!editMode)}

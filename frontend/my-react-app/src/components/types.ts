@@ -1,41 +1,43 @@
-"use client"
+'use client';
 
-export type User = {
-    firstName: string,
-    lastName: string,
-    alias: string,
-    isAnonymous: boolean //when true, only alias is shown
-    avatarUrl: string // or random image URL
+export interface User {
+  id: string;
+  email: string | undefined;
+  first_name: string | null;
+  last_name: string | null;
+  avatarUrl: string | null;
+  anonAlias: string | undefined;
+  adminLevel: number | undefined;
+  followersCount: number;
+  followingCount: number;
+  attributes: {strengths: string[], weaknesses: string[]} | undefined;
 }
 
-// @ts-ignore
 export type Comment = {
-    id: number,
-    author: User,
-    body: string,
-    title: string,
-    created_at: Date,
-    locked: boolean,
-    score: number,
-    children: Comment[]
-}
+  id: number;
+  author: User;
+  body: string;
+  title: string;
+  created_at: Date;
+  locked: boolean;
+  score: number;
+  children: Comment[];
+};
 
-// @ts-ignore
 export enum PostType {
-    IDEA = "idea",
-    CHALLENGE = "challenge"
+  IDEA = 'idea',
+  CHALLENGE = 'challenge',
 }
 
 export type Post = {
-    id: number,
-    author: User,
-    title: string,
-    type: PostType,
-    isAnonymous: boolean,
-    body: string, //(markdown)
-    createdAt: Date,
-    updatedAt: Date,
-    score: number,
-    views: number
-}
-
+  id: number;
+  author: User;
+  title: string;
+  type: PostType;
+  isAnonymous: boolean;
+  body: string; //(markdown)
+  createdAt: Date;
+  updatedAt: Date;
+  score: number;
+  views: number;
+};

@@ -9,10 +9,18 @@ import projectRoutes from "./routes/project.js";
 import { verifyToken } from "./middleware/auth.js";
 import cookieParser from "cookie-parser";
 import { errorHandler } from "./middleware/error.js";
+// @ts-ignore
+import cors from 'cors';
 import notificationRoutes from "./routes/notifications.js";
+
 
 const app: Application = express();
 const PORT: number = 3001;
+
+app.use(cors({
+  origin: 'http://localhost:5173', // we need to adjust this later when deploying
+  credentials: true
+}));
 
 app.use(express.json());
 app.use(cookieParser());
