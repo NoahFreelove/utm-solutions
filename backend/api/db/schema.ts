@@ -16,9 +16,21 @@ import {
 export const postType = pgEnum('post_type', ['idea', 'challenge']);
 export const projectStage = pgEnum('project_stage', ['brainstorming', 'development', 'done']);
 export const reactionType = pgEnum('reaction_type', ['upvote', 'downvote']);
+
 export const notificationType = pgEnum('notification_type', [
     'reaction', 'comment', 'solution', 'invite', 'project_task_update', 'project_idea_update',
 ]);
+
+export enum NotificationType {
+    REACTION = 'reaction',
+    COMMENT = 'comment',
+    SOLUTION = 'solution',
+    INVITE = 'invite',
+    PROJECT_TASK_UPDATE = 'project_task_update',
+    PROJECT_IDEA_UPDATE = 'project_idea_update',
+    
+}
+
 export const proconType = pgEnum('procon_type', ['pro', 'con']);
 
 
@@ -246,30 +258,31 @@ export const reactions = pgTable('reactions', {
 }, t => [unique('reactions_post_user_kind_uq')
         .on(t.postId, t.userId, t.kind)]);
 
-export const commentReactions = pgTable('reactions', {
+export const commentReactions = pgTable('comment_reactions', {
     id: serial('id').primaryKey(),
-    commentId: integer('post_id').notNull()
-        .references(() => posts.id, {onDelete: 'cascade'}),
+    commentId: integer('comment_id').notNull()
+        .references(() => comments.id, {onDelete: 'cascade'}),
     userId: integer('user_id').notNull()
         .references(() => users.id, {onDelete: 'cascade'}),
     kind: reactionType('kind').notNull(),
     createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
-}, t => [unique('reactions_comment_user_kind_uq')
+}, t => [unique('comment_reactions_comment_user_kind_uq')
         .on(t.commentId, t.userId, t.kind)]);
 
 export const notifications = pgTable('notifications', {
     id: serial('id').primaryKey(),
     recipientId: integer('recipient_id').notNull()
         .references(() => users.id, {onDelete: 'cascade'}),
-    actorId: integer('actor_id').references(() => users.id),
-    postId: integer('post_id').references(() => posts.id),
-    solutionId: integer('solution_id').references(() => solutions.id),
-    taskId: integer('task_id').references(() => project_tasks.id),
-    projectIdeaId: integer('project_idea_id').references(() => projectIdeas.id),
+    actorId: integer('actor_id').references(() => users.id, {onDelete: 'cascade'}),
+    postId: integer('post_id').references(() => posts.id, {onDelete: 'cascade'}),
+    commentId: integer('comment_id').references(() => comments.id, {onDelete: 'cascade'}),
+    solutionId: integer('solution_id').references(() => solutions.id, {onDelete: 'cascade'}),
+    taskId: integer('task_id').references(() => project_tasks.id, {onDelete: 'cascade'}),
+    projectIdeaId: integer('project_idea_id').references(() => projectIdeas.id, {onDelete: 'cascade'}),
     type: notificationType('type').notNull(),
+    message: text('message').notNull(),
     createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
     isRead: boolean('is_read').default(false),
-    message: text('message').notNull(),
 });
 
 export const postDrafts = pgTable('post_drafts', {

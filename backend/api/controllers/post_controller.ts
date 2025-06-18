@@ -29,7 +29,7 @@ import {
     getFeaturedChallenge
 
 } from "../db/queries/post_queries.js";
-import {posts, challenges, postCategories} from "../db/schema.js";
+import {posts, challenges, postCategories, NotificationType} from "../db/schema.js";
 import {getUserById} from "../db/queries/user_queries.js";
 import {db} from "../db/index.js";
 import {eq} from "drizzle-orm";
@@ -40,6 +40,7 @@ import {
     removeReaction,
     createDraft, getDraft, deleteDraft
 } from "../db/actions/post_actions.js";
+import { notifyUserPost, removeNotificationPost } from "./notifications_controller.js";
 
 type Post = typeof posts.$inferSelect
 type Challenge = typeof challenges.$inferSelect;
@@ -446,10 +447,15 @@ export const reactPost = async (req: Request, res: Response, next: NextFunction)
                 message: 'Error reacting to post',
             });
         }
-        return res.status(200).json({
+
+        // send the response so the client knows the reaction was successful
+        // but don't wait for the notification to be created
+        res.status(200).json({
             success: true,
             message: 'Post reacted successfully',
         });
+
+        notifyUserPost(postId, userId, NotificationType.REACTION);
     } catch (error) {
         next(error);
     }
@@ -473,10 +479,14 @@ export const unreactPost = async (req: Request, res: Response, next: NextFunctio
                 message: 'Error unreacting to post',
             });
         }
-        return res.status(200).json({
+         
+        res.status(200).json({
             success: true,
             message: 'Post unreacted successfully',
         });
+
+        // silently remove the notification from the receipient id
+        removeNotificationPost(postId, userId);
     } catch (error) {
         next(error);
     }
