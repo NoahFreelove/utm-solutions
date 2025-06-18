@@ -14,6 +14,7 @@ import Ideas from './pages/Ideas';
 import ProtectedRoute from './components/ProtectedRoute';
 import Dashboard from "@/pages/Dashboard.tsx";
 import Following from "@/pages/Following.tsx";
+import FeaturedChallenge from './pages/FeaturedChallenge';
 
 const router = createBrowserRouter([
   {
@@ -25,7 +26,7 @@ const router = createBrowserRouter([
       { path: 'login', element: <Login /> },
       { path: '', element: <Home /> },
       // Protected routes
-      { 
+      {
         element: <ProtectedRoute />,
         children: [
             { path: 'error', element: <Error /> },
@@ -39,6 +40,8 @@ const router = createBrowserRouter([
             { path: 'markdown-demo', element: <MarkdownDemo /> },
             { path: '/projects', element: <Projects /> },
             { path: '/ideas', element: <Ideas /> },
+            { path: '/featured', element: <FeaturedChallenge /> },
+
         ]
       }
     ],
