@@ -24,22 +24,20 @@ const router = createBrowserRouter([
       // Unprotected routes
       { path: 'login', element: <Login /> },
       { path: '', element: <Home /> },
-      { path: 'dashboard', element: <Dashboard /> },
-      {path: '/projects', element: <Projects /> },
       // Protected routes
       { 
         element: <ProtectedRoute />,
         children: [
             { path: 'error', element: <Error /> },
             { path: 'profile', element: <Profile /> },
-            //{ path: 'dashboard', element: <Dashboard /> },
+            { path: 'dashboard', element: <Dashboard /> },
             { path: 'createpost', element: <CreatePost /> },
             { path: 'following', element: <Following /> },
 
             { path: 'strengths', element: <StrengthsPage /> },
             { path: 'threads', element: <ThreadPage /> },
             { path: 'markdown-demo', element: <MarkdownDemo /> },
-            //{ path: '/projects', element: <Projects /> },
+            { path: '/projects', element: <Projects /> },
             { path: '/ideas', element: <Ideas /> },
         ]
       }
