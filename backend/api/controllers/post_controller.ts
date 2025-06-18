@@ -105,7 +105,6 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
             score: post.score,
             views: post.views,
             type: post.type,
-            status: challenge.status,
             solutionCount: solutionCount,
             acceptedSolutionId: challenge.acceptedSolutionId ?? undefined,
             featured: challenge.featured ?? false,
@@ -299,7 +298,6 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
             if (postData.type === 'challenge') {
                 const [challenge] = await tx.insert(challenges).values({
                     postId: post.id,
-                    status: 'not_started',
                     acceptedSolutionId: null,
                     featured: false,
                 }).returning();
@@ -395,7 +393,6 @@ export const updatePost = async (req: Request, res: Response, next: NextFunction
 
                 const [challengeRow] = await tx.update(challenges)
                     .set({
-                        status: postChallenge.status,
                         acceptedSolutionId: postChallenge.acceptedSolutionId,
                         featured: postChallenge.featured,
                     })
@@ -408,7 +405,6 @@ export const updatePost = async (req: Request, res: Response, next: NextFunction
 
                 row = {
                     ...row,
-                    status: challengeRow.status,
                     acceptedSolutionId: challengeRow.acceptedSolutionId,
                     featured: challengeRow.featured
                 }
@@ -610,13 +606,28 @@ export const recommendPosts = async (req: Request, res: Response): Promise<any> 
 export const getFeaturedChallengeRoute = async (req: Request, res: Response): Promise<any> => {
     try {
         const challenge = await getFeaturedChallenge();
-        return res.status(200).json({
-            success: true,
-            message: "Featured challenge retrieved successfully",
-            data: challenge,
-        });
-    }
-    catch (error) {
+        // get post info and merge with challenge
+        const post = await getPostById(challenge.postId);
+        if (post) {
+            const postInfo = await fillPostInfo(post);
+
+            // i dont care enough to type this properly
+            const challengeResponse: any = {
+                ...challenge,
+                ...postInfo,
+            }
+            return res.status(200).json({
+                success: true,
+                message: "Featured challenge retrieved successfully",
+                data: challengeResponse,
+            });
+        } else {
+            return res.status(404).json({
+                success: false,
+                message: "Featured challenge not found",
+            });
+        }
+    } catch (error) {
         return res.status(404).json({
             success: false,
             message: error instanceof Error ? error.message : "Unknown error",

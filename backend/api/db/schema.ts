@@ -14,7 +14,6 @@ import {
 } from 'drizzle-orm/pg-core';
 
 export const postType = pgEnum('post_type', ['idea', 'challenge']);
-export const challengeStatus = pgEnum('challenge_status', ['not_started', 'in_progress', 'complete']);
 export const projectStage = pgEnum('project_stage', ['brainstorming', 'development', 'done']);
 export const reactionType = pgEnum('reaction_type', ['upvote', 'downvote']);
 export const notificationType = pgEnum('notification_type', [
@@ -112,7 +111,6 @@ export const postCategories = pgTable('post_categories', {
 export const challenges = pgTable('challenges', {
     postId: integer('post_id').primaryKey()
         .references(() => posts.id, {onDelete: 'cascade'}),
-    status: challengeStatus('status').default('not_started').notNull(),
     acceptedSolutionId: integer('accepted_solution_id').unique(),
     featured: boolean('featured').default(false),
 });

@@ -22,7 +22,7 @@ export default function SkeletonTopBar() {
   };
 
   return (
-    <nav className="border-b px-6 py-4 md:px-10 md:py-6 bg-white border-neutral-300 sticky shadow-neutral-300 ">
+    <nav className="border-b px-6 py-4 md:px-10 md:py-6 bg-white border-neutral-300 sticky top-0 shadow-neutral-300 z-50 w-full">
       {/* Container */}
       <div className="flex items-center justify-between">
         {/* Logo */}

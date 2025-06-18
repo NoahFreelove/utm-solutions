@@ -86,7 +86,13 @@ export default function Projects() {
 
   return (
     <Layout>
-      <div className="flex justify-center mr-[200px] mt-[70px] mb-[40px]">
+      <div className="flex justify-center mt-[50px] mb-[20px]">
+        <h1 className="text-5xl font-bold">Projects</h1>
+      </div>
+      <div className="flex justify-center mb-[20px]">
+        <h4>Explore and join existing projects.</h4>
+      </div>
+      <div className="flex justify-center mt-[50px] mb-[20px]">
         <PostList posts={posts} onFormChange={(str) => {console.log(str)}} allow={[]}/>
       </div>
     </Layout>
