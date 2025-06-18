@@ -5,7 +5,7 @@ import PostList from '@/components/PostList';
 
 export default function Dashboard() {
   const featuredPost: PostCardProps = {
-    title: 'Challenge of the Week: Modernizing ServiceOntario',
+    title: 'Modernizing ServiceOntario',
     bodyMd: 'ServiceOntario is a critical public service, but many of its processes are still paper-based and inefficient. How can we leverage technology to create a seamless, user-friendly experience for all Ontarians? Share your ideas for a mobile app, self-service kiosks, or other digital solutions.',
     type: 'challenge',
     author: {
@@ -72,7 +72,7 @@ export default function Dashboard() {
         </div>
         <div className="flex flex-col items-center gap-8 px-4">
             <div className='w-full max-w-2xl p-6 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl shadow-lg'>
-                <h2 className='text-2xl font-bold text-white mb-4'>Challenge of the Week</h2>
+                <h2 className='text-2xl font-bold text-white mb-4'>Featured Challenge</h2>
                 <PostCard {...featuredPost} />
             </div>
             <div className="w-full max-w-2xl">

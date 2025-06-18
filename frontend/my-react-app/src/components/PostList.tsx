@@ -30,6 +30,11 @@ export default function PostList({ posts, onFormChange, allow }: PostListProps) 
       <div className="mb-10">
         <PostFilterCategories onFormChange={onFormChange} allowCategories={allow} />
       </div>
+        {(posts?.length === 0) && (
+            <div className="text-center text-gray-500">
+                No posts available...
+            </div>
+        )}
       <div className="space-y-4">
         {posts
           .map((post, key) => (
