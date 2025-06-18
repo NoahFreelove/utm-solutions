@@ -18,8 +18,8 @@ export default function ThreadPage() {
   }, []);
 
   return (
-    <div className="p-8 bg-gray-50 min-h-screen">
-      <h1 className="text-3xl font-bold mb-6 text-gray-800">Discussion</h1>
+    <div className="p-8  min-h-screen">
+      <h1 className="text-3xl font-bold mb-6 text-gray-800 text-center">Discussion</h1>
       <div className="flex flex-col items-center">
         {comments.map((comment: Comment) => (
           <Thread key={comment.id} comment={comment} />

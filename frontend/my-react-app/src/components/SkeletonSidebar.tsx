@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 
 export default function SkeletonSidebar() {
   const menuItems = [
-    { id: 1, title: "Featured Challenge", subtitle: "Participate in solving the challenge", icon: "badge", badgeColor: "bg-green-500", link: "/challenge" },
+    { id: 1, title: "Featured Challenge", subtitle: "Participate in solving the challenge", icon: "badge", badgeColor: "bg-green-500", link: "/featured" },
     { id: 2, title: "Explore", subtitle: "Explore New Threads", icon: "compass", link: "/explore" },
     { id: 3, title: "Projects", subtitle: "Join a project", icon: "chart", link: "/projects" },
     { id: 4, title: "Following", subtitle: "Explore from your favorite person", icon: "users", badge: "24", badgeColor: "bg-orange-500", link: "/following" },
@@ -23,8 +23,10 @@ export default function SkeletonSidebar() {
     }
   };
 
+  
+
   return (
-    <aside className="w-20  md:w-80  bg-white border-r border-gray-200 transition-all duration-300">
+    <aside className="w-20  md:w-80 min-h-screen  bg-white border-r border-gray-200 transition-all duration-300">
       <div className="p-3 md:p-6 pt-6">
         <nav className="space-y-4">
           {menuItems.map((item) => (

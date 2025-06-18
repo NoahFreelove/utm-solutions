@@ -1,6 +1,8 @@
 import Layout from '@/components/Layout';
 import PostView from '@/components/PostView';
 import type { PostViewProps } from '@/components/PostView';
+import ThreadPage from './ThreadPage';
+
 
 export default function FeaturedChallenge() {
   const posts: PostViewProps[] = [
@@ -32,6 +34,8 @@ export default function FeaturedChallenge() {
           <PostView key={idx} {...post} />
         ))}
       </div>
+      <ThreadPage></ThreadPage>
+    
       
     </Layout>
   );
