@@ -51,7 +51,7 @@ export const handleCreateSolution = async (req: Request, res: Response, next: Ne
 
         res.status(201).json(newSolution);
 
-        return notifyUserSolution(user.userId, challengeId);
+        return notifyUserSolution(challengeId, newSolution.id, user.userId);
     } catch (error: any) {
         next(error);
     }

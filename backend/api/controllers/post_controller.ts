@@ -453,7 +453,7 @@ export const unreactPost = async (req: Request, res: Response, next: NextFunctio
         });
 
         // silently remove the notification from the receipient id
-        removeNotificationPost(postId, userId, NotificationType.REACTION);
+        removeNotificationPost(postId, userId);
     } catch (error) {
         next(error);
     }

@@ -43,7 +43,7 @@ export const createNotification = async (notification: Notification | Notificati
 }
 
 /**
- * Deletes a reaction notification from the database.
+ * Deletes a post reaction notification from the notifications table.
  * Use this for when user reacts on a post and then undoes it
  */
 export const deleteNotificationPost = async (postId: number, actorId: number, type: NotificationType) => {
@@ -57,14 +57,17 @@ export const deleteNotificationPost = async (postId: number, actorId: number, ty
                     );
 }
 
+/**
+ * Deletes a comment reaction notification from the notifications table.
+ * Use this for when user reacts on a comment and then undoes it
+ */
 export const deleteNotificationComment = async (commentId: number, actorId: number, type: NotificationType) => {
     return await db.delete(notifications)
                     .where(
                         and(
-                            eq(notifications.postId, commentId),
+                            eq(notifications.commentId, commentId),
                             eq(notifications.actorId, actorId),
                             eq(notifications.type, type)
                         )
                     );
 }
-

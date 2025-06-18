@@ -17,7 +17,7 @@ import {ReactionType} from "../db/actions/post_actions.js";
 import {comments, NotificationType} from "../db/schema.js";
 import { reactToComment, removeReaction } from "../db/actions/comment_reaction_actions.js";
 import { checkProjectMembership } from "../db/actions/project_actions.js";
-import { notifyUserComment, notifyUserPost, removeNotificationPost } from "./notifications_controller.js";
+import { notifyUserComment, notifyUserPost, removeNotificationComment, removeNotificationPost } from "./notifications_controller.js";
 
 type Comment = typeof comments.$inferSelect;
 
@@ -207,12 +207,16 @@ export const createNewComment = async (req: Request, res: Response, next: NextFu
 
         // if the comment is on a post, notify the author
         // will handle nested comments later
-        if (newComment.postId !== null){
+        if (newComment.parentComment !== null){
+            // notify the parent comment author but dont notify the author of the comment
+            // this gets messy fast as there will be hundreds of notis for a popular post
+            // with nested comments
+            notifyUserComment(newComment.id, authorId, NotificationType.COMMENT);
+        }
+        else if (newComment.postId !== null){
             notifyUserPost(newComment.postId, authorId, NotificationType.COMMENT);
         }
-        else if (newComment.parentComment !== null){
-            notifyUserComment(newComment.parentComment, authorId, NotificationType.COMMENT);
-        }
+        
     } catch (error: any) {
         next(error);
     }
@@ -266,13 +270,8 @@ export const deleteExistingComment = async (req: Request, res: Response, next: N
         const deleted = await deleteComment(reqParams.id);
         if (!deleted) return res.status(500).json({ success: false, message: "Failed to delete comment" });
 
-        res.status(200).json({ success: true, message: "Comment deleted" });
+        return res.status(200).json({ success: true, message: "Comment deleted" });
 
-        // for comments directly on posts, remove the notification 
-        // implement this for nested comments later
-        if (commentToDelete.postId !== null) {
-            removeNotificationPost(commentToDelete.postId, userId, NotificationType.COMMENT);
-        }
     } catch (error: any) {
         next(error);
     }
@@ -312,8 +311,8 @@ export const unreactToExistingComment = async (req: Request, res: Response, next
         const success = await removeReaction(reqParams.id, userId);
         if (!success) return res.status(500).json({ success: false, message: "Failed to remove reaction" });
         
-        return res.status(200).json({ success: true, message: "Reaction removed" });
-        return removeNotificationComment(reqParams.id, userId, NotificationType.REACTION);
+        res.status(200).json({ success: true, message: "Reaction removed" });
+        return removeNotificationComment(reqParams.id, userId);
     } catch (error: any) {
         next(error);
     }

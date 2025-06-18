@@ -52,6 +52,7 @@ export const ReactToCommentSchema = z.object({
     reaction: true,
 });
 
+
 export type CreateCommentDto = z.infer<typeof CreateCommentSchema>;
 export type UpdateCommentDto = z.infer<typeof UpdateCommentSchema>;
 export type CommentResponseDto = z.infer<typeof CommentResponseSchema>;
