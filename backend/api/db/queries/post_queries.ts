@@ -14,7 +14,7 @@ import {
     users,
     userFollows
 } from "../schema.js";
-import {and, eq, exists, notExists, count, sql} from "drizzle-orm";
+import {and, eq, exists, notExists, count, sql, notInArray, inArray, desc} from "drizzle-orm";
 
 
 type Post = typeof posts.$inferSelect
@@ -152,6 +152,39 @@ export const getSolutionCountByChallengeId = async (challengeId: number): Promis
     return result[0].count;
 }
 
+
+export const getUserInterestCategoryIds = async (userId: number): Promise<number[]> => {
+    // This is a placeholder function for now
+    return [1, 2, 3, 4];
+};
+
+//Returns the IDs of posts that are recommended to a user
+
+export const getRecommendedPostIdsForUser = async (
+    userId: number,
+    count: number,
+    seenPostIds: number[]
+): Promise<number[]> => {
+
+    const interestedCategories = await getUserInterestCategoryIds(userId);
+
+    const recommended = await db
+        .select()
+        .from(posts)
+        .where(
+            and(
+                notInArray(posts.id, seenPostIds),
+                inArray(posts.id, db
+                    .select({ postId: postCategories.postId })
+                    .from(postCategories)
+                    .where(inArray(postCategories.categoryId, interestedCategories)))
+            )
+        )
+        .orderBy(desc(posts.createdAt))
+        .limit(count);
+
+    return recommended.map(p => p.id);
+}
 export const isFollowingPost = async (userId: number, postId: number): Promise<boolean> => {
     const result = await db.select()
         .from(postFollows)
@@ -198,4 +231,5 @@ export const getPostFollowers = async (postId: number): Promise<{id: number, ema
     .where(eq(postFollows.postId, postId));
 
     return followers;
+
 };
