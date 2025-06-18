@@ -20,7 +20,7 @@ export default function PostFilterCategories({ onFormChange, allowCategories }: 
 
 
   const buttonStyle =
-    'shadow-sm rounded-xl w-[80px] h-[25px] font-inter text-[14px] text-black flex items-center justify-center';
+    'shadow-sm rounded-xl w-[80px] h-[25px] font-inter text-[14px] text-black flex items-center justify-center hover:cursor-pointer';
   return (
     <div className="flex space-x-3">
         {allowCategories && allowCategories.length > 0 && !allowCategories.includes('New') ? null : (

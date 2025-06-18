@@ -87,7 +87,7 @@ export default function Projects() {
   return (
     <Layout>
       <div className="flex justify-center mr-[200px] mt-[70px] mb-[40px]">
-        <PostList posts={posts} onFormChange={(str) => {console.log(str)}}/>
+        <PostList posts={posts} onFormChange={(str) => {console.log(str)}} allow={[]}/>
       </div>
     </Layout>
   );
