@@ -1,8 +1,8 @@
 import {
+    getFeaturedChallengeRoute,
     createPost, deletePost, getBulkPosts, getPost,
     reactPost, unreactPost, recommendPosts, updatePost, createDraftPost, getDraftPost, deleteDraftPost, getFollowedPeoplePosts
 } from "../controllers/post_controller.js";
-
 
 import express from "express";
 
@@ -14,6 +14,8 @@ router.get('/following', getFollowedPeoplePosts);
 router.delete("/by_id/:id", deletePost);
 router.post("/create", createPost)
 router.patch("/update/:id", updatePost);
+router.get("/challenges/featured", getFeaturedChallengeRoute);
+
 router.post("/react/:id", reactPost)
 router.delete("/react/:id", unreactPost);
 router.post("/recommendPosts", recommendPosts);

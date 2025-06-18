@@ -215,7 +215,7 @@ export const getPostsFromFollowedUsers = async (userId: number, limit: number = 
         .orderBy(orderByCondition)
         .limit(limit)
         .offset(skip);
-    
+
     return result.map((r) => r.posts);
 };
 
@@ -232,4 +232,18 @@ export const getPostFollowers = async (postId: number): Promise<{id: number, ema
 
     return followers;
 
+};
+//returns a featured challenge
+export const getFeaturedChallenge = async (): Promise<Challenge> => {
+    const result = await db
+        .select()
+        .from(challenges)
+        .where(eq(challenges.featured, true))
+        .limit(1);
+
+    if (result.length === 0) {
+        throw new Error("No featured challenge found");
+    }
+
+    return result[0];
 };

@@ -1,0 +1,39 @@
+import z from 'zod';
+export const CreatePostSchema = z.object({
+    id: z.number(),
+    title: z.string().min(1, "Title is required").max(255, "Title must be at most 255 characters long"),
+    bodyMd: z.string().min(1, "Content is required"),
+    isAnonymous: z.boolean().default(false).optional(),
+    categories: z.array(z.string()).optional().default([]),
+    type: z.enum(["idea", "challenge"]).default("idea"),
+});
+export const PostResponseSchema = z.object({
+    id: z.number(),
+    title: z.string(),
+    bodyMd: z.string(),
+    authorName: z.string(),
+    isAnonymous: z.boolean(),
+    score: z.number().default(0),
+    views: z.number().default(0),
+    createdAt: z.string().datetime(),
+    updatedAt: z.string().datetime().optional(),
+    categories: z.array(z.string()).default([]).optional(),
+    type: z.enum(["idea", "challenge"]).default("idea"),
+});
+export const PostChallengeResponseSchema = PostResponseSchema.extend({
+    status: z.enum(["not_started", "in_progress", "complete"]).default("not_started"),
+    acceptedSolutionId: z.number().optional(),
+    featured: z.boolean().default(false),
+});
+export const PostUpdateSchema = z.object({
+    id: z.number(),
+    title: z.string().min(1, "Title is required").max(255, "Title must be at most 255 characters long").optional(),
+    bodyMd: z.string().min(1, "Content is required").optional(),
+    isAnonymous: z.boolean().default(false).optional(),
+    categories: z.array(z.string()).optional().default([]),
+});
+export const PostChallengeUpdateSchema = PostUpdateSchema.extend({
+    status: z.enum(["not_started", "in_progress", "complete"]).default("not_started").optional(),
+    acceptedSolutionId: z.number().optional(),
+    featured: z.boolean().default(false).optional(),
+});
