@@ -44,8 +44,8 @@ Public Service Innovators is built to help members of the Ontario Public Service
 
 # Environment Setup
 
-The project is structured with a **`backend`** and **`frontend`**. You’ll need to run both separately in **two terminal windows**.
-Below are the steps to run the project.
+The project is structured with a **backend** and **frontend**. You'll need to run both separately in **two terminal windows**. Below are the steps to run the project.
+
 ---
 
 ## Step 1. Clone the Repository
