@@ -31,6 +31,7 @@ Public Service Innovators is built to help members of the Ontario Public Service
  * Provide clear steps for using each feature described in the previous section.
  * This section is critical to testing your application and must be done carefully and thoughtfully.
 
+
 ## Development requirements
 
  - **Node.js**
@@ -40,6 +41,91 @@ Public Service Innovators is built to help members of the Ontario Public Service
  - **Development Tools**:
     - VS Code or any TypeScript/Javascript-compatible IDE
     - PostgreSQL client
+
+# Environment Setup
+
+The project is structured with a **`backend`** and **`frontend`**. You’ll need to run both separately in **two terminal windows**.
+Below are the steps to run the project.
+---
+
+## Step 1. Clone the Repository
+
+```bash
+git clone https://github.com/csc301-2025-y/project-4-utm-solutions.git
+cd project-4-utm-solutions
+```
+
+---
+
+## Step 2. Backend Setup
+
+### a. Navigate to the backend directory:
+
+```bash
+cd backend/api
+```
+
+### b. Install dependencies:
+
+```bash
+npm install
+```
+
+### c. Set up environment variables:
+
+```bash
+cp .env.example .env
+```
+
+> Open `.env` in a text editor and fill in your database credentials and configuration values.
+
+### d. (Optional) Set up the database schema:
+
+If your database is empty, push the schema:
+
+```bash
+npm run db:push
+```
+
+### e. Start the backend server:
+
+```bash
+npm run dev
+```
+
+> Keep this terminal window open. The backend will run at [http://localhost:3001](http://localhost:3001) or optionally the port set in your `.env`. 
+
+---
+
+## Step 3. Frontend Setup
+
+> Open a **new terminal window or tab** for this part.
+
+### a. Navigate to the frontend directory:
+
+```bash
+cd project-4-utm-solutions/frontend/my-react-app
+```
+
+### b. Install dependencies:
+
+```bash
+npm install
+```
+
+### c. Start the frontend development server:
+
+```bash
+npm run dev
+```
+
+> The frontend will run at [http://localhost:5173](http://localhost:5173) or the port specified by Vite.
+
+---
+
+## Step 4. All Set!
+
+The project should now be running with both backend and frontend servers. You can begin development and testing locally.
     
 
 ## Deployment and Github Workflow
