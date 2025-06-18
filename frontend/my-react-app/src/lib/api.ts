@@ -50,5 +50,15 @@ export const getFollowingPosts = async (limit: number, skip: number, form: "rece
         console.error("Failed to fetch following posts", error);
         return {success: false, message: "Failed to fetch following posts", data: []};
     }
-
 }
+
+//get post/challenges/featured
+export const getFeaturedChallenge = async (): Promise<{success: boolean, data: any, message: string}> => {
+  try {
+    const res = await axiosInstance.get('/post/challenges/featured');
+    return res.data;
+  } catch (error) {
+    console.error("Failed to fetch featured challenge", error);
+    return {success: false, message: "Failed to fetch featured challenge", data: null};
+  }
+};

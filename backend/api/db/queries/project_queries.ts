@@ -1,7 +1,7 @@
 // DISCLAIMER: This file was enhanced or created using Cursor (specifically the gemini 2.5-pro model). Functions within this file were enhanced or generated using Cursor.
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 import { db } from "../index.js";
-import { projects, projectIdeas, project_tasks, postCategories, postCategoryOptions, teams } from "../schema.js";
+import { projects, projectIdeas, project_tasks, postCategories, postCategoryOptions, teams, teamMembers } from "../schema.js";
 import { eq, inArray } from "drizzle-orm";
 
 export const getProjectById = async (projectId: number) => {
@@ -31,6 +31,13 @@ export const getTeamByProjectId = async (projectId: number) => {
     const team = await db.select().from(teams).where(eq(teams.id, project.teamId)).limit(1);
     return team[0] ?? null;
 };
+
+export const getTeamMembers = async (teamId: number) => {
+    const members = await db.select({ userId: teamMembers.userId })
+    .from(teamMembers)
+    .where(eq(teamMembers.teamId, teamId));
+    return members.map(m => m.userId);
+}
 
 export const getIdeaById = async (ideaId: number) => {
     const idea = await db.select().from(projectIdeas).where(eq(projectIdeas.id, ideaId)).limit(1);

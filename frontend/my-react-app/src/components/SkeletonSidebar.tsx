@@ -26,7 +26,7 @@ export default function SkeletonSidebar() {
 
 
   return (
-      <aside className="w-20  md:w-80  bg-white border-r border-gray-200 transition-all duration-300">
+      <aside className="fixed top-0 left-0 h-full w-20 md:w-64 bg-white border-r border-gray-200 transition-all duration-300 z-40 pt-28">
         <div className="p-3 md:p-6 pt-6">
         <nav className="space-y-4">
           {menuItems.map((item) => (

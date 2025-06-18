@@ -5,7 +5,7 @@ import {
   ArrowDownIcon,
 } from '@heroicons/react/24/solid';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 /*Example use case:
 

@@ -12,6 +12,7 @@ import { errorHandler } from "./middleware/error.js";
 
 // @ts-ignore
 import cors from 'cors';
+import notificationRoutes from "./routes/notifications.js";
 
 
 const app: Application = express();
@@ -36,6 +37,7 @@ app.use('/api/post', postRoutes)
 app.use('/api/comment', commentRoutes)
 app.use('/api/solution', solutionRoutes);
 app.use('/api/project', projectRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 app.use(errorHandler);
 

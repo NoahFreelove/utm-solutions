@@ -25,6 +25,8 @@ import {posts, solutions, solutionsProsCons} from "../db/schema.js";
 import {eq} from "drizzle-orm";
 import {db} from "../db/index.js";
 import {enforceSchema} from "../dto/common.dto.js";
+import {NotificationType} from "../db/schema.js";
+import { notifyUserSolution } from "./notifications_controller.js";
 
 export const handleCreateSolution = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -48,6 +50,8 @@ export const handleCreateSolution = async (req: Request, res: Response, next: Ne
         });
 
         res.status(201).json(newSolution);
+
+        return notifyUserSolution(challengeId, newSolution.id, user.userId);
     } catch (error: any) {
         next(error);
     }

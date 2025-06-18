@@ -28,7 +28,6 @@ export const PostResponseSchema = z.object({
 });
 
 export const PostChallengeResponseSchema = PostResponseSchema.extend({
-    status: z.enum(["not_started", "in_progress", "complete"]).default("not_started"),
     solutionCount: z.number().default(0),
     acceptedSolutionId: z.number().optional(),
     featured: z.boolean().default(false),
@@ -42,7 +41,6 @@ export const PostUpdateSchema = z.object({
 }).partial().strict();
 
 export const PostChallengeUpdateSchema = PostUpdateSchema.extend({
-    status: z.enum(["not_started", "in_progress", "complete"], { errorMap: () => ({ message: "Invalid challenge status." }) }).default("not_started").optional(),
     acceptedSolutionId: z.number().optional(),
     featured: z.boolean().default(false).optional(),
 }).partial().strict();

@@ -29,7 +29,7 @@ import {
     getFeaturedChallenge
 
 } from "../db/queries/post_queries.js";
-import {posts, challenges, postCategories} from "../db/schema.js";
+import {posts, challenges, postCategories, NotificationType} from "../db/schema.js";
 import {getUserById} from "../db/queries/user_queries.js";
 import {db} from "../db/index.js";
 import {eq} from "drizzle-orm";
@@ -40,6 +40,7 @@ import {
     removeReaction,
     createDraft, getDraft, deleteDraft
 } from "../db/actions/post_actions.js";
+import { notifyUserPost, removeNotificationPost } from "./notifications_controller.js";
 
 type Post = typeof posts.$inferSelect
 type Challenge = typeof challenges.$inferSelect;
@@ -105,7 +106,6 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
             score: post.score,
             views: post.views,
             type: post.type,
-            status: challenge.status,
             solutionCount: solutionCount,
             acceptedSolutionId: challenge.acceptedSolutionId ?? undefined,
             featured: challenge.featured ?? false,
@@ -299,7 +299,6 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
             if (postData.type === 'challenge') {
                 const [challenge] = await tx.insert(challenges).values({
                     postId: post.id,
-                    status: 'not_started',
                     acceptedSolutionId: null,
                     featured: false,
                 }).returning();
@@ -395,7 +394,6 @@ export const updatePost = async (req: Request, res: Response, next: NextFunction
 
                 const [challengeRow] = await tx.update(challenges)
                     .set({
-                        status: postChallenge.status,
                         acceptedSolutionId: postChallenge.acceptedSolutionId,
                         featured: postChallenge.featured,
                     })
@@ -408,7 +406,6 @@ export const updatePost = async (req: Request, res: Response, next: NextFunction
 
                 row = {
                     ...row,
-                    status: challengeRow.status,
                     acceptedSolutionId: challengeRow.acceptedSolutionId,
                     featured: challengeRow.featured
                 }
@@ -450,10 +447,15 @@ export const reactPost = async (req: Request, res: Response, next: NextFunction)
                 message: 'Error reacting to post',
             });
         }
-        return res.status(200).json({
+
+        // send the response so the client knows the reaction was successful
+        // but don't wait for the notification to be created
+        res.status(200).json({
             success: true,
             message: 'Post reacted successfully',
         });
+
+        notifyUserPost(postId, userId, NotificationType.REACTION);
     } catch (error) {
         next(error);
     }
@@ -477,10 +479,14 @@ export const unreactPost = async (req: Request, res: Response, next: NextFunctio
                 message: 'Error unreacting to post',
             });
         }
-        return res.status(200).json({
+         
+        res.status(200).json({
             success: true,
             message: 'Post unreacted successfully',
         });
+
+        // silently remove the notification from the receipient id
+        removeNotificationPost(postId, userId);
     } catch (error) {
         next(error);
     }
@@ -610,13 +616,28 @@ export const recommendPosts = async (req: Request, res: Response): Promise<any> 
 export const getFeaturedChallengeRoute = async (req: Request, res: Response): Promise<any> => {
     try {
         const challenge = await getFeaturedChallenge();
-        return res.status(200).json({
-            success: true,
-            message: "Featured challenge retrieved successfully",
-            data: challenge,
-        });
-    }
-    catch (error) {
+        // get post info and merge with challenge
+        const post = await getPostById(challenge.postId);
+        if (post) {
+            const postInfo = await fillPostInfo(post);
+
+            // i dont care enough to type this properly
+            const challengeResponse: any = {
+                ...challenge,
+                ...postInfo,
+            }
+            return res.status(200).json({
+                success: true,
+                message: "Featured challenge retrieved successfully",
+                data: challengeResponse,
+            });
+        } else {
+            return res.status(404).json({
+                success: false,
+                message: "Featured challenge not found",
+            });
+        }
+    } catch (error) {
         return res.status(404).json({
             success: false,
             message: error instanceof Error ? error.message : "Unknown error",

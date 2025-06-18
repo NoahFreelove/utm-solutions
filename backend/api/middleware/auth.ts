@@ -15,7 +15,6 @@ export const verifyToken = (req: Request, res: Response, next: NextFunction): vo
     }
 
     const token = req.cookies.accessToken;
-
     if(!token){
         res.status(401).json({
             success: false,
