@@ -15,7 +15,8 @@ export default function LoginPage() {
   );
   
   const [showPassword, setShowPassword] = useState(false);
-  const [name, setName] = useState('');
+  const [first_name, set_first_name] = useState('');
+  const [last_name, set_last_name] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -55,12 +56,13 @@ export default function LoginPage() {
         setError(result.failureReason);
       }
     } else {
-      const result = await register(name, email, password);
+      const result = await register(first_name,last_name, email, password);
       if (result.success) {
         alert('Registration successful! Please log in.');
         handleTabChange('Login');
         // Clear fields after registration
-        setName('');
+        set_first_name('');
+        set_last_name('');
         setEmail('');
         setPassword('');
       } else {
@@ -132,20 +134,37 @@ export default function LoginPage() {
               />
             </div>
             {activeTab === 'Register' && (
-              <div className="mb-[30px]">
-                <label className="block mb-[12px] text-[16px]" htmlFor="name">
-                  Name
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  placeholder="Enter your name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-[335px] lg:w-[435px] p-3 px-[31px] border border-[#1682FD] rounded-[40px] placeholder:text-[#ACACAC] placeholder:font-light"
-                  required
-                />
-              </div>
+                <div className="mb-[30px]">
+                  <label className="block mb-[12px] text-[16px]" htmlFor="name">
+                    First Name
+                  </label>
+                  <input
+                      type="text"
+                      id="name"
+                      placeholder="Enter your first name"
+                      value={first_name}
+                      onChange={(e) => set_first_name(e.target.value)}
+                      className="w-[335px] lg:w-[435px] p-3 px-[31px] border border-[#1682FD] rounded-[40px] placeholder:text-[#ACACAC] placeholder:font-light"
+                      required
+                  />
+                </div>
+            )}
+
+            {activeTab === 'Register' && (
+                <div className="mb-[30px]">
+                  <label className="block mb-[12px] text-[16px]" htmlFor="name">
+                    Last Name
+                  </label>
+                  <input
+                      type="text"
+                      id="name"
+                      placeholder="Enter your last name"
+                      value={last_name}
+                      onChange={(e) => set_last_name(e.target.value)}
+                      className="w-[335px] lg:w-[435px] p-3 px-[31px] border border-[#1682FD] rounded-[40px] placeholder:text-[#ACACAC] placeholder:font-light"
+                      required
+                  />
+                </div>
             )}
             <div className="mb-[30px]">
               <label className="block mb-[12px] text-[16px]" htmlFor="password">

@@ -19,9 +19,9 @@ export const login = async (email: string, password: string): Promise<{
 };
 
 // post api/auth/register
-export const register = async (name: string, email: string, password: string): Promise<{success: boolean, failureReason: string}> => {
+export const register = async (first_name: string, last_name: string, email: string, password: string): Promise<{success: boolean, failureReason: string}> => {
   try {
-    await axiosInstance.post('/auth/register', { name, email, password });
+    await axiosInstance.post('/auth/register', { first_name, last_name, email, password });
     return { success: true, failureReason: '' };
   } catch (error: any) {
     // get message from error

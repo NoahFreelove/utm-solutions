@@ -44,7 +44,7 @@ export const register = async (req: Request, res: Response, next: NextFunction):
         if((error as any).code === '23505'){
             return res.status(409).json({
                 success: false,
-                message: 'User already exists',
+                message: 'Email already in use',
             });
         }
         next(error);

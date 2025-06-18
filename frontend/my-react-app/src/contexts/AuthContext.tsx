@@ -8,7 +8,7 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; failureReason: string }>;
-  register: (name: string, email: string, password: string) => Promise<{ success: boolean; failureReason: string }>;
+  register: (first_name: string, last_name:string, email: string, password: string) => Promise<{ success: boolean; failureReason: string }>;
   logout: () => void;
   isLoading: boolean;
 }
@@ -46,8 +46,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return { success: result.success, failureReason: result.failureReason };
   };
 
-  const register = async (name: string, email: string, password: string) => {
-    return apiRegister(name, email, password);
+  const register = async (first_name: string, last_name: string, email: string, password: string) => {
+    return apiRegister(first_name, last_name, email, password);
   };
 
   const logout = async () => {
