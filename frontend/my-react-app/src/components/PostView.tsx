@@ -5,23 +5,20 @@ import {
   ArrowDownIcon,
 } from '@heroicons/react/24/solid';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { type Post } from './types';
 import MarkdownRenderer from './MarkdownRenderer';
+import { getMyReactionForPost, reactToPost, removePostReaction } from '@/lib/api';
 
 
 export type PostViewProps = {
   post: Post;
-  onVoteChange?: (newVoteCount: number) => void;
-  showReportButton?: boolean;
 };
 
 export default function PostView({
   post,
-  onVoteChange,
-    showReportButton = true,
 }: PostViewProps) {
-  const { author, createdAt, title, bodyMd, categories, score, isAnonymous } =
+  const { id, author, createdAt, title, bodyMd, categories, score, isAnonymous } =
     post;
 
   const authorName = isAnonymous
@@ -36,50 +33,62 @@ export default function PostView({
   const [currentVoteCount, setCurrentVoteCount] = useState(score);
   const [userVote, setUserVote] = useState<'up' | 'down' | null>(null);
 
-  const handleUpvote = () => {
+  useEffect(() => {
+    const fetchReaction = async () => {
+      const res = await getMyReactionForPost(id);
+      if (res.success && res.data) {
+        if (res.data.kind === 'upvote') {
+          setUserVote('up');
+        } else if (res.data.kind === 'downvote') {
+          setUserVote('down');
+        }
+      }
+    };
+    fetchReaction();
+  }, [id]);
+
+  const handleUpvote = async () => {
     let newVoteCount = currentVoteCount;
     let newUserVote: 'up' | 'down' | null = null;
 
     if (userVote === 'up') {
-      // Remove upvote
+      await removePostReaction(id);
       newVoteCount = currentVoteCount - 1;
       newUserVote = null;
     } else if (userVote === 'down') {
-      // Change from downvote to upvote
+      await reactToPost(id, 'upvote');
       newVoteCount = currentVoteCount + 2;
       newUserVote = 'up';
     } else {
-      // Add upvote
+      await reactToPost(id, 'upvote');
       newVoteCount = currentVoteCount + 1;
       newUserVote = 'up';
     }
 
     setCurrentVoteCount(newVoteCount);
     setUserVote(newUserVote);
-    onVoteChange?.(newVoteCount);
   };
 
-  const handleDownvote = () => {
+  const handleDownvote = async () => {
     let newVoteCount = currentVoteCount;
     let newUserVote: 'up' | 'down' | null = null;
 
     if (userVote === 'down') {
-      // Remove downvote
+      await removePostReaction(id);
       newVoteCount = currentVoteCount + 1;
       newUserVote = null;
     } else if (userVote === 'up') {
-      // Change from upvote to downvote
+      await reactToPost(id, 'downvote');
       newVoteCount = currentVoteCount - 2;
       newUserVote = 'down';
     } else {
-      // Add downvote
+      await reactToPost(id, 'downvote');
       newVoteCount = currentVoteCount - 1;
       newUserVote = 'down';
     }
 
     setCurrentVoteCount(newVoteCount);
     setUserVote(newUserVote);
-    onVoteChange?.(newVoteCount);
   };
 
   return (
@@ -93,7 +102,7 @@ export default function PostView({
             className="w-10 h-10 rounded-full object-cover"
           />
           <div>
-            <p className="text-sm font-medium text-gray-800">@{authorName}</p>
+            <p className="text-sm font-medium text-gray-800">{authorName}</p>
             <p className="text-xs text-gray-500">
               {new Date(createdAt).toLocaleString()}
             </p>
@@ -130,9 +139,9 @@ export default function PostView({
 
       {/* Footer */}
       <div className="mt-6 flex justify-between items-center text-sm text-gray-500">
-        {showReportButton && <button className="border border-gray-300 px-4 py-1 rounded-full hover:bg-gray-50">
+        <button className="border border-gray-300 px-4 py-1 rounded-full hover:bg-gray-50">
           Report
-        </button>}
+        </button>
 
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1">

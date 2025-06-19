@@ -89,7 +89,8 @@ export default function Explore() {
             <p>Loading posts...</p>
           </div>
         ) : (
-          <div className="flex justify-center mr-[200px] mt-[70px] mb-[40px]">
+          // set min width to be larger
+          <div className="flex justify-center mr-[200px] mt-[70px] mb-[40px] min-w-[500px]">
           <PostList
             posts={currentPosts}
             allow={['New', 'Top']}

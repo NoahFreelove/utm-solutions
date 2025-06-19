@@ -1,7 +1,7 @@
 // DISCLAIMER: This file was enhanced or created using Cursor (specifically the gemini 2.5-pro model). Functions within this file were enhanced or generated using Cursor.
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 import {db} from "../index.js";
-import {comments, commentFollows, users} from "../schema.js";
+import {comments, commentFollows, commentReactions, users} from "../schema.js";
 import {and, eq, count} from "drizzle-orm";
 
 
@@ -15,15 +15,15 @@ export const getCommentById = async (commentId: number): Promise<Comment | null>
 }
 
 export const getCommentsByPostId = async (postId: number): Promise<Comment[]> => {
-    return db.select()
-        .from(comments)
-        .where(eq(comments.postId, postId));
+    return await db.query.comments.findMany({
+        where: eq(comments.postId, postId)
+    });
 }
 
 export const getCommentsByProjectId = async (projectId: number): Promise<Comment[]> => {
-    return db.select()
-        .from(comments)
-        .where(eq((comments as any).projectId, projectId));
+    return await db.query.comments.findMany({
+        where: eq((comments as any).projectId, projectId)
+    });
 }
 
 export const getCommentCountByPostId = async (postId: number): Promise<number> => {
@@ -64,3 +64,14 @@ export const getCommentFollowers = async (commentId: number): Promise<{id: numbe
 
     return followers;
 };
+
+export const getReactionForComment = async (commentId: number, userId: number): Promise<{ kind: string } | null> => {
+    const reaction = await db.query.commentReactions.findFirst({
+        where: and(
+            eq(commentReactions.commentId, commentId),
+            eq(commentReactions.userId, userId)
+        )
+    });
+    if (!reaction) return null;
+    return { kind: reaction.kind };
+}

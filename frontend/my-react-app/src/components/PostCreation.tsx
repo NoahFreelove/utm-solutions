@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import {useEffect, useState} from 'react';
 import Editor from './Editor';
-
+import {useNavigate} from "react-router-dom";
 import { Create } from '../assets/Create.tsx';
 import { SaveAsDraft } from '../assets/SaveAsDraft.tsx';
+import {createPost, saveDraft, getDraft, deleteDraft} from "../lib/api.ts";
 
 
 export default function PostCreation() {
@@ -10,9 +11,73 @@ export default function PostCreation() {
   const [tag, setTag] = useState('');
   const [content, setContent] = useState('');
   const [isAnonymous, setIsAnonymous] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchDraft = async () => {
+      const res = await getDraft();
+      if (res.success && res.data) {
+        setTitle(res.data.title || '');
+        setContent(res.data.bodyMd || 'asdasd');
+        setTag(res.data.type === 'idea' ? 'Idea' : 'Challenge');
+      }
+    };
+    fetchDraft();
+  }, []);
 
   const handleContentChange = (markdownContent: string) => {
     setContent(markdownContent);
+  };
+
+  const handleCreatePost = async () => {
+    if (!tag) {
+      setError("Please select a post type.");
+      return;
+    }
+    setIsLoading(true);
+    setError(null);
+    setSuccess(null);
+    const postData = {
+      title,
+      bodyMd: content,
+      type: tag.toLowerCase() as 'idea' | 'challenge',
+      isAnonymous,
+      categories: []
+    };
+    const result = await createPost(postData);
+    setIsLoading(false);
+    if (result.success) {
+      setSuccess("Post created successfully!");
+      await deleteDraft(); // Clear draft after successful post
+      setTimeout(() => navigate(`/post/${result.data.id}`), 1000);
+    } else {
+      setError(result.message);
+    }
+  };
+
+  const handleSaveDraft = async () => {
+      if (!tag) {
+          setError("Please select a post type to save a draft.");
+          return;
+      }
+    setIsLoading(true);
+    setError(null);
+    setSuccess(null);
+    const draftData = {
+      title,
+      bodyMd: content,
+      type: tag.toLowerCase() as 'idea' | 'challenge',
+    };
+    const result = await saveDraft(draftData);
+    setIsLoading(false);
+    if (result.success) {
+      setSuccess("Draft saved successfully!");
+    } else {
+      setError(result.message);
+    }
   };
 
   return (
@@ -29,7 +94,7 @@ export default function PostCreation() {
                 Select Post Type
               </option>
               <option value="Idea">Idea</option>
-              <option value="Suggestion">Suggestion</option>
+              <option value="Challenge">Challenge</option>
             </select>
           </div>
           <div className="mb-[20px]">
@@ -59,6 +124,8 @@ export default function PostCreation() {
           <div className="mb-[20px]">
             <Editor content={content} onChange={handleContentChange} />
           </div>
+            {error && <p className="text-red-500">{error}</p>}
+            {success && <p className="text-green-500">{success}</p>}
           <div className="flex flex-row justify-between">
             <div className="flex flex-wrap items-center gap-[18px]">
               {/*<button type="button" className="hover:cursor-pointer">
@@ -73,10 +140,10 @@ export default function PostCreation() {
 
             </div>
             <div className="flex flex-wrap items-center gap-[18px] justify-end">
-              <button type="button" className="hover:cursor-pointer">
+              <button type="button" className="hover:cursor-pointer" onClick={handleSaveDraft} disabled={isLoading}>
                 <SaveAsDraft />
               </button>
-              <button type="button" className="hover:cursor-pointer">
+              <button type="button" className="hover:cursor-pointer" onClick={handleCreatePost} disabled={isLoading}>
                 <Create />
               </button>
             </div>

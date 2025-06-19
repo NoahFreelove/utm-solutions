@@ -1,7 +1,9 @@
 import {
     getFeaturedChallengeRoute,
     createPost, deletePost, getBulkPosts, getPost,
-    reactPost, unreactPost, recommendPosts, updatePost, createDraftPost, getDraftPost, deleteDraftPost, getFollowedPeoplePosts
+    reactPost, unreactPost, recommendPosts, updatePost, createDraftPost, getDraftPost, deleteDraftPost, getFollowedPeoplePosts,
+    logPostView,
+    getMyReactionForPost
 } from "../controllers/post_controller.js";
 
 import express from "express";
@@ -9,6 +11,7 @@ import express from "express";
 const router = express.Router();
 
 router.get("/by_id/:id", getPost);
+router.post("/view/:id", logPostView);
 router.get('/bulk/', getBulkPosts)
 router.get('/following', getFollowedPeoplePosts);
 router.delete("/by_id/:id", deletePost);
@@ -19,4 +22,10 @@ router.get("/challenges/featured", getFeaturedChallengeRoute);
 router.post("/react/:id", reactPost)
 router.delete("/react/:id", unreactPost);
 router.post("/recommendPosts", recommendPosts);
+router.get("/reaction/:id", getMyReactionForPost);
+
+router.post("/draft", createDraftPost);
+router.get("/draft", getDraftPost);
+router.delete("/draft", deleteDraftPost);
+
 export default router;

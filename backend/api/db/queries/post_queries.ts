@@ -1,6 +1,7 @@
 // DISCLAIMER: Select parts of this file were enhanced using Cursor with the gemini 2.5-pro model to make code more concise and clean it up.
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 
+import { ReactionType } from "../actions/post_actions.js";
 import {db} from "../index.js";
 import {
     postCategories,
@@ -11,7 +12,8 @@ import {
     solutions,
     postFollows,
     users,
-    userFollows
+    userFollows,
+    reactions
 } from "../schema.js";
 import {and, eq, exists, notExists, count, sql, notInArray, inArray, desc} from "drizzle-orm";
 
@@ -245,4 +247,11 @@ export const getFeaturedChallenge = async (): Promise<Challenge> => {
     }
 
     return result[0];
+};
+
+export const getReactionForPost = async (postId: number, userId: number): Promise<any> => {
+    const result = await db.select()
+        .from(reactions)
+        .where(and(eq(reactions.postId, postId), eq(reactions.userId, userId)));
+    return result[0] ?? null;
 };

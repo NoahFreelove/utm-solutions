@@ -67,8 +67,8 @@ export default function SkeletonTopBar() {
 
         {/* Menu - desktop */}
         <div className="hidden md:flex items-center gap-6">
-          <a href="/#Contact" className="text-sm hover:underline">Contact</a>
-          <a href="/#About" className="text-sm hover:underline">About</a>
+          {/*<a href="/#Contact" className="text-sm hover:underline">Contact</a>
+          <a href="/#About" className="text-sm hover:underline">About</a>*/}
 
           {/* Notifications */}
           <div className="relative">

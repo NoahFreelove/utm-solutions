@@ -10,7 +10,7 @@ import {
 } from "../dto/comment.dto.js";
 import {enforceSchema, idRequestParams, IdRequestParams, tryParse} from "../dto/common.dto.js";
 import {createComment, deleteComment, updateComment} from "../db/actions/comment_actions.js";
-import {getCommentsByPostId, getCommentById, getCommentsByProjectId} from "../db/queries/comment_queries.js";
+import {getCommentsByPostId, getCommentById, getCommentsByProjectId, getReactionForComment} from "../db/queries/comment_queries.js";
 import {getUserById} from "../db/queries/user_queries.js";
 import {UserProfileResponseDto} from "../dto/user.dto.js";
 import {ReactionType} from "../db/actions/post_actions.js";
@@ -314,6 +314,31 @@ export const unreactToExistingComment = async (req: Request, res: Response, next
         res.status(200).json({ success: true, message: "Reaction removed" });
         return removeNotificationComment(reqParams.id, userId);
     } catch (error: any) {
+        next(error);
+    }
+}
+
+export const getMyReactionForComment = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (reqParams === null) {
+            return;
+        }
+        const commentId = reqParams.id;
+        const userId = req.user.userId;
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: 'Unauthorized',
+            });
+        }
+        const reaction = await getReactionForComment(commentId, userId);
+        return res.status(200).json({
+            success: true,
+            message: 'Reaction retrieved successfully',
+            data: reaction,
+        });
+    } catch (error) {
         next(error);
     }
 }

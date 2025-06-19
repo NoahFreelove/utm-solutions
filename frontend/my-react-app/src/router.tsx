@@ -14,6 +14,8 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Dashboard from "@/pages/Dashboard.tsx";
 import Following from "@/pages/Following.tsx";
 import FeaturedChallenge from './pages/FeaturedChallenge';
+import PostPage from './pages/PostPage';
+import ChallengePage from './pages/ChallengePage';
 
 const router = createBrowserRouter([
   {
@@ -39,7 +41,9 @@ const router = createBrowserRouter([
             { path: '/projects', element: <Projects /> },
             { path: '/explore', element: <Explore /> },
             { path: '/featured', element: <FeaturedChallenge /> },
-
+            { path: '/user/:id', element: <Profile /> },
+            {path: 'post/:id', element: <PostPage />},
+            { path: 'challenge/:id', element: <ChallengePage />},
         ]
       }
     ],

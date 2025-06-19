@@ -18,8 +18,8 @@ export const VoteOnSolutionSchema = z.object({
 
 const SolutionAuthorSchema = z.object({
     id: z.number().nullable(),
-    firstName: z.string().nullable(),
-    lastName: z.string().nullable(),
+    first_name: z.string().nullable(),
+    last_name: z.string().nullable(),
     anonAlias: z.string().nullable(),
     avatarUrl: z.string().nullable(),
 });

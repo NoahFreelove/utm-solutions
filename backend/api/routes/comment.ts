@@ -1,6 +1,6 @@
 import express from "express";
 import {
-    createNewComment, deleteExistingComment, getCommentsByPost, getCommentsByProject,
+    createNewComment, deleteExistingComment, getCommentsByPost, getCommentsByProject, getMyReactionForComment,
     reactToExistingComment, unreactToExistingComment, updateExistingComment
 } from "../controllers/comment_controller.js";
 
@@ -14,6 +14,7 @@ router.patch("/post/by_id/:id", updateExistingComment);
 
 router.post("/post/react/:id", reactToExistingComment);
 router.delete("/post/react/:id", unreactToExistingComment);
+router.get("/reaction/:id", getMyReactionForComment);
 
 
 export default router;

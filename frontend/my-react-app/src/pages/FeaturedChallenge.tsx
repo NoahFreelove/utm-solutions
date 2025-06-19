@@ -36,7 +36,10 @@ export default function FeaturedChallenge() {
             <PostView post={featuredPost} showReportButton={false} />
           </div>
           {featuredPost && <div>
-            <ThreadView id={featuredPost?.id} type="post" />
+            <div className="mt-8">
+              <h2 className="text-2xl font-bold mb-4">Discussion</h2>
+              <ThreadView id={featuredPost?.id} type="post" />
+            </div>
           </div>}
         </>
       )}

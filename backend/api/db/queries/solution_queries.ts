@@ -38,8 +38,8 @@ export const getSolutionsForChallenge = async (challengeId: number) => {
         id: solutions.id,
         author: {
             id: author.id,
-            firstName: author.first_name,
-            lastName: author.last_name,
+            first_name: author.first_name,
+            last_name: author.last_name,
             anonAlias: author.anonAlias,
             avatarUrl: author.avatarUrl,
         },
@@ -61,8 +61,8 @@ export const getSolutionsForChallenge = async (challengeId: number) => {
                 ...rest,
                 author: {
                     id: null,
-                    firstName: null,
-                    lastName: null,
+                    first_name: null,
+                    last_name: null,
                     anonAlias: "Anonymous",
                     avatarUrl: null,
                 }

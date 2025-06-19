@@ -16,13 +16,17 @@ export interface User {
 export type Comment = {
   id: number;
   author: User;
-  body: string;
-  title: string;
+  bodyMd: string;
+  previousBodyMd?: string; // for edit history
   createdAt: string;
   editedAt?: string;
   locked: boolean;
   score: number;
   children: Comment[];
+  postId?: number;
+  projectId?: number;
+  parentId?: number;
+  isAnonymous: boolean;
 };
 
 export enum PostType {

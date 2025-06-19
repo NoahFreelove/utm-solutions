@@ -25,8 +25,8 @@ import {
     getPostCategories,
     getPostsFromFollowedUsers,
     getRecommendedPostIdsForUser,
-    getFeaturedChallenge
-
+    getFeaturedChallenge,
+    getReactionForPost
 } from "../db/queries/post_queries.js";
 import { getSolutionsForChallenge } from "../db/queries/solution_queries.js";
 import { getCommentCountByPostId } from "../db/queries/comment_queries.js";
@@ -39,7 +39,8 @@ import {
     reactToPost,
     ReactionType,
     removeReaction,
-    createDraft, getDraft, deleteDraft
+    createDraft, getDraft, deleteDraft,
+    viewPost
 } from "../db/actions/post_actions.js";
 import { notifyUserPost, removeNotificationPost } from "./notifications_controller.js";
 
@@ -436,6 +437,32 @@ export const updatePost = async (req: Request, res: Response, next: NextFunction
     }
 }
 
+
+export const getMyReactionForPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (reqParams === null) {
+            return;
+        }
+        const postId = reqParams.id;
+        const userId = req.user.userId;
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: 'Unauthorized',
+            });
+        }
+        const reaction = await getReactionForPost(postId, userId);
+        return res.status(200).json({
+            success: true,
+            message: 'Reaction retrieved successfully',
+            data: reaction,
+        });
+    } catch (error) {   
+        next(error);
+    }
+}
+
 export const reactPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         // get id
@@ -656,3 +683,38 @@ export const getFeaturedChallengeRoute = async (req: Request, res: Response): Pr
         });
     }
 };
+
+export const logPostView = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (reqParams === null) {
+            return;
+        }
+        const postId = reqParams.id;
+        const userId = req.user.userId;
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: 'Unauthorized',
+            });
+        }
+
+        const viewed = await viewPost(postId, userId);
+        if (viewed) {
+            return res.status(200).json({
+                success: true,
+                message: 'Post view logged successfully',
+            });
+        } else {
+            return res.status(200).json({
+                success: false,
+                message: 'Post already viewed or does not exist',
+            });
+        }
+    } catch (error) {
+        return res.status(200).json({
+            success: false,
+            message: 'Post already viewed or does not exist',
+        });
+    }
+}
