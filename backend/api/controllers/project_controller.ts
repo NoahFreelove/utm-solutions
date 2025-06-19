@@ -89,13 +89,13 @@ export const getProjectHandler = async (req: Request, res: Response, next: NextF
 };
 
 export const createIdeaHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+
     const data = enforceSchema<CreateProjectIdeaDto>(CreateProjectIdeaSchema, req.body, res);
     if (!data) return;
-
+    
     const project = await getProjectById(data.projectId);
     if (!project) return res.status(404).json({ success: false, message: "Project not found" });
     if (project.stage !== 'brainstorming') return res.status(403).json({ success: false, message: "Ideas can only be created during the brainstorming phase" });
-
     const newIdea = await createProjectIdea(data.projectId, data.body, req.user.userId);
     res.status(201).json({ success: true, data: newIdea });
     return notifyUserProjectIdea(data.projectId, req.user.userId);

@@ -78,20 +78,20 @@ export const notifyUser = async (props: NotifyUserInput) => {
  */
 export const notifyUserBulk = async (props: NotifyUserInput[]) => {
     try {   
-    const notifications: Notification[] = props.map((prop) => ({
-        recipientId: prop.recipientId,
-        actorId: prop.actorId,
-        type: prop.type,
-        isRead: false,
-        ...(prop.postId && { postId: prop.postId }),
-        ...(prop.solutionId && { solutionId: prop.solutionId }),
-        ...(prop.taskId && { taskId: prop.taskId }),
-        ...(prop.projectId && { projectId: prop.projectId }),
-        ...(prop.commentId && { commentId: prop.commentId }),
-        message: prop.message,
-    }))
+        const notifications: Notification[] = props.map((prop) => ({
+            recipientId: prop.recipientId,
+            actorId: prop.actorId,
+            type: prop.type,
+            isRead: false,
+            ...(prop.postId && { postId: prop.postId }),
+            ...(prop.solutionId && { solutionId: prop.solutionId }),
+            ...(prop.taskId && { taskId: prop.taskId }),
+            ...(prop.projectId && { projectId: prop.projectId }),
+            ...(prop.commentId && { commentId: prop.commentId }),
+            message: prop.message,
+        }))
 
-    await createNotification(notifications);
+        await createNotification(notifications);
     } catch (error) {
 
         // don't throw error, just log it since this will break the functionality of creating posts,
@@ -121,6 +121,7 @@ export const notifyUserPost = async (postId: number, actorId: number, type: Noti
         if (actor === null) {
             return;
         }
+
         const followerMessage = cleanMessage(`
             ${post.isAnonymous ? actor.anonAlias : `${actor.first_name} ${actor.last_name}`}
             ${type === NotificationType.REACTION ? 'reacted to' : 'commented on'} a post you followed.
@@ -191,99 +192,9 @@ export const notifyUserSolution = async (challengeId: number, solutionId: number
     }
 }
 
-// /**
-//  * Notifies the author of a comment when a reply is made to it.
-//  */
-// export const notifyUserComment = async (commentId: number, actorId: number, type: NotificationType) => {
-//     try {
-        
-//         const comment = await getCommentById(commentId);
-//         if (comment === null || comment.authorId === null) {
-//             return;
-//         }
-
-//         if (comment.authorId === actorId) return;
-
-//         const post = await getPostById(comment.postId!);
-
-//         const actor = await getUserById(actorId);
-//         if (actor === null) {
-//             return;
-//         }
-
-//         const message = cleanMessage(`
-//             ${comment.isAnonymous ? actor.anonAlias : `${actor.first_name} ${actor.last_name}`} reacted to your comment
-//             under${post !== null ? ' the post with title: ' + post.title : ' a post'}.
-//         `);
-
-//         await notifyUser({
-//             recipientId: comment.authorId,
-//             actorId,
-//             postId: post?.id,
-//             commentId,
-//             type,
-//             message,
-//         });
-//     } catch (error) {
-//         console.log(error);
-//     }
-// }
-
-
-// /*
-//  * Notifies the author of a comment when a reply is made to it.
-//  */
-// export const notifyUserCommentReply = async (newCommentId: number, parentCommentId: number, actorId: number) => {
-//     try {
-
-//         const comment = await getCommentById(newCommentId);
-//         if (comment === null || comment.authorId === null) {
-//             return;
-//         }
-
-//         const parentComment = await getCommentById(parentCommentId);
-//         if (parentComment === null || parentComment.authorId === null) {
-//             return;
-//         }
-
-//         const recipients = await getCommentFollowers(parentCommentId);
-//         const recipientIds = recipients.map((r: any) => r.id);
-//         if (parentComment.authorId !== actorId) recipientIds.push(parentComment.authorId);
-
-//         const post = await getPostById(parentComment.postId!);
-//         const actor = await getUserById(actorId);
-//         if (actor === null) {
-//             return;
-//         }
-
-//         const followerMessage = cleanMessage(`
-//             ${comment.isAnonymous ? actor.anonAlias : `${actor.first_name} ${actor.last_name}`}
-//             replied to a comment you followed
-//             under${post !== null ? ' the post with title: ' + post.title : ' a post'}.
-//         `);
-
-//         const authorMessage = cleanMessage(`
-//             ${parentComment.isAnonymous ? actor.anonAlias : `${actor.first_name} ${actor.last_name}`}
-//             replied to your comment
-//             under${post !== null ? ' the post with title: ' + post.title : ' a post'}.
-//         `);
-
-//         if(recipientIds.length === 0) return;
-
-//         await notifyUserBulk(recipientIds.map((recipientId) => ({
-//             recipientId,
-//             actorId,
-//             postId: post?.id,
-//             commentId: newCommentId,
-//             type: NotificationType.COMMENT,
-//             message: recipientId === parentComment.authorId ? authorMessage : followerMessage,
-//         })));
-//     } catch (error) {
-//         console.log(error);
-//     }
-// }
-
-// Abstracted notification system for comments
+/*
+ * Handle notifications for comments
+ */
 export const notifyUserComment = async (commentId: number, actorId: number, type: NotificationType) => {
     try {
 
@@ -301,7 +212,8 @@ export const notifyUserComment = async (commentId: number, actorId: number, type
         let notifications: any[] = [];
 
         if (type === NotificationType.COMMENT && comment.parentComment) {
-            // Handle reply notifications - notify comment author and followers of direct parent comment
+            // Handle reply notifications separately - notify only the followers of direct parent comment 
+            // this is to prevent spam notifications for comments
             const parentComment = await getCommentById(comment.parentComment);
             
             if (parentComment === null) return;
@@ -309,7 +221,6 @@ export const notifyUserComment = async (commentId: number, actorId: number, type
             const followers = await getCommentFollowers(parentComment.id);
             
             const recipients = followers.map((r: any) => r.id);
-            if (parentComment.authorId !== actorId) recipients.push(parentComment.authorId!);
             
             const followerMessage = cleanMessage(`
                 ${comment.isAnonymous ? actor.anonAlias : `${actor.first_name} ${actor.last_name}`}
@@ -334,8 +245,7 @@ export const notifyUserComment = async (commentId: number, actorId: number, type
                 });
             });
         } else {
-            // Handle comment notifications (reactions)
-
+            // Handle comment reaction notifications and all other future notification types for comments
             const message = cleanMessage(`
                 ${comment.isAnonymous ? actor.anonAlias : `${actor.first_name} ${actor.last_name}`}
                 reacted to your comment
@@ -376,35 +286,32 @@ const notifyProjectTeam = async (
     try {
         const { projectName, userIds } = await getProjectNotificationInfo(projectId);
 
+        const filteredUserIds = userIds.filter((userId) => userId !== actorId);
+
         const actor = await getUserById(actorId);
         if (!actor) return;
 
         const message = cleanMessage(`
-            ${actor.anonAlias} updated a task in project ${projectName}.
+            ${actor.anonAlias} ${type === NotificationType.PROJECT_IDEA_CREATION ? 'created a project idea in'
+                : 'updated a task in'} project ${projectName}.
         `);
 
-        if(userIds.length === 0) return;
+        if(filteredUserIds.length === 0) return;
   
-        const props: NotifyUserInput[] = userIds.map((userId) => ({
-            recipientId: userId,
-            actorId,
-            type,
-            message,
-            ...extraFields,
-        }));
+        const props: NotifyUserInput[] = filteredUserIds.map((userId) => {
+            return {
+                recipientId: userId,
+                actorId,
+                type,
+                message,
+                ...extraFields,
+            }
+        });
   
     await notifyUserBulk(props);
     } catch (error) {
         console.log(error);
     }
-};
-
-/*
- * Notifies the team of a project when a project idea is added.
- */
-export const notifyUserNewProjectIdea = async (taskId: number, projectId: number, actorId: number) => {
-    // TODO: Implement Notifications for when a new idea is added to a project
-    //       gotta add this to the db as an enum value first
 };
 
 /*
@@ -417,13 +324,13 @@ export const notifyUserTaskUpdate = async (taskId: number, projectId: number, ac
         console.log(error);
     }
 };
-  
+
 /*
- * Notifies the team of a project when a project idea is added.
+ * Notifies the team of a project when a project idea is created.
  */
 export const notifyUserProjectIdea = async (projectId: number, actorId: number) => {
     try {
-        await notifyProjectTeam(projectId, actorId, NotificationType.PROJECT_IDEA_UPDATE, { projectId });
+        await notifyProjectTeam(projectId, actorId, NotificationType.PROJECT_IDEA_CREATION, { projectId });
     } catch (error) {
         console.log(error);
     }
@@ -541,25 +448,3 @@ export const getUnreadNotificationCount = async (req: Request, res: Response, ne
         next(error);
     }
 }
-    
-
-// list of things to test in postman:
-// 1. create notification
-//      * notifyUserPost
-//      * notifyUserSolution
-//      * notifyUserComment
-//      * notifyUserBulk
-//      * notifyUserProjectIdea
-//      * notifyUserTaskUpdate
-//      * notifyUserNewProjectIdea
-//      * notifyUserSolutionUpdate
-// 2. get notifications
-// 3. mark notification as read
-// 4. mark all notifications as read
-// 5. get unread notification count
-
-
-
-
-// task stuff
-    // 

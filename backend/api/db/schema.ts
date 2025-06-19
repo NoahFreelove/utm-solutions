@@ -18,7 +18,7 @@ export const projectStage = pgEnum('project_stage', ['brainstorming', 'developme
 export const reactionType = pgEnum('reaction_type', ['upvote', 'downvote']);
 
 export const notificationType = pgEnum('notification_type', [
-    'reaction', 'comment', 'solution', 'invite', 'project_task_update', 'project_idea_update',
+    'reaction', 'comment', 'solution', 'invite', 'project_task_update', 'project_idea_creation',
 ]);
 
 export enum NotificationType {
@@ -27,8 +27,7 @@ export enum NotificationType {
     SOLUTION = 'solution',
     INVITE = 'invite',
     PROJECT_TASK_UPDATE = 'project_task_update',
-    PROJECT_IDEA_UPDATE = 'project_idea_update',
-    
+    PROJECT_IDEA_CREATION = 'project_idea_creation'
 }
 
 export const proconType = pgEnum('procon_type', ['pro', 'con']);
