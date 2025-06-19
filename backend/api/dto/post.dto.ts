@@ -1,5 +1,6 @@
 import z from 'zod';
 import {UserProfileSchema} from "./user.dto.js";
+import { SolutionResponseSchema } from './solution.dto.js';
 
 export const CreatePostSchema = z.object({
     title: z.string({ required_error: "Title is required." }).min(1, "Title cannot be empty.").max(255, "Title must be at most 255 characters long"),
@@ -21,6 +22,7 @@ export const PostResponseSchema = z.object({
     isAnonymous: z.boolean(),
     score: z.number().default(0),
     views: z.number().default(0),
+    commentCount: z.number().default(0),
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime().optional(),
     categories: z.array(z.string()).default([]).optional(),
@@ -28,7 +30,7 @@ export const PostResponseSchema = z.object({
 });
 
 export const PostChallengeResponseSchema = PostResponseSchema.extend({
-    solutionCount: z.number().default(0),
+    solutions: z.array(SolutionResponseSchema).default([]),
     acceptedSolutionId: z.number().optional(),
     featured: z.boolean().default(false),
 });

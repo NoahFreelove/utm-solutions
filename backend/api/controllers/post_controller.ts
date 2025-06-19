@@ -24,11 +24,12 @@ import {
     getPostById,
     getPostCategories,
     getPostsFromFollowedUsers,
-    getSolutionCountByChallengeId,
     getRecommendedPostIdsForUser,
     getFeaturedChallenge
 
 } from "../db/queries/post_queries.js";
+import { getSolutionsForChallenge } from "../db/queries/solution_queries.js";
+import { getCommentCountByPostId } from "../db/queries/comment_queries.js";
 import {posts, challenges, postCategories, NotificationType} from "../db/schema.js";
 import {getUserById} from "../db/queries/user_queries.js";
 import {db} from "../db/index.js";
@@ -85,6 +86,7 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
         }
     }
     const postCats = await getPostCategories(post.id);
+    const commentCount = await getCommentCountByPostId(post.id);
 
 
     if (post.type == "challenge") {
@@ -93,7 +95,15 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
             return null
         }
 
-        const solutionCount = await getSolutionCountByChallengeId(post.id);
+        const solutions = await getSolutionsForChallenge(post.id);
+        const solutionsDto = solutions.map(s => ({
+            id: s.id,
+            author: s.author,
+            bodyMd: s.bodyMd,
+            createdAt: s.createdAt.toISOString(),
+            editedAt: s.editedAt?.toISOString() ?? null,
+            isAnonymous: s.isAnonymous,
+        }));
 
         const postChallengeResponse: PostChallengeResponseDto = {
             id: post.id,
@@ -105,8 +115,9 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
             updatedAt: post.updatedAt?.toISOString() || "",
             score: post.score,
             views: post.views,
+            commentCount: commentCount,
             type: post.type,
-            solutionCount: solutionCount,
+            solutions: solutionsDto,
             acceptedSolutionId: challenge.acceptedSolutionId ?? undefined,
             featured: challenge.featured ?? false,
             categories: postCats
@@ -123,6 +134,7 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
             updatedAt: post.updatedAt?.toISOString() || "",
             score: post.score,
             views: post.views,
+            commentCount: commentCount,
             type: post.type,
             categories: postCats,
         };

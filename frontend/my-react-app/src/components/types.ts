@@ -18,7 +18,8 @@ export type Comment = {
   author: User;
   body: string;
   title: string;
-  created_at: Date;
+  createdAt: string;
+  editedAt?: string;
   locked: boolean;
   score: number;
   children: Comment[];
@@ -35,9 +36,25 @@ export type Post = {
   title: string;
   type: PostType;
   isAnonymous: boolean;
-  body: string; //(markdown)
-  createdAt: Date;
-  updatedAt: Date;
+  bodyMd: string; //(markdown)
+  createdAt: string;
+  updatedAt: string;
   score: number;
   views: number;
+  commentCount: number;
+  categories?: string[];
 };
+export type Solution = {
+    id: number;
+    author: User;
+    bodyMd: string;
+    createdAt: string;
+    editedAt: string;
+    isAnonymous: boolean;
+}
+export type Challenge = Post & {
+    acceptedSolutionId?: number;
+    featured: boolean;
+    solutions: Solution[];
+
+    };

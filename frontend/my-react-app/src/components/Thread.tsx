@@ -12,26 +12,27 @@ const getAuthorDisplayName = (author: User) => {
     return author.anonAlias;
   }
 
-  return `${author.first_name} ${author.last_name}`;
+  return `${author.first_name} ${author?.last_name?? ""}`;
 };
 
-const formatDate = (dateString: string) => {
-  const date = new Date(dateString);
-  return date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-};
+function formatDate(updatedAt: string | undefined): string {
+  if(!updatedAt)
+    return "?"
+  const prefix: string = "Updated ";
+  const date = new Date(updatedAt);
+  const now = new Date();
+  const diff = now.getTime() - date.getTime();
+  const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+  if(diffDays < 1)
+    return prefix + "Today";
+  return prefix + date.toLocaleDateString();
+}
 
 export default function Thread({ comment }: ThreadProps) {
   const authorName = getAuthorDisplayName(comment.author);
   const [showReplies, setShowReplies] = useState(true);
   const [score, setScore] = useState(comment.score);
   const [vote, setVote] = useState<'up' | 'down' | null>(null);
-
   const handleVote = (newVote: 'up' | 'down') => {
     let scoreChange = 0;
 
@@ -50,10 +51,9 @@ export default function Thread({ comment }: ThreadProps) {
     }
     setScore(score + scoreChange);
   };
-
   return (
     <div className="my-2">
-      <div className="flex flex-row w-[725px] bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+      <div className="flex flex-row w-[500px] bg-white p-4 rounded-lg shadow-sm border border-gray-200">
         <div className="w-1.5 bg-orange-400 rounded-full mr-4"></div>
         <div className="flex-shrink-0 mr-4">
           <img
@@ -67,7 +67,7 @@ export default function Thread({ comment }: ThreadProps) {
             <div>
               <span className="font-semibold text-gray-800">@{authorName}</span>
               <span className="text-gray-500 text-sm ml-2">
-                {formatDate(comment.created_at as unknown as string)}
+                {formatDate(comment.editedAt?? comment.createdAt)}
               </span>
             </div>
             <button className="text-gray-500 hover:text-gray-700">

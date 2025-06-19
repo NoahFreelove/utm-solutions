@@ -16,6 +16,24 @@ export const VoteOnSolutionSchema = z.object({
     feedbackMd: z.string().optional(),
 }).strict();
 
+const SolutionAuthorSchema = z.object({
+    id: z.number().nullable(),
+    firstName: z.string().nullable(),
+    lastName: z.string().nullable(),
+    anonAlias: z.string().nullable(),
+    avatarUrl: z.string().nullable(),
+});
+
+export const SolutionResponseSchema = z.object({
+    id: z.number(),
+    author: SolutionAuthorSchema,
+    bodyMd: z.string(),
+    createdAt: z.string(),
+    editedAt: z.string().nullable(),
+    isAnonymous: z.boolean(),
+});
+
 export type CreateProConDto = z.infer<typeof CreateProConSchema>;
 export type CreateSolutionDto = z.infer<typeof CreateSolutionSchema>;
 export type VoteOnSolutionDto = z.infer<typeof VoteOnSolutionSchema>;
+export type SolutionResponseDto = z.infer<typeof SolutionResponseSchema>;

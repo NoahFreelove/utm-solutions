@@ -7,10 +7,9 @@ import Error from './pages/Error';
 import Profile from './pages/Profile';
 import CreatePost from './pages/CreatePost';
 import StrengthsPage from './pages/Strengths';
-import ThreadPage from './pages/ThreadPage';
 import MarkdownDemo from './pages/MarkdownDemo';
 import Projects from './pages/Projects';
-import Ideas from './pages/Ideas';
+import Explore from './pages/Explore';
 import ProtectedRoute from './components/ProtectedRoute';
 import Dashboard from "@/pages/Dashboard.tsx";
 import Following from "@/pages/Following.tsx";
@@ -36,10 +35,9 @@ const router = createBrowserRouter([
             { path: 'following', element: <Following /> },
 
             { path: 'strengths', element: <StrengthsPage /> },
-            { path: 'threads', element: <ThreadPage /> },
             { path: 'markdown-demo', element: <MarkdownDemo /> },
             { path: '/projects', element: <Projects /> },
-            { path: '/ideas', element: <Ideas /> },
+            { path: '/explore', element: <Explore /> },
             { path: '/featured', element: <FeaturedChallenge /> },
 
         ]

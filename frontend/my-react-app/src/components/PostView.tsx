@@ -6,55 +6,34 @@ import {
 } from '@heroicons/react/24/solid';
 
 import { useState } from 'react';
+import { type Post } from './types';
+import MarkdownRenderer from './MarkdownRenderer';
 
-/*Example use case:
-
-<PostView
-        authorName="Golanginya"
-        authorAvatarUrl="https://via.placeholder.com/40"
-        timestamp="12 November 2020 19:35"
-        postTitle="Breaking Down Departmental Silos – Let's Share What Works"
-        paragraphs={[
-          "As a policy advisor in one of the ministries, I've consistently run into the same roadblock: when we try to launch joint initiatives with other departments, communication breaks down.",
-          "There's often a lack of shared tools, inconsistent timelines, or unclear ownership of deliverables. Everyone has good intentions, but progress stalls without alignment.",
-          "I'm looking to crowdsource strategies or tools that have actually worked for your teams to improve cross-departmental collaboration.",
-        ]}
-        bulletPoints={[
-          "Have you used specific platforms or rituals that made a difference?",
-          "Any playbooks or onboarding materials that help bridge team culture gaps?",
-          "What helped build trust across silos?",
-        ]}
-        tags={["Challenge of the Month", "tag2", "tag3"]}
-        voteCount={0}
-        onVoteChange={(newVoteCount) => console.log('New vote count:', newVoteCount)}
-      />
-
-*/
 
 export type PostViewProps = {
-  authorName: string;
-  authorAvatarUrl: string;
-  timestamp: string;
-  postTitle: string;
-  paragraphs: string[];
-  bulletPoints: string[];
-  tags: string[];
-  voteCount: number;
+  post: Post;
   onVoteChange?: (newVoteCount: number) => void;
+  showReportButton?: boolean;
 };
 
 export default function PostView({
-  authorName,
-  authorAvatarUrl,
-  timestamp,
-  postTitle,
-  paragraphs,
-  bulletPoints,
-  tags,
-  voteCount: initialVoteCount,
+  post,
   onVoteChange,
+    showReportButton = true,
 }: PostViewProps) {
-  const [currentVoteCount, setCurrentVoteCount] = useState(initialVoteCount);
+  const { author, createdAt, title, bodyMd, categories, score, isAnonymous } =
+    post;
+
+  const authorName = isAnonymous
+    ? author.anonAlias || 'Anonymous'
+    : `${author.first_name || ''} ${author.last_name || ''}`.trim() || 'User';
+
+  const authorAvatarUrl =
+    !isAnonymous && author.avatarUrl
+      ? author.avatarUrl
+      : 'https://via.placeholder.com/40';
+
+  const [currentVoteCount, setCurrentVoteCount] = useState(score);
   const [userVote, setUserVote] = useState<'up' | 'down' | null>(null);
 
   const handleUpvote = () => {
@@ -115,7 +94,9 @@ export default function PostView({
           />
           <div>
             <p className="text-sm font-medium text-gray-800">@{authorName}</p>
-            <p className="text-xs text-gray-500">{timestamp}</p>
+            <p className="text-xs text-gray-500">
+              {new Date(createdAt).toLocaleString()}
+            </p>
           </div>
         </div>
         <button className="text-gray-400 hover:text-gray-600">
@@ -124,23 +105,16 @@ export default function PostView({
       </div>
 
       {/* Title */}
-      <h1 className="mt-4 text-xl font-bold text-gray-900">{postTitle}</h1>
+      <h1 className="mt-4 text-xl font-bold text-gray-900">{title}</h1>
 
       {/* Body */}
       <div className="mt-4 text-gray-800 text-sm space-y-3">
-        {paragraphs.map((text, index) => (
-          <p key={index}>{text}</p>
-        ))}
-        <ul className="list-disc list-inside">
-          {bulletPoints.map((point, i) => (
-            <li key={i}>{point}</li>
-          ))}
-        </ul>
+        <MarkdownRenderer content={bodyMd} />
       </div>
 
       {/* Tags */}
       <div className="mt-5 flex flex-wrap gap-2">
-        {tags.map((tag, index) => (
+        {categories?.map((tag, index) => (
           <span
             key={index}
             className={`text-xs px-3 py-1 rounded-full ${
@@ -156,9 +130,9 @@ export default function PostView({
 
       {/* Footer */}
       <div className="mt-6 flex justify-between items-center text-sm text-gray-500">
-        <button className="border border-gray-300 px-4 py-1 rounded-full hover:bg-gray-50">
+        {showReportButton && <button className="border border-gray-300 px-4 py-1 rounded-full hover:bg-gray-50">
           Report
-        </button>
+        </button>}
 
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1">

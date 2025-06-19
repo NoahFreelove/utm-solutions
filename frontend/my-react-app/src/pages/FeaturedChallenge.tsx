@@ -1,21 +1,22 @@
 import Layout from '@/components/Layout';
 import PostView from '@/components/PostView';
-import type { PostViewProps } from '@/components/PostView';
-import ThreadPage from './ThreadPage';
-import {useEffect, useState} from 'react';
-import {getFeaturedChallenge} from "@/lib/api.ts";
-
+import { useEffect, useState } from 'react';
+import { getFeaturedChallenge } from '@/lib/api.ts';
+import { type Challenge } from '@/components/types';
+import ThreadView from "@/components/ThreadView.tsx";
 
 export default function FeaturedChallenge() {
+  const [featuredPost, setFeaturedPost] = useState<Challenge | null>(null);
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     getFeaturedChallenge().then((res) => {
-      if(res.success) {
-        console.log(res.data)
+      if (res.success && res.data) {
+        setFeaturedPost(res.data);
       }
-    })
+      setLoading(false);
+    });
   }, []);
-
-  const [featuredPost, setFeaturedPost] = useState<PostViewProps>();
 
   return (
     <Layout>
@@ -23,22 +24,22 @@ export default function FeaturedChallenge() {
         <h1 className="text-5xl font-bold">Featured Challenge</h1>
       </div>
 
-      {(!featuredPost?
-          <div className="flex justify-center mb-[20px]">
-           There is no featured challenge at the moment. Please check back later.
+      {loading ? (
+        <div className="flex justify-center mb-[20px]">Loading...</div>
+      ) : !featuredPost ? (
+        <div className="flex justify-center mb-[20px]">
+          There is no featured challenge at the moment. Please check back later.
+        </div>
+      ) : (
+        <>
+          <div className="flex justify-center items-center p-10">
+            <PostView post={featuredPost} showReportButton={false} />
           </div>
-
-              :
-              <>
-                <div className="flex justify-center items-center p-10">
-                  <PostView {...featuredPost} />
-                </div>
-                <ThreadPage/>
-              </>
-
+          {featuredPost && <div>
+            <ThreadView id={featuredPost?.id} type="post" />
+          </div>}
+        </>
       )}
-
     </Layout>
   );
-
 }

@@ -134,7 +134,7 @@ export const solutions = pgTable('solutions', {
     authorId: integer('author_id').notNull()
         .references(() => users.id, {onDelete: 'cascade'}),
     bodyMd: text('body_md').notNull(),
-    createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
+    createdAt: timestamp('created_at', {withTimezone: true}).defaultNow().notNull(),
     editedAt: timestamp('edited_at', {withTimezone: true}),
     isAnonymous: boolean('is_anonymous').default(false).notNull(),
 }, t => [

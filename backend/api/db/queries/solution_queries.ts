@@ -36,7 +36,6 @@ export const getSolutionsForChallenge = async (challengeId: number) => {
     const author = alias(users, "author");
     const results = await db.select({
         id: solutions.id,
-        authorId: solutions.authorId,
         author: {
             id: author.id,
             firstName: author.first_name,
@@ -57,9 +56,9 @@ export const getSolutionsForChallenge = async (challengeId: number) => {
 
     return results.map(s => {
         if (s.isAnonymous) {
+            const { ...rest } = s;
             return {
-                ...s,
-                authorId: null,
+                ...rest,
                 author: {
                     id: null,
                     firstName: null,
@@ -69,11 +68,8 @@ export const getSolutionsForChallenge = async (challengeId: number) => {
                 }
             }
         }
-        const { anonAlias, ...authorWithoutAlias } = s.author;
-        return {
-            ...s,
-            author: authorWithoutAlias
-        };
+        const { ...rest } = s;
+        return rest;
     });
 }
 

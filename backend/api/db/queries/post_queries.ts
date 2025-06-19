@@ -8,7 +8,6 @@ import {
     posts,
     postViews,
     challenges,
-    challengeStatus,
     solutions,
     postFollows,
     users,

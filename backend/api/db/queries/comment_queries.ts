@@ -2,7 +2,7 @@
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 import {db} from "../index.js";
 import {comments, commentFollows, users} from "../schema.js";
-import {and, eq} from "drizzle-orm";
+import {and, eq, count} from "drizzle-orm";
 
 
 type Comment = typeof comments.$inferSelect;
@@ -24,6 +24,13 @@ export const getCommentsByProjectId = async (projectId: number): Promise<Comment
     return db.select()
         .from(comments)
         .where(eq((comments as any).projectId, projectId));
+}
+
+export const getCommentCountByPostId = async (postId: number): Promise<number> => {
+    const result = await db.select({
+        count: count(comments.id)
+    }).from(comments).where(eq(comments.postId, postId));
+    return result[0].count;
 }
 
 export const isFollowingComment = async (userId: number, commentId: number): Promise<boolean> => {
