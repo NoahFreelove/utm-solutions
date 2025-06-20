@@ -84,10 +84,11 @@ export default function StrengthsPage() {
       </div>
       <div
         className="grid gap-6 px-[50px] 
-    grid-cols-1 
-    sm:grid-cols-2 
-    md:grid-cols-3 
-    lg:grid-cols-4"
+          grid-cols-1 
+          sm:grid-cols-2 
+          md:grid-cols-3 
+          lg:grid-cols-4"
+        items-stretch
         style={{
           margin: '15px 0',
         }}

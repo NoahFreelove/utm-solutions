@@ -31,7 +31,7 @@ export default function SkillBlock({ name, description, adder, addSkill }: Skill
 
   return (
     <div
-      className={`${
+      className={`h-full ${
         !adder
           ? `${
               selected ? 'border-blue-500 border-2' : 'border-2 border-transparent'
@@ -41,14 +41,14 @@ export default function SkillBlock({ name, description, adder, addSkill }: Skill
     >
       <div
         onClick={() => (!adder ? setSelected(!selected) : setSkillAddOpen(true))}
-        className={`${
+        className={`h-full ${
           !adder
-            ? `${selected ? 'bg-blue-100 border-blue-500 border-2' : ''} border `
+            ? `${selected ? 'bg-blue-100 border-blue-500 border-2' : 'border-2'}`
             : 'border-[2.5px] border-dashed hover:scale-101'
-        } p-2 min-h-[100px] flex justify-between rounded-xl hover:cursor-pointer`}
+        } p-2 min-h-[102.2px] flex justify-between rounded-xl hover:cursor-pointer`}
       >
         <div>
-          <h1 className="font-semibold font-inter text-[20px] underline select-none">{name}</h1>
+          <h1 className="font-semibold font-inter text-[20px] select-none">{name}</h1>
           <p className="font-poppins pt-[5px] select-none">{description}</p>
         </div>
         {!adder && (
