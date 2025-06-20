@@ -8,10 +8,11 @@ interface SkillProps {
   description: string;
   adder: boolean;
   addSkill?: (skill: Omit<Skill, 'id'>) => void;
+  selected?: boolean;
+  onSelect?: () => void;
 }
 
-export default function SkillBlock({ name, description, adder, addSkill }: SkillProps) {
-  const [selected, setSelected] = useState<boolean>(false);
+export default function SkillBlock({ name, description, adder, addSkill, selected, onSelect }: SkillProps) {
   const [skillAddOpen, setSkillAddOpen] = useState<boolean>(false);
   const [skillName, setSkillName] = useState('');
   const skillNameLen = 25;
@@ -40,7 +41,7 @@ export default function SkillBlock({ name, description, adder, addSkill }: Skill
       }`}
     >
       <div
-        onClick={() => (!adder ? setSelected(!selected) : setSkillAddOpen(true))}
+        onClick={() => (!adder ? onSelect && onSelect() : setSkillAddOpen(true))}
         className={`h-full ${
           !adder
             ? `${selected ? 'bg-blue-100 border-blue-500 border-2' : 'border-2'}`

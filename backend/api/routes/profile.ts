@@ -8,7 +8,8 @@ import {
     uploadProfilePicture,
     getUserProfile,
     updateUserInterests,
-    getHumanInterests
+    getHumanInterests,
+    getHumanAttributes
 } from "../controllers/profile_controller.js";
 import multer from "multer";
 const upload = multer({ storage: multer.memoryStorage() });
@@ -17,6 +18,7 @@ const router = express.Router();
 
 router.get("/me", getProfile);
 router.get("/valid-interests", getHumanInterests);
+router.get("/valid-attributes", getHumanAttributes);
 
 router.post("/follow/:id", follow);
 router.post("/unfollow/:id", unfollow);

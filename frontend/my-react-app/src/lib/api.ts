@@ -300,3 +300,22 @@ export const getValidInterests = async (): Promise<{ success: boolean, data: any
         return {success: false, message: "Failed to fetch valid interests", data: null};
     }
 }
+
+export const getValidAttributes = async (): Promise<{ success: boolean, data: any[], message: string }> => {
+    try {
+        const res = await axiosInstance.get('/profile/valid-attributes');
+        return res.data;
+    } catch (error) {
+        console.error("Failed to fetch valid attributes", error);
+        return {success: false, message: "Failed to fetch valid attributes", data: []};
+    }
+}
+
+export const updateUserAttributes = async (attributes: {name: string, isWeakness: boolean}[]): Promise<{ success: boolean, message: string }> => {
+    try {
+        const res = await axiosInstance.post('/profile/attributes', { attributes });
+        return { success: true, message: res.data.message };
+    } catch (error: any) {
+        return { success: false, message: error.response?.data?.message || "Failed to update attributes" };
+    }
+}

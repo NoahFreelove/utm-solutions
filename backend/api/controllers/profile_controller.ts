@@ -27,7 +27,7 @@ import {
     UpdateUserInterestsSchema
 } from "../dto/user.dto.js";
 import {deleteFromCloudinary, uploadToCloudinary} from "../utils/cloudinary.js";
-import {humanInterests, users} from "../db/schema.js";
+import {humanInterests, users, humanAttributes} from "../db/schema.js";
 import { db } from "../db/index.js";
 
 type User = typeof users.$inferSelect;
@@ -347,6 +347,18 @@ export const getHumanInterests = async (req: Request, res: Response, next: NextF
         return res.status(200).json({
             success: true,
             data: interests
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const getHumanAttributes = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const attributes = await db.select().from(humanAttributes);
+        return res.status(200).json({
+            success: true,
+            data: attributes
         });
     } catch (error) {
         next(error);
