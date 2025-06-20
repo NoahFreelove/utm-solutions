@@ -109,7 +109,7 @@ export default function SkeletonTopBar() {
           <div className="relative">
             <button
               onClick={() => setShowProfile(!showProfile)}
-              className="flex items-center space-x-2 text-sm hover:bg-gray-100 rounded-md p-2 transition"
+              className="flex items-center space-x-2 text-sm hover:bg-gray-100 rounded-md p-2 transition hover:cursor-pointer "
             >
               <img
                 src={user?.avatarUrl?? ""}

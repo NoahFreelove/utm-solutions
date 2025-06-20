@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
-import TopBar from '../components/TopBar';
 import SkillBlock from '@/components/SkillBlock';
+import Layout from "@/components/Layout.tsx";
 
 export type Skill = {
   id: number;
@@ -10,10 +10,11 @@ export type Skill = {
 };
 
 export default function StrengthsPage() {
+  // @ts-ignore
   const [skills, setSkills] = useState<Skill[]>([
     {
       id: 1,
-      name: 'Aministrative Management',
+      name: 'Administrative Management',
       description: ' Organizing and overseeing daily operations.',
     },
     { id: 2, name: 'Data Analysis', description: 'Interpreting data to make informed decisions.' },
@@ -65,14 +66,14 @@ export default function StrengthsPage() {
     { id: 16, name: 'Hands on', description: 'Learning and working through direct action.' },
     { id: 17, name: 'Leadership', description: 'Guiding and inspiring others toward a goal.' },
   ]);
-  const addSkill = (newSkill: Omit<Skill, 'id'>) => {
+  // See comment at bottom for disabling reasoning
+  /*const addSkill = (newSkill: Omit<Skill, 'id'>) => {
     const maxId = skills.length > 0 ? Math.max(...skills.map((s) => s.id)) : 0;
     setSkills([...skills, { ...newSkill, id: maxId + 1 }]);
-  };
+  };*/
 
   return (
-    <div>
-      <TopBar />
+    <Layout>
       <div className="flex justify-end px-[50px] pt-[35px] pb-[15px]">
         <h1 className="mx-auto text-[40px] font-inter font-bold">Select Your Strengths</h1>
         <Link
@@ -101,13 +102,14 @@ export default function StrengthsPage() {
             adder={false}
           />
         ))}
-        <SkillBlock
+       {/* Disabled temporarily as we figure out how we want custom skills to work - and how we will filter for bloat*/}
+       {/* <SkillBlock
           name="Add Skill"
           description="Add a custom skill"
           adder={true}
           addSkill={addSkill}
-        />
+        />*/}
       </div>
-    </div>
+    </Layout>
   );
 }

@@ -255,3 +255,48 @@ export const getMyReactionForComment = async (commentId: number): Promise<{ succ
         return { success: false, message: error.response?.data?.message || "Failed to get reaction for comment", data: null };
     }
 }
+
+export const updateUserProfile = async (profileData: any): Promise<{ success: boolean, message: string }> => {
+    try {
+        const res = await axiosInstance.patch('/profile/update', profileData);
+        return { success: true, message: res.data.message };
+    } catch (error: any) {
+        return { success: false, message: error.response?.data?.message || "Failed to update profile" };
+    }
+}
+
+export const uploadProfilePicture = async (formData: FormData): Promise<{ success: boolean; data?: any; message: string }> => {
+    try {
+        const res = await axiosInstance.post('/profile/upload-profile-picture', formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+        return { success: true, data: res.data.data, message: res.data.message };
+    } catch (error: any) {
+        return { success: false, message: error.response?.data?.message || "Failed to upload profile picture" };
+    }
+};
+
+
+// get user/by_id/:id
+export const getUserById = async (id: string): Promise<{ success: boolean, data: any, message: string }> => {
+    try {
+        const res = await axiosInstance.get(`/profile/${id}`);
+        return res.data;
+    } catch (error) {
+        console.error("Failed to fetch user", error);
+        return {success: false, message: "Failed to fetch user", data: null};
+    }
+}
+
+// get profile/valid-interests
+export const getValidInterests = async (): Promise<{ success: boolean, data: any, message: string }> => {
+    try {
+        const res = await axiosInstance.get('/profile/valid-interests');
+        return res.data;
+    } catch (error) {
+        console.error("Failed to fetch valid interests", error);
+        return {success: false, message: "Failed to fetch valid interests", data: null};
+    }
+}

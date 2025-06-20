@@ -25,6 +25,9 @@ export const UserProfileSchema = z.object({
         strengths: z.array(z.string()),
         weaknesses: z.array(z.string()),
     }).optional(),
+    interests: z.array(z.string()).optional(),
+    language: z.string().optional(),
+    region: z.string().nullable().optional(),
 }).strict();
 
 export const UserCreateSchema = z.object({
@@ -36,14 +39,22 @@ export const UserCreateSchema = z.object({
 })
 
 export const UpdateUserProfileSchema = z.object({
+    email: z.string().email().optional(),
     first_name: z.string().optional(),
     last_name: z.string().optional(),
-    email: z.string().email().optional(),
     anonAlias: z.string().optional(),
     avatarUrl: z.string().nullable().optional(),
+    language: z.string().optional(),
+    region: z.string().optional(),
+    interests: z.array(z.string()).optional(),
 }).refine((data) => atleastOneFieldRequired(data), "At least one field is required");
+
+export const UpdateUserInterestsSchema = z.object({
+    interests: z.array(z.string()),
+});
 
 export type UserProfileResponseDto = z.infer<typeof UserProfileSchema>;
 export type UserCreateDto = z.infer<typeof UserCreateSchema>;
 export type UpdateUserProfileDto = z.infer<typeof UpdateUserProfileSchema>;
 export type UpdateUserAttributesDto = z.infer<typeof UpdateUserAttributesSchema>;
+export type UpdateUserInterestsDto = z.infer<typeof UpdateUserInterestsSchema>;

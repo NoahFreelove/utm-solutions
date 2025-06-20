@@ -10,7 +10,11 @@ export interface User {
   adminLevel: number | undefined;
   followersCount: number;
   followingCount: number;
+  createdAt: string;
+  language: "English" | "French" | null;
+  region: string | null;
   attributes: {strengths: string[], weaknesses: string[]} | undefined;
+  interests: string[] | undefined;
 }
 
 export type Comment = {

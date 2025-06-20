@@ -31,6 +31,7 @@ export enum NotificationType {
 }
 
 export const proconType = pgEnum('procon_type', ['pro', 'con']);
+export const language = pgEnum('language', ['English', 'French']);
 
 
 export const users = pgTable('users', {
@@ -43,6 +44,8 @@ export const users = pgTable('users', {
     avatarUrl: text('avatar_url'),
     createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
     adminLevel: integer('admin_level').default(0),
+    language: language('language').default('English'),
+    region: text('region'),
 }, t => [unique('users_email_uq').on(t.email)]);
 
 export const userProfileImages = pgTable('user_profile_images', {
@@ -80,7 +83,8 @@ export const commentFollows = pgTable('comment_follows', {
 
 export const humanAttributes = pgTable('human_attributes', {
     id: serial('id').primaryKey(),
-    name: text('name').notNull(),
+    name: text('name').unique().notNull(),
+    description: text('description'),
 }, t => [unique('human_attr_name_uq').on(t.name)]);
 
 export const userAttributes = pgTable('user_attributes', {
@@ -90,6 +94,18 @@ export const userAttributes = pgTable('user_attributes', {
         .references(() => humanAttributes.id, {onDelete: 'cascade'}),
     isWeakness: boolean('is_weakness').default(false),
 }, t => [primaryKey({columns: [t.userId, t.categoryId]})]);
+
+export const humanInterests = pgTable('human_interests', {
+    id: serial('id').primaryKey(),
+    name: text('name').unique().notNull(),
+}, t => [unique('human_interests_name_uq').on(t.name)]);
+
+export const userInterests = pgTable('user_interests', {
+    userId: integer('user_id').notNull()
+        .references(() => users.id, {onDelete: 'cascade'}),
+    interestId: integer('interest_id').notNull()
+        .references(() => humanInterests.id, {onDelete: 'cascade'}),
+}, t => [primaryKey({columns: [t.userId, t.interestId]})]);
 
 export const posts = pgTable('posts', {
     id: serial('id').primaryKey(),

@@ -1,26 +1,29 @@
 import express from "express";
 import {
-    followUserHandler,
-    unfollowUserHandler,
-    updateAttributesHandler,
-    getProfile, 
-    updateProfile,
+    getProfile,
+    updateUserProfile,
+    updateUserAttributes,
+    follow,
+    unfollow,
     uploadProfilePicture,
-    deleteProfilePicture
+    getUserProfile,
+    updateUserInterests,
+    getHumanInterests
 } from "../controllers/profile_controller.js";
 import multer from "multer";
-
-const router = express.Router();
 const upload = multer({ storage: multer.memoryStorage() });
 
-router.get("/:id", getProfile);
-router.post("/follow/:id", followUserHandler);
-router.delete("/follow/:id", unfollowUserHandler);
-router.patch("/attributes", updateAttributesHandler);
+const router = express.Router();
 
-router.post("/picture", upload.single('profilePicture'), uploadProfilePicture);
-router.delete("/picture", deleteProfilePicture);
+router.get("/me", getProfile);
+router.get("/valid-interests", getHumanInterests);
 
-router.patch("/:id", updateProfile);
+router.post("/follow/:id", follow);
+router.post("/unfollow/:id", unfollow);
+router.post("/attributes", updateUserAttributes);
+router.post("/interests", updateUserInterests);
+router.patch("/update", updateUserProfile);
+router.post('/upload-profile-picture', upload.single('profilePicture'), uploadProfilePicture);
+router.get("/:id", getUserProfile);
 
 export default router;
