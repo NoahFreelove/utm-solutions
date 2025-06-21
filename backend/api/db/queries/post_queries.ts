@@ -1,6 +1,7 @@
 // DISCLAIMER: Select parts of this file were enhanced using Cursor with the gemini 2.5-pro model to make code more concise and clean it up.
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 
+import { ReactionType } from "../actions/post_actions.js";
 import {db} from "../index.js";
 import {
     postCategories,
@@ -8,13 +9,34 @@ import {
     posts,
     postViews,
     challenges,
-    challengeStatus,
     solutions,
     postFollows,
     users,
-    userFollows
+    userFollows,
+    reactions,
+    comments
 } from "../schema.js";
-import {and, eq, exists, notExists, count, sql, notInArray, inArray, desc} from "drizzle-orm";
+import {and, eq, exists, notExists, count, sql, notInArray, inArray, desc, ilike} from "drizzle-orm";
+import { alias } from 'drizzle-orm/pg-core';
+
+export type PostWithAuthorAndVotes = {
+    id: number;
+    author: {
+        id: number;
+        first_name: string | null;
+        last_name: string | null;
+        avatarUrl: string | null;
+    } | null;
+    title: string;
+    bodyMd: string;
+    isAnonymous: boolean;
+    type: "any" | "idea" | "challenge";
+    createdAt: Date;
+    updatedAt: Date | null;
+    views: number;
+    score: number;
+    commentCount: number;
+};
 
 
 type Post = typeof posts.$inferSelect
@@ -23,6 +45,8 @@ type PostCategoryOption = typeof postCategoryOptions.$inferSelect;
 type PostView = typeof postViews.$inferSelect;
 
 type Challenge = typeof challenges.$inferSelect;
+
+
 /**
  * Gets a post by ID. Will return null if post with the provided ID does not exist.
  */
@@ -215,7 +239,7 @@ export const getPostsFromFollowedUsers = async (userId: number, limit: number = 
         .orderBy(orderByCondition)
         .limit(limit)
         .offset(skip);
-    
+
     return result.map((r) => r.posts);
 };
 
@@ -233,3 +257,73 @@ export const getPostFollowers = async (postId: number): Promise<{id: number, ema
     return followers;
 
 };
+//returns a featured challenge
+export const getFeaturedChallenge = async (): Promise<Challenge> => {
+    const result = await db
+        .select()
+        .from(challenges)
+        .where(eq(challenges.featured, true))
+        .limit(1);
+
+    if (result.length === 0) {
+        throw new Error("No featured challenge found");
+    }
+
+    return result[0];
+};
+
+export const getReactionForPost = async (postId: number, userId: number): Promise<any> => {
+    const result = await db.select()
+        .from(reactions)
+        .where(and(eq(reactions.postId, postId), eq(reactions.userId, userId)));
+    return result[0] ?? null;
+};
+
+export const getPostsByAuthorId = async (authorId: number): Promise<PostWithAuthorAndVotes[]> => {
+    const postReactionsCount = db.$with('pr').as(
+        db.select({
+            postId: reactions.postId,
+            upvotes: sql<number>`SUM(CASE WHEN ${reactions.kind} = 'upvote' THEN 1 ELSE 0 END)`.as('upvotes'),
+            downvotes: sql<number>`SUM(CASE WHEN ${reactions.kind} = 'downvote' THEN 1 ELSE 0 END)`.as('downvotes')
+        })
+        .from(reactions)
+        .groupBy(reactions.postId)
+    );
+
+    const commentsCount = db.$with('cc').as(
+        db.select({
+            postId: comments.postId,
+            commentCount: count(comments.id).as('commentCount')
+        })
+        .from(comments)
+        .groupBy(comments.postId)
+    );
+    
+    const postsList = await db.with(postReactionsCount, commentsCount).select({
+        id: posts.id,
+        author: {
+            id: users.id,
+            first_name: users.first_name,
+            last_name: users.last_name,
+            avatarUrl: users.avatarUrl,
+        },
+        title: posts.title,
+        bodyMd: posts.bodyMd,
+        isAnonymous: posts.isAnonymous,
+        type: posts.type,
+        createdAt: posts.createdAt,
+        updatedAt: posts.updatedAt,
+        views: posts.views,
+        upvotes: sql<number>`COALESCE(pr."upvotes", 0)::int`,
+        downvotes: sql<number>`COALESCE(pr."downvotes", 0)::int`,
+        commentCount: sql<number>`COALESCE(cc."commentCount", 0)::int`,
+    })
+    .from(posts)
+    .where(eq(posts.authorId, authorId))
+    .leftJoin(users, eq(posts.authorId, users.id))
+    .leftJoin(postReactionsCount, eq(posts.id, postReactionsCount.postId))
+    .leftJoin(commentsCount, eq(posts.id, commentsCount.postId))
+    .orderBy(desc(posts.createdAt));
+
+    return postsList.map(p => ({ ...p, score: p.upvotes - p.downvotes }));
+}

@@ -16,16 +16,16 @@ export default function Following() {
   }, [form]);
   return (
     <Layout>
-        <div className="w-full justify-center items-start flex flex-col px-4">
-            <div className="w-full justify-center items-start flex flex-col px-4">
-                <h1 className="text-[36px] font-semibold text-center mb-[19px]">
-                    Following
-                </h1>
-            </div>
+        <div className="flex justify-center mt-[50px] mb-[20px]">
+            <h1 className="text-5xl font-bold">Following</h1>
         </div>
-      <div className="flex justify-center mr-[200px] mt-[70px] mb-[40px]">
-        <PostList posts={posts}  onFormChange={(str) => {setForm(str as "recent" | "top");}} allow={["New", "Top"]}/>
-      </div>
+        <div className="flex justify-center mb-[20px]">
+            <h4>Find posts from people you follow.</h4>
+        </div>
+        <div className="flex justify-center mb-[20px]">
+            <PostList posts={posts}  onFormChange={(str) => {setForm(str as "recent" | "top");}} allow={["New", "Top"]}/>
+        </div>
+
     </Layout>
   );
 }

@@ -1,10 +1,11 @@
-import PostCard, { type PostCardProps } from './PostCard';
+import PostCard from './PostCard';
 import { useState } from 'react';
 import PageController from './PageController';
 import PostFilterCategories from './PostFilterCategories';
+import type {Post} from "@/components/types.ts";
 
 interface PostListProps {
-  posts: PostCardProps[];
+  posts: Post[];
   onFormChange: (form: string) => void;
   allow: string[] | undefined;
 }
@@ -12,18 +13,7 @@ interface PostListProps {
 export default function PostList({ posts, onFormChange, allow }: PostListProps) {
   const [pageNum, setPageNum] = useState<number>(0);
 
-    function convertToFriendlyTime(updatedAt: string | undefined): string {
-        if(!updatedAt)
-            return "?"
-        const prefix: string = "Updated ";
-        const date = new Date(updatedAt);
-        const now = new Date();
-        const diff = now.getTime() - date.getTime();
-        const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
-        if(diffDays < 1)
-            return prefix + "Today";
-        return prefix + date.toLocaleDateString();
-    }
+
 
   return (
     <div>
@@ -39,26 +29,11 @@ export default function PostList({ posts, onFormChange, allow }: PostListProps) 
         {posts
           .map((post, key) => (
             <div key={key}>
-              {post.type === 'project' ? (
+
                 <PostCard
-                  title={post.title}
-                  bodyMd={post.bodyMd}
-                  type={post.type}
-                  needed_strengths={post.needed_strengths}
-                  joined={post.joined}
+                    {...post}
                 />
-              ) : (
-                <PostCard
-                  author={post.author}
-                  updatedAt={convertToFriendlyTime(post.updatedAt)}
-                  title={post.title}
-                  bodyMd={post.bodyMd}
-                  type={post.type}
-                  views={post.views}
-                  comments={post.comments}
-                  score={post.score}
-                />
-              )}
+
             </div>
           ))
           .slice(pageNum * 4, pageNum * 4 + 4)}

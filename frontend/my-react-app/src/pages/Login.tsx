@@ -29,7 +29,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     const getInitialTab = () => {
-      if (initialTabFromQuery?.toLowerCase() === 'login') {
+      if (initialTabFromQuery?.toLowerCase() === 'login' || !initialTabFromQuery) {
         return 'Login';
       }
       return 'Register';

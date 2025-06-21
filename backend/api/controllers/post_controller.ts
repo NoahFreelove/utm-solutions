@@ -17,13 +17,20 @@ import {
     tryParse
 } from "../dto/common.dto.js";
 import {
-    doAllCategoriesExist, getAllPosts,
-    getChallengeByPostId, getFollowedPosts,
+    doAllCategoriesExist,
+    getAllPosts,
+    getChallengeByPostId,
+    getFollowedPosts,
     getPostById,
-    getPostCategories, getPostsFromFollowedUsers, getSolutionCountByChallengeId, getRecommendedPostIdsForUser
-
+    getPostCategories,
+    getPostsFromFollowedUsers,
+    getRecommendedPostIdsForUser,
+    getFeaturedChallenge,
+    getReactionForPost
 } from "../db/queries/post_queries.js";
-import {posts, challenges, postCategories} from "../db/schema.js";
+import { getSolutionsForChallenge } from "../db/queries/solution_queries.js";
+import { getCommentCountByPostId } from "../db/queries/comment_queries.js";
+import {posts, challenges, postCategories, NotificationType} from "../db/schema.js";
 import {getUserById} from "../db/queries/user_queries.js";
 import {db} from "../db/index.js";
 import {eq} from "drizzle-orm";
@@ -32,8 +39,10 @@ import {
     reactToPost,
     ReactionType,
     removeReaction,
-    createDraft, getDraft, deleteDraft
+    createDraft, getDraft, deleteDraft,
+    viewPost
 } from "../db/actions/post_actions.js";
+import { notifyUserPost, removeNotificationPost } from "./notifications_controller.js";
 
 type Post = typeof posts.$inferSelect
 type Challenge = typeof challenges.$inferSelect;
@@ -78,6 +87,7 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
         }
     }
     const postCats = await getPostCategories(post.id);
+    const commentCount = await getCommentCountByPostId(post.id);
 
 
     if (post.type == "challenge") {
@@ -86,7 +96,15 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
             return null
         }
 
-        const solutionCount = await getSolutionCountByChallengeId(post.id);
+        const solutions = await getSolutionsForChallenge(post.id);
+        const solutionsDto = solutions.map(s => ({
+            id: s.id,
+            author: s.author,
+            bodyMd: s.bodyMd,
+            createdAt: s.createdAt.toISOString(),
+            editedAt: s.editedAt?.toISOString() ?? null,
+            isAnonymous: s.isAnonymous,
+        }));
 
         const postChallengeResponse: PostChallengeResponseDto = {
             id: post.id,
@@ -98,9 +116,9 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
             updatedAt: post.updatedAt?.toISOString() || "",
             score: post.score,
             views: post.views,
+            commentCount: commentCount,
             type: post.type,
-            status: challenge.status,
-            solutionCount: solutionCount,
+            solutions: solutionsDto,
             acceptedSolutionId: challenge.acceptedSolutionId ?? undefined,
             featured: challenge.featured ?? false,
             categories: postCats
@@ -117,6 +135,7 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
             updatedAt: post.updatedAt?.toISOString() || "",
             score: post.score,
             views: post.views,
+            commentCount: commentCount,
             type: post.type,
             categories: postCats,
         };
@@ -293,7 +312,6 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
             if (postData.type === 'challenge') {
                 const [challenge] = await tx.insert(challenges).values({
                     postId: post.id,
-                    status: 'not_started',
                     acceptedSolutionId: null,
                     featured: false,
                 }).returning();
@@ -389,7 +407,6 @@ export const updatePost = async (req: Request, res: Response, next: NextFunction
 
                 const [challengeRow] = await tx.update(challenges)
                     .set({
-                        status: postChallenge.status,
                         acceptedSolutionId: postChallenge.acceptedSolutionId,
                         featured: postChallenge.featured,
                     })
@@ -402,7 +419,6 @@ export const updatePost = async (req: Request, res: Response, next: NextFunction
 
                 row = {
                     ...row,
-                    status: challengeRow.status,
                     acceptedSolutionId: challengeRow.acceptedSolutionId,
                     featured: challengeRow.featured
                 }
@@ -417,6 +433,32 @@ export const updatePost = async (req: Request, res: Response, next: NextFunction
             data: result,
         });
     } catch (error) {
+        next(error);
+    }
+}
+
+
+export const getMyReactionForPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (reqParams === null) {
+            return;
+        }
+        const postId = reqParams.id;
+        const userId = req.user.userId;
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: 'Unauthorized',
+            });
+        }
+        const reaction = await getReactionForPost(postId, userId);
+        return res.status(200).json({
+            success: true,
+            message: 'Reaction retrieved successfully',
+            data: reaction,
+        });
+    } catch (error) {   
         next(error);
     }
 }
@@ -444,10 +486,15 @@ export const reactPost = async (req: Request, res: Response, next: NextFunction)
                 message: 'Error reacting to post',
             });
         }
-        return res.status(200).json({
+
+        // send the response so the client knows the reaction was successful
+        // but don't wait for the notification to be created
+        res.status(200).json({
             success: true,
             message: 'Post reacted successfully',
         });
+
+        notifyUserPost(postId, userId, NotificationType.REACTION);
     } catch (error) {
         next(error);
     }
@@ -471,10 +518,14 @@ export const unreactPost = async (req: Request, res: Response, next: NextFunctio
                 message: 'Error unreacting to post',
             });
         }
-        return res.status(200).json({
+         
+        res.status(200).json({
             success: true,
             message: 'Post unreacted successfully',
         });
+
+        // silently remove the notification from the receipient id
+        removeNotificationPost(postId, userId);
     } catch (error) {
         next(error);
     }
@@ -600,3 +651,70 @@ export const recommendPosts = async (req: Request, res: Response): Promise<any> 
         });
     }
 };
+
+export const getFeaturedChallengeRoute = async (req: Request, res: Response): Promise<any> => {
+    try {
+        const challenge = await getFeaturedChallenge();
+        // get post info and merge with challenge
+        const post = await getPostById(challenge.postId);
+        if (post) {
+            const postInfo = await fillPostInfo(post);
+
+            // i dont care enough to type this properly
+            const challengeResponse: any = {
+                ...challenge,
+                ...postInfo,
+            }
+            return res.status(200).json({
+                success: true,
+                message: "Featured challenge retrieved successfully",
+                data: challengeResponse,
+            });
+        } else {
+            return res.status(404).json({
+                success: false,
+                message: "Featured challenge not found",
+            });
+        }
+    } catch (error) {
+        return res.status(404).json({
+            success: false,
+            message: error instanceof Error ? error.message : "Unknown error",
+        });
+    }
+};
+
+export const logPostView = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (reqParams === null) {
+            return;
+        }
+        const postId = reqParams.id;
+        const userId = req.user.userId;
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: 'Unauthorized',
+            });
+        }
+
+        const viewed = await viewPost(postId, userId);
+        if (viewed) {
+            return res.status(200).json({
+                success: true,
+                message: 'Post view logged successfully',
+            });
+        } else {
+            return res.status(200).json({
+                success: false,
+                message: 'Post already viewed or does not exist',
+            });
+        }
+    } catch (error) {
+        return res.status(200).json({
+            success: false,
+            message: 'Post already viewed or does not exist',
+        });
+    }
+}

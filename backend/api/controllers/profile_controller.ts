@@ -6,6 +6,9 @@ import {
     getFollowingCount,
     isFollowing,
     getOwnedProfilePicture,
+    getUserInterests,
+    getFollowers,
+    getFollowing
 } from "../db/queries/user_queries.js";
 import {
     followUser,
@@ -13,96 +16,149 @@ import {
     setUserAttributes,
     updateUserAction,
     deleteOwnedProfilePicture,
-    setOwnedProfilePicture
+    setOwnedProfilePicture,
+    setUserInterests
 } from "../db/actions/user_actions.js";
 import {IdRequestParams, idRequestParams, tryParse, enforceSchema} from "../dto/common.dto.js";
 import {
     UserProfileResponseDto,
     UpdateUserAttributesDto,
     UpdateUserAttributesSchema,
-    UserProfileSchema, UpdateUserProfileSchema, UpdateUserProfileDto
+    UserProfileSchema, UpdateUserProfileSchema, UpdateUserProfileDto,
+    UpdateUserInterestsDto,
+    UpdateUserInterestsSchema
 } from "../dto/user.dto.js";
 import {deleteFromCloudinary, uploadToCloudinary} from "../utils/cloudinary.js";
+import {humanInterests, users, humanAttributes} from "../db/schema.js";
+import { db } from "../db/index.js";
+import {
+    getPostsByAuthorId
+} from "../db/queries/post_queries.js";
+import {
+    getProjectsByUserId
+} from "../db/queries/project_queries.js";
 
-export const getProfile = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+type User = typeof users.$inferSelect;
+
+export const getUserProfile = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
-        const params = tryParse(idRequestParams, req.params, res);
-        if (params === null) return;
+        const {id} = req.params;
+        const userId = parseInt(id, 10);
+        const currentUserId = req.user.userId;
 
-        const profileUserId = (params as any).id;
-        const requestingUserId = req.user?.userId;
-        const userData = await getUserById(profileUserId);
-        if (!userData) {
-            return res.status(404).json({success: false, message: 'User not found'});
+        const user: User | null = await getUserById(userId);
+        if (user === null) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
         }
+        const attributes = await getUserAttributes(userId);
+        const interests = await getUserInterests(userId);
+        const followersCount = await getFollowerCount(userId);
+        const followingCount = await getFollowingCount(userId);
+        const isFollowingUser = currentUserId ? await isFollowing(currentUserId, userId) : false;
 
-        const [attributes, followersCount, followingCount, followingStatus] = await Promise.all([
-            getUserAttributes(profileUserId),
-            getFollowerCount(profileUserId),
-            getFollowingCount(profileUserId),
-            requestingUserId ? isFollowing(requestingUserId, profileUserId) : false,
-        ]);
-
-        const isOwner = requestingUserId === profileUserId;
-        const isAdmin = (req.user?.adminLevel ?? 0) > 0;
 
         const userProfile: UserProfileResponseDto = {
-            id: userData.id,
-            email: isOwner || isAdmin ? userData.email : undefined,
-            first_name: userData.first_name,
-            last_name: userData.last_name,
-            anonAlias: isOwner || isAdmin ? userData.anonAlias : undefined,
-            avatarUrl: userData.avatarUrl,
-            adminLevel: userData.adminLevel ?? 0,
-            attributes,
-            followersCount,
-            followingCount,
-            isFollowing: followingStatus,
-        };
+            id: user.id,
+            email: user.email,
+            first_name: user.first_name,
+            last_name: user.last_name,
+            avatarUrl: user.avatarUrl,
+            attributes: attributes,
+            interests: interests,
+            language: user.language ?? undefined,
+            region: user.region ?? undefined,
+            followersCount: followersCount,
+            followingCount: followingCount,
+            isFollowing: isFollowingUser,
+        }
 
-        return res.status(200).json({success: true, message: 'User profile retrieved successfully', data: userProfile});
+        return res.status(200).json({
+            success: true,
+            data: userProfile,
+        });
+
     } catch (error) {
         next(error);
     }
-};
+}
 
-export const followUserHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+export const getProfile = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
-        const params = tryParse(idRequestParams, req.params, res);
-        if (!params) return;
+        const userId = req.user.userId;
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized"
+            });
+        }
+        const user = await getUserById(userId);
+        if (user === null) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            data: user,
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const follow = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (!reqParams) return;
 
         const followerId = req.user.userId;
-        const followeeId = (params as any).id;
+        const followeeId = reqParams.id;
 
-        if (!followerId) return res.status(401).json({success: false, message: "Unauthorized"});
         const success = await followUser(followerId, followeeId);
-        if (!success) {
-            return res.status(400).json({success: false, message: "Already following or invalid operation."});
+        if (success) {
+            return res.status(200).json({
+                success: true,
+                message: "User followed successfully"
+            });
+        } else {
+            return res.status(400).json({
+                success: false,
+                message: "User already followed or invalid operation"
+            });
         }
-        return res.status(200).json({success: true, message: `Successfully followed user ${followeeId}`});
-    } catch (error: any) {
+    } catch (error) {
         next(error);
     }
-};
+}
 
-export const unfollowUserHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+export const unfollow = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
-        const params = tryParse(idRequestParams, req.params, res);
-        if (!params) return;
+        const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (!reqParams) return;
 
         const followerId = req.user.userId;
-        const followeeId = (params as any).id;
+        const followeeId = reqParams.id;
 
-        if (!followerId) return res.status(401).json({success: false, message: "Unauthorized"});
         const success = await unfollowUser(followerId, followeeId);
-        if (!success) {
-            return res.status(404).json({success: false, message: "Not following this user."});
+        if (success) {
+            return res.status(200).json({
+                success: true,
+                message: "User unfollowed successfully"
+            });
+        } else {
+            return res.status(400).json({
+                success: false,
+                message: "User not followed or invalid operation"
+            });
         }
-        return res.status(200).json({success: true, message: `Successfully unfollowed user ${followeeId}`});
-    } catch (error: any) {
+    } catch (error) {
         next(error);
     }
-};
+}
 
 export const updateAttributesHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
@@ -119,48 +175,40 @@ export const updateAttributesHandler = async (req: Request, res: Response, next:
 };
 
 export const uploadProfilePicture = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = req.user.userId;
+        if (!req.file) {
+            return res.status(400).json({
+                success: false,
+                message: 'No file uploaded.',
+            });
+        }
 
-    const userId = req.user.userId;
-    if (!userId) {
-        return res.status(401).json({success: false, message: "Unauthorized!"});
+        const currentPicture = await getOwnedProfilePicture(userId);
+        if (currentPicture) {
+            await deleteFromCloudinary(currentPicture.cloudinaryPublicId);
+        }
+
+        const result = await uploadToCloudinary(req.file.buffer, {
+            folder: 'profile_pictures',
+            public_id: `user_${userId}`,
+            overwrite: true,
+        });
+        await setOwnedProfilePicture(userId, result.public_id);
+        // Update the user's avatar URL in the database
+        await updateUserAction(userId, {avatarUrl: result.secure_url});
+
+        return res.status(201).json({
+            success: true,
+            message: 'Profile picture uploaded successfully.',
+            data: {
+                url: result.secure_url,
+            }
+        });
+    } catch (error) {
+        next(error);
     }
-
-    if (!req.file) {
-        return res.status(400).json({success: false, message: "No file uploaded"});
-    }
-
-
-    // Check if user has an existing owned profile picture
-    const existingPicture = await getOwnedProfilePicture(userId);
-    if (existingPicture) {
-        await deleteFromCloudinary(existingPicture.cloudinaryPublicId);
-        await deleteOwnedProfilePicture(userId);
-    }
-
-    const result = await uploadToCloudinary(req.file.buffer, {
-        folder: 'profile_pictures',
-        public_id: `user_${userId}`,
-        overwrite: true,
-    });
-
-    await setOwnedProfilePicture(userId, result.public_id);
-
-    const updatedUser = await updateUserAction(userId, {avatarUrl: result.secure_url});
-    if (!updatedUser) {
-        throw new Error("Failed to update user profile with new avatar URL");
-    }
-    // format the response to match UserProfileResponseDto
-    const userProfile: UserProfileResponseDto = {
-        id: updatedUser.id,
-        email: updatedUser.email,
-        first_name: updatedUser.first_name,
-        last_name: updatedUser.last_name,
-        anonAlias: updatedUser.anonAlias,
-        avatarUrl: updatedUser.avatarUrl,
-    };
-    res.status(200).json({success: true, message: "Profile picture uploaded successfully", data: updatedUser});
-
-};
+}
 
 export const deleteProfilePicture = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
@@ -236,6 +284,174 @@ export const updateProfile = async (req: Request, res: Response, next: NextFunct
             });
         }
 
+        next(error);
+    }
+}
+
+export const updateUserAttributes = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = req.user.userId;
+        const attributesData = enforceSchema<UpdateUserAttributesDto>(UpdateUserAttributesSchema, req.body, res);
+        if (!attributesData) return;
+        await setUserAttributes(userId, attributesData.attributes);
+        return res.status(200).json({
+            success: true,
+            message: "Attributes updated successfully"
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const updateUserInterests = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = req.user.userId;
+        const interestsData = enforceSchema<UpdateUserInterestsDto>(UpdateUserInterestsSchema, req.body, res);
+        if (!interestsData) return;
+        await setUserInterests(userId, interestsData.interests);
+        return res.status(200).json({
+            success: true,
+            message: "Interests updated successfully"
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const updateUserProfile = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = req.user.userId;
+        const userProfileData = enforceSchema<UpdateUserProfileDto>(UpdateUserProfileSchema, req.body, res);
+        if (!userProfileData) return;
+
+        const { interests, ...coreProfileData } = userProfileData;
+
+        if (interests) {
+            await setUserInterests(userId, interests);
+        }
+
+        let updatedUser = null;
+        if (Object.keys(coreProfileData).length > 0) {
+            updatedUser = await updateUserAction(userId, coreProfileData);
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Profile updated successfully",
+            data: updatedUser,
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
+
+
+// get list of human interests
+export const getHumanInterests = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const interests = await db.select().from(humanInterests);
+        return res.status(200).json({
+            success: true,
+            data: interests
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const getHumanAttributes = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const attributes = await db.select().from(humanAttributes);
+        return res.status(200).json({
+            success: true,
+            data: attributes
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const getUserFollowerCount = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = parseInt(req.params.id);
+        if (isNaN(userId)) {
+            return res.status(400).json({success: false, message: "Invalid user ID"});
+        }
+        const count = await getFollowerCount(userId);
+        res.status(200).json({ success: true, data: { count } });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const getUserFollowingCount = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = parseInt(req.params.id);
+        if (isNaN(userId)) {
+            return res.status(400).json({success: false, message: "Invalid user ID"});
+        }
+        const count = await getFollowingCount(userId);
+        res.status(200).json({ success: true, data: { count } });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const getFollowersList = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = parseInt(req.params.id);
+        if (isNaN(userId)) {
+            return res.status(400).json({success: false, message: "Invalid user ID"});
+        }
+        const followers = await getFollowers(userId);
+        res.status(200).json({ success: true, data: followers });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const getFollowingList = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = parseInt(req.params.id);
+        if (isNaN(userId)) {
+            return res.status(400).json({success: false, message: "Invalid user ID"});
+        }
+        const following = await getFollowing(userId);
+        res.status(200).json({ success: true, data: following });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const getUserPosts = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = parseInt(req.params.id);
+        if (isNaN(userId)) {
+            return res.status(400).json({success: false, message: "Invalid user ID"});
+        }
+        const posts = await getPostsByAuthorId(userId);
+        return res.status(200).json({
+            success: true,
+            data: posts,
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const getUserProjects = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = parseInt(req.params.id);
+        if (isNaN(userId)) {
+            return res.status(400).json({success: false, message: "Invalid user ID"});
+        }
+        const projects = await getProjectsByUserId(userId);
+        return res.status(200).json({
+            success: true,
+            data: projects,
+        });
+    } catch (error) {
         next(error);
     }
 }

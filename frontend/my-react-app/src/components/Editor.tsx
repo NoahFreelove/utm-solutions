@@ -1,4 +1,5 @@
 import { useEditor, EditorContent, Editor as TipTapEditor } from '@tiptap/react';
+import { useEffect } from 'react';
 import StarterKit from '@tiptap/starter-kit';
 import { Markdown } from 'tiptap-markdown';
 import Link from '@tiptap/extension-link';
@@ -87,6 +88,7 @@ export default function Editor({ content, onChange }: EditorProps) {
       }),
     ],
     content: content,
+
     onUpdate: ({ editor }) => {
       onChange(editor.storage.markdown.getMarkdown());
     },
@@ -97,6 +99,12 @@ export default function Editor({ content, onChange }: EditorProps) {
     },
   });
 
+  useEffect(() => {
+    if (editor && content !== editor.storage.markdown.getMarkdown()) {
+      editor.commands.setContent(content, false);
+    }
+  }, [content, editor]);
+ 
   return (
     <div className="border-2 border-gray-300 rounded-[5px]">
       <MenuBar editor={editor} />

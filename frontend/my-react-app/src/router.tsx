@@ -7,13 +7,18 @@ import Error from './pages/Error';
 import Profile from './pages/Profile';
 import CreatePost from './pages/CreatePost';
 import StrengthsPage from './pages/Strengths';
-import ThreadPage from './pages/ThreadPage';
 import MarkdownDemo from './pages/MarkdownDemo';
 import Projects from './pages/Projects';
-import Ideas from './pages/Ideas';
+import Explore from './pages/Explore';
 import ProtectedRoute from './components/ProtectedRoute';
 import Dashboard from "@/pages/Dashboard.tsx";
 import Following from "@/pages/Following.tsx";
+import FeaturedChallenge from './pages/FeaturedChallenge';
+import PostPage from './pages/PostPage';
+import ChallengePage from './pages/ChallengePage';
+import UserPage from "@/pages/UserPage.tsx";
+import FollowingListPage from "@/pages/FollowingListPage.tsx";
+import SearchPage from "@/pages/SearchPage.tsx";
 
 const router = createBrowserRouter([
   {
@@ -25,7 +30,7 @@ const router = createBrowserRouter([
       { path: 'login', element: <Login /> },
       { path: '', element: <Home /> },
       // Protected routes
-      { 
+      {
         element: <ProtectedRoute />,
         children: [
             { path: 'error', element: <Error /> },
@@ -35,10 +40,15 @@ const router = createBrowserRouter([
             { path: 'following', element: <Following /> },
 
             { path: 'strengths', element: <StrengthsPage /> },
-            { path: 'threads', element: <ThreadPage /> },
             { path: 'markdown-demo', element: <MarkdownDemo /> },
             { path: '/projects', element: <Projects /> },
-            { path: '/ideas', element: <Ideas /> },
+            { path: '/explore', element: <Explore /> },
+            { path: '/featured', element: <FeaturedChallenge /> },
+            { path: '/user/:id', element: <UserPage /> },
+            { path: '/user/:id/follow-lists', element: <FollowingListPage /> },
+            {path: 'search', element: <SearchPage />},
+            {path: 'post/:id', element: <PostPage />},
+            { path: 'challenge/:id', element: <ChallengePage />},
         ]
       }
     ],

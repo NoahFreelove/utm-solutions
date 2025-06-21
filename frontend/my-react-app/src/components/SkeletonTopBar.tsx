@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import {Link, useNavigate} from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function SkeletonTopBar() {
@@ -8,6 +8,7 @@ export default function SkeletonTopBar() {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const { logout, user} = useAuth();
+  const navigate = useNavigate();
 
   // Mock data - replace with real data
   const notifications = [
@@ -15,14 +16,13 @@ export default function SkeletonTopBar() {
     { id: 2, message: "Meeting reminder", time: "1 hour ago" },
     { id: 3, message: "Task completed", time: "3 hours ago" }
   ];
-
-  const handleSearch = () => {
-    console.log('Searching for:', searchQuery);
-    // Add your search logic here
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    navigate(`/search?query=${encodeURIComponent(searchQuery)}`);
   };
 
   return (
-    <nav className="border-b px-6 py-4 md:px-10 md:py-6 bg-white border-neutral-300  shadow-neutral-300">
+    <nav className="border-b px-6 py-4 md:px-10 md:py-6 bg-white border-neutral-300 sticky top-0 shadow-neutral-300 z-50 w-full">
       {/* Container */}
       <div className="flex items-center justify-between">
         {/* Logo */}
@@ -67,8 +67,8 @@ export default function SkeletonTopBar() {
 
         {/* Menu - desktop */}
         <div className="hidden md:flex items-center gap-6">
-          <a href="/#Contact" className="text-sm hover:underline">Contact</a>
-          <a href="/#About" className="text-sm hover:underline">About</a>
+          {/*<a href="/#Contact" className="text-sm hover:underline">Contact</a>
+          <a href="/#About" className="text-sm hover:underline">About</a>*/}
 
           {/* Notifications */}
           <div className="relative">
@@ -76,8 +76,8 @@ export default function SkeletonTopBar() {
               onClick={() => setShowNotifications(!showNotifications)}
               className="relative p-2 text-gray-600 hover:text-gray-800 transition"
             >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" className="size-6 hover:opacity-70">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="size-6 hover:opacity-70">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
             </svg>
 
               {notifications.length > 0 && (
@@ -109,10 +109,10 @@ export default function SkeletonTopBar() {
           <div className="relative">
             <button
               onClick={() => setShowProfile(!showProfile)}
-              className="flex items-center space-x-2 text-sm hover:bg-gray-100 rounded-md p-2 transition"
+              className="flex items-center space-x-2 text-sm hover:bg-gray-100 rounded-md p-2 transition hover:cursor-pointer "
             >
               <img
-                src={user?.avatarUrl?? ""}
+                src={user?.avatarUrl?? "/images/defaultpfp.png"}
                 alt="Profile"
                 className="w-8 h-8 rounded-full object-cover"
               />
@@ -127,7 +127,7 @@ export default function SkeletonTopBar() {
               <div className="absolute right-0 mt-2 w-48 bg-white border rounded-md shadow-lg z-50">
                 <div className="py-1">
                   <Link to="/profile" className="block px-4 py-2 text-sm hover:bg-gray-100">Profile</Link>
-                  <Link to="/settings" className="block px-4 py-2 text-sm hover:bg-gray-100">Settings</Link>
+                  {/*<Link to="/settings" className="block px-4 py-2 text-sm hover:bg-gray-100">Settings</Link>*/}
                   <hr className="my-1" />
                   <button onClick={logout} className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100">Sign Out</button>
                 </div>
@@ -160,9 +160,9 @@ export default function SkeletonTopBar() {
             </svg>
           </form>
 
-          <a href="/#Contact" className="text-sm hover:underline">Contact</a>
-          <a href="/#About" className="text-sm hover:underline">About</a>
-          <Link to="/notifications" className="text-sm hover:underline">Notifications</Link>
+          {/*<a href="/#Contact" className="text-sm hover:underline">Contact</a>*/}
+          {/*<a href="/#About" className="text-sm hover:underline">About</a>*/}
+          {/*<Link to="/notifications" className="text-sm hover:underline">Notifications</Link>*/}
           <Link to="/profile" className="text-sm hover:underline">Profile</Link>
           <hr className="my-2" />
         </div>
