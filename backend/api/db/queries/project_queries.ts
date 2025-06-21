@@ -47,4 +47,19 @@ export const getIdeaById = async (ideaId: number) => {
 export const getTaskById = async (taskId: number) => {
     const task = await db.select().from(project_tasks).where(eq(project_tasks.id, taskId)).limit(1);
     return task[0] ?? null;
+};
+
+export const getProjectsByUserId = async (userId: number) => {
+    const userProjects = await db.select({
+        id: projects.id,
+        name: projects.name,
+        description: projects.description,
+        stage: projects.stage,
+    })
+    .from(projects)
+    .innerJoin(teams, eq(projects.teamId, teams.id))
+    .innerJoin(teamMembers, eq(teams.id, teamMembers.teamId))
+    .where(eq(teamMembers.userId, userId));
+    
+    return userProjects;
 }; 

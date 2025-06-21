@@ -6,7 +6,9 @@ import {
     getFollowingCount,
     isFollowing,
     getOwnedProfilePicture,
-    getUserInterests
+    getUserInterests,
+    getFollowers,
+    getFollowing
 } from "../db/queries/user_queries.js";
 import {
     followUser,
@@ -29,6 +31,12 @@ import {
 import {deleteFromCloudinary, uploadToCloudinary} from "../utils/cloudinary.js";
 import {humanInterests, users, humanAttributes} from "../db/schema.js";
 import { db } from "../db/index.js";
+import {
+    getPostsByAuthorId
+} from "../db/queries/post_queries.js";
+import {
+    getProjectsByUserId
+} from "../db/queries/project_queries.js";
 
 type User = typeof users.$inferSelect;
 
@@ -50,7 +58,6 @@ export const getUserProfile = async (req: Request, res: Response, next: NextFunc
         const followersCount = await getFollowerCount(userId);
         const followingCount = await getFollowingCount(userId);
         const isFollowingUser = currentUserId ? await isFollowing(currentUserId, userId) : false;
-        const profilePicture = await getOwnedProfilePicture(userId);
 
 
         const userProfile: UserProfileResponseDto = {
@@ -58,7 +65,7 @@ export const getUserProfile = async (req: Request, res: Response, next: NextFunc
             email: user.email,
             first_name: user.first_name,
             last_name: user.last_name,
-            avatarUrl: profilePicture?.cloudinaryPublicId ?? null,
+            avatarUrl: user.avatarUrl,
             attributes: attributes,
             interests: interests,
             language: user.language ?? undefined,
@@ -359,6 +366,90 @@ export const getHumanAttributes = async (req: Request, res: Response, next: Next
         return res.status(200).json({
             success: true,
             data: attributes
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const getUserFollowerCount = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = parseInt(req.params.id);
+        if (isNaN(userId)) {
+            return res.status(400).json({success: false, message: "Invalid user ID"});
+        }
+        const count = await getFollowerCount(userId);
+        res.status(200).json({ success: true, data: { count } });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const getUserFollowingCount = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = parseInt(req.params.id);
+        if (isNaN(userId)) {
+            return res.status(400).json({success: false, message: "Invalid user ID"});
+        }
+        const count = await getFollowingCount(userId);
+        res.status(200).json({ success: true, data: { count } });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const getFollowersList = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = parseInt(req.params.id);
+        if (isNaN(userId)) {
+            return res.status(400).json({success: false, message: "Invalid user ID"});
+        }
+        const followers = await getFollowers(userId);
+        res.status(200).json({ success: true, data: followers });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const getFollowingList = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = parseInt(req.params.id);
+        if (isNaN(userId)) {
+            return res.status(400).json({success: false, message: "Invalid user ID"});
+        }
+        const following = await getFollowing(userId);
+        res.status(200).json({ success: true, data: following });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const getUserPosts = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = parseInt(req.params.id);
+        if (isNaN(userId)) {
+            return res.status(400).json({success: false, message: "Invalid user ID"});
+        }
+        const posts = await getPostsByAuthorId(userId);
+        return res.status(200).json({
+            success: true,
+            data: posts,
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const getUserProjects = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const userId = parseInt(req.params.id);
+        if (isNaN(userId)) {
+            return res.status(400).json({success: false, message: "Invalid user ID"});
+        }
+        const projects = await getProjectsByUserId(userId);
+        return res.status(200).json({
+            success: true,
+            data: projects,
         });
     } catch (error) {
         next(error);

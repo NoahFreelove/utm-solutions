@@ -99,7 +99,7 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
         <div className="w-1.5 bg-orange-400 rounded-full mr-4"></div>
         <div className="flex-shrink-0 mr-4">
           <img
-            src={comment.author.avatarUrl?? '/images/johnrep.png'}
+            src={comment.author.avatarUrl??  "/images/defaultpfp.png"}
             alt={`${authorName}'s avatar`}
             className="w-10 h-10 rounded-full"
           />

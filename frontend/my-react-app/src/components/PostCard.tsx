@@ -75,7 +75,7 @@ export default function PostCard({
             {author && (
                 <div className="flex items-start gap-3">
                     <img
-                        src={author.avatarUrl?? '/images/johnrep.png'}
+                        src={author.avatarUrl??  "/images/defaultpfp.png"}
                         alt={`${getName(author, isAnonymous)}'s avatar`}
                         className="w-10 h-10 rounded-full object-cover"
                     />

@@ -4,6 +4,7 @@
 import { db } from "../index.js";
 import { users, userAttributes, humanAttributes, userFollows, userProfileImages, humanInterests, userInterests } from "../schema.js";
 import { eq, and, count } from "drizzle-orm";
+import { FollowUserDto } from "../../dto/user.dto.js";
 
 type User = typeof users.$inferSelect;
 
@@ -86,4 +87,32 @@ export const getOwnedProfilePicture = async (userId: number): Promise<{userId: n
         .where(eq(userProfileImages.userId, userId))
         .limit(1);
     return result[0] ?? null;
+}
+
+export const getFollowers = async (userId: number): Promise<FollowUserDto[]> => {
+    const followers = await db.select({
+        id: users.id,
+        first_name: users.first_name,
+        last_name: users.last_name,
+        avatarUrl: users.avatarUrl,
+    })
+    .from(userFollows)
+    .innerJoin(users, eq(userFollows.followerId, users.id))
+    .where(eq(userFollows.followeeId, userId));
+
+    return followers;
+}
+
+export const getFollowing = async (userId: number): Promise<FollowUserDto[]> => {
+    const following = await db.select({
+        id: users.id,
+        first_name: users.first_name,
+        last_name: users.last_name,
+        avatarUrl: users.avatarUrl,
+    })
+    .from(userFollows)
+    .innerJoin(users, eq(userFollows.followeeId, users.id))
+    .where(eq(userFollows.followerId, userId));
+
+    return following;
 }

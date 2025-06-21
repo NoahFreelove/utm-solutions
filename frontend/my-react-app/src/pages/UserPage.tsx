@@ -1,39 +1,190 @@
 import Layout from '@/components/Layout';
-import type { User } from '@/components/types';
+import type { User, Post } from '@/components/types';
 import { useEffect, useState } from 'react';
-import { getUserById } from '@/lib/api';
+import { Link, useParams } from 'react-router-dom';
+import PostCard from '@/components/PostCard';
+import {
+    getUserById,
+    getFollowerCount,
+    getFollowingCount,
+    getUserPosts,
+    getUserProjects,
+    followUser,
+    unfollowUser
+} from '@/lib/api';
+import { useAuth } from '@/contexts/AuthContext';
+import { Button } from '@/components/ui/button';
+
+interface Project {
+    id: string;
+    name: string;
+    description: string;
+    stage: string;
+}
 
 export default function UserPage() {
+    const { id } = useParams<{ id: string }>();
+    const { user: currentUser } = useAuth();
 
-  const [user, setUser] = useState<User | null>(null);
+    const [user, setUser] = useState<User | null>(null);
+    const [posts, setPosts] = useState<Post[]>([]);
+    const [projects, setProjects] = useState<Project[]>([]);
+    const [followerCount, setFollowerCount] = useState(0);
+    const [followingCount, setFollowingCount] = useState(0);
+    const [isFollowing, setIsFollowing] = useState<boolean | undefined>(undefined);
+    const [activeTab, setActiveTab] = useState<'ideas' | 'challenges' | 'projects'>('ideas');
 
-  // on load get user id from url and fetch user data
-  useEffect(() => {
-    const tmp = async () => {
-      const userId = window.location.pathname.split('/').pop();
-    if (userId) {
-      const res = await getUserById(userId);
-      if (res.success) {
-        setUser(res.data);
-        console.log(res);
-      } else {
-        console.error(res.message);
-      }
+    useEffect(() => {
+        const fetchUserData = async () => {
+            if (id) {
+                getUserById(id).then(res => {
+                    if (res.success) {
+                        setUser(res.data);
+                        setIsFollowing(res.data.isFollowing);
+                    } else {
+                        console.error(res.message);
+                    }
+                });
+                getFollowerCount(id).then(res => {
+                    if (res.success) setFollowerCount(res.data.count);
+                });
+                getFollowingCount(id).then(res => {
+                    if (res.success) setFollowingCount(res.data.count);
+                });
+                getUserPosts(id).then(res => {
+                    if (res.success) setPosts(res.data);
+                });
+                getUserProjects(id).then(res => {
+                    if (res.success) setProjects(res.data);
+                });
+            }
+        };
+        fetchUserData();
+    }, [id]);
+
+    const handleFollowToggle = async () => {
+        if (!id || !currentUser || currentUser.id === user?.id) return;
+
+        if (isFollowing) {
+            const res = await unfollowUser(id);
+            if (res.success) {
+                setIsFollowing(false);
+                setFollowerCount(prev => prev - 1);
+            }
+        } else {
+            const res = await followUser(id);
+            if (res.success) {
+                setIsFollowing(true);
+                setFollowerCount(prev => prev + 1);
+            }
+        }
+    };
+
+    if (!user) {
+        return <Layout><div>Loading...</div></Layout>;
     }
-  }
-  tmp();
-  }, []);
 
-  return (
-    <Layout>
-      <div className="flex justify-center mt-[50px] mb-[20px]">
-        {/*  bit of complicated logic which just formats the users first and last name into: FIRST LAST's Profile or FIRST's Profile*/}
-        <h1 className="text-5xl font-bold">{(user?.first_name)?? ""}{((user?.last_name === "" || !user?.last_name) ? "'s" : " " + user?.last_name + "'s")} Profile</h1>
-      </div>
+    const ideas = posts.filter(p => p.type === 'idea');
+    const challenges = posts.filter(p => p.type === 'challenge');
 
-      <div className="flex justify-center mt-[50px] mb-[20px]">
-          <h5>This page is currently a work in progress. Check back later!</h5>
-      </div>
-    </Layout>
-  );
+    return (
+        <Layout>
+            <div className="container mx-auto p-4">
+                <div className="flex flex-col items-center md:flex-row md:items-start gap-8">
+                    <div className="flex flex-col items-center">
+                        <img src={user.avatarUrl ??  "/images/defaultpfp.png"} alt="avatar" className="w-40 h-40 rounded-full mb-4" />
+                        <h1 className="text-3xl font-bold">{user.first_name} {user.last_name}</h1>
+                        {currentUser && user && currentUser.id !== user.id && isFollowing !== undefined && (
+                            <Button onClick={handleFollowToggle} className="mt-4">
+                                {isFollowing ? 'Following' : 'Follow'}
+                            </Button>
+                        )}
+                        <div className="flex gap-4 my-2">
+                            <Link to={`/user/${id}/follow-lists`} className="text-blue-500 hover:underline">
+                                <strong>{followerCount}</strong> Followers
+                            </Link>
+                            <Link to={`/user/${id}/follow-lists`} className="text-blue-500 hover:underline">
+                                <strong>{followingCount}</strong> Following
+                            </Link>
+                        </div>
+                    </div>
+
+                    <div className="w-full">
+                        <div className="mb-4 border-b border-gray-200">
+                            <nav className="-mb-px flex space-x-8" aria-label="Tabs">
+                                <button
+                                    onClick={() => setActiveTab('ideas')}
+                                    className={`${
+                                        activeTab === 'ideas'
+                                            ? 'border-indigo-500 text-indigo-600'
+                                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                    } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
+                                >
+                                    Ideas
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('challenges')}
+                                    className={`${
+                                        activeTab === 'challenges'
+                                            ? 'border-indigo-500 text-indigo-600'
+                                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                    } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
+                                >
+                                    Challenges
+                                </button>
+                                <button
+                                    onClick={() => setActiveTab('projects')}
+                                    className={`${
+                                        activeTab === 'projects'
+                                            ? 'border-indigo-500 text-indigo-600'
+                                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                    } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
+                                >
+                                    Projects
+                                </button>
+                            </nav>
+                        </div>
+
+                        <div>
+                            {activeTab === 'ideas' && (
+                                <div className="flex flex-col gap-4">
+                                    {ideas.length > 0 ? (
+                                        ideas.map(post => <PostCard key={post.id} {...post} />)
+                                    ) : (
+                                        <p>No ideas yet.</p>
+                                    )}
+                                </div>
+                            )}
+
+                            {activeTab === 'challenges' && (
+                                <div className="flex flex-col gap-4">
+                                    {challenges.length > 0 ? (
+                                        challenges.map(post => <PostCard key={post.id} {...post} />)
+                                    ) : (
+                                        <p>No challenges yet.</p>
+                                    )}
+                                </div>
+                            )}
+
+                            {activeTab === 'projects' && (
+                                <div>
+                                    {projects.length > 0 ? (
+                                        <div className="flex flex-col gap-2">
+                                            {projects.map(p => <div key={p.id} className="p-2 border rounded-md">
+                                                <h3 className="font-bold">{p.name}</h3>
+                                                <p>{p.description}</p>
+                                                <span className="text-sm bg-gray-200 rounded px-2 py-1">{p.stage}</span>
+                                            </div>)}
+                                        </div>
+                                    ) : (
+                                        <p>Not part of any projects yet.</p>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </Layout>
+    );
 }

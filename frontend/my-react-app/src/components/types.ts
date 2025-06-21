@@ -15,6 +15,7 @@ export interface User {
   region: string | null;
   attributes: {strengths: string[], weaknesses: string[]} | undefined;
   interests: string[] | undefined;
+  isFollowing?: boolean;
 }
 
 export type Comment = {

@@ -96,7 +96,7 @@ export default function Profile() {
                 await new Promise(resolve => setTimeout(resolve, 1000));
             }
             setUser(JSON.parse(JSON.stringify(user2)));
-            setImgPreview(user.avatarUrl?? "");
+            setImgPreview(user.avatarUrl??  "/images/defaultpfp.png");
         }
         tmp();
     }, []);

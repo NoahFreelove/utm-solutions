@@ -319,3 +319,81 @@ export const updateUserAttributes = async (attributes: {name: string, isWeakness
         return { success: false, message: error.response?.data?.message || "Failed to update attributes" };
     }
 }
+
+export const followUser = async (userId: string): Promise<{ success: boolean, message: string }> => {
+    try {
+        const res = await axiosInstance.post(`/profile/follow/${userId}`);
+        return { success: true, message: res.data.message };
+    } catch (error: any) {
+        return { success: false, message: error.response?.data?.message || "Failed to follow user" };
+    }
+}
+
+export const unfollowUser = async (userId: string): Promise<{ success: boolean, message: string }> => {
+    try {
+        const res = await axiosInstance.post(`/profile/unfollow/${userId}`);
+        return { success: true, message: res.data.message };
+    } catch (error: any) {
+        return { success: false, message: error.response?.data?.message || "Failed to unfollow user" };
+    }
+}
+
+export const getFollowers = async (userId: string): Promise<{ success: boolean, data: any[], message: string }> => {
+    try {
+        const res = await axiosInstance.get(`/profile/${userId}/followers`);
+        return res.data;
+    } catch (error) {
+        console.error("Failed to fetch followers", error);
+        return { success: false, message: "Failed to fetch followers", data: [] };
+    }
+}
+
+export const getFollowing = async (userId: string): Promise<{ success: boolean, data: any[], message: string }> => {
+    try {
+        const res = await axiosInstance.get(`/profile/${userId}/following`);
+        return res.data;
+    } catch (error) {
+        console.error("Failed to fetch following", error);
+        return { success: false, message: "Failed to fetch following", data: [] };
+    }
+}
+
+export const getFollowerCount = async (userId: string): Promise<{ success: boolean, data: {count: number}, message: string }> => {
+    try {
+        const res = await axiosInstance.get(`/profile/${userId}/follower-count`);
+        return res.data;
+    } catch (error) {
+        console.error("Failed to fetch follower count", error);
+        return { success: false, message: "Failed to fetch follower count", data: {count: 0} };
+    }
+}
+
+export const getFollowingCount = async (userId: string): Promise<{ success: boolean, data: {count: number}, message: string }> => {
+    try {
+        const res = await axiosInstance.get(`/profile/${userId}/following-count`);
+        return res.data;
+    } catch (error) {
+        console.error("Failed to fetch following count", error);
+        return { success: false, message: "Failed to fetch following count", data: {count: 0} };
+    }
+}
+
+export const getUserPosts = async (userId: string): Promise<{ success: boolean, data: any[], message: string }> => {
+    try {
+        const res = await axiosInstance.get(`/profile/${userId}/posts`);
+        return res.data;
+    } catch (error) {
+        console.error("Failed to fetch user posts", error);
+        return { success: false, message: "Failed to fetch user posts", data: [] };
+    }
+}
+
+export const getUserProjects = async (userId: string): Promise<{ success: boolean, data: any[], message: string }> => {
+    try {
+        const res = await axiosInstance.get(`/profile/${userId}/projects`);
+        return res.data;
+    } catch (error) {
+        console.error("Failed to fetch user projects", error);
+        return { success: false, message: "Failed to fetch user projects", data: [] };
+    }
+}

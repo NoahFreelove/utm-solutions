@@ -58,3 +58,11 @@ export type UserCreateDto = z.infer<typeof UserCreateSchema>;
 export type UpdateUserProfileDto = z.infer<typeof UpdateUserProfileSchema>;
 export type UpdateUserAttributesDto = z.infer<typeof UpdateUserAttributesSchema>;
 export type UpdateUserInterestsDto = z.infer<typeof UpdateUserInterestsSchema>;
+
+export const FollowUserSchema = z.object({
+    id: z.number(),
+    first_name: z.string().nullable(),
+    last_name: z.string().nullable(),
+    avatarUrl: z.string().url().nullable(),
+});
+export type FollowUserDto = z.infer<typeof FollowUserSchema>;
