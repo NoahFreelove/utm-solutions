@@ -107,7 +107,6 @@ export default function InfoField({
                         let cleaned = val;
                         if (fieldName === 'Anonymous Alias') {
                             cleaned = val
-                                .trim()
                                 .slice(0, 20);
                         }
                         setInputValue(cleaned);

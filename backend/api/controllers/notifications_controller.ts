@@ -365,28 +365,19 @@ export const removeNotificationComment = async (commentId: number, actorId: numb
  * Gets all notifications for a user. Allow pagination and sorting.
  */
 export const getNotifications = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
-    try {
-
-        const params: BulkRequestParams | null = tryParse<BulkRequestParams>(bulkRequestParams, req.query, res);
-        if (!params) return;
-
-        const user = req.user;
-        if (!user) {
-            return res.status(401).json({
-                success: false,
-                message: 'Unauthorized',
-            });
-        }
-        const notifications = await getNotificationsByUserId(user.userId, params.limit, params.skip, params.sort);
-        const notificationDTOs = notifications.map((notification) => notificationResponseSchema.parse(notification));
-        return res.status(200).json({
-            success: true,
-            message: 'Notifications retrieved successfully',
-            data: notificationDTOs,
+    const user = req.user;
+    if (!user) {
+        return res.status(401).json({
+            success: false,
+            message: 'Unauthorized',
         });
-    } catch (error) {
-        next(error);
     }
+    const notifications = await getNotificationsByUserId(user.userId);
+    return res.status(200).json({
+        success: true,
+        message: 'Notifications retrieved successfully',
+        data: notifications,
+    });
 }
 
 /**
@@ -402,7 +393,6 @@ export const readNotification = async (req: Request, res: Response, next: NextFu
 
 
         const notification = await markNotificationAsRead(userId, notificationId);
-        const notificationDTO = notificationResponseSchema.parse(notification);
         return res.status(200).json({
             success: true,
             message: 'Notification marked as read successfully',

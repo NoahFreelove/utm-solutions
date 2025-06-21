@@ -33,6 +33,8 @@ export default function Dashboard() {
                     <PostCard {...featuredPost}/>
                 </div>}
             </div>
+            <h3 className='text-2xl font-bold text-black'>Recommended posts are currently a work in progress!</h3>
+            <h5 className='text-black'>When we have posts that you may like - they'll show up here</h5>
 
         </div>
     </Layout>

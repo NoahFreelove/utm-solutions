@@ -1,9 +1,8 @@
 import {useEffect, useState} from 'react';
 import Editor from './Editor';
 import {useNavigate} from "react-router-dom";
-import { Create } from '../assets/Create.tsx';
 import { SaveAsDraft } from '../assets/SaveAsDraft.tsx';
-import {createPost, saveDraft, getDraft, deleteDraft} from "../lib/api.ts";
+import {createPost, saveDraft, getDraft, deleteDraft, getValidInterests} from "../lib/api.ts";
 
 
 export default function PostCreation() {
@@ -14,6 +13,8 @@ export default function PostCreation() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [interests, setInterests] = useState<{ id: number; name: string }[]>([]);
+  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -21,11 +22,18 @@ export default function PostCreation() {
       const res = await getDraft();
       if (res.success && res.data) {
         setTitle(res.data.title || '');
-        setContent(res.data.bodyMd || 'asdasd');
+        setContent(res.data.bodyMd || '');
         setTag(res.data.type === 'idea' ? 'Idea' : 'Challenge');
       }
     };
+    const fetchInterests = async () => {
+        const res = await getValidInterests();
+        if (res.success) {
+            setInterests(res.data);
+        }
+    }
     fetchDraft();
+    fetchInterests();
   }, []);
 
   const handleContentChange = (markdownContent: string) => {
@@ -45,7 +53,7 @@ export default function PostCreation() {
       bodyMd: content,
       type: tag.toLowerCase() as 'idea' | 'challenge',
       isAnonymous,
-      categories: []
+      categories: selectedInterests
     };
     const result = await createPost(postData);
     setIsLoading(false);
@@ -80,6 +88,16 @@ export default function PostCreation() {
     }
   };
 
+  const handleInterestToggle = (interestName: string) => {
+      setSelectedInterests(prev => {
+          if (prev.includes(interestName)) {
+              return prev.filter(name => name !== interestName);
+          } else {
+              return [...prev, interestName];
+          }
+      });
+  };
+
   return (
     <div className="justify-center w-full lg:w-[640px] tracking-[0.02em]">
       <div className="py-[30px] px-[40px] shadow-lg">
@@ -106,21 +124,26 @@ export default function PostCreation() {
               className="w-full p-[10px] border-2 border-gray-300 rounded-[5px] bg-white text-black placeholder:text-[#808080] font-light text-[12px]"
             />
           </div>
-{/*          <div className="mb-[20px]">
-            <select
-              value={peopleNeeded}
-              onChange={(e) => setPeopleNeeded(e.target.value)}
-              className="w-[230px] p-[10px] border-2 border-gray-300 rounded-[5px] bg-white text-[#808080] font-light text-[12px]"
-            >
-              <option value="" disabled>
-                Number of people needed:
-              </option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-            </select>
-          </div>*/}
+          <div className="mb-5">
+              <label className="block text-sm font-medium text-gray-700 mb-2">Tags</label>
+              <div className="flex flex-wrap gap-2">
+                  {interests.map(interest => (
+                      <button
+                          key={interest.id}
+                          type="button"
+                          onClick={() => handleInterestToggle(interest.name)}
+                          className={`px-3 py-1.5 rounded-full text-sm font-semibold border-2
+                              ${selectedInterests.includes(interest.name)
+                                  ? 'bg-blue-500 text-white border-blue-500'
+                                  : 'bg-gray-100 text-gray-800 border-gray-300 hover:bg-gray-200'
+                              }`
+                          }
+                      >
+                          {interest.name}
+                      </button>
+                  ))}
+              </div>
+          </div>
           <div className="mb-[20px]">
             <Editor content={content} onChange={handleContentChange} />
           </div>
@@ -143,8 +166,8 @@ export default function PostCreation() {
               <button type="button" className="hover:cursor-pointer" onClick={handleSaveDraft} disabled={isLoading}>
                 <SaveAsDraft />
               </button>
-              <button type="button" className="hover:cursor-pointer" onClick={handleCreatePost} disabled={isLoading}>
-                <Create />
+              <button type="button" className={`hover:cursor-pointer rounded-md px-4 py-2 text-white font-bold ${isLoading ? 'bg-gray-400' : 'bg-blue-500 hover:bg-blue-700'}`} onClick={handleCreatePost} disabled={isLoading}>
+                  {isLoading ? 'Creating...' : "Create"}
               </button>
             </div>
           </div>

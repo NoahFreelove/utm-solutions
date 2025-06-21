@@ -290,7 +290,7 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
 
         // run everything in one transaction
         const createdPost = await db.transaction(async (tx) => {
-            if (!await doAllCategoriesExist(postData.categories ?? [])) {
+            if (!await doAllCategoriesExist(postData.categories)) {
                 throw new Error('One or more categories do not exist');
             }
             const [post] = await tx.insert(posts).values({
@@ -306,8 +306,6 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
             }).returning();
             if (!post) throw new Error('Error creating post');
 
-            const added = await addAllCategoriesToPost(post.id, postData.categories);
-            if (!added) throw new Error('Error adding categories');
 
             if (postData.type === 'challenge') {
                 const [challenge] = await tx.insert(challenges).values({
@@ -320,6 +318,14 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
 
             return post;
         });
+        
+        const addedCategories = await addAllCategoriesToPost(createdPost.id, postData.categories);
+        if (!addedCategories) {
+            return res.status(500).json({
+                success: false,
+                message: 'Error adding categories to post',
+            });
+        }
 
         // fill and send response
         const postResponse = await fillPostInfo(createdPost);

@@ -397,3 +397,41 @@ export const getUserProjects = async (userId: string): Promise<{ success: boolea
         return { success: false, message: "Failed to fetch user projects", data: [] };
     }
 }
+
+export const getNotifications = async (): Promise<{ success: boolean, data: any[], message: string }> => {
+    try {
+        const res = await axiosInstance.get('/notifications');
+        return res.data;
+    } catch (error) {
+        console.error("Failed to fetch notifications", error);
+        return { success: false, message: "Failed to fetch notifications", data: [] };
+    }
+}
+
+export const getUnreadNotificationCount = async (): Promise<{ success: boolean, data: { count: number }, message: string }> => {
+    try {
+        const res = await axiosInstance.get('/notifications/unread/count');
+        return res.data;
+    } catch (error) {
+        console.error("Failed to fetch unread notification count", error);
+        return { success: false, message: "Failed to fetch unread notification count", data: { count: 0 } };
+    }
+}
+
+export const readNotification = async (id: number): Promise<{ success: boolean, message: string }> => {
+    try {
+        const res = await axiosInstance.patch(`/notifications/read/${id}`);
+        return { success: true, message: res.data.message };
+    } catch (error: any) {
+        return { success: false, message: error.response?.data?.message || "Failed to read notification" };
+    }
+}
+
+export const readAllNotifications = async (): Promise<{ success: boolean, message: string }> => {
+    try {
+        const res = await axiosInstance.patch('/notifications/read_all');
+        return { success: true, message: res.data.message };
+    } catch (error: any) {
+        return { success: false, message: error.response?.data?.message || "Failed to read all notifications" };
+    }
+}

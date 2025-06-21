@@ -1,8 +1,8 @@
 // DISCLAIMER: Select parts of this file were enhanced using Cursor with the gemini 2.5-pro model to make code more concise and clean it up.
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 import {db} from "../index.js";
-import {posts, postViews, reactions, postCategories, postCategoryOptions, postDrafts, postFollows} from "../schema.js";
-import {and, eq} from "drizzle-orm";
+import {posts, postViews, reactions, postCategories, humanInterests, postDrafts, postFollows} from "../schema.js";
+import {and, eq, inArray} from "drizzle-orm";
 import {getPostById} from "../queries/post_queries.js";
 
 enum PostType {
@@ -137,9 +137,9 @@ export const addAllCategoriesToPost = async (postId: number, categories: string[
 
     categories = Array.from(new Set(categories)); // Remove duplicates
     // map category names to their IDs
-    const categoryIds = await db.select({ id: postCategoryOptions.id })
-        .from(postCategoryOptions)
-        .where(and(...categories.map(cat => eq(postCategoryOptions.name, cat))));
+    const categoryIds = await db.select({ id: humanInterests.id })
+        .from(humanInterests)
+        .where(inArray(humanInterests.name, categories));
     if (categoryIds.length !== categories.length) {
         console.log("One or more categories do not exist in the database.");
         return false; // One or more categories do not exist in the database

@@ -47,7 +47,12 @@ export default function Profile() {
 
         const payload: { [key: string]: any } = {};
         for (const [key, value] of changesMap.entries()) {
-            payload[key] = value;
+            // if string trim it
+            if (typeof value === 'string') {
+                payload[key] = value.trim();
+            } else {
+                payload[key] = value;
+            }
         }
 
         if (Object.keys(payload).length > 0) {
@@ -204,9 +209,9 @@ export default function Profile() {
                                         className="absolute rounded-b-full rounded-tl-full w-full h-full inline-block cursor-pointer transition"
                                     />
                                 </div>
-                                <div className="space-y-[9px] mt-[13px]">
+                                <div className="space-y-[9px] mt-[13px] min-w-[150px]">
                                     <h4 className="text-[21.7px]">{user?.first_name ?? "?"}</h4>
-                                    <h5 className="text-[16.5px] font-light">({user?.anonAlias ?? "?"})</h5>
+                                    <h5 className="text-[16.5px] font-light">Alias: {user?.anonAlias ?? "?"}</h5>
                                 </div>
                             </div>
                             <div className="w-[60%] flex flex-col justify-center items-center">
@@ -239,7 +244,7 @@ export default function Profile() {
                                 disabled={saving}
                                 className="bg-blue-500 text-white font-light h-[44px] w-[100px] rounded-lg mt-[20px] lg:mt-[50px] mr-[5px] hover:cursor-pointer "
                             >
-                                {!editMode ? 'Edit' : 'Save'}
+                                {saving? "Saving..." : (!editMode ? 'Edit' : 'Save')}
                             </button>
                         </div>
                         <div className="flex flex-col md:flex-row mx-[18.5px] mt-[50px] space-x-9 w-full">

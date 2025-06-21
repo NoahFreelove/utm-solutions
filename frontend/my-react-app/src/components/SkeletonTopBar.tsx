@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {Link, useNavigate} from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { getNotifications, getUnreadNotificationCount, readNotification } from '../lib/api';
 
 export default function SkeletonTopBar() {
   const [isOpen, setIsOpen] = useState(false); // [variable, function] = initial value
@@ -9,17 +10,60 @@ export default function SkeletonTopBar() {
   const [showProfile, setShowProfile] = useState(false);
   const { logout, user} = useAuth();
   const navigate = useNavigate();
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
 
-  // Mock data - replace with real data
-  const notifications = [
-    { id: 1, message: "New project assigned", time: "2 min ago" },
-    { id: 2, message: "Meeting reminder", time: "1 hour ago" },
-    { id: 3, message: "Task completed", time: "3 hours ago" }
-  ];
+  const fetchNotifications = async () => {
+    const res = await getNotifications();
+    if (res.success) {
+      setNotifications(res.data);
+    }
+  };
+
+  const fetchUnreadCount = async () => {
+    const res = await getUnreadNotificationCount();
+    if (res.success) {
+      //@ts-ignore
+      setUnreadCount(res.data[0].count);
+    }
+  };
+
+  useEffect(() => {
+    fetchUnreadCount();
+    const interval = setInterval(fetchUnreadCount, 30000); // Poll notis every 30 seconds
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    if (showNotifications) {
+      fetchNotifications();
+    }
+  }, [showNotifications]);
+
+  const handleDismissNotification = async (notificationId: number) => {
+    const res = await readNotification(notificationId);
+    if (res.success) {
+      setNotifications(prev => prev.map(n => n.id === notificationId ? { ...n, isRead: true } : n));
+      fetchUnreadCount();
+    }
+  };
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     navigate(`/search?query=${encodeURIComponent(searchQuery)}`);
   };
+
+  function convertToFriendlyTime(updatedAt: string | undefined): string {
+    if(!updatedAt)
+      return "?"
+    const prefix: string = "";
+    const date = new Date(updatedAt);
+    const now = new Date();
+    const diff = now.getTime() - date.getTime();
+    const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+    if(diffDays < 1)
+      return prefix + "Today";
+    return prefix + date.toLocaleDateString();
+  }
 
   return (
     <nav className="border-b px-6 py-4 md:px-10 md:py-6 bg-white border-neutral-300 sticky top-0 shadow-neutral-300 z-50 w-full">
@@ -80,9 +124,9 @@ export default function SkeletonTopBar() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
             </svg>
 
-              {notifications.length > 0 && (
+              {unreadCount > 0 && (
                 <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                  {notifications.length}
+                  {unreadCount}
                 </span>
               )}
             </button>
@@ -94,10 +138,25 @@ export default function SkeletonTopBar() {
                   <h3 className="font-semibold text-sm">Notifications</h3>
                 </div>
                 <div className="max-h-64 overflow-y-auto">
+                  {notifications.length === 0 && <div>
+                    <p className="p-3 text-gray-800 text-sm">You have no notifications</p>
+                  </div>}
                   {notifications.map((notification) => (
-                    <div key={notification.id} className="p-3 border-b hover:bg-gray-50">
-                      <p className="text-sm">{notification.message}</p>
-                      <p className="text-xs text-gray-500 mt-1">{notification.time}</p>
+                    <div key={notification.id} className={`p-3 border-b hover:bg-gray-50 ${notification.isRead ? 'opacity-50' : ''}`}>
+                        <div className="flex justify-between items-start">
+                            <div>
+                                <p className="text-sm">{notification.message}</p>
+                                <p className="text-xs text-gray-500 mt-1">{convertToFriendlyTime(notification.created_at).toLocaleString()}</p>
+                            </div>
+                            {!notification.isRead && (
+                                <button
+                                    onClick={() => handleDismissNotification(notification.id)}
+                                    className="text-gray-400 hover:text-gray-600 ml-2"
+                                >
+                                    &times;
+                                </button>
+                            )}
+                        </div>
                     </div>
                   ))}
                 </div>

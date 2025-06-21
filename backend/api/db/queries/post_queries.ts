@@ -5,7 +5,7 @@ import { ReactionType } from "../actions/post_actions.js";
 import {db} from "../index.js";
 import {
     postCategories,
-    postCategoryOptions,
+    humanInterests,
     posts,
     postViews,
     challenges,
@@ -41,7 +41,7 @@ export type PostWithAuthorAndVotes = {
 
 type Post = typeof posts.$inferSelect
 type PostCategory = typeof postCategories.$inferSelect;
-type PostCategoryOption = typeof postCategoryOptions.$inferSelect;
+type PostCategoryOption = typeof humanInterests.$inferSelect;
 type PostView = typeof postViews.$inferSelect;
 
 type Challenge = typeof challenges.$inferSelect;
@@ -73,8 +73,8 @@ export const getPostsByCategory = async (category: string, limit: number = 10, s
     const postsData: any[] = await db.select()
         .from(posts)
         .innerJoin(postCategories, eq(posts.id, postCategories.postId))
-        .innerJoin(postCategoryOptions, eq(postCategories.categoryId, postCategoryOptions.id))
-        .where(eq(postCategoryOptions.name, category))
+        .innerJoin(humanInterests, eq(postCategories.categoryId, humanInterests.id))
+        .where(eq(humanInterests.name, category))
         .limit(limit)
         .offset(skip);
     // Map the results to Post type
@@ -153,19 +153,17 @@ export const getPostCategories = async (postId: number): Promise<string[]> => {
     // post categories refer to another table that has the name of the category
     const postCats = await db.select()
         .from(postCategories)
-        .innerJoin(postCategoryOptions, eq(postCategories.categoryId, postCategoryOptions.id))
+        .innerJoin(humanInterests, eq(postCategories.categoryId, humanInterests.id))
         .where(eq(postCategories.postId, postId));
-    return postCats.map(cat => cat.post_category_options.name);
+    return postCats.map(cat => cat.human_interests.name);
 }
 
 export const doAllCategoriesExist = async (categories: string[]): Promise<boolean> => {
     if (categories.length === 0) return true; // No categories to check, so they all exist by default
     const existingCategories = await db.select()
-        .from(postCategoryOptions)
-        .where(and(
-            eq(postCategoryOptions.name, categories[0]),
-            ...categories.slice(1).map(cat => eq(postCategoryOptions.name, cat))
-        ));
+        .from(humanInterests)
+        .where(inArray(humanInterests.name, categories));
+
     return existingCategories.length === categories.length;
 }
 
