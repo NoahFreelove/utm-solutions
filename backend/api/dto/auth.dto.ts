@@ -26,3 +26,12 @@ export const RegisterRequestBody = z.object({
     anonAlias: z.string().optional(),
 }).strict();
 
+export const VerifyRequestBody = z.object({
+    email: z.string({
+        required_error: "Email is required",
+    }).email(),
+    code: z.string({
+        required_error: "Code is required",
+    }).nonempty(),
+}).strict();
+

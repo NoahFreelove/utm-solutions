@@ -43,6 +43,7 @@ export const users = pgTable('users', {
     avatarUrl: text('avatar_url'),
     createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
     adminLevel: integer('admin_level').default(0),
+    // verified: boolean('verified').default(false),
 }, t => [unique('users_email_uq').on(t.email)]);
 
 export const userProfileImages = pgTable('user_profile_images', {

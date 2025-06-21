@@ -1,13 +1,14 @@
 import { NextFunction, Request, Response } from 'express';
 import bcrypt from 'bcrypt';
-import { createUser } from '../db/actions/user_actions.js';
-import {getUserByEmail, getUserById} from '../db/queries/user_queries.js';
+import { createUser, createVerificationCode, deleteVerificationCode } from '../db/actions/user_actions.js';
+import {getCodeByEmail, getUserByEmail, getUserById} from '../db/queries/user_queries.js';
 import jwt from 'jsonwebtoken';
 import dotenv from "dotenv";
 import { LoginRequestBody, RegisterRequestBody } from '../dto/auth.dto.js';
 import { UserProfileResponseDto, UserProfileSchema } from '../dto/user.dto.js';
 import { formatErrors } from '../utils/errors.js';
 import { toUserProfileResponse } from '../utils/user.js';
+import { sendVerificationEmail } from '../utils/email.js';
 
 dotenv.config();
 
@@ -33,6 +34,20 @@ export const register = async (req: Request, res: Response, next: NextFunction):
             last_name: last_name,
             anonAlias: anonAlias
         });
+
+        const verificationCode = Math.floor(100000 + Math.random() * 900000);
+        await createVerificationCode(
+            email,
+            verificationCode.toString(),
+            new Date(Date.now() + 60 * 60 * 1000)
+        );
+
+        await sendVerificationEmail(
+            email, 
+            verificationCode.toString(), 
+            first_name,
+            last_name
+        );
 
         return res.status(201).json({
             success: true,
@@ -108,27 +123,83 @@ export const login = async (req: Request, res: Response, next: NextFunction): Pr
 export const logout = (req: Request, res: Response, next: NextFunction) => {
     try {
         res.clearCookie("accessToken");
-        res.status(200).json({message: "Logout successful"});
+        res.status(200).json({
+            success: true,
+            message: "Logout successful"
+        });
     } catch (error: any) {
         next(error);
     }
 }
 
-export const sendVerificationEmail = async (req: Request, res: Response, next: NextFunction) => {
+/*
+ * Not called on the initial send, will be called when the user clicks on the resend button
+ * if the user has not verified their email in time or the code didn't send for some reason
+ */
+export const sendVerificationCode = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const {email} = req.body;
-        // ... existing code ...
-        res.status(200).json({message: "Verification email sent."});
+        const { email } = req.body;
+        const user = await getUserByEmail(email);
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+
+        const verificationCode = Math.floor(100000 + Math.random() * 900000);
+        await createVerificationCode(
+            email,
+            verificationCode.toString(),
+            new Date(Date.now() + 60 * 60 * 1000)
+        );
+        await sendVerificationEmail(
+            email, 
+            verificationCode.toString(), 
+            user.first_name!,
+            user.last_name!
+        );
+        return res.status(200).json({
+            success: true,
+            message: "Verification email sent successfully."
+        });
     } catch (error: any) {
         next(error);
     }
 }
 
-export const verifyEmail = async (req: Request, res: Response, next: NextFunction) => {
+export const verifyEmail = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
-        const {email, code} = req.body;
-        // ... existing code ...
-        res.status(200).json({message: "Email verified successfully."});
+        const { email, code } = req.body;
+        const codeData = await getCodeByEmail(email);
+        if (!codeData) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+
+        if (codeData.expires < new Date()) {
+            return res.status(401).json({
+                success: false,
+                message: 'Code has expired'
+            });
+        }
+
+        if (codeData.code !== code) {
+            return res.status(401).json({
+                success: false,
+                message: 'Invalid code'
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Email verified successfully."
+        });
+
+        // delete after sending response, no need to block user for this
+        await deleteVerificationCode(email);
     } catch (error: any) {
         next(error);
     }

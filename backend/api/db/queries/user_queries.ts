@@ -2,10 +2,11 @@
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 
 import { db } from "../index.js";
-import { users, userAttributes, humanAttributes, userFollows, userProfileImages } from "../schema.js";
+import { users, userAttributes, humanAttributes, userFollows, userProfileImages, verificationCodes } from "../schema.js";
 import { eq, and, count } from "drizzle-orm";
 
 type User = typeof users.$inferSelect;
+type VerificationCode = typeof verificationCodes.$inferSelect;
 
 /**
  * Gets a user by email. will return null if user with the provided email does not exist
@@ -14,6 +15,16 @@ export const getUserByEmail = async (email: string): Promise<User | null> => {
     const user = await db.select()
                         .from(users)
                         .where(eq(users.email, email));
+    return user?.[0] ?? null;    
+};
+
+/*
+ * Gets a verification code by email. will return null if verification code with the provided email does not exist
+ */
+export const getCodeByEmail= async (email: string): Promise<VerificationCode | null> => {
+    const user = await db.select()
+                        .from(verificationCodes)
+                        .where(and(eq(verificationCodes.email, email)));
     return user?.[0] ?? null;    
 };
 

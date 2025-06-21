@@ -2,13 +2,15 @@
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 
 import { db } from "../index.js";
-import { users, userAttributes, humanAttributes, userFollows, userProfileImages } from "../schema.js";
+import { users, userAttributes, humanAttributes, userFollows, userProfileImages, verificationCodes } from "../schema.js";
 import { UserCreateDto, UpdateUserAttributesDto } from "../../dto/user.dto.js";
 import { and, eq, inArray } from "drizzle-orm";
-
-type User = typeof users.$inferSelect;
 import { UpdateUserProfileDto, UserProfileResponseDto, UserProfileSchema } from "../../dto/user.dto.js";
 import { getUserById } from "../queries/user_queries.js";
+
+type User = typeof users.$inferSelect;
+type VerificationCode = typeof verificationCodes.$inferSelect;
+
 
 /**
  * Creates a new user in the database.
@@ -18,6 +20,18 @@ export const createUser = async (user: UserCreateDto): Promise<User> => {
                             .values(user)
                             .returning();
     return result;
+};
+
+export const createVerificationCode = async (email: string, code: string, expires: Date): Promise<VerificationCode> => {
+    const [ result ] = await db.insert(verificationCodes)
+        .values({ email, code, expires })
+        .returning();
+    return result;
+};
+
+export const deleteVerificationCode = async (email: string): Promise<void> => {
+    await db.delete(verificationCodes)
+        .where(eq(verificationCodes.email, email));
 };
 
 export const followUser = async (followerId: number, followeeId: number): Promise<boolean> => {
