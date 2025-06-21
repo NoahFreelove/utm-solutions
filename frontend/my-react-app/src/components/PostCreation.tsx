@@ -106,7 +106,7 @@ export default function PostCreation() {
             <select
               value={tag}
               onChange={(e) => setTag(e.target.value)}
-              className="w-full p-[10px] border-2 border-gray-300 rounded-[5px] bg-white text-[#808080] font-light text-[12px]"
+              className="w-full p-[10px] border-2 border-gray-300 rounded-[5px] bg-white text-[#808080] font-light text-[12px] cursor-pointer"
             >
               <option value="" disabled>
                 Select Post Type
@@ -132,7 +132,7 @@ export default function PostCreation() {
                           key={interest.id}
                           type="button"
                           onClick={() => handleInterestToggle(interest.name)}
-                          className={`px-3 py-1.5 rounded-full text-sm font-semibold border-2
+                          className={`px-3 py-1.5 rounded-full text-sm font-semibold border-2 cursor-pointer 
                               ${selectedInterests.includes(interest.name)
                                   ? 'bg-blue-500 text-white border-blue-500'
                                   : 'bg-gray-100 text-gray-800 border-gray-300 hover:bg-gray-200'
