@@ -117,7 +117,7 @@ export default function UserPage() {
                                     className={`${
                                         activeTab === 'ideas'
                                             ? 'border-indigo-500 text-indigo-600'
-                                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 cursor-pointer'
                                     } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
                                 >
                                     Ideas
@@ -127,7 +127,7 @@ export default function UserPage() {
                                     className={`${
                                         activeTab === 'challenges'
                                             ? 'border-indigo-500 text-indigo-600'
-                                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 cursor-pointer'
                                     } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
                                 >
                                     Challenges
@@ -137,7 +137,7 @@ export default function UserPage() {
                                     className={`${
                                         activeTab === 'projects'
                                             ? 'border-indigo-500 text-indigo-600'
-                                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 cursor-pointer'
                                     } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
                                 >
                                     Projects

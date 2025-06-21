@@ -6,7 +6,7 @@ interface PageControllerProps {
 
 export default function PageController({ pages, setPages, currPage }: PageControllerProps) {
   return (
-    <div className="flex w-full justify-center items-center">
+    <div className="flex w-full justify-center items-center cursor-pointer">
       <svg
         xmlns="http://www.w3.org/2000/svg"
         width="24"
@@ -15,12 +15,12 @@ export default function PageController({ pages, setPages, currPage }: PageContro
       >
         <path d="M15.293 3.293 6.586 12l8.707 8.707 1.414-1.414L9.414 12l7.293-7.293-1.414-1.414z" />
       </svg>
-      <div className="flex space-x-2 max-w-[80%] mx-5 justify-center">
+      <div className="flex space-x-2 max-w-[80%] mx-5 justify-center ">
         {Array.from({ length: pages }, (_, i) => (
           <button
             key={i}
             onClick={() => setPages(i)}
-            className={`border-2 px-[10px] py-[2px] rounded select-none ${
+            className={`border-2 px-[10px] py-[2px] rounded select-none cursor-pointer ${
               i === currPage ? 'bg-gray-100 border-blue-400 border-double border-4' : 'bg-white'
             }`}
           >

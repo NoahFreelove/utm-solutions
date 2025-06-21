@@ -61,7 +61,7 @@ export default function Explore() {
         </h1>
         <div className="flex border-b">
           <button
-            className={`py-2 px-4 ${
+            className={`py-2 px-4 cursor-pointer ${
               activeTab === 'ideas'
                 ? 'border-b-2 border-blue-500 text-blue-600'
                 : 'text-gray-500'
@@ -71,7 +71,7 @@ export default function Explore() {
             Ideas
           </button>
           <button
-            className={`py-2 px-4 ${
+            className={`py-2 px-4 cursor-pointer ${
               activeTab === 'challenges'
                 ? 'border-b-2 border-blue-500 text-blue-600'
                 : 'text-gray-500'

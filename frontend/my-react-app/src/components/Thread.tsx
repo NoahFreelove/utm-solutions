@@ -9,6 +9,7 @@ import {
     reactToComment,
     removeCommentReaction
 } from "@/lib/api.ts";
+import {useNavigate} from "react-router-dom";
 
 interface ThreadProps {
   comment: Comment;
@@ -92,12 +93,13 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
       setShowReplyForm(false);
       onCommentCreated();
   }
+  const navigate = useNavigate()
 
   return (
     <div className="my-2 w-full">
       <div className="flex flex-row w-[500px] bg-white p-4 rounded-lg shadow-sm border border-gray-200">
         <div className="w-1.5 bg-orange-400 rounded-full mr-4"></div>
-        <div className="flex-shrink-0 mr-4">
+        <div className="flex-shrink-0 mr-4 cursor-pointer" onClick={() => navigate("/user/" + (comment.author.id ?? "-1"))}>
           <img
             src={comment.author.avatarUrl??  "/images/defaultpfp.png"}
             alt={`${authorName}'s avatar`}
@@ -107,7 +109,7 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
         <div className="flex flex-col w-full">
           <div className="flex justify-between items-start">
             <div>
-              <span className="font-semibold text-gray-800">{authorName}</span>
+              <span onClick={() => navigate("/user/" + (comment.author.id ?? "-1"))} className="font-semibold text-gray-800 cursor-pointer">{authorName}</span>
               <span className="text-gray-500 text-sm ml-2">
                 {formatDate(comment.editedAt?? comment.createdAt)}
               </span>

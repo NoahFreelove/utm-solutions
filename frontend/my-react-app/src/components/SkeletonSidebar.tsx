@@ -7,7 +7,7 @@ export default function SkeletonSidebar() {
     { id: 1, title: "Featured Challenge", subtitle: "Participate in solving the challenge", icon: "badge", badgeColor: "bg-green-500", link: "/featured" },
     { id: 2, title: "Explore", subtitle: "Explore New Threads", icon: "compass", link: "/explore" },
     { id: 3, title: "Projects", subtitle: "Join a project", icon: "chart", link: "/projects" },
-    { id: 4, title: "Following", subtitle: "Explore from your favorite person", icon: "users", badge: "24", badgeColor: "bg-orange-500", link: "/following" },
+    { id: 4, title: "Following", subtitle: "Explore from your favorite person", icon: "users", badge: "", badgeColor: "bg-orange-500", link: "/following" },
     { id: 5, title: "Create a New Post", subtitle: "Create a new challenge, idea or project", icon: "plus", link: "/createpost" },
     { id: 6, title: "Me", subtitle: "My ideas, challenges and projects", icon: "threads", link: "/user/" + user?.id },
   ];
