@@ -32,13 +32,14 @@ export default function FeaturedChallenge() {
         </div>
       ) : (
         <>
-          <div className="flex justify-center items-center p-10">
-            <PostView post={featuredPost} showReportButton={false} />
+          <div className="flex justify-center items-center p-10 ">
+            <PostView post={featuredPost} showReportButton={false} minWidth={"min-w-[500px]"}/>
           </div>
-          {featuredPost && <div>
-            <div className="mt-8">
+          {featuredPost &&           <div className="flex justify-center items-center p-10 ">
+
+          <div className="mt-8">
               <h2 className="text-2xl font-bold mb-4">Discussion</h2>
-              <ThreadView id={featuredPost?.id} type="post" />
+              <ThreadView id={featuredPost.id} type="post" />
             </div>
           </div>}
         </>

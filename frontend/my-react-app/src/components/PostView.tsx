@@ -15,11 +15,13 @@ import {useNavigate} from "react-router-dom";
 export type PostViewProps = {
     post: Post;
     showReportButton?: boolean;
+    minWidth?: string;
 };
 
 export default function PostView({
                                      post,
-                                     showReportButton
+                                     showReportButton,
+                                     minWidth
                                  }: PostViewProps) {
     const navigate = useNavigate();
     const {id, author, createdAt, title, bodyMd, categories, score, isAnonymous} =
@@ -32,7 +34,7 @@ export default function PostView({
     const authorAvatarUrl =
         !isAnonymous && author.avatarUrl
             ? author.avatarUrl
-            :  "/images/defaultpfp.png";
+            : "/images/defaultpfp.png";
 
     const [currentVoteCount, setCurrentVoteCount] = useState(score);
     const [userVote, setUserVote] = useState<'up' | 'down' | null>(null);
@@ -96,10 +98,11 @@ export default function PostView({
     };
 
     return (
-        <div className="mx-auto p-6 bg-white rounded-xl border border-gray-200 shadow-sm">
+        <div className={"mx-auto p-6 bg-white rounded-xl border border-gray-200 shadow-sm " + (minWidth??"")}>
             {/* Header */}
             <div className="flex justify-between items-start">
-                <div onClick={()=>navigate("/user/" + (post.author?.id?? "-1"))} className="flex items-center space-x-3 cursor-pointer">
+                <div onClick={() => navigate("/user/" + (post.author?.id ?? "-1"))}
+                     className="flex items-center space-x-3 cursor-pointer">
                     <img
                         src={authorAvatarUrl}
                         alt={authorName}

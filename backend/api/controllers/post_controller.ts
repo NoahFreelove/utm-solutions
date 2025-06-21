@@ -321,7 +321,7 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
         
         const addedCategories = await addAllCategoriesToPost(createdPost.id, postData.categories);
         if (!addedCategories) {
-            return res.status(500).json({
+            return res.status(500). json({
                 success: false,
                 message: 'Error adding categories to post',
             });
