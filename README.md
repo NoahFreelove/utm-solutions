@@ -1,6 +1,5 @@
 # Public Service Innovators
-
-> _Note:_ This document is intended to be relatively short. Be concise and precise. Assume the reader has no prior knowledge of your application and is non-technical.
+Website: [OPS Brainworks](https://project-4-utm-solutions.onrender.com/)
 
 ## Partner Intro
 - **Name**: John Leadston
@@ -11,20 +10,23 @@ John Leadston is a project manager at Ontario Parks. He is responsible for manag
 ## Description about the project
 Public Service Innovators is built to help members of the Ontario Public Service share ideas and collaborate more openly. It offers a safe space where people can post and discuss unique perspectives on issues and solutions to improve public service. Users can choose to post anonymously or with their identity, so no one has to worry about backlash from managers. Beyond conversation, the platform also helps turn these discussions into actionable projects, offering tools to manage and track progress, making it easier for OPS employees to bring solutions to life.
 
+### User Stories and Accessibility Report
+You can find the user stories and accessibility report in the following files: [UserStoryUpdate.md](deliverables/D2/UserStoryUpdate.md), [AccessibilityReport.md](deliverables/D2/AccessibilityReport.md)
+
 ## Key Features
 1. **User Management**
    - Secure user authentication and authorization
    - Profile management
    - User profile management
    
-Intention of the feature:
+**Intention of the feature:**
    - Allow users to register, log in, and manage their profiles.
 
 2. **Posts and Socializing**
    - Post challenges and ideas anonymously or with their identity
    - Discuss unique perspectives on issues and solutions to improve public service
    
-Intention of the feature:
+**Intention of the feature:**
    - Enable users to create, view, and interact with posts, fostering a collaborative environment for sharing ideas and solutions.
    - Users can comment on posts, upvote or downvote them, and engage in discussions to refine ideas and solutions.
 
@@ -33,17 +35,20 @@ Intention of the feature:
    - Track project progress
    - Collaborative task assignment
    
-Intention of the feature:
+**Intention of the feature:**
    - Allow users to convert accepted solutions to challenges into projects, enabling them to manage tasks, discussions, and progress tracking in a collaborative environment.
    - Users can brainstorm, assign tasks, and track the project's progress, ensuring a structured approach to implementing solutions.
 
 ## Instructions
 
 ### User Management:
-1. To visit the website, go to the following website: [Public Service Innovators](https://project-4-utm-solutions.onrender.com/) (https://project-4-utm-solutions.onrender.com/).
+1. To visit the website, go to the following website: [OPS Brainworks](https://project-4-utm-solutions.onrender.com/) (https://project-4-utm-solutions.onrender.com/).
 2. If you are a new user, you can register by clicking on the "Register" button in the top right corner of the homepage. Enter in your details and create an account. After a successful registration, go to the login tab and log in with your new account.
 3. If you are an existing user, you can log in by clicking on the "Login" button in the top right corner of the homepage.
 4. Once you are logged in you will be automatically redirected to your Dashboard. From there you can access all the features of the website.
+
+Currently, the website is accepting all emails, but after deployment, only emails from the Ontario Public Service domain will be accepted.
+
 
 ### Posts and Socializing:
 1. To create a new post, find the sidebar navigation on the left side of the screen and click on "Create a New Post". This will bring you to a form where you can enter the title and content of your post. Press "Create" to submit your post.
@@ -57,7 +62,20 @@ Intention of the feature:
 3. Complete the project anonymously with their team members.
 
 
-Currently, the website is accepting all emails, but after deployment, only emails from the Ontario Public Service domain will be accepted.
+## Deployment and Github Workflow
+We keep things organized by tracking our tasks in Jira and working on separate branches for each new feature. When you're ready to merge your code, create a pull request to the main branch. Both the project lead and another team member working on the same part of the app will review your changes before the project lead merges everything together. This way, we catch issues early and keep our code consistent across the project.
+
+### Coding Standards and Guidelines
+- Use meaningful and clear variable and function names; avoid ambiguous or reused identifiers.
+- Follow TypeScript best practices
+- Maintain consistent code style
+- Document all public APIs
+
+## Licenses
+- **License**: GPL-3 license: see [LICENSE](LICENSE)
+  We chose the GPL-3 license to ensure that our project remains open source and that any derivative works also remain open source.
+- **Third-party libraries**: see [package.json](backend/api/package.json) for a list of third-party libraries used in the project.
+
 
 ## Screenshots
 Login Page
@@ -70,6 +88,7 @@ Explore Page
 ![img.png](readme-images/explore_page.png)
 Post Creation Page
 ![img.png](readme-images/post_creation.png)
+
 
 # Technical Setup:
 
@@ -167,18 +186,3 @@ npm run dev
 ### Step 4. All Set!
 
 The project should now be running with both backend and frontend servers. You can begin development and testing locally.
-    
-
-## Deployment and Github Workflow
-We keep things organized by tracking our tasks in Jira and working on separate branches for each new feature. When you're ready to merge your code, create a pull request to the main branch. Both the project lead and another team member working on the same part of the app will review your changes before the project lead merges everything together. This way, we catch issues early and keep our code consistent across the project.
-
-### Coding Standards and Guidelines
- - Use meaningful and clear variable and function names; avoid ambiguous or reused identifiers.
- - Follow TypeScript best practices
- - Maintain consistent code style
- - Document all public APIs
-
-## Licenses
- - **License**: GPL-3 license: see [LICENSE](LICENSE)
-We chose the GPL-3 license to ensure that our project remains open source and that any derivative works also remain open source.
- - **Third-party libraries**: see [package.json](backend/api/package.json) for a list of third-party libraries used in the project.
