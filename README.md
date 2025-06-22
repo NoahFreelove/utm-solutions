@@ -14,16 +14,28 @@ Public Service Innovators is built to help members of the Ontario Public Service
 ## Key Features
 1. **User Management**
    - Secure user authentication and authorization
+   - Profile management
    - User profile management
+   
+Intention of the feature:
+   - Allow users to register, log in, and manage their profiles.
 
 2. **Posts and Socializing**
    - Post challenges and ideas anonymously or with their identity
    - Discuss unique perspectives on issues and solutions to improve public service
+   
+Intention of the feature:
+   - Enable users to create, view, and interact with posts, fostering a collaborative environment for sharing ideas and solutions.
+   - Users can comment on posts, upvote or downvote them, and engage in discussions to refine ideas and solutions.
 
 3. **Turn Challenges into Projects** - WIP
    - Turn challenges into projects
    - Track project progress
    - Collaborative task assignment
+   
+Intention of the feature:
+   - Allow users to convert accepted solutions to challenges into projects, enabling them to manage tasks, discussions, and progress tracking in a collaborative environment.
+   - Users can brainstorm, assign tasks, and track the project's progress, ensuring a structured approach to implementing solutions.
 
 ## Instructions
 
@@ -46,6 +58,18 @@ Public Service Innovators is built to help members of the Ontario Public Service
 
 
 Currently, the website is accepting all emails, but after deployment, only emails from the Ontario Public Service domain will be accepted.
+
+## Screenshots
+Login Page
+![img.png](readme-images/login_page.png)
+Profile Management
+![img.png](readme-images/profile_management.png)
+User Profile Page
+![img.png](readme-images/user_profile.png)
+Explore Page
+![img.png](readme-images/explore_page.png)
+Post Creation Page
+![img.png](readme-images/post_creation.png)
 
 # Technical Setup:
 
@@ -145,7 +169,7 @@ npm run dev
 The project should now be running with both backend and frontend servers. You can begin development and testing locally.
     
 
-### Deployment and Github Workflow
+## Deployment and Github Workflow
 We keep things organized by tracking our tasks in Jira and working on separate branches for each new feature. When you're ready to merge your code, create a pull request to the main branch. Both the project lead and another team member working on the same part of the app will review your changes before the project lead merges everything together. This way, we catch issues early and keep our code consistent across the project.
 
 ### Coding Standards and Guidelines
@@ -156,3 +180,5 @@ We keep things organized by tracking our tasks in Jira and working on separate b
 
 ## Licenses
  - **License**: GPL-3 license: see [LICENSE](LICENSE)
+We chose the GPL-3 license to ensure that our project remains open source and that any derivative works also remain open source.
+ - **Third-party libraries**: see [package.json](backend/api/package.json) for a list of third-party libraries used in the project.

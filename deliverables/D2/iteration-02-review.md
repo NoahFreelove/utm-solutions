@@ -1,5 +1,7 @@
 Team 4 - UTM Solutions
 
+You can find the other components of our deliverable 2 in this folder (D2).
+
 ## Iteration 02 - Review & Retrospect
 
 * When: Thursday June 19 2025
