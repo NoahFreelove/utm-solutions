@@ -209,7 +209,7 @@ export default function InfoField({
                             className="bg-gray-100 rounded-xl px-3 py-2 text-sm flex items-center text-center justify-center"
                         >
                             {edit && <div
-                                className="pr-2 font-prompt text-gray-500 hover:text-red-500 hover:cursor-pointer text-[18px] mb-1"
+                                className="pr-2 font-prompt text-black hover:text-red-500 hover:cursor-pointer text-[18px] mb-1"
                                 onClick={() => {
                                     setInterests?.(interests.filter((_, i) => i !== index))
                                 }}

@@ -61,20 +61,20 @@ export default function Explore() {
         </h1>
         <div className="flex border-b">
           <button
-            className={`py-2 px-4 cursor-pointer ${
+            className={`py-2 px-4 cursor-pointer border-1 border-black ${
               activeTab === 'ideas'
-                ? 'border-b-2 border-blue-500 text-blue-600'
-                : 'text-gray-500'
+                ? 'border-b-2 border-blue-700 text-blue-800'
+                : 'text-black'
             }`}
             onClick={() => setActiveTab('ideas')}
           >
             Ideas
           </button>
           <button
-            className={`py-2 px-4 cursor-pointer ${
+            className={`py-2 px-4 cursor-pointer border-1 border-black ${
               activeTab === 'challenges'
-                ? 'border-b-2 border-blue-500 text-blue-600'
-                : 'text-gray-500'
+                ? 'border-b-2 border-blue-700 text-blue-800'
+                : 'text-black'
             }`}
             onClick={() => setActiveTab('challenges')}
           >

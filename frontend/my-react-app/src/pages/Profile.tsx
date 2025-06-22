@@ -217,7 +217,7 @@ export default function Profile() {
                             <div className="w-[60%] flex flex-col justify-center items-center">
                                 <Link
                                     to="/strengths"
-                                    className="border rounded-lg bg-blue-100 font h-[35px] w-[170px] font-poppins text-blue-600 hover:cursor-pointer items-center flex justify-center"
+                                    className="border rounded-lg bg-blue-100 font h-[35px] w-[170px] font-poppins text-blue-800 hover:cursor-pointer items-center flex justify-center"
                                 >
                                     Modify Strengths
                                 </Link>
@@ -242,7 +242,7 @@ export default function Profile() {
                                     setEditMode(!editMode)
                                 }}
                                 disabled={saving}
-                                className="bg-blue-500 text-white font-light h-[44px] w-[100px] rounded-lg mt-[20px] lg:mt-[50px] mr-[5px] hover:cursor-pointer "
+                                className="bg-blue-800 text-white font-light h-[44px] w-[100px] rounded-lg mt-[20px] lg:mt-[50px] mr-[5px] hover:cursor-pointer "
                             >
                                 {saving? "Saving..." : (!editMode ? 'Edit' : 'Save')}
                             </button>
@@ -305,9 +305,9 @@ export default function Profile() {
 
                                         </div>
                                     </div>
-                                    <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                                    {editMode &&  <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                                         <DialogTrigger
-                                            className="bg-blue-100 text-blue-600 py-2 px-5 rounded-lg mt-[18px]"
+                                            className="bg-blue-100 text-blue-800 py-2 px-5 rounded-lg mt-[18px]"
                                             onClick={() => setDialogOpen(true)}
                                         >
                                             Change Email Address
@@ -334,13 +334,13 @@ export default function Profile() {
                                             </div>
                                             <button
                                                 type="button"
-                                                className="bg-blue-500 text-white w-[100px] mx-auto py-1 rounded-lg"
+                                                className="bg-blue-800 text-white w-[100px] mx-auto py-1 rounded-lg"
                                                 onClick={() => handleSubmit()}
                                             >
                                                 Submit
                                             </button>
                                         </DialogContent>
-                                    </Dialog>
+                                    </Dialog>}
                                 </div>
                             </div>
                             <div className="space-y-8 md:w-[47.5%] w-[90%] max-md:mt-[30px]">

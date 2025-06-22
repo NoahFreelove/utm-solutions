@@ -219,7 +219,7 @@ export default function LandingPage() {
                 <img src={t.image} alt={t.name} className="w-10 h-10 rounded-full object-cover" />
                 <div>
                   <p className="text-sm font-semibold text-gray-900">{t.name}</p>
-                  <p className="text-sm text-gray-500">{t.description}</p>
+                  <p className="text-sm text-black">{t.description}</p>
                 </div>
               </div>
             </div>

@@ -66,8 +66,8 @@ export default function PostCard({
             <div className="absolute -top-3 left-5">
                 <span className={`px-4 py-1 rounded-full text-sm font-medium ${
                     type === 'challenge' 
-                    ? 'bg-blue-500 text-white' 
-                    : 'bg-green-500 text-white'
+                    ? 'bg-blue-950 text-white' 
+                    : 'bg-green-800 text-white'
                 }`}>
                     {type === 'challenge' ? 'Challenge' : 'Idea'}
                 </span>
@@ -84,7 +84,7 @@ export default function PostCard({
                         <div className="text-sm font-medium text-gray-800">
                             {getName(author, isAnonymous)}
                         </div>
-                        <div className="text-xs text-gray-500">{convertToFriendlyTime(updatedAt??createdAt)}</div>
+                        <div className="text-xs text-black">{convertToFriendlyTime(updatedAt??createdAt)}</div>
                     </div>
 
                     {/* Menu Icon */}
@@ -116,7 +116,7 @@ export default function PostCard({
           )}
 
                 </div>
-                <div className="mt-3 flex items-center gap-6 text-gray-500 text-sm">
+                <div className="mt-3 flex items-center gap-6 text-black text-sm">
                     <div className="flex items-center gap-1">
                         <EyeIcon className="h-5 w-5 text-[#64758B]"></EyeIcon>
                         <span role="img" aria-label="views"></span>

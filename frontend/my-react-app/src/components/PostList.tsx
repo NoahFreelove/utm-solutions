@@ -21,7 +21,7 @@ export default function PostList({ posts, onFormChange, allow }: PostListProps) 
         <PostFilterCategories onFormChange={onFormChange} allowCategories={allow} />
       </div>
         {(posts?.length === 0) && (
-            <div className="text-center text-gray-500">
+            <div className="text-center text-black">
                 No posts available...
             </div>
         )}

@@ -35,7 +35,7 @@ export default function SkillBlock({ name, description, adder, addSkill, selecte
       className={`h-full ${
         !adder
           ? `${
-              selected ? 'border-blue-500 border-2' : 'border-2 border-transparent'
+              selected ? 'border-blue-700 border-2' : 'border-2 border-transparent'
             } rounded-2xl p-[1px]`
           : 'border-2 p-[1px] rounded-2xl border-transparent'
       }`}
@@ -44,7 +44,7 @@ export default function SkillBlock({ name, description, adder, addSkill, selecte
         onClick={() => (!adder ? onSelect && onSelect() : setSkillAddOpen(true))}
         className={`h-full ${
           !adder
-            ? `${selected ? 'bg-blue-100 border-blue-500 border-2' : 'border-2'}`
+            ? `${selected ? 'bg-blue-100 border-blue-700 border-2' : 'border-2'}`
             : 'border-[2.5px] border-dashed hover:scale-101'
         } p-2 min-h-[102.2px] flex justify-between rounded-xl hover:cursor-pointer`}
       >
@@ -56,7 +56,7 @@ export default function SkillBlock({ name, description, adder, addSkill, selecte
           <div
             className={`min-h-[35px] max-h-[35px] min-w-[35px] max-w-[35px] mr-[20px] rounded-full mt-[15px] border shadow-xs ${
               selected
-                ? 'bg-blue-500 shadow-blue-700 border-blue-700'
+                ? 'bg-blue-800 shadow-blue-700 border-blue-700'
                 : 'bg-blue-100 shadow-blue-300 border-blue-300'
             }`}
           />
@@ -94,7 +94,7 @@ export default function SkillBlock({ name, description, adder, addSkill, selecte
             warn={fillDescWarn}
           />
           <button
-            className="bg-blue-500 shadow-xs shadow-blue-700 text-white w-[100px] h-[30px] mx-auto rounded-md"
+            className="bg-blue-800 shadow-xs shadow-blue-700 text-white w-[100px] h-[30px] mx-auto rounded-md"
             onClick={() => {
               if (!skillName && !skillDesc) {
                 setFillNameWarn(true);

@@ -27,7 +27,7 @@ export default function Dashboard() {
             </h1>
         </div>
         <div className="flex flex-col items-center gap-8 px-4">
-            <div className='w-full max-w-2xl p-6 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl shadow-lg'  onClick={() => navigate('/featured')}>
+            <div className='w-full max-w-2xl p-6 bg-gradient-to-r from-blue-950 to-indigo-800 rounded-xl shadow-lg'  onClick={() => navigate('/featured')}>
                 <h2 className='text-2xl font-bold text-white mb-4'>Featured Challenge</h2>
                 {featuredPost&&<div className="flex justify-center items-center p-10">
                     <PostCard {...featuredPost}/>

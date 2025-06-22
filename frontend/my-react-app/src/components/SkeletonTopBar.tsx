@@ -147,7 +147,7 @@ export default function SkeletonTopBar() {
                         <div className="flex justify-between items-start">
                             <div>
                                 <p className="text-sm">{notification.message}</p>
-                                <p className="text-xs text-gray-500 mt-1">{convertToFriendlyTime(notification.created_at).toLocaleString()}</p>
+                                <p className="text-xs text-black mt-1">{convertToFriendlyTime(notification.created_at).toLocaleString()}</p>
                             </div>
                             {!notification.isRead && (
                                 <button

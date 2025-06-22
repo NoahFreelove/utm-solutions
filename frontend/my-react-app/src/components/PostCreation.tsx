@@ -134,7 +134,7 @@ export default function PostCreation() {
                           onClick={() => handleInterestToggle(interest.name)}
                           className={`px-3 py-1.5 rounded-full text-sm font-semibold border-2 cursor-pointer 
                               ${selectedInterests.includes(interest.name)
-                                  ? 'bg-blue-500 text-white border-blue-500'
+                                  ? 'bg-blue-800 text-white border-blue-700'
                                   : 'bg-gray-100 text-gray-800 border-gray-300 hover:bg-gray-200'
                               }`
                           }
@@ -166,7 +166,7 @@ export default function PostCreation() {
               <button type="button" className="hover:cursor-pointer" onClick={handleSaveDraft} disabled={isLoading}>
                 <SaveAsDraft />
               </button>
-              <button type="button" className={`hover:cursor-pointer rounded-md px-4 py-2 text-white font-bold ${isLoading ? 'bg-gray-400' : 'bg-blue-500 hover:bg-blue-700'}`} onClick={handleCreatePost} disabled={isLoading}>
+              <button type="button" className={`hover:cursor-pointer rounded-md px-4 py-2 text-white font-bold ${isLoading ? 'bg-gray-400' : 'bg-blue-800 hover:bg-blue-700'}`} onClick={handleCreatePost} disabled={isLoading}>
                   {isLoading ? 'Creating...' : "Create"}
               </button>
             </div>

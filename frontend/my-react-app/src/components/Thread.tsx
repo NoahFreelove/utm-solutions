@@ -110,11 +110,11 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
           <div className="flex justify-between items-start">
             <div>
               <span onClick={() => navigate("/user/" + (comment.author.id ?? "-1"))} className="font-semibold text-gray-800 cursor-pointer">{authorName}</span>
-              <span className="text-gray-500 text-sm ml-2">
+              <span className="text-black text-sm ml-2">
                 {formatDate(comment.editedAt?? comment.createdAt)}
               </span>
             </div>
-            <button className="text-gray-500 hover:text-gray-700">
+            <button className="text-black hover:text-gray-700">
               <MoreHorizontal size={20} />
             </button>
           </div>
@@ -122,11 +122,11 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
             <MarkdownRenderer content={comment.bodyMd}/>
           </div>
           <div className="flex justify-between items-center mt-2 pt-2 text-sm">
-            <div className="flex items-center text-gray-500">
+            <div className="flex items-center text-black">
               <button
                 onClick={() => handleVote('up')}
                 className={`flex items-center mr-2 ${
-                  vote === 'up' ? 'text-blue-600' : 'hover:text-blue-600'
+                  vote === 'up' ? 'text-blue-800' : 'hover:text-blue-800'
                 }`}
               >
                 <ThumbsUp size={16} />
@@ -145,7 +145,7 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
               {comment.children && comment.children.length > 0 && (
                 <button
                   onClick={() => setShowReplies(!showReplies)}
-                  className="text-blue-600 font-semibold flex items-center hover:text-blue-800 hover:cursor-pointer mr-4"
+                  className="text-blue-800 font-semibold flex items-center hover:text-blue-800 hover:cursor-pointer mr-4"
                 >
                   <ChevronDown
                     size={20}
@@ -154,7 +154,7 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
                   {showReplies ? 'Hide' : 'Show'} All Replies ({comment.children.length})
                 </button>
               )}
-              <button onClick={() => setShowReplyForm(v => !v)} className="text-blue-600 font-semibold flex items-center hover:text-blue-800 hover:cursor-pointer">
+              <button onClick={() => setShowReplyForm(v => !v)} className="text-blue-800 font-semibold flex items-center hover:text-blue-800 hover:cursor-pointer">
                 <MessageSquare size={16} className="mr-1" />
                 Reply
               </button>

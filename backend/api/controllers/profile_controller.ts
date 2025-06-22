@@ -37,6 +37,7 @@ import {
 import {
     getProjectsByUserId
 } from "../db/queries/project_queries.js";
+import {eq} from "drizzle-orm";
 
 type User = typeof users.$inferSelect;
 
@@ -233,60 +234,6 @@ export const deleteProfilePicture = async (req: Request, res: Response, next: Ne
     }
 }
 
-/**
- * PATCH /api/profile/:id - Updates the user's profile with the given data
- */
-export const updateProfile = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
-    try {
-        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
-        if (reqParams === null) {
-            return;
-        }
-
-        const requestedUserId = reqParams.id;
-        const authenticatedUserId = req.user.id;
-
-        if (requestedUserId !== authenticatedUserId && req.user.adminLevel < 1) {
-            return res.status(403).json({
-                success: false,
-                message: 'Unauthorized! You can only update your own profile',
-            });
-        }
-
-        const body: UpdateUserProfileDto | null = tryParse<UpdateUserProfileDto>(UpdateUserProfileSchema, req.body, res);
-
-        if (body === null) {
-            return;
-        }
-
-        // if avatarUrl is being updated, we need to check if the user owns the current picture
-        if (body.avatarUrl) {
-            const existingPicture = await getOwnedProfilePicture(requestedUserId);
-            if (existingPicture) {
-                await deleteFromCloudinary(existingPicture.cloudinaryPublicId);
-                await deleteOwnedProfilePicture(requestedUserId);
-            }
-        }
-
-        const updatedUser = await updateUserAction(requestedUserId, body);
-
-        return res.status(200).json({
-            success: true,
-            message: 'User profile updated successfully',
-            data: updatedUser
-        });
-    } catch (error) {
-
-        if ((error as any).code === '23505') {
-            return res.status(409).json({
-                success: false,
-                message: 'Email already exists',
-            });
-        }
-
-        next(error);
-    }
-}
 
 export const updateUserAttributes = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
@@ -324,6 +271,28 @@ export const updateUserProfile = async (req: Request, res: Response, next: NextF
         const userProfileData = enforceSchema<UpdateUserProfileDto>(UpdateUserProfileSchema, req.body, res);
         if (!userProfileData) return;
 
+        // if they set an email, validate its in email format
+        if (userProfileData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userProfileData.email)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid format for email address"
+            });
+        }
+
+        // if they set an email make sure it is not already taken
+        if (userProfileData.email) {
+            const existingUser = await getUserById(userId);
+            if (existingUser && existingUser.email !== userProfileData.email) {
+                const userWithEmail = await db.select().from(users).where(eq(users.email, userProfileData.email)).limit(1);
+                if (userWithEmail) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Email already exists. Please use a different email."
+                    });
+                }
+            }
+        }
+
         const { interests, ...coreProfileData } = userProfileData;
 
         if (interests) {
@@ -342,6 +311,13 @@ export const updateUserProfile = async (req: Request, res: Response, next: NextF
         });
 
     } catch (error) {
+        // @ts-ignore
+        if(error.message.includes("duplicate key")) {
+            return res.status(400).json({
+                success: false,
+                message: "Email already exists. Please use a different email."
+            });
+        }
         next(error);
     }
 }

@@ -26,7 +26,7 @@ export default function PostFilterCategories({ onFormChange, allowCategories }: 
         {allowCategories && allowCategories.length > 0 && !allowCategories.includes('New') ? null : (
       <button
         className={`${buttonStyle} ${
-          selectedFilter === 'New' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-black'
+          selectedFilter === 'New' ? 'bg-blue-800 text-white' : 'bg-gray-200 text-black'
         }`}
         onClick={() => handleFilterChange('New')}
       >
@@ -55,7 +55,7 @@ export default function PostFilterCategories({ onFormChange, allowCategories }: 
       {allowCategories && allowCategories.length > 0 && !allowCategories.includes('Top') ? null : (
       <button
         className={`${buttonStyle} ${
-          selectedFilter === 'Top' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-black'
+          selectedFilter === 'Top' ? 'bg-blue-800 text-white' : 'bg-gray-200 text-black'
         }`}
         onClick={() => handleFilterChange('Top')}
       >
@@ -85,7 +85,7 @@ export default function PostFilterCategories({ onFormChange, allowCategories }: 
       {allowCategories && allowCategories.length > 0 && !allowCategories.includes('Hot') ? null : (
       <button
         className={`${buttonStyle} ${
-          selectedFilter === 'Hot' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-black'
+          selectedFilter === 'Hot' ? 'bg-blue-800 text-white' : 'bg-gray-200 text-black'
         }`}
         onClick={() => handleFilterChange('Hot')}
       >
@@ -108,7 +108,7 @@ export default function PostFilterCategories({ onFormChange, allowCategories }: 
       {allowCategories && allowCategories.length > 0 && !allowCategories.includes('Closed') ? null : (
       <button
         className={`${buttonStyle} ${
-          selectedFilter === 'Closed' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-black'
+          selectedFilter === 'Closed' ? 'bg-blue-800 text-white' : 'bg-gray-200 text-black'
         }`}
         onClick={() => handleFilterChange('Closed')}
       >

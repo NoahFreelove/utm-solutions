@@ -111,7 +111,7 @@ export default function PostView({
                     />
                     <div>
                         <p className="text-sm font-medium text-gray-800">{authorName}</p>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-black">
                             {new Date(createdAt).toLocaleString()}
                         </p>
                     </div>
@@ -146,7 +146,7 @@ export default function PostView({
             </div>
 
             {/* Footer */}
-            <div className="mt-6 flex justify-between items-center text-sm text-gray-500">
+            <div className="mt-6 flex justify-between items-center text-sm text-black">
                 {showReportButton && <button className="border border-gray-300 px-4 py-1 rounded-full hover:bg-gray-50">
                     Report
                 </button>}

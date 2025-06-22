@@ -76,7 +76,7 @@ const ChallengePage = () => {
                             {solutions.map((solution) => (
                                 <div key={solution.id} className="p-4 border rounded-lg">
                                     <MarkdownRenderer content={solution.bodyMd} />
-                                    <p className="text-sm text-gray-500 mt-2">Submitted by: {solution.isAnonymous ? solution.author.anonAlias : `${solution.author.first_name} ${solution.author.last_name}`}</p>
+                                    <p className="text-sm text-black mt-2">Submitted by: {solution.isAnonymous ? solution.author.anonAlias : `${solution.author.first_name} ${solution.author.last_name}`}</p>
                                 </div>
                             ))}
                         </div>
