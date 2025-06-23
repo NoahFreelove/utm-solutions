@@ -77,8 +77,6 @@ List any **process-related** (i.e. team organization and/or how you work) change
 
 #### Q3(b). Integration & Next steps
 Briefly explain how you integrated the previously developed individuals components as one product (i.e. How did you combine the code from 3 sub-repos previously created) and if/how the assignment was helpful or not helpful.
-- Since this product is started completely from scratch, we do not have any previously developed components.
-* Keep this very short (1-3 lines).
 
 This does not apply to our project, as we started from scratch and did not have any previously developed components to integrate. However, we did ensure that our code was modular and well-structured from the beginning, which will help us in future iterations.
 

@@ -67,12 +67,12 @@ We keep things organized by tracking our tasks in Jira and working on separate b
 
 ### Coding Standards and Guidelines
 - Use meaningful and clear variable and function names; avoid ambiguous or reused identifiers.
-- Follow TypeScript best practices
-- Maintain consistent code style
-- Document all public APIs
+- Follow TypeScript best practices.
+- Maintain consistent code style.
+- Document all public APIs.
 
 ## Licenses
-- **License**: GPL-3 license: see [LICENSE](LICENSE)
+- **License**: GPL-3 license: see [LICENSE](LICENSE).
   We chose the GPL-3 license to ensure that our project remains open source and that any derivative works also remain open source.
 - **Third-party libraries**: see [package.json](backend/api/package.json) for a list of third-party libraries used in the project.
 
