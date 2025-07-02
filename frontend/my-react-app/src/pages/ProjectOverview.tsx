@@ -84,6 +84,9 @@ export default function ProjectOverview() {
 
   const handleVote = () => {
     setHasVoted(true)
+    if ((mockProject.votesToAdvance +1) <= (mockProject.totalVotes)){
+       mockProject.votesToAdvance = mockProject.votesToAdvance + 1
+    }
     // In real implementation, this would call an API to record the vote
   }
 
