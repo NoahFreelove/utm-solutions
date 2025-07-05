@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react';
 import Editor from './Editor';
 import {useNavigate} from "react-router-dom";
 import { SaveAsDraft } from '../assets/SaveAsDraft.tsx';
+import { Wand2 } from 'lucide-react';
 import {createPost, saveDraft, getDraft, deleteDraft, getValidInterests} from "../lib/api.ts";
 
 
@@ -98,8 +99,14 @@ export default function PostCreation() {
       });
   };
 
+  const handleEnhanceWithAI = async () => {
+    // TODO: Implement AI enhancement functionality
+    console.log('Enhance with AI clicked');
+    // This could call an AI service to enhance the title and content
+  };
+
   return (
-    <div className="justify-center w-full lg:w-[640px] tracking-[0.02em]">
+    <div className="justify-center w-full lg:w-[800px] tracking-[0.02em]">
       <div className="py-[30px] px-[40px] shadow-lg">
         <form>
           <div className="mb-[20px]">
@@ -149,22 +156,24 @@ export default function PostCreation() {
           </div>
             {error && <p className="text-red-500">{error}</p>}
             {success && <p className="text-green-500">{success}</p>}
-          <div className="flex flex-row justify-between">
-            <div className="flex flex-wrap items-center gap-[18px]">
-              {/*<button type="button" className="hover:cursor-pointer">
-                <AddImage />
-              </button>*/}
-
-              <div className="flex items-center">
-                <input type="checkbox" id="anonymous" className="mr-2" checked={isAnonymous} onChange={() => setIsAnonymous(!isAnonymous)} />
-                {/* set cursor on hover to be pointer */}
-                <b onClick={() => setIsAnonymous(!isAnonymous)} className="text-sm hover:cursor-pointer">Post anonymously: {isAnonymous ? 'Yes' : 'No'}</b>
-              </div>
-
+          <div className="flex flex-row justify-between items-center">
+            <div className="flex items-center">
+              <input type="checkbox" id="anonymous" className="mr-2" checked={isAnonymous} onChange={() => setIsAnonymous(!isAnonymous)} />
+              {/* set cursor on hover to be pointer */}
+              <b onClick={() => setIsAnonymous(!isAnonymous)} className="text-sm hover:cursor-pointer whitespace-nowrap">Post anonymously: {isAnonymous ? 'Yes' : 'No'}</b>
             </div>
-            <div className="flex flex-wrap items-center gap-[18px] justify-end">
+            <div className="flex items-center gap-[18px] justify-end">
               <button type="button" className="hover:cursor-pointer" onClick={handleSaveDraft} disabled={isLoading}>
                 <SaveAsDraft />
+              </button>
+              <button 
+                type="button" 
+                className="flex items-center gap-2 px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-md text-sm font-medium transition-colors hover:cursor-pointer whitespace-nowrap"
+                onClick={handleEnhanceWithAI}
+                disabled={isLoading}
+              >
+                <Wand2 size={16} />
+                Enhance with AI
               </button>
               <button type="button" className={`hover:cursor-pointer rounded-md px-4 py-2 text-white font-bold ${isLoading ? 'bg-gray-400' : 'bg-blue-800 hover:bg-blue-700'}`} onClick={handleCreatePost} disabled={isLoading}>
                   {isLoading ? 'Creating...' : "Create"}
