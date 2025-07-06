@@ -317,7 +317,7 @@ export const getPostsByAuthorId = async (authorId: number): Promise<PostWithAuth
         commentCount: sql<number>`COALESCE(cc."commentCount", 0)::int`,
     })
     .from(posts)
-    .where(eq(posts.authorId, authorId))
+    .where(and(eq(posts.authorId, authorId), eq(posts.isAnonymous, false)))
     .leftJoin(users, eq(posts.authorId, users.id))
     .leftJoin(postReactionsCount, eq(posts.id, postReactionsCount.postId))
     .leftJoin(commentsCount, eq(posts.id, commentsCount.postId))

@@ -561,3 +561,28 @@ export const readAllNotifications = async (): Promise<{ success: boolean; messag
     };
   }
 };
+
+export const searchAll = async (
+  query: string,
+  limit: number = 20,
+  skip: number = 0
+): Promise<{
+  success: boolean;
+  data: {
+    ideas: any[];
+    challenges: any[];
+    projects: any[];
+    people: any[];
+  };
+  message: string;
+}> => {
+  try {
+    const res = await axiosInstance.get(
+      `/search?q=${encodeURIComponent(query)}&limit=${limit}&skip=${skip}`
+    );
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch search results', error);
+    return { success: false, message: 'Failed to fetch search results', data: { ideas: [], challenges: [], projects: [], people: [] } };
+  }
+};
