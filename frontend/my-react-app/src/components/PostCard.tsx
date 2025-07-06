@@ -3,6 +3,9 @@ import ReactMarkdown from 'react-markdown';
 import {ArrowUpIcon, EyeIcon, ChatBubbleOvalLeftIcon} from '@heroicons/react/24/outline';
 import {type Post, type User} from "@/components/types.ts";
 import {useNavigate} from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { deletePostById, createReport } from "@/lib/api";
+import { useState } from "react";
 
 
 function truncateWords(text: string, maxWords: number) {
@@ -46,6 +49,12 @@ export default function PostCard({
                                      categories
                                  }: Post) {
     const navigate = useNavigate()
+    const { user } = useAuth();
+    const isAdmin = user && user.adminLevel !== undefined && user.adminLevel! > 0;
+    const isOwner = user && user.id === (author?.id ?? "");
+    const canModify = (!isAnonymous && isOwner) || isAdmin;
+    const [menuOpen,setMenuOpen] = useState(false);
+    const [processing, setProcessing] = useState(false);
     if (!categories) {
         categories = [];
     }
@@ -88,7 +97,26 @@ export default function PostCard({
                     </div>
 
                     {/* Menu Icon */}
-                    <button className="text-gray-400 hover:text-gray-600 text-xl">⋮</button>
+                    {canModify && (
+                        <div className="relative">
+                            <button onClick={(e)=>{e.stopPropagation();setMenuOpen(v=>!v);}} className="text-gray-400 hover:text-gray-600 text-xl">⋮</button>
+                            {menuOpen && (
+                                <div className="absolute right-0 mt-1 w-28 bg-white border rounded shadow-md z-20">
+                                    <button onClick={(e)=>{e.stopPropagation(); navigate(type==='idea'?`/post/${id}`:`/challenge/${id}`);}} className="block w-full text-left px-3 py-2 hover:bg-gray-100">Edit</button>
+                                    <button onClick={async (e)=>{ e.stopPropagation(); if(!window.confirm('Delete this post?')) return; setProcessing(true); const res = await deletePostById(id); setProcessing(false); if(res.success){ window.location.reload();} else {alert(res.message);} }} className="block w-full text-left px-3 py-2 hover:bg-gray-100 text-red-600">Delete</button>
+                                    <button onClick={async (e) => {
+                                        e.stopPropagation();
+                                        const reason = window.prompt("Reason for report:");
+                                        if(reason){
+                                            const res = await createReport({postId: id, reason});
+                                            if(res.success) alert("Report submitted.");
+                                            else alert(res.message);
+                                        }
+                                    }} className="block w-full text-left px-3 py-2 hover:bg-gray-100">Report</button>
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </div>
             )}
 

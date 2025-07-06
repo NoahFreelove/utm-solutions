@@ -372,25 +372,35 @@ export default function Profile() {
                   }}
                   edit={editMode}
                 />
-                <InfoField
-                  fieldName="Interests"
-                  placeholder={editMode ? 'Search' : 'Press Edit to Add Interests'}
-                  calendar={false}
-                  dropdown={true}
-                  dropdownOptions={validInterests}
-                  inputValue={''}
-                  setInputValue={() => {}}
-                  interests={user?.interests ?? []}
-                  setInterests={(interests: string[]) => {
-                    setChangesMap(new Map(changesMap).set('interests', interests));
-                    setUser({ ...user, interests: interests });
-                  }}
-                  edit={editMode}
-                />
+                <>
+                  <InfoField
+                      fieldName="Interests"
+                      placeholder={editMode ? 'Search' : 'Press Edit to Add Interests'}
+                      calendar={false}
+                      dropdown={true}
+                      dropdownOptions={validInterests}
+                      inputValue={''}
+                      setInputValue={() => {}}
+                      interests={user?.interests ?? []}
+                      setInterests={(interests: string[]) => {
+                        setChangesMap(new Map(changesMap).set('interests', interests));
+                        setUser({ ...user, interests: interests });
+                      }}
+                      edit={editMode}
+                  />
+                </>
               </div>
+
             </div>
+            <div className="flex flex-col items-center mt-[50px] text-center font-poppins text-[19px] text-gray-800">
+              Your interests are used to find you Ideas and Challenges which may interest you.
+              <br/>
+              Your strengths are used to match you with Projects which you may have an aptitude for.
+            </div>
+
           </div>
         </div>
+
       </div>
     </Layout>
   );

@@ -22,6 +22,19 @@ const PostPage = () => {
                     // @ts-ignore
                     setPost(data); //The controller wraps the post in a post object
                     await logPostView(id);
+
+                    // Record this post as viewed in localStorage so we can filter it later
+                    try {
+                        const viewedRaw = localStorage.getItem('viewedPostIds');
+                        const viewed: number[] = viewedRaw ? JSON.parse(viewedRaw) : [];
+                        const postIdNum = Number(id);
+                        if (!isNaN(postIdNum) && !viewed.includes(postIdNum)) {
+                            viewed.push(postIdNum);
+                            localStorage.setItem('viewedPostIds', JSON.stringify(viewed));
+                        }
+                    } catch (e) {
+                        console.error('Failed to record viewed post locally', e);
+                    }
                 }
                 setLoading(false);
             };

@@ -7,6 +7,7 @@ import commentRoutes from "./routes/comment.js";
 import solutionRoutes from "./routes/solution.js";
 import projectRoutes from "./routes/project.js";
 import chatbotRoutes from "./routes/chatbot.js";
+import searchRoutes from "./routes/search.js";
 import { verifyToken } from "./middleware/auth.js";
 import cookieParser from "cookie-parser";
 import { errorHandler } from "./middleware/error.js";
@@ -15,6 +16,7 @@ import { fileURLToPath } from 'url';
 // @ts-ignore
 import cors from 'cors';
 import notificationRoutes from "./routes/notifications.js";
+import reportRoutes from "./routes/report.js";
 
 
 const app: Application = express();
@@ -42,6 +44,9 @@ app.use('/api/solution', solutionRoutes);
 app.use('/api/project', projectRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/chatbot', chatbotRoutes)
+app.use('/api/search', searchRoutes);
+app.use('/api/report', reportRoutes);
+
 app.get(/(.*)/, (req: Request, res: Response) => {
     res.sendFile(path.join(__dirname, '../../../frontend/my-react-app/dist/index.html'));
 });

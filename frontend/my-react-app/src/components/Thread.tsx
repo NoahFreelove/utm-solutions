@@ -2,6 +2,9 @@
 import type { Comment, User } from './types';
 import { useState, useEffect } from 'react';
 import { ThumbsUp, ThumbsDown, MessageSquare, MoreHorizontal, ChevronDown } from 'lucide-react';
+import { Textarea } from "@/components/ui/textarea.tsx";
+import { updateComment, deleteCommentById, createReport } from '@/lib/api';
+import { useAuth } from "@/contexts/AuthContext";
 import MarkdownRenderer from "@/components/MarkdownRenderer.tsx";
 import CreateComment from "@/components/CreateComment.tsx";
 import {
@@ -10,6 +13,7 @@ import {
     removeCommentReaction
 } from "@/lib/api.ts";
 import {useNavigate} from "react-router-dom";
+import ReportDialog from "@/components/ReportDialog.tsx";
 
 interface ThreadProps {
   comment: Comment;
@@ -40,10 +44,21 @@ function formatDate(updatedAt: string | undefined): string {
 
 export default function Thread({ comment, onCommentCreated, type }: ThreadProps) {
   const authorName = getAuthorDisplayName(comment.author);
+  const { user } = useAuth();
+
   const [showReplies, setShowReplies] = useState(true);
   const [showReplyForm, setShowReplyForm] = useState(false);
   const [score, setScore] = useState(comment.score);
   const [vote, setVote] = useState<'up' | 'down' | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editBody, setEditBody] = useState(comment.bodyMd);
+  const [processing, setProcessing] = useState(false);
+  const [isReportOpen, setIsReportOpen] = useState(false);
+
+  const isAdmin = user && user.adminLevel !== undefined && user.adminLevel! > 0;
+  const isOwner = user && user.id === comment.author.id;
+  const canModify = (isOwner && !comment.isAnonymous) || isAdmin;
 
   useEffect(() => {
     const fetchReaction = async () => {
@@ -95,11 +110,18 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
   }
   const navigate = useNavigate()
 
+  // Disable navigation for anonymous comments to avoid exposing user profile
+  const handleAuthorClick = () => {
+      if (!comment.isAnonymous) {
+          navigate("/user/" + (comment.author.id ?? "-1"));
+      }
+  };
+
   return (
     <div className="my-2 w-full">
       <div className="flex flex-row w-[500px] bg-white p-4 rounded-lg shadow-sm border border-gray-200">
         <div className="w-1.5 bg-orange-400 rounded-full mr-4"></div>
-        <div className="flex-shrink-0 mr-4 cursor-pointer" onClick={() => navigate("/user/" + (comment.author.id ?? "-1"))}>
+        <div className={`flex-shrink-0 mr-4 ${comment.isAnonymous ? "" : "cursor-pointer"}`} onClick={handleAuthorClick}>
           <img
             src={comment.author.avatarUrl??  "/images/defaultpfp.png"}
             alt={`${authorName}'s avatar`}
@@ -109,18 +131,63 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
         <div className="flex flex-col w-full">
           <div className="flex justify-between items-start">
             <div>
-              <span onClick={() => navigate("/user/" + (comment.author.id ?? "-1"))} className="font-semibold text-gray-800 cursor-pointer">{authorName}</span>
+              <span onClick={handleAuthorClick} className={`font-semibold text-gray-800 ${comment.isAnonymous ? "" : "cursor-pointer"}`}>{authorName}</span>
               <span className="text-black text-sm ml-2">
                 {formatDate(comment.editedAt?? comment.createdAt)}
               </span>
             </div>
-            <button className="text-black hover:text-gray-700">
-              <MoreHorizontal size={20} />
-            </button>
+            <div className="relative">
+              <button onClick={(e)=>{e.stopPropagation(); setMenuOpen(v=>!v);}} className="text-black hover:text-gray-700">
+                <MoreHorizontal size={20} />
+              </button>
+              {menuOpen && (
+                  <div className="absolute right-0 mt-1 w-28 bg-white border rounded shadow-md z-20">
+                      {canModify && (
+                          <>
+                              <button onClick={()=>{setIsEditing(true); setMenuOpen(false);}} className="block w-full text-left px-3 py-2 hover:bg-gray-100">Edit</button>
+                              <button onClick={async ()=>{
+                                  if(!window.confirm('Delete this comment?')) return;
+                                  setProcessing(true);
+                                  const res = await deleteCommentById(comment.id);
+                                  setProcessing(false);
+                                  if(res.success){
+                                      onCommentCreated();
+                                  } else {
+                                      alert(res.message);
+                                  }
+                              }} className="block w-full text-left px-3 py-2 hover:bg-gray-100 text-red-600">Delete</button>
+                          </>
+                      )}
+                      <button onClick={() => setIsReportOpen(true)} className="block w-full text-left px-3 py-2 hover:bg-gray-100">Report</button>
+                  </div>
+              )}
+            </div>
           </div>
-          <div className="text-gray-800 my-2">
-            <MarkdownRenderer content={comment.bodyMd}/>
-          </div>
+          {!isEditing && (
+              <div className="text-gray-800 my-2">
+                <MarkdownRenderer content={comment.bodyMd}/>
+              </div>
+          )}
+          {isEditing && (
+              <div className="w-full my-2">
+                  <Textarea value={editBody} onChange={(e)=>setEditBody(e.target.value)} className="w-full" rows={4} />
+                  <div className="flex gap-2 mt-2">
+                      <button disabled={processing} onClick={async ()=>{
+                          setProcessing(true);
+                          const res = await updateComment(comment.id, { bodyMd: editBody });
+                          setProcessing(false);
+                          if(res.success){
+                              setIsEditing(false);
+                              comment.bodyMd = editBody;
+                              onCommentCreated();
+                          } else {
+                              alert(res.message);
+                          }
+                      }} className={`px-3 py-1 rounded text-white ${processing? 'bg-gray-400':'bg-blue-800 hover:bg-blue-700'}`}>{processing? 'Saving...' : 'Save'}</button>
+                      <button onClick={()=>{setIsEditing(false); setEditBody(comment.bodyMd);}} className="px-3 py-1 rounded border">Cancel</button>
+                  </div>
+              </div>
+          )}
           <div className="flex justify-between items-center mt-2 pt-2 text-sm">
             <div className="flex items-center text-black">
               <button
@@ -162,6 +229,11 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
           </div>
         </div>
       </div>
+      <ReportDialog
+          open={isReportOpen}
+          onOpenChange={setIsReportOpen}
+          reportData={{ commentId: comment.id, reportedUserId: parseInt(comment.author.id) }}
+      />
       <div className="ml-8 mt-2 pl-4 border-l-2 border-gray-300">
           {showReplyForm && (
                 <CreateComment
