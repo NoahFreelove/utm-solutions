@@ -2,8 +2,8 @@ import {useEffect, useState} from 'react';
 import Editor from './Editor';
 import {useNavigate} from "react-router-dom";
 import { SaveAsDraft } from '../assets/SaveAsDraft.tsx';
-import { Wand2 } from 'lucide-react';
-import {createPost, saveDraft, getDraft, deleteDraft, getValidInterests} from "../lib/api.ts";
+import { Loader2, Wand2 } from 'lucide-react';
+import {createPost, saveDraft, getDraft, deleteDraft, getValidInterests, enhanceAccessibility} from "../lib/api.ts";
 
 
 export default function PostCreation() {
@@ -16,6 +16,7 @@ export default function PostCreation() {
   const [success, setSuccess] = useState<string | null>(null);
   const [interests, setInterests] = useState<{ id: number; name: string }[]>([]);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  const [isEnhancing, setIsEnhancing] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -100,9 +101,18 @@ export default function PostCreation() {
   };
 
   const handleEnhanceWithAI = async () => {
-    // TODO: Implement AI enhancement functionality
-    console.log('Enhance with AI clicked');
-    // This could call an AI service to enhance the title and content
+    setIsEnhancing(true);
+    const result = await enhanceAccessibility({
+      title,
+      bodyMd: content,
+    });
+    setIsEnhancing(false);
+    if (result.success) {
+      setTitle(result.data.title);
+      setContent(result.data.bodyMd);
+    } else {
+      setError(result.message);
+    }
   };
 
   return (
@@ -132,51 +142,87 @@ export default function PostCreation() {
             />
           </div>
           <div className="mb-5">
-              <label className="block text-sm font-medium text-gray-700 mb-2">Tags</label>
-              <div className="flex flex-wrap gap-2">
-                  {interests.map(interest => (
-                      <button
-                          key={interest.id}
-                          type="button"
-                          onClick={() => handleInterestToggle(interest.name)}
-                          className={`px-3 py-1.5 rounded-full text-sm font-semibold border-2 cursor-pointer 
-                              ${selectedInterests.includes(interest.name)
+            <label className="block text-sm font-medium text-gray-700 mb-2">Tags</label>
+            <div className="flex flex-wrap gap-2">
+              {interests.map((interest) => (
+                <button
+                  key={interest.id}
+                  type="button"
+                  onClick={() => handleInterestToggle(interest.name)}
+                  className={`px-3 py-1.5 rounded-full text-sm font-semibold border-2 cursor-pointer 
+                              ${
+                                selectedInterests.includes(interest.name)
                                   ? 'bg-blue-800 text-white border-blue-700'
                                   : 'bg-gray-100 text-gray-800 border-gray-300 hover:bg-gray-200'
-                              }`
-                          }
-                      >
-                          {interest.name}
-                      </button>
-                  ))}
-              </div>
+                              }`}
+                >
+                  {interest.name}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="mb-[20px]">
             <Editor content={content} onChange={handleContentChange} />
           </div>
-            {error && <p className="text-red-500">{error}</p>}
-            {success && <p className="text-green-500">{success}</p>}
+          {error && <p className="text-red-500">{error}</p>}
+          {success && <p className="text-green-500">{success}</p>}
           <div className="flex flex-row justify-between items-center">
             <div className="flex items-center">
-              <input type="checkbox" id="anonymous" className="mr-2" checked={isAnonymous} onChange={() => setIsAnonymous(!isAnonymous)} />
+              <input
+                type="checkbox"
+                id="anonymous"
+                className="mr-2"
+                checked={isAnonymous}
+                onChange={() => setIsAnonymous(!isAnonymous)}
+              />
               {/* set cursor on hover to be pointer */}
-              <b onClick={() => setIsAnonymous(!isAnonymous)} className="text-sm hover:cursor-pointer whitespace-nowrap">Post anonymously: {isAnonymous ? 'Yes' : 'No'}</b>
+              <b
+                onClick={() => setIsAnonymous(!isAnonymous)}
+                className="text-sm hover:cursor-pointer whitespace-nowrap"
+              >
+                Post anonymously: {isAnonymous ? 'Yes' : 'No'}
+              </b>
             </div>
             <div className="flex items-center gap-[18px] justify-end">
-              <button type="button" className="hover:cursor-pointer" onClick={handleSaveDraft} disabled={isLoading}>
-                <SaveAsDraft />
-              </button>
-              <button 
-                type="button" 
-                className="flex items-center gap-2 px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-md text-sm font-medium transition-colors hover:cursor-pointer whitespace-nowrap"
-                onClick={handleEnhanceWithAI}
+              <button
+                type="button"
+                className="hover:cursor-pointer"
+                onClick={handleSaveDraft}
                 disabled={isLoading}
               >
-                <Wand2 size={16} />
-                Enhance with AI
+                <SaveAsDraft />
               </button>
-              <button type="button" className={`hover:cursor-pointer rounded-md px-4 py-2 text-white font-bold ${isLoading ? 'bg-gray-400' : 'bg-blue-800 hover:bg-blue-700'}`} onClick={handleCreatePost} disabled={isLoading}>
-                  {isLoading ? 'Creating...' : "Create"}
+              <button
+                type="button"
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors hover:cursor-pointer whitespace-nowrap ${
+                  isEnhancing
+                    ? 'bg-purple-400 cursor-not-allowed'
+                    : 'bg-purple-600 hover:bg-purple-700'
+                } text-white`}
+                onClick={handleEnhanceWithAI}
+                disabled={isEnhancing || isLoading}
+              >
+                {isEnhancing ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    Enhancing...
+                  </>
+                ) : (
+                  <>
+                    <Wand2 size={16} />
+                    Enhance with AI
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                className={`hover:cursor-pointer rounded-md px-4 py-2 text-white font-bold ${
+                  isLoading ? 'bg-gray-400' : 'bg-blue-800 hover:bg-blue-700'
+                }`}
+                onClick={handleCreatePost}
+                disabled={isLoading}
+              >
+                {isLoading ? 'Creating...' : 'Create'}
               </button>
             </div>
           </div>

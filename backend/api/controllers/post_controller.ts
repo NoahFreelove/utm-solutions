@@ -43,6 +43,8 @@ import {
     viewPost
 } from "../db/actions/post_actions.js";
 import { notifyUserPost, removeNotificationPost } from "./notifications_controller.js";
+import { EnhanceAccessibilityRequestDTO, EnhanceAccessibilitySchema, EnhanceAccessibilityResponseDTO } from "../dto/post.dto.js";
+import { getGptResponse } from "../services/openai_service.js";
 
 type Post = typeof posts.$inferSelect
 type Challenge = typeof challenges.$inferSelect;
@@ -741,6 +743,101 @@ export const logPostView = async (req: Request, res: Response, next: NextFunctio
         return res.status(200).json({
             success: false,
             message: 'Post already viewed or does not exist',
+        });
+    }
+}
+
+const createPrompt = (title: string, bodyMd: string): string => {
+    return `
+        You are a helpful assistant that rewrites user-generated posts to make them more accessible and inclusive.
+
+        Given a post, which has a title and body, your goal is to:
+        - Use plain, simple, and clear English
+        - Reformat long or complex sentences to improve readability and flow
+        - Remove any insensitive, offensive, or derogatory language
+        - Remove any sentences with a tone that is not appropriate for a professional public forum
+        - Preserve the original meaning and tone
+        - Maintain proper Markdown formatting in the body.
+
+        Important rules:
+        - Do NOT add emojis, slang, or symbols
+        - Do NOT add any new ideas or content that wasn't in the original
+        - Do NOT include explanations or commentary in your response
+        - Do NOT change the structure beyond what's necessary for clarity and accessibility
+        - Only use the following Markdown formatting elements:
+            - Paragraphs / New lines
+            - **Bold**
+            - <u>Underline</u>
+            - [Links](https://example.com)
+            - Ordered lists (1., 2., 3.)
+            - Unordered lists (- or *)
+        - The reponse should look exactly like the following format: Title:\n[Title]\n\nBody:\n[Body] 
+        
+        Below is the original post to be enhanced:
+        ---
+
+        Title:
+        ${title}
+
+        Body:
+        ${bodyMd}
+            `.trim();
+};
+
+export const enhanceWithAI = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqBody: EnhanceAccessibilityRequestDTO | null = enforceSchema<EnhanceAccessibilityRequestDTO>(EnhanceAccessibilitySchema, req.body, res);
+        if (reqBody === null) {
+            return;
+        }
+        
+        const prompt = createPrompt(reqBody.title, reqBody.bodyMd);
+
+        const rawResponse: string | null = await getGptResponse(prompt);
+
+        if (!rawResponse) {
+            return res.status(500).json({
+                success: false,
+                message: 'Error enhancing post with AI',
+            });
+        }
+        const regex = /Title:\s*\n([\s\S]*?)\n\nBody:\s*\n([\s\S]*)/;
+
+        const match = rawResponse.match(regex);
+
+        if (match) {
+            const title = match[1].trim();
+            const bodyMd = match[2].trim();
+            const response: EnhanceAccessibilityResponseDTO = {
+                title,
+                bodyMd,
+            }
+            return res.status(200).json({
+                success: true,
+                message: 'Post enhanced with AI successfully',
+                data: response,
+            });
+        } else {
+            const lenientRegex = /Title:\s*([\s\S]*?)(?=Body:|$)[\s\S]*Body:\s*([\s\S]*)/;
+            const match = rawResponse.match(lenientRegex);
+            if (match) {
+                const title = match[1].trim();
+                const bodyMd = match[2].trim();
+                const response: EnhanceAccessibilityResponseDTO = {
+                    title,
+                    bodyMd,
+                }
+                return res.status(200).json({
+                    success: true,
+                    message: 'Post enhanced with AI successfully',
+                    data: response,
+                });
+            }
+        }
+    } catch (error) {
+        return res.status(200).json({
+            success: false,
+            message: 'Post enhanced with AI failed',
         });
     }
 }

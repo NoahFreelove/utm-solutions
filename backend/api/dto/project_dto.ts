@@ -58,6 +58,8 @@ export const VoteForStageChangeSchema = z.object({
     stage: z.enum(['development', 'done']), // Can only vote to move to these stages
 });
 
+
+
 export type ProjectIdeaDto = z.infer<typeof ProjectIdeaSchema>;
 export type ProjectTaskDto = z.infer<typeof ProjectTaskSchema>;
 export type ProjectResponseDto = z.infer<typeof ProjectResponseSchema>;
