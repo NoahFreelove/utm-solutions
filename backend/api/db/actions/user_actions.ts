@@ -2,7 +2,7 @@
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 
 import { db } from "../index.js";
-import { users, userAttributes, humanAttributes, userFollows, userProfileImages, verificationCodes } from "../schema.js";
+import { users, userAttributes, humanAttributes, userFollows, userProfileImages, verificationCodes, userInterests, humanInterests } from "../schema.js";
 import { UserCreateDto, UpdateUserAttributesDto } from "../../dto/user.dto.js";
 import { and, eq, inArray } from "drizzle-orm";
 import { UpdateUserProfileDto, UserProfileResponseDto, UserProfileSchema } from "../../dto/user.dto.js";
@@ -62,7 +62,7 @@ export const setUserAttributes = async (userId: number, attributes: UpdateUserAt
 
     const attributeNames = attributes.map(a => a.name);
 
-    const validAttributes = await db.select({ id: humanAttributes.id, name: humanAttributes.name })
+    const validAttributes = await db.select({ id: humanAttributes.id, name: humanAttributes.name, description: humanAttributes.description })
         .from(humanAttributes)
         .where(inArray(humanAttributes.name, attributeNames));
 
@@ -87,6 +87,33 @@ export const setUserAttributes = async (userId: number, attributes: UpdateUserAt
     });
 };
 
+export const setUserInterests = async (userId: number, interests: string[]): Promise<void> => {
+    if (interests.length === 0) {
+        await db.delete(userInterests).where(eq(userInterests.userId, userId));
+        return;
+    }
+
+    const validInterests = await db.select({ id: humanInterests.id, name: humanInterests.name })
+        .from(humanInterests)
+        .where(inArray(humanInterests.name, interests));
+
+    if (validInterests.length !== interests.length) {
+        throw new Error("One or more provided interests are invalid.");
+    }
+
+    const interestsToInsert = validInterests.map(interest => ({
+        userId,
+        interestId: interest.id,
+    }));
+
+    await db.transaction(async (tx) => {
+        await tx.delete(userInterests).where(eq(userInterests.userId, userId));
+        if (interestsToInsert.length > 0) {
+            await tx.insert(userInterests).values(interestsToInsert);
+        }
+    });
+}
+
 /**
  * Updates a user's profile in the database.
  */
@@ -104,6 +131,9 @@ export const updateUserAction = async (userId: number, user: UpdateUserProfileDt
         last_name: user.last_name ?? userBefore.last_name,
         anonAlias: user.anonAlias ?? userBefore.anonAlias,
         avatarUrl: user.avatarUrl ?? userBefore.avatarUrl,
+        // @ts-ignore
+        language: user.language ?? userBefore.language,
+        region: user.region ?? userBefore.region,
     }
 
     const [ result ] = await db.update(users)
@@ -121,6 +151,9 @@ export const updateUserAction = async (userId: number, user: UpdateUserProfileDt
         anonAlias: result.anonAlias,
         avatarUrl: result.avatarUrl,
         id: result.id,
+        // @ts-ignore
+        language: result.language,
+        region: result.region,
     };
     return userProfile;
 };

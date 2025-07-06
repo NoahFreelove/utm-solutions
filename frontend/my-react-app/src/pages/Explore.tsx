@@ -6,28 +6,44 @@ import type { Post } from '@/components/types';
 
 
 export default function Explore() {
-  const [activeTab, setActiveTab] = useState<'ideas' | 'challenges'>('ideas');
+  const [activeTab, setActiveTab] = useState<'ideas' | 'challenges' | 'interests'>('ideas');
 
   const [ideasPosts, setIdeasPosts] = useState<Post[]>([]);
   const [challengesPosts, setChallengesPosts] = useState<Post[]>([]);
+  const [interestsPosts, setInterestsPosts] = useState<Post[]>([]);
 
-  const [ideasForm, setIdeasForm] = useState<'recent' | 'top'>('recent');
-  const [challengesForm, setChallengesForm] = useState<'recent' | 'top'>('recent');
+  const [ideasSort, setIdeasSort] = useState<'recent' | 'top'>('recent');
+  const [challengesSort, setChallengesSort] = useState<'recent' | 'top'>('recent');
+  const [interestsSort, setInterestsSort] = useState<'recent' | 'top'>('recent');
+
 
   const [ideasLoading, setIdeasLoading] = useState(true);
   const [challengesLoading, setChallengesLoading] = useState(true);
+  const [interestsLoading, setInterestsLoading] = useState(false);
 
   useEffect(() => {
     const fetchPosts = async () => {
+
       const isIdeas = activeTab === 'ideas';
-      const type = isIdeas ? 'idea' : 'challenge';
-      const form = isIdeas ? ideasForm : challengesForm;
-      const setPosts = isIdeas ? setIdeasPosts : setChallengesPosts;
-      const setLoading = isIdeas ? setIdeasLoading : setChallengesLoading;
+      const isInterests = activeTab === 'interests';
+      const isChallenges = activeTab === 'challenges';
+
+      let type: 'idea' | 'challenge' | 'any' = 'any';
+      if (isIdeas) {
+        type = 'idea';
+      } else if (isChallenges) {
+        type = 'challenge';
+      }
+
+      const form = isInterests ? 'interests' : (isIdeas ? ideasSort : challengesSort);
+      const interestSort = isInterests ? interestsSort : undefined;
+
+      const setPosts = isIdeas ? setIdeasPosts : (isInterests ? setInterestsPosts : setChallengesPosts);
+      const setLoading = isIdeas ? setIdeasLoading : (isInterests ? setInterestsLoading : setChallengesLoading);
 
       setLoading(true);
       try {
-        const res = await getPosts(100, 0, type, form);
+        const res = await getPosts(100, 0, type, form, interestSort);
         if (res.success) {
           setPosts(res.data);
         }
@@ -39,19 +55,24 @@ export default function Explore() {
     };
 
     fetchPosts();
-  }, [activeTab, ideasForm, challengesForm]);
+  }, [activeTab, ideasSort, challengesSort, interestsSort]);
 
   const handleFormChange = (form: string) => {
-    const newForm = form.toLowerCase() as 'recent' | 'top';
+    const newSort = form.toLowerCase();
     if (activeTab === 'ideas') {
-      setIdeasForm(newForm);
-    } else {
-      setChallengesForm(newForm);
+      setIdeasSort(newSort as 'recent' | 'top');
+    } else if (activeTab === 'challenges') {
+      setChallengesSort(newSort as 'recent' | 'top');
+    } else if (activeTab === 'interests') {
+        setInterestsSort(newSort as 'recent' | 'top');
     }
   };
 
-  const currentPosts = activeTab === 'ideas' ? ideasPosts : challengesPosts;
-  const isLoading = activeTab === 'ideas' ? ideasLoading : challengesLoading;
+  const currentPosts = activeTab === 'ideas' ? ideasPosts : (activeTab === 'interests' ? interestsPosts : challengesPosts);
+  const isLoading = activeTab === 'ideas' ? ideasLoading : (activeTab === 'interests' ? interestsLoading : challengesLoading);
+  const currentSort = activeTab === 'ideas' ? ideasSort : (activeTab === 'interests' ? interestsSort : challengesSort);
+  const allowOptions = ['New', 'Top'];
+
 
   return (
     <Layout>
@@ -61,24 +82,34 @@ export default function Explore() {
         </h1>
         <div className="flex border-b">
           <button
-            className={`py-2 px-4 ${
+            className={`py-2 px-4 cursor-pointer border-1 border-black ${
               activeTab === 'ideas'
-                ? 'border-b-2 border-blue-500 text-blue-600'
-                : 'text-gray-500'
+                ? 'border-b-2 border-blue-700 text-blue-800'
+                : 'text-black'
             }`}
             onClick={() => setActiveTab('ideas')}
           >
             Ideas
           </button>
           <button
-            className={`py-2 px-4 ${
+            className={`py-2 px-4 cursor-pointer border-1 border-black ${
               activeTab === 'challenges'
-                ? 'border-b-2 border-blue-500 text-blue-600'
-                : 'text-gray-500'
+                ? 'border-b-2 border-blue-700 text-blue-800'
+                : 'text-black'
             }`}
             onClick={() => setActiveTab('challenges')}
           >
             Challenges
+          </button>
+          <button
+              className={`py-2 px-4 cursor-pointer border-1 border-black ${
+                  activeTab === 'interests'
+                      ? 'border-b-2 border-blue-700 text-blue-800'
+                      : 'text-black'
+              }`}
+              onClick={() => setActiveTab('interests')}
+          >
+            Your Interests
           </button>
         </div>
       </div>
@@ -93,8 +124,9 @@ export default function Explore() {
           <div className="flex justify-center mr-[200px] mt-[70px] mb-[40px] min-w-[500px]">
           <PostList
             posts={currentPosts}
-            allow={['New', 'Top']}
+            allow={allowOptions}
             onFormChange={handleFormChange}
+            currentForm={currentSort}
           />
           </div>
         )}

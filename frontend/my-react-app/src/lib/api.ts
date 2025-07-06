@@ -1,257 +1,682 @@
 import axiosInstance from './axios';
 
 // post api/auth/login
-export const login = async (email: string, password: string): Promise<{
-    success: boolean,
-    failureReason: string,
-    user?: any
+export const login = async (
+  email: string,
+  password: string
+): Promise<{
+  success: boolean;
+  failureReason: string;
+  user?: any;
 }> => {
-    try {
-        const res = await axiosInstance.post('/auth/login', {email, password});
-        // The HttpOnly cookie is set by the browser automatically.
-        // So we can just return user data from res.
-        return {success: true, failureReason: '', user: res.data};
-
-    } catch (error: any) {
-        const errorMessage = error.response?.data?.message || "An unknown error occured";
-        return {success: false, failureReason: errorMessage};
-    }
+  try {
+    const res = await axiosInstance.post('/auth/login', { email, password });
+    // The HttpOnly cookie is set by the browser automatically.
+    // So we can just return user data from res.
+    return { success: true, failureReason: '', user: res.data };
+  } catch (error: any) {
+    const errorMessage = error.response?.data?.message || 'An unknown error occured';
+    return { success: false, failureReason: errorMessage };
+  }
 };
 
 // post api/auth/register
-export const register = async (first_name: string, last_name: string, email: string, password: string): Promise<{
-    success: boolean,
-    failureReason: string
+export const register = async (
+  first_name: string,
+  last_name: string,
+  email: string,
+  password: string
+): Promise<{
+  success: boolean;
+  failureReason: string;
 }> => {
-    try {
-        await axiosInstance.post('/auth/register', {first_name, last_name, email, password});
-        return {success: true, failureReason: ''};
-    } catch (error: any) {
-        // get message from error
-        const errorMessage = error.response?.data?.message || "An unknown error occured";
-        return {success: false, failureReason: errorMessage};
-    }
+  try {
+    await axiosInstance.post('/auth/register', { first_name, last_name, email, password });
+    return { success: true, failureReason: '' };
+  } catch (error: any) {
+    // get message from error
+    const errorMessage = error.response?.data?.message || 'An unknown error occured';
+    return { success: false, failureReason: errorMessage };
+  }
 };
 
 // get api/post/bulk/limit/skip
-export const getPosts = async (limit: number, skip: number, type: "idea" | "challenge", form: "recent" | "top"): Promise<{
-    success: boolean,
-    data: any[],
-    message: string
+export const getPosts = async (
+  limit: number,
+  skip: number,
+  type: 'idea' | 'challenge' | 'any',
+  form: 'recent' | 'top' | 'interests',
+  interestSort?: 'recent' | 'top'
+): Promise<{
+  success: boolean;
+  data: any[];
+  message: string;
 }> => {
-    try {
-        const res = await axiosInstance.get(`/post/bulk?limit=${limit}&skip=${skip}&type=${type}&form=${form}`);
-        return res.data;
-    } catch (error) {
-        console.error("Failed to fetch posts", error);
-        return {success: false, message: "Failed to fetch posts", data: []};
+  try {
+    let url = `/post/bulk?limit=${limit}&skip=${skip}&type=${type}&form=${form}`;
+    if (form === 'interests' && interestSort) {
+        url += `&interestSort=${interestSort}`;
     }
+    const res = await axiosInstance.get(url);
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch posts', error);
+    return { success: false, message: 'Failed to fetch posts', data: [] };
+  }
 };
 
-export const getFollowingPosts = async (limit: number, skip: number, form: "recent" | "top"): Promise<{
-    success: boolean,
-    data: any[],
-    message: string
+export const getFollowingPosts = async (
+  limit: number,
+  skip: number,
+  form: 'recent' | 'top'
+): Promise<{
+  success: boolean;
+  data: any[];
+  message: string;
 }> => {
-    try {
-        const res = await axiosInstance.get(`/post/following?limit=${limit}&skip=${skip}&form=${form}`);
-        return res.data;
-    } catch (error) {
-        console.error("Failed to fetch following posts", error);
-        return {success: false, message: "Failed to fetch following posts", data: []};
-    }
-}
+  try {
+    const res = await axiosInstance.get(`/post/following?limit=${limit}&skip=${skip}&form=${form}`);
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch following posts', error);
+    return { success: false, message: 'Failed to fetch following posts', data: [] };
+  }
+};
 
 //get post/challenges/featured
-export const getFeaturedChallenge = async (): Promise<{ success: boolean, data: any, message: string }> => {
-    try {
-        const res = await axiosInstance.get('/post/challenges/featured');
-        return res.data;
-    } catch (error) {
-        console.error("Failed to fetch featured challenge", error);
-        return {success: false, message: "Failed to fetch featured challenge", data: null};
-    }
+export const getFeaturedChallenge = async (): Promise<{
+  success: boolean;
+  data: any;
+  message: string;
+}> => {
+  try {
+    const res = await axiosInstance.get('/post/challenges/featured');
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch featured challenge', error);
+    return { success: false, message: 'Failed to fetch featured challenge', data: null };
+  }
 };
 
-export const getPostById = async (id: string): Promise<{ success: boolean, data: any, message: string }> => {
-    try {
-        const res = await axiosInstance.get(`/post/by_id/${id}`);
-        return res.data;
-    } catch (error) {
-        console.error("Failed to fetch post", error);
-        return {success: false, message: "Failed to fetch post", data: null};
-    }
-}
+export const getPostById = async (
+  id: string
+): Promise<{ success: boolean; data: any; message: string }> => {
+  try {
+    const res = await axiosInstance.get(`/post/by_id/${id}`);
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch post', error);
+    return { success: false, message: 'Failed to fetch post', data: null };
+  }
+};
 
 export const logPostView = async (id: string): Promise<void> => {
-    try {
-        await axiosInstance.post(`/post/view/${id}`);
-    } catch (error) {
-        console.error("Failed to log post view", error);
-    }
-}
+  try {
+    await axiosInstance.post(`/post/view/${id}`);
+  } catch (error) {
+    console.error('Failed to log post view', error);
+  }
+};
 
 // get comment/post/by_post/:id
 
-export const getCommentsByPostId = async (postId: number): Promise<{
-    success: boolean,
-    data: any[],
-    message: string
+export const getCommentsByPostId = async (
+  postId: number
+): Promise<{
+  success: boolean;
+  data: any[];
+  message: string;
 }> => {
-    try {
-        const res = await axiosInstance.get(`/comment/post/by_post/${postId}`);
-        return res.data;
-    } catch (error) {
-        console.error("Failed to fetch comments for post", error);
-        return {success: false, message: "Failed to fetch comments for post", data: []};
-    }
-}
+  try {
+    const res = await axiosInstance.get(`/comment/post/by_post/${postId}`);
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch comments for post', error);
+    return { success: false, message: 'Failed to fetch comments for post', data: [] };
+  }
+};
 
 // get comment/project/by_project/:id
-export const getCommentsByProjectId = async (projectId: number): Promise<{
-    success: boolean,
-    data: any[],
-    message: string
+export const getCommentsByProjectId = async (
+  projectId: number
+): Promise<{
+  success: boolean;
+  data: any[];
+  message: string;
 }> => {
-    try {
-        const res = await axiosInstance.get(`/comment/post/by_project/${projectId}`);
-        return res.data;
-    } catch (error) {
-        console.error("Failed to fetch comments for project", error);
-        return {success: false, message: "Failed to fetch comments for project", data: []};
-    }
-}
+  try {
+    const res = await axiosInstance.get(`/comment/post/by_project/${projectId}`);
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch comments for project', error);
+    return { success: false, message: 'Failed to fetch comments for project', data: [] };
+  }
+};
 
-export const getSolutionsByChallengeId = async (challengeId: number): Promise<{
-    success: boolean,
-    data: any[],
-    message: string
+export const getSolutionsByChallengeId = async (
+  challengeId: number
+): Promise<{
+  success: boolean;
+  data: any[];
+  message: string;
 }> => {
-    try {
-        const res = await axiosInstance.get(`/solution/challenge/${challengeId}`);
-        return res.data;
-    } catch (error) {
-        console.error("Failed to fetch solutions for challenge", error);
-        return {success: false, message: "Failed to fetch solutions for challenge", data: []};
-    }
-}
+  try {
+    const res = await axiosInstance.get(`/solution/challenge/${challengeId}`);
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch solutions for challenge', error);
+    return { success: false, message: 'Failed to fetch solutions for challenge', data: [] };
+  }
+};
 
-export const reactToPost = async (postId: number, reaction: 'upvote' | 'downvote'): Promise<{ success: boolean, message: string }> => {
-    try {
-        const res = await axiosInstance.post(`/post/react/${postId}`, { reaction });
-        return { success: true, message: res.data.message };
-    } catch (error: any) {
-        return { success: false, message: error.response?.data?.message || "Failed to react to post" };
-    }
-}
+export const reactToPost = async (
+  postId: number,
+  reaction: 'upvote' | 'downvote'
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/post/react/${postId}`, { reaction });
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return { success: false, message: error.response?.data?.message || 'Failed to react to post' };
+  }
+};
 
-export const removePostReaction = async (postId: number): Promise<{ success: boolean, message: string }> => {
-    try {
-        const res = await axiosInstance.delete(`/post/react/${postId}`);
-        return { success: true, message: res.data.message };
-    } catch (error: any) {
-        return { success: false, message: error.response?.data?.message || "Failed to remove reaction" };
-    }
-}
+export const removePostReaction = async (
+  postId: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.delete(`/post/react/${postId}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to remove reaction',
+    };
+  }
+};
 
-export const getMyReactionForPost = async (postId: number): Promise<{ success: boolean, data: {
-        kind: string;
-        } | null, message: string }> => {
-    try {
-        const res = await axiosInstance.get(`/post/reaction/${postId}`);
-        return res.data;
-    } catch (error: any) {
-        return { success: false, message: error.response?.data?.message || "Failed to get reaction for post", data: null };
-    }
-}
+export const getMyReactionForPost = async (
+  postId: number
+): Promise<{
+  success: boolean;
+  data: {
+    kind: string;
+  } | null;
+  message: string;
+}> => {
+  try {
+    const res = await axiosInstance.get(`/post/reaction/${postId}`);
+    return res.data;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to get reaction for post',
+      data: null,
+    };
+  }
+};
 
 export const createComment = async (commentData: {
-    bodyMd: string;
-    postId?: number;
-    projectId?: number;
-    parentId?: number;
-    isAnonymous?: boolean;
+  bodyMd: string;
+  postId?: number;
+  projectId?: number;
+  parentId?: number;
+  isAnonymous?: boolean;
 }): Promise<{ success: boolean; data?: any; message: string }> => {
-    try {
-        const res = await axiosInstance.post('/comment/post/create', commentData);
-        return { success: true, data: res.data.data, message: res.data.message };
-    } catch (error: any) {
-        return { success: false, message: error.response?.data?.message || "Failed to create comment" };
-    }
+  try {
+    const res = await axiosInstance.post('/comment/post/create', commentData);
+    return { success: true, data: res.data.data, message: res.data.message };
+  } catch (error: any) {
+    return { success: false, message: error.response?.data?.message || 'Failed to create comment' };
+  }
 };
 
 export const createPost = async (postData: {
-    title: string;
-    bodyMd: string;
-    type: 'idea' | 'challenge';
-    isAnonymous: boolean;
-    categories: string[];
+  title: string;
+  bodyMd: string;
+  type: 'idea' | 'challenge';
+  isAnonymous: boolean;
+  categories: string[];
 }): Promise<{ success: boolean; data?: any; message: string }> => {
-    try {
-        const res = await axiosInstance.post('/post/create', postData);
-        return { success: true, data: res.data.data, message: res.data.message };
-    } catch (error: any) {
-        return { success: false, message: error.response?.data?.message || "Failed to create post" };
-    }
+  try {
+    const res = await axiosInstance.post('/post/create', postData);
+    return { success: true, data: res.data.data, message: res.data.message };
+  } catch (error: any) {
+    return { success: false, message: error.response?.data?.message || 'Failed to create post' };
+  }
 };
 
 export const saveDraft = async (draftData: {
-    title: string;
-    bodyMd: string;
-    type: 'idea' | 'challenge';
+  title: string;
+  bodyMd: string;
+  type: 'idea' | 'challenge';
 }): Promise<{ success: boolean; message: string }> => {
-    try {
-        const res = await axiosInstance.post('/post/draft', draftData);
-        return { success: true, message: res.data.message };
-    } catch (error: any) {
-        return { success: false, message: error.response?.data?.message || "Failed to save draft" };
-    }
+  try {
+    const res = await axiosInstance.post('/post/draft', draftData);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return { success: false, message: error.response?.data?.message || 'Failed to save draft' };
+  }
 };
 
 export const getDraft = async (): Promise<{ success: boolean; data?: any; message: string }> => {
-    try {
-        const res = await axiosInstance.get('/post/draft');
-        return res.data;
-    } catch (error: any) {
-        if (error.response?.status === 404) {
-            return { success: false, message: 'No draft found', data: null };
-        }
-        return { success: false, message: error.response?.data?.message || "Failed to get draft", data: null };
+  try {
+    const res = await axiosInstance.get('/post/draft');
+    return res.data;
+  } catch (error: any) {
+    if (error.response?.status === 404) {
+      return { success: false, message: 'No draft found', data: null };
     }
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to get draft',
+      data: null,
+    };
+  }
 };
 
 export const deleteDraft = async (): Promise<{ success: boolean; message: string }> => {
-    try {
-        const res = await axiosInstance.delete('/post/draft');
-        return { success: true, message: res.data.message };
-    } catch (error: any) {
-        return { success: false, message: error.response?.data?.message || "Failed to delete draft" };
-    }
+  try {
+    const res = await axiosInstance.delete('/post/draft');
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return { success: false, message: error.response?.data?.message || 'Failed to delete draft' };
+  }
 };
 
-export const reactToComment = async (commentId: number, reaction: 'upvote' | 'downvote'): Promise<{ success: boolean, message: string }> => {
-    try {
-        const res = await axiosInstance.post(`/comment/post/react/${commentId}`, { reaction });
-        return { success: true, message: res.data.message };
-    } catch (error: any) {
-        return { success: false, message: error.response?.data?.message || "Failed to react to comment" };
-    }
-}
+export const reactToComment = async (
+  commentId: number,
+  reaction: 'upvote' | 'downvote'
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/comment/post/react/${commentId}`, { reaction });
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to react to comment',
+    };
+  }
+};
 
-export const removeCommentReaction = async (commentId: number): Promise<{ success: boolean, message: string }> => {
-    try {
-        const res = await axiosInstance.delete(`/comment/post/react/${commentId}`);
-        return { success: true, message: res.data.message };
-    } catch (error: any) {
-        return { success: false, message: error.response?.data?.message || "Failed to remove reaction" };
-    }
-}
+export const removeCommentReaction = async (
+  commentId: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.delete(`/comment/post/react/${commentId}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to remove reaction',
+    };
+  }
+};
 
-export const getMyReactionForComment = async (commentId: number): Promise<{ success: boolean, data: { kind: string; } | null, message: string }> => {
-    try {
-        const res = await axiosInstance.get(`/comment/reaction/${commentId}`);
-        return res.data;
-    } catch (error: any) {
-        return { success: false, message: error.response?.data?.message || "Failed to get reaction for comment", data: null };
-    }
-}
+export const getMyReactionForComment = async (
+  commentId: number
+): Promise<{ success: boolean; data: { kind: string } | null; message: string }> => {
+  try {
+    const res = await axiosInstance.get(`/comment/reaction/${commentId}`);
+    return res.data;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to get reaction for comment',
+      data: null,
+    };
+  }
+};
+
+export const updateUserProfile = async (
+  profileData: any
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.patch('/profile/update', profileData);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return { success: false, message: error.response?.data?.message || 'Failed to update profile' };
+  }
+};
+
+export const uploadProfilePicture = async (
+  formData: FormData
+): Promise<{ success: boolean; data?: any; message: string }> => {
+  try {
+    const res = await axiosInstance.post('/profile/upload-profile-picture', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return { success: true, data: res.data.data, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to upload profile picture',
+    };
+  }
+};
+
+// get user/by_id/:id
+export const getUserById = async (
+  id: string
+): Promise<{ success: boolean; data: any; message: string }> => {
+  try {
+    const res = await axiosInstance.get(`/profile/${id}`);
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch user', error);
+    return { success: false, message: 'Failed to fetch user', data: null };
+  }
+};
+
+// get profile/valid-interests
+export const getValidInterests = async (): Promise<{
+  success: boolean;
+  data: any;
+  message: string;
+}> => {
+  try {
+    const res = await axiosInstance.get('/profile/valid-interests');
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch valid interests', error);
+    return { success: false, message: 'Failed to fetch valid interests', data: null };
+  }
+};
+
+export const getValidAttributes = async (): Promise<{
+  success: boolean;
+  data: any[];
+  message: string;
+}> => {
+  try {
+    const res = await axiosInstance.get('/profile/valid-attributes');
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch valid attributes', error);
+    return { success: false, message: 'Failed to fetch valid attributes', data: [] };
+  }
+};
+
+export const updateUserAttributes = async (
+  attributes: { name: string; isWeakness: boolean }[]
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post('/profile/attributes', { attributes });
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to update attributes',
+    };
+  }
+};
+
+export const followUser = async (
+  userId: string
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/profile/follow/${userId}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return { success: false, message: error.response?.data?.message || 'Failed to follow user' };
+  }
+};
+
+export const unfollowUser = async (
+  userId: string
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/profile/unfollow/${userId}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return { success: false, message: error.response?.data?.message || 'Failed to unfollow user' };
+  }
+};
+
+export const getFollowers = async (
+  userId: string
+): Promise<{ success: boolean; data: any[]; message: string }> => {
+  try {
+    const res = await axiosInstance.get(`/profile/${userId}/followers`);
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch followers', error);
+    return { success: false, message: 'Failed to fetch followers', data: [] };
+  }
+};
+
+export const getFollowing = async (
+  userId: string
+): Promise<{ success: boolean; data: any[]; message: string }> => {
+  try {
+    const res = await axiosInstance.get(`/profile/${userId}/following`);
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch following', error);
+    return { success: false, message: 'Failed to fetch following', data: [] };
+  }
+};
+
+export const getFollowerCount = async (
+  userId: string
+): Promise<{ success: boolean; data: { count: number }; message: string }> => {
+  try {
+    const res = await axiosInstance.get(`/profile/${userId}/follower-count`);
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch follower count', error);
+    return { success: false, message: 'Failed to fetch follower count', data: { count: 0 } };
+  }
+};
+
+export const getFollowingCount = async (
+  userId: string
+): Promise<{ success: boolean; data: { count: number }; message: string }> => {
+  try {
+    const res = await axiosInstance.get(`/profile/${userId}/following-count`);
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch following count', error);
+    return { success: false, message: 'Failed to fetch following count', data: { count: 0 } };
+  }
+};
+
+export const getUserPosts = async (
+  userId: string
+): Promise<{ success: boolean; data: any[]; message: string }> => {
+  try {
+    const res = await axiosInstance.get(`/profile/${userId}/posts`);
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch user posts', error);
+    return { success: false, message: 'Failed to fetch user posts', data: [] };
+  }
+};
+
+export const getUserProjects = async (
+  userId: string
+): Promise<{ success: boolean; data: any[]; message: string }> => {
+  try {
+    const res = await axiosInstance.get(`/profile/${userId}/projects`);
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch user projects', error);
+    return { success: false, message: 'Failed to fetch user projects', data: [] };
+  }
+};
+
+export const getNotifications = async (): Promise<{
+  success: boolean;
+  data: any[];
+  message: string;
+}> => {
+  try {
+    const res = await axiosInstance.get('/notifications');
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch notifications', error);
+    return { success: false, message: 'Failed to fetch notifications', data: [] };
+  }
+};
+
+export const getUnreadNotificationCount = async (): Promise<{
+  success: boolean;
+  data: { count: number };
+  message: string;
+}> => {
+  try {
+    const res = await axiosInstance.get('/notifications/unread/count');
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch unread notification count', error);
+    return {
+      success: false,
+      message: 'Failed to fetch unread notification count',
+      data: { count: 0 },
+    };
+  }
+};
+
+export const readNotification = async (
+  id: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.patch(`/notifications/read/${id}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to read notification',
+    };
+  }
+};
+
+export const readAllNotifications = async (): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.patch('/notifications/read_all');
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to read all notifications',
+    };
+  }
+};
+
+export const searchAll = async (
+  query: string,
+  limit: number = 20,
+  skip: number = 0
+): Promise<{
+  success: boolean;
+  data: {
+    ideas: any[];
+    challenges: any[];
+    projects: any[];
+    people: any[];
+  };
+  message: string;
+}> => {
+  try {
+    const res = await axiosInstance.get(
+      `/search?q=${encodeURIComponent(query)}&limit=${limit}&skip=${skip}`
+    );
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch search results', error);
+    return { success: false, message: 'Failed to fetch search results', data: { ideas: [], challenges: [], projects: [], people: [] } };
+  }
+};
+
+// Added helpers for updating and deleting posts/comments
+
+export const updatePost = async (
+  id: number,
+  updateData: {
+    title?: string;
+    bodyMd?: string;
+    categories?: string[];
+    isAnonymous?: boolean;
+    // challenge-only fields
+    acceptedSolutionId?: number | null;
+    featured?: boolean;
+  }
+): Promise<{ success: boolean; data?: any; message: string }> => {
+  try {
+    // Remove undefined values to prevent backend 'No values to set' error
+    const filtered: any = {};
+    Object.entries(updateData).forEach(([k, v]) => {
+      if (v !== undefined) filtered[k] = v;
+    });
+    const res = await axiosInstance.patch(`/post/update/${id}`, filtered);
+    return { success: true, data: res.data.data, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to update post',
+    };
+  }
+};
+
+export const deletePostById = async (
+  id: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.delete(`/post/by_id/${id}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to delete post',
+    };
+  }
+};
+
+export const updateComment = async (
+  id: number,
+  updateData: { bodyMd: string }
+): Promise<{ success: boolean; data?: any; message: string }> => {
+  try {
+    const res = await axiosInstance.patch(`/comment/post/by_id/${id}`, updateData);
+    return { success: true, data: res.data.data, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to update comment',
+    };
+  }
+};
+
+export const deleteCommentById = async (
+  id: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.delete(`/comment/post/by_id/${id}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to delete comment',
+    };
+  }
+};
+
+export const createReport = async (reportData: {
+  reason: string;
+  postId?: number;
+  commentId?: number;
+  projectId?: number;
+  reportedUserId?: number;
+}): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post('/report', reportData);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to submit report',
+    };
+  }
+};

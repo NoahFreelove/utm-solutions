@@ -2,8 +2,9 @@
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 
 import { db } from "../index.js";
-import { users, userAttributes, humanAttributes, userFollows, userProfileImages, verificationCodes } from "../schema.js";
+import { users, userAttributes, humanAttributes, userFollows, userProfileImages, verificationCodes, humanInterests, userInterests } from "../schema.js";
 import { eq, and, count } from "drizzle-orm";
+import { FollowUserDto } from "../../dto/user.dto.js";
 
 type User = typeof users.$inferSelect;
 type VerificationCode = typeof verificationCodes.$inferSelect;
@@ -29,6 +30,9 @@ export const getCodeByEmail= async (email: string): Promise<VerificationCode | n
 };
 
 export const getUserById = async (userId: number): Promise<User | null> => {
+    if(!userId || userId <= 0) {
+        throw new Error("Invalid user ID provided.");
+    }
     const userData: User[] = await db.select()
                                         .from(users)
                                         .where(eq(users.id, userId));
@@ -38,6 +42,7 @@ export const getUserById = async (userId: number): Promise<User | null> => {
 export const getUserAttributes = async (userId: number): Promise<{ strengths: string[], weaknesses: string[] }> => {
     const results = await db.select({
         name: humanAttributes.name,
+        description: humanAttributes.description,
         isWeakness: userAttributes.isWeakness
     })
     .from(userAttributes)
@@ -49,6 +54,17 @@ export const getUserAttributes = async (userId: number): Promise<{ strengths: st
 
     return { strengths, weaknesses };
 };
+
+export const getUserInterests = async (userId: number): Promise<string[]> => {
+    const results = await db.select({
+        name: humanInterests.name,
+    })
+    .from(userInterests)
+    .innerJoin(humanInterests, eq(userInterests.interestId, humanInterests.id))
+    .where(eq(userInterests.userId, userId));
+
+    return results.map(r => r.name);
+}
 
 export const getFollowerCount = async (userId: number): Promise<number> => {
     const result = await db.select({ value: count() })
@@ -82,4 +98,32 @@ export const getOwnedProfilePicture = async (userId: number): Promise<{userId: n
         .where(eq(userProfileImages.userId, userId))
         .limit(1);
     return result[0] ?? null;
+}
+
+export const getFollowers = async (userId: number): Promise<FollowUserDto[]> => {
+    const followers = await db.select({
+        id: users.id,
+        first_name: users.first_name,
+        last_name: users.last_name,
+        avatarUrl: users.avatarUrl,
+    })
+    .from(userFollows)
+    .innerJoin(users, eq(userFollows.followerId, users.id))
+    .where(eq(userFollows.followeeId, userId));
+
+    return followers;
+}
+
+export const getFollowing = async (userId: number): Promise<FollowUserDto[]> => {
+    const following = await db.select({
+        id: users.id,
+        first_name: users.first_name,
+        last_name: users.last_name,
+        avatarUrl: users.avatarUrl,
+    })
+    .from(userFollows)
+    .innerJoin(users, eq(userFollows.followeeId, users.id))
+    .where(eq(userFollows.followerId, userId));
+
+    return following;
 }

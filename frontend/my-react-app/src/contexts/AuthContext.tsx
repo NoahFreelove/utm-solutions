@@ -5,12 +5,15 @@ import type {User} from "@/components/types.ts";
 
 
 interface AuthContextType {
+
   user: User | null;
+  setUser: (user: User | null) => void;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; failureReason: string }>;
   register: (first_name: string, last_name:string, email: string, password: string) => Promise<{ success: boolean; failureReason: string }>;
   logout: () => void;
   isLoading: boolean;
+  checkLoggedIn: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -19,22 +22,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const checkLoggedIn = async () => {
-      setIsLoading(true);
-      try {
-        const response = await axiosInstance.get('/auth/me');
-        if (response.data) {
-          setUser(response.data.data);
-        }
-      } catch (error) {
-        // Not logged in
-        setUser(null);
-      } finally {
-        setIsLoading(false);
+  const checkLoggedIn = async () => {
+    setIsLoading(true);
+    try {
+      const response = await axiosInstance.get('/auth/me');
+      if (response.data) {
+        setUser(response.data.data);
       }
-    };
+    } catch (error) {
+      // Not logged in
+      setUser(null);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
+  useEffect(() => {
     checkLoggedIn();
   }, []);
 
@@ -62,7 +65,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, register, logout, isLoading }}>
+    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, register, logout, isLoading, setUser, checkLoggedIn }}>
       {children}
     </AuthContext.Provider>
   );

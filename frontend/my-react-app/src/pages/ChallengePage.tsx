@@ -28,6 +28,19 @@ const ChallengePage = () => {
                         } else {
                             setChallenge(challengeRes.data);
                             await logPostView(id);
+
+                            // Record viewed post id locally
+                            try {
+                                const viewedRaw = localStorage.getItem('viewedPostIds');
+                                const viewed: number[] = viewedRaw ? JSON.parse(viewedRaw) : [];
+                                const postIdNum = Number(id);
+                                if (!isNaN(postIdNum) && !viewed.includes(postIdNum)) {
+                                    viewed.push(postIdNum);
+                                    localStorage.setItem('viewedPostIds', JSON.stringify(viewed));
+                                }
+                            } catch (e) {
+                                console.error('Failed to record viewed challenge locally', e);
+                            }
                             setSolutions(challengeRes.data.solutions);
                         }
                     } else {
@@ -76,7 +89,7 @@ const ChallengePage = () => {
                             {solutions.map((solution) => (
                                 <div key={solution.id} className="p-4 border rounded-lg">
                                     <MarkdownRenderer content={solution.bodyMd} />
-                                    <p className="text-sm text-gray-500 mt-2">Submitted by: {solution.isAnonymous ? solution.author.anonAlias : `${solution.author.first_name} ${solution.author.last_name}`}</p>
+                                    <p className="text-sm text-black mt-2">Submitted by: {solution.isAnonymous ? solution.author.anonAlias : `${solution.author.first_name} ${solution.author.last_name}`}</p>
                                 </div>
                             ))}
                         </div>

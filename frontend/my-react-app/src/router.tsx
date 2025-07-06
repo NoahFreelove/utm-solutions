@@ -16,6 +16,10 @@ import Following from "@/pages/Following.tsx";
 import FeaturedChallenge from './pages/FeaturedChallenge';
 import PostPage from './pages/PostPage';
 import ChallengePage from './pages/ChallengePage';
+import UserPage from "@/pages/UserPage.tsx";
+import FollowingListPage from "@/pages/FollowingListPage.tsx";
+import SearchPage from "@/pages/SearchPage.tsx";
+import ProjectOverview from './pages/ProjectOverview';
 
 const router = createBrowserRouter([
   {
@@ -41,9 +45,13 @@ const router = createBrowserRouter([
             { path: '/projects', element: <Projects /> },
             { path: '/explore', element: <Explore /> },
             { path: '/featured', element: <FeaturedChallenge /> },
-            { path: '/user/:id', element: <Profile /> },
+            { path: '/user/:id', element: <UserPage /> },
+            { path: '/user/:id/follow-lists', element: <FollowingListPage /> },
+            {path: 'search', element: <SearchPage />},
             {path: 'post/:id', element: <PostPage />},
             { path: 'challenge/:id', element: <ChallengePage />},
+            { path: 'project-overview', element: <ProjectOverview />},
+
         ]
       }
     ],

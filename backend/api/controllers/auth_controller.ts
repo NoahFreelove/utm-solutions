@@ -1,11 +1,11 @@
 import { NextFunction, Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import { createUser, createVerificationCode, deleteVerificationCode } from '../db/actions/user_actions.js';
-import {getCodeByEmail, getUserByEmail, getUserById} from '../db/queries/user_queries.js';
+import {getCodeByEmail, getUserByEmail, getUserById, getUserAttributes, getUserInterests} from '../db/queries/user_queries.js';
 import jwt from 'jsonwebtoken';
 import dotenv from "dotenv";
 import { LoginRequestBody, RegisterRequestBody } from '../dto/auth.dto.js';
-import { UserProfileResponseDto, UserProfileSchema } from '../dto/user.dto.js';
+import { UserProfileResponseDto } from '../dto/user.dto.js';
 import { formatErrors } from '../utils/errors.js';
 import { toUserProfileResponse } from '../utils/user.js';
 import { sendVerificationEmail } from '../utils/email.js';
@@ -96,7 +96,8 @@ export const login = async (req: Request, res: Response, next: NextFunction): Pr
             });
         }
         // filter out password from user object
-
+        const attributes = await getUserAttributes(user.id)
+        const interests = await getUserInterests(user.id)
         const userData: UserProfileResponseDto = toUserProfileResponse(user);
 
         const token = jwt.sign(
@@ -211,6 +212,8 @@ export const me = async (req: Request, res: Response): Promise<any> =>  {
 
     try{
         const userFromDB = await getUserById(user.userId)
+        const attributes = await getUserAttributes(user.userId)
+        const interests = await getUserInterests(user.userId)
 
         if(!userFromDB) {
             return res.status(404).json({
@@ -222,7 +225,7 @@ export const me = async (req: Request, res: Response): Promise<any> =>  {
         return res.status(200).json({
             success: true,
             message: 'User profile fetched successfully',
-            data: toUserProfileResponse(userFromDB)
+            data: toUserProfileResponse(userFromDB, attributes, interests)
         });
 
         }

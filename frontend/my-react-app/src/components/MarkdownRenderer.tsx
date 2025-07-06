@@ -70,7 +70,7 @@ const components: Components = {
   a: ({ href, children }) => (
     <a 
       href={href} 
-      className="text-blue-600 hover:text-blue-800 underline"
+      className="text-blue-800 hover:text-blue-800 underline"
       target="_blank"
       rel="noopener noreferrer"
     >

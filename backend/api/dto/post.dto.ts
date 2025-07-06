@@ -3,15 +3,11 @@ import {UserProfileSchema} from "./user.dto.js";
 import { SolutionResponseSchema } from './solution.dto.js';
 
 export const CreatePostSchema = z.object({
-    title: z.string({ required_error: "Title is required." }).min(1, "Title cannot be empty.").max(255, "Title must be at most 255 characters long"),
-    bodyMd: z.string({ required_error: "Body content is required." }).min(1, "Body content cannot be empty."),
-    isAnonymous: z.boolean().default(false).optional(),
-    categories: z.array(z.string()).optional().default([]),
-    type: z.enum(["idea", "challenge"], { errorMap: () => ({ message: "Post type must be either 'idea' or 'challenge'." }) }).default("idea"),
-}).strict().required({
-    title: true,
-    bodyMd: true,
-    type: true,
+    title: z.string().min(1).max(255),
+    bodyMd: z.string().min(1),
+    type: z.enum(['idea', 'challenge']),
+    isAnonymous: z.boolean(),
+    categories: z.array(z.string()),
 });
 
 export const PostResponseSchema = z.object({
@@ -35,16 +31,19 @@ export const PostChallengeResponseSchema = PostResponseSchema.extend({
     featured: z.boolean().default(false),
 });
 
-export const PostUpdateSchema = z.object({
-    title: z.string().min(1, "Title cannot be empty.").max(255, "Title must be at most 255 characters long").optional(),
-    bodyMd: z.string().min(1, "Body content cannot be empty.").optional(),
-    isAnonymous: z.boolean().default(false).optional(),
-    categories: z.array(z.string()).optional().default([]),
-}).partial().strict();
+// Base schema for updates, without strict or partial
+const PostUpdateBaseSchema = z.object({
+    title: z.string().min(1, "Title cannot be empty.").max(255, "Title must be at most 255 characters long"),
+    bodyMd: z.string().min(1, "Body content cannot be empty."),
+    isAnonymous: z.boolean(),
+    categories: z.array(z.string()),
+});
 
-export const PostChallengeUpdateSchema = PostUpdateSchema.extend({
-    acceptedSolutionId: z.number().optional(),
-    featured: z.boolean().default(false).optional(),
+export const PostUpdateSchema = PostUpdateBaseSchema.partial().strict();
+
+export const PostChallengeUpdateSchema = PostUpdateBaseSchema.extend({
+    acceptedSolutionId: z.number().nullish(),
+    featured: z.boolean(),
 }).partial().strict();
 
 
@@ -64,7 +63,13 @@ export const DraftCreateSchema = z.object({
     type: true,
 });
 
-
+export const CreatePostRequestDto = z.object({
+    title: z.string().min(1).max(255),
+    bodyMd: z.string().min(1),
+    type: z.enum(['idea', 'challenge']),
+    isAnonymous: z.boolean(),
+    categories: z.array(z.string()),
+});
 
 export type CreatePostDto = z.infer<typeof CreatePostSchema>;
 export type PostResponseDto = z.infer<typeof PostResponseSchema>;
@@ -73,3 +78,4 @@ export type PostUpdateDto = z.infer<typeof PostUpdateSchema>;
 export type PostChallengeUpdateDto = z.infer<typeof PostChallengeUpdateSchema>;
 export type ReactToPostDto = z.infer<typeof ReactToPostSchema>;
 export type DraftCreateDto = z.infer<typeof DraftCreateSchema>;
+export type CreatePostRequest = z.infer<typeof CreatePostRequestDto>;

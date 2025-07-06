@@ -8,6 +8,9 @@ import Placeholder from '@tiptap/extension-placeholder';
 import { BoldIcon } from '../assets/BoldIcon';
 import { UnderlineIcon } from '../assets/UnderlineIcon';
 import { LinkIcon } from '../assets/LinkIcon';
+import { UnorderedListIcon } from '../assets/UnorderedListIcon';
+import { OrderedListIcon } from '../assets/OrderedListIcon';
+
 interface EditorProps {
   content: string;
   onChange: (content: string) => void;
@@ -49,6 +52,22 @@ const MenuBar = ({ editor }: { editor: TipTapEditor | null }) => {
         <LinkIcon />
       </button>
 
+      <button
+        type="button"
+        onClick={() => editor.chain().focus().toggleBulletList().run()}
+        className={`p-1 hover:bg-gray-200 rounded ${editor.isActive('bulletList') ? 'bg-gray-300' : ''}`}
+      >
+        <UnorderedListIcon />
+      </button>
+
+      <button
+        type="button"
+        onClick={() => editor.chain().focus().toggleOrderedList().run()}
+        className={`p-1 hover:bg-gray-200 rounded ${editor.isActive('orderedList') ? 'bg-gray-300' : ''}`}
+      >
+        <OrderedListIcon />
+      </button>
+
     </div>
   );
 };
@@ -60,8 +79,9 @@ export default function Editor({ content, onChange }: EditorProps) {
         history: false,
         italic: false,
         codeBlock: false,
-        orderedList: false,
-        bulletList: false,
+        orderedList: {},
+        bulletList: {},
+        listItem: {},
         code: false,
         blockquote: false,
         dropcursor: false,
@@ -94,7 +114,7 @@ export default function Editor({ content, onChange }: EditorProps) {
     },
     editorProps: {
       attributes: {
-        class: 'p-[10px] h-[344px] bg-white text-black placeholder:text-[#808080] text-[12px] align-top resize-none focus:outline-none overflow-y-auto',
+        class: 'p-[10px] h-[344px] bg-white text-black placeholder:text-[#808080] text-[12px] align-top resize-none focus:outline-none overflow-y-auto prose prose-sm max-w-none',
       },
     },
   });
@@ -108,7 +128,9 @@ export default function Editor({ content, onChange }: EditorProps) {
   return (
     <div className="border-2 border-gray-300 rounded-[5px]">
       <MenuBar editor={editor} />
-      <EditorContent editor={editor} />
+      <div className="[&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:list-outside [&_.ProseMirror_ul]:ml-6 [&_.ProseMirror_ul]:pl-2 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:list-outside [&_.ProseMirror_ol]:ml-6 [&_.ProseMirror_ol]:pl-2 [&_.ProseMirror_li]:mb-1">
+        <EditorContent editor={editor} />
+      </div>
     </div>
   );
 } 

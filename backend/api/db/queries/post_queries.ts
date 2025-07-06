@@ -5,7 +5,7 @@ import { ReactionType } from "../actions/post_actions.js";
 import {db} from "../index.js";
 import {
     postCategories,
-    postCategoryOptions,
+    humanInterests,
     posts,
     postViews,
     challenges,
@@ -13,17 +13,40 @@ import {
     postFollows,
     users,
     userFollows,
-    reactions
+    reactions,
+    comments, userInterests
 } from "../schema.js";
-import {and, eq, exists, notExists, count, sql, notInArray, inArray, desc} from "drizzle-orm";
+import {and, eq, exists, notExists, count, sql, notInArray, inArray, desc, ilike, asc} from "drizzle-orm";
+import { alias } from 'drizzle-orm/pg-core';
+
+export type PostWithAuthorAndVotes = {
+    id: number;
+    author: {
+        id: number;
+        first_name: string | null;
+        last_name: string | null;
+        avatarUrl: string | null;
+    } | null;
+    title: string;
+    bodyMd: string;
+    isAnonymous: boolean;
+    type: "any" | "idea" | "challenge";
+    createdAt: Date;
+    updatedAt: Date | null;
+    views: number;
+    score: number;
+    commentCount: number;
+};
 
 
 type Post = typeof posts.$inferSelect
 type PostCategory = typeof postCategories.$inferSelect;
-type PostCategoryOption = typeof postCategoryOptions.$inferSelect;
+type PostCategoryOption = typeof humanInterests.$inferSelect;
 type PostView = typeof postViews.$inferSelect;
 
 type Challenge = typeof challenges.$inferSelect;
+
+
 /**
  * Gets a post by ID. Will return null if post with the provided ID does not exist.
  */
@@ -50,8 +73,8 @@ export const getPostsByCategory = async (category: string, limit: number = 10, s
     const postsData: any[] = await db.select()
         .from(posts)
         .innerJoin(postCategories, eq(posts.id, postCategories.postId))
-        .innerJoin(postCategoryOptions, eq(postCategories.categoryId, postCategoryOptions.id))
-        .where(eq(postCategoryOptions.name, category))
+        .innerJoin(humanInterests, eq(postCategories.categoryId, humanInterests.id))
+        .where(eq(humanInterests.name, category))
         .limit(limit)
         .offset(skip);
     // Map the results to Post type
@@ -82,6 +105,36 @@ export const getAllPosts = async (limit: number = 10, skip: number = 0, type: "a
         .orderBy(order === "recent" ? sql`created_at DESC` : sql`score DESC`);
 
 }
+
+export const getInterestedPosts = async (userId: number, limit: number = 10, skip: number = 0, type: "any" | "idea" | "challenge", order: "recent" | "top" = "recent"): Promise<Post[]> => {
+
+    const userInterestIdsQuery = db.select({interestId: userInterests.interestId})
+        .from(userInterests)
+        .where(eq(userInterests.userId, userId));
+
+    const conditions = [
+        inArray(postCategories.categoryId, userInterestIdsQuery)
+    ];
+
+    if (type !== "any") {
+        conditions.push(eq(posts.type, type));
+    }
+
+    const interestedPostsQuery = db.selectDistinct({post: posts})
+        .from(posts)
+        .innerJoin(postCategories, eq(posts.id, postCategories.postId))
+        .where(and(...conditions));
+
+    const orderByCondition = order === 'recent' ? desc(posts.createdAt) : desc(posts.score);
+
+    const interestedPosts = await interestedPostsQuery
+        .limit(limit)
+        .offset(skip)
+        .orderBy(orderByCondition);
+
+    return interestedPosts.map(p => p.post);
+}
+
 
 /**
  * Get posts the user hasnt viewed yet.
@@ -130,19 +183,17 @@ export const getPostCategories = async (postId: number): Promise<string[]> => {
     // post categories refer to another table that has the name of the category
     const postCats = await db.select()
         .from(postCategories)
-        .innerJoin(postCategoryOptions, eq(postCategories.categoryId, postCategoryOptions.id))
+        .innerJoin(humanInterests, eq(postCategories.categoryId, humanInterests.id))
         .where(eq(postCategories.postId, postId));
-    return postCats.map(cat => cat.post_category_options.name);
+    return postCats.map(cat => cat.human_interests.name);
 }
 
 export const doAllCategoriesExist = async (categories: string[]): Promise<boolean> => {
     if (categories.length === 0) return true; // No categories to check, so they all exist by default
     const existingCategories = await db.select()
-        .from(postCategoryOptions)
-        .where(and(
-            eq(postCategoryOptions.name, categories[0]),
-            ...categories.slice(1).map(cat => eq(postCategoryOptions.name, cat))
-        ));
+        .from(humanInterests)
+        .where(inArray(humanInterests.name, categories));
+
     return existingCategories.length === categories.length;
 }
 
@@ -255,3 +306,52 @@ export const getReactionForPost = async (postId: number, userId: number): Promis
         .where(and(eq(reactions.postId, postId), eq(reactions.userId, userId)));
     return result[0] ?? null;
 };
+
+export const getPostsByAuthorId = async (authorId: number): Promise<PostWithAuthorAndVotes[]> => {
+    const postReactionsCount = db.$with('pr').as(
+        db.select({
+            postId: reactions.postId,
+            upvotes: sql<number>`SUM(CASE WHEN ${reactions.kind} = 'upvote' THEN 1 ELSE 0 END)`.as('upvotes'),
+            downvotes: sql<number>`SUM(CASE WHEN ${reactions.kind} = 'downvote' THEN 1 ELSE 0 END)`.as('downvotes')
+        })
+        .from(reactions)
+        .groupBy(reactions.postId)
+    );
+
+    const commentsCount = db.$with('cc').as(
+        db.select({
+            postId: comments.postId,
+            commentCount: count(comments.id).as('commentCount')
+        })
+        .from(comments)
+        .groupBy(comments.postId)
+    );
+    
+    const postsList = await db.with(postReactionsCount, commentsCount).select({
+        id: posts.id,
+        author: {
+            id: users.id,
+            first_name: users.first_name,
+            last_name: users.last_name,
+            avatarUrl: users.avatarUrl,
+        },
+        title: posts.title,
+        bodyMd: posts.bodyMd,
+        isAnonymous: posts.isAnonymous,
+        type: posts.type,
+        createdAt: posts.createdAt,
+        updatedAt: posts.updatedAt,
+        views: posts.views,
+        upvotes: sql<number>`COALESCE(pr."upvotes", 0)::int`,
+        downvotes: sql<number>`COALESCE(pr."downvotes", 0)::int`,
+        commentCount: sql<number>`COALESCE(cc."commentCount", 0)::int`,
+    })
+    .from(posts)
+    .where(and(eq(posts.authorId, authorId), eq(posts.isAnonymous, false)))
+    .leftJoin(users, eq(posts.authorId, users.id))
+    .leftJoin(postReactionsCount, eq(posts.id, postReactionsCount.postId))
+    .leftJoin(commentsCount, eq(posts.id, commentsCount.postId))
+    .orderBy(desc(posts.createdAt));
+
+    return postsList.map(p => ({ ...p, score: p.upvotes - p.downvotes }));
+}

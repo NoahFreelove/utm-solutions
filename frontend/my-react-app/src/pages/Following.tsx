@@ -1,8 +1,8 @@
 import Layout from '@/components/Layout';
 import PostList from '@/components/PostList';
-import type { PostCardProps } from '@/components/PostCard';
 import {useEffect, useState} from "react";
 import {getFollowingPosts} from "@/lib/api.ts";
+import type { Post } from '@/components/types';
 
 export default function Following() {
     const [form, setForm] = useState<"recent" | "top">("recent");
@@ -10,7 +10,7 @@ export default function Following() {
         const res: {success: boolean, data: any[], message: string} = await getFollowingPosts(100, 0, form);
         setPosts(res.data);
     }
-  const [posts, setPosts] = useState<PostCardProps[]>([]);
+  const [posts, setPosts] = useState<Post[]>([]);
   useEffect(() => {
      tmp()
   }, [form]);

@@ -61,7 +61,7 @@ const fillCommentInfo = async (
     } else {
         if (effectiveIsAnonymous) {
             authorDto = {
-                id: author.id,
+                id: -1,
                 first_name: "Anonymous",
                 last_name: "",
                 anonAlias: author.anonAlias,
@@ -131,7 +131,7 @@ export const getCommentsByProject = async (req: Request, res: Response, next: Ne
 
         const { isMember, isRevealed } = await checkProjectMembership(authorId, reqParams.id);
 
-        if (!isMember) {
+        if (!isMember && req.user.adminLevel === 0) {
             return res.status(403).json({
                 success: false,
                 message: "Forbidden: You must be a member of the project's team to view comments."
@@ -175,7 +175,7 @@ export const createNewComment = async (req: Request, res: Response, next: NextFu
 
         if (commentData.projectId) {
             const { isMember, isRevealed } = await checkProjectMembership(authorId, commentData.projectId);
-            if (!isMember) {
+            if (!isMember && req.user.adminLevel === 0) {
                 return res.status(403).json({
                     success: false,
                     message: "Forbidden: You must be a member of the project's team to comment."
@@ -235,7 +235,7 @@ export const updateExistingComment = async (req: Request, res: Response, next: N
 
         if (!commentToUpdate) return res.status(404).json({ success: false, message: "Comment not found" });
         if (commentToUpdate.authorId !== userId && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Forbidden" });
-        if (commentToUpdate.locked) return res.status(403).json({ success: false, message: "Comment is locked" });
+        if (commentToUpdate.locked && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Comment is locked" });
 
         const updated = await updateComment(reqParams.id, commentUpdateData);
         if(!updated) return res.status(500).json({ success: false, message: "Failed to update comment" });

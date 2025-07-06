@@ -53,7 +53,7 @@ export default function ThreadView({id, type}) {
                 ))}
                 {comments.length === 0 && (
 
-                    <div className="text-gray-500 text-center mt-4">
+                    <div className="text-black text-center mt-4">
                         No comments yet. Start the discussion!
                     </div>
 

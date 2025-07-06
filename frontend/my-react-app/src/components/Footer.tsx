@@ -29,7 +29,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="text-center text-xs text-gray-500 py-4 ">
+      <div className="text-center text-xs text-black py-4 ">
         &copy; {new Date().getFullYear()} OPS Brainworks. All rights reserved.
       </div>
     </footer>

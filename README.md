@@ -1,6 +1,5 @@
 # Public Service Innovators
-
-> _Note:_ This document is intended to be relatively short. Be concise and precise. Assume the reader has no prior knowledge of your application and is non-technical.
+Website: [OPS Brainworks](https://project-4-utm-solutions.onrender.com/)
 
 ## Partner Intro
 - **Name**: John Leadston
@@ -11,28 +10,89 @@ John Leadston is a project manager at Ontario Parks. He is responsible for manag
 ## Description about the project
 Public Service Innovators is built to help members of the Ontario Public Service share ideas and collaborate more openly. It offers a safe space where people can post and discuss unique perspectives on issues and solutions to improve public service. Users can choose to post anonymously or with their identity, so no one has to worry about backlash from managers. Beyond conversation, the platform also helps turn these discussions into actionable projects, offering tools to manage and track progress, making it easier for OPS employees to bring solutions to life.
 
+### User Stories and Accessibility Report
+You can find the user stories and accessibility report in the following files: [UserStoryUpdate.md](deliverables/D2/UserStoryUpdate.md), [AccessibilityReport.md](deliverables/D2/AccessibilityReport.md)
+
 ## Key Features
 1. **User Management**
    - Secure user authentication and authorization
+   - Profile management
    - User profile management
+   
+**Intention of the feature:**
+   - Allow users to register, log in, and manage their profiles.
 
-2. **Post Challenges**
-   - Post challenges anonymously or with their identity
+2. **Posts and Socializing**
+   - Post challenges and ideas anonymously or with their identity
    - Discuss unique perspectives on issues and solutions to improve public service
+   
+**Intention of the feature:**
+   - Enable users to create, view, and interact with posts, fostering a collaborative environment for sharing ideas and solutions.
+   - Users can comment on posts, upvote or downvote them, and engage in discussions to refine ideas and solutions.
 
-3. **Turn Challenges into Projects**
+3. **Turn Challenges into Projects** - WIP
    - Turn challenges into projects
    - Track project progress
    - Collaborative task assignment
+   
+**Intention of the feature:**
+   - Allow users to convert accepted solutions to challenges into projects, enabling them to manage tasks, discussions, and progress tracking in a collaborative environment.
+   - Users can brainstorm, assign tasks, and track the project's progress, ensuring a structured approach to implementing solutions.
 
 ## Instructions
- * Clear instructions for how to use the application from the end-user's perspective
- * How do you access it? For example: Are accounts pre-created or does a user register? Where do you start? etc. 
- * Provide clear steps for using each feature described in the previous section.
- * This section is critical to testing your application and must be done carefully and thoughtfully.
+
+### User Management:
+1. To visit the website, go to the following website: [OPS Brainworks](https://project-4-utm-solutions.onrender.com/) (https://project-4-utm-solutions.onrender.com/).
+2. If you are a new user, you can register by clicking on the "Register" button in the top right corner of the homepage. Enter in your details and create an account. After a successful registration, go to the login tab and log in with your new account.
+3. If you are an existing user, you can log in by clicking on the "Login" button in the top right corner of the homepage.
+4. Once you are logged in you will be automatically redirected to your Dashboard. From there you can access all the features of the website.
+
+Currently, the website is accepting all emails, but after deployment, only emails from the Ontario Public Service domain will be accepted.
 
 
-## Development requirements
+### Posts and Socializing:
+1. To create a new post, find the sidebar navigation on the left side of the screen and click on "Create a New Post". This will bring you to a form where you can enter the title and content of your post. Press "Create" to submit your post.
+2. To find existing posts find the sidebar and press the "Explore" button. This will take you to a page where you can see all the posts made by other users, and you can filter by recent, most popular, or by post type (Ideas or Challenges).
+3. If you click on a post you will be able to see the post details, including the title, content, author, and comments. You can also add your own comment by typing in the comment box at the bottom of the post and pressing "Post Comment". When in this post view you can also upvote or downvote the post by clicking on "Up" or "Down" buttons in the post header.
+
+### Turn Challenges into Projects:
+ This feature is currently a work in progress. Once implemented, users will be able to:
+1. Convert a suggested solution to a challenge into a project.
+2. Track the progress of the project including tasks, brainstorming, and discussions.
+3. Complete the project anonymously with their team members.
+
+
+## Deployment and Github Workflow
+We keep things organized by tracking our tasks in Jira and working on separate branches for each new feature. When you're ready to merge your code, create a pull request to the main branch. Both the project lead and another team member working on the same part of the app will review your changes before the project lead merges everything together. This way, we catch issues early and keep our code consistent across the project.
+
+### Coding Standards and Guidelines
+- Use meaningful and clear variable and function names; avoid ambiguous or reused identifiers.
+- Follow TypeScript best practices.
+- Maintain consistent code style.
+- Document all public APIs.
+
+## Licenses
+- **License**: GPL-3 license: see [LICENSE](LICENSE).
+  We chose the GPL-3 license to ensure that our project remains open source and that any derivative works also remain open source.
+- **Third-party libraries**: see [package.json](backend/api/package.json) for a list of third-party libraries used in the project.
+
+
+## Screenshots
+Login Page
+![img.png](readme-images/login_page.png)
+Profile Management
+![img.png](readme-images/profile_management.png)
+User Profile Page
+![img.png](readme-images/user_profile.png)
+Explore Page
+![img.png](readme-images/explore_page.png)
+Post Creation Page
+![img.png](readme-images/post_creation.png)
+
+
+# Technical Setup:
+
+### Development requirements
 
  - **Node.js**
  - **npm**
@@ -42,13 +102,13 @@ Public Service Innovators is built to help members of the Ontario Public Service
     - VS Code or any TypeScript/Javascript-compatible IDE
     - PostgreSQL client
 
-# Environment Setup
+## Environment Setup
 
 The project is structured with a **backend** and **frontend**. You'll need to run both separately in **two terminal windows**. Below are the steps to run the project.
 
 ---
 
-## Step 1. Clone the Repository
+### Step 1. Clone the Repository
 
 ```bash
 git clone https://github.com/csc301-2025-y/project-4-utm-solutions.git
@@ -57,21 +117,21 @@ cd project-4-utm-solutions
 
 ---
 
-## Step 2. Backend Setup
+### Step 2. Backend Setup
 
-### a. Navigate to the backend directory:
+#### a. Navigate to the backend directory:
 
 ```bash
 cd backend/api
 ```
 
-### b. Install dependencies:
+#### b. Install dependencies:
 
 ```bash
 npm install
 ```
 
-### c. Set up environment variables:
+#### c. Set up environment variables:
 
 ```bash
 cp .env.example .env
@@ -79,7 +139,7 @@ cp .env.example .env
 
 > Open `.env` in a text editor and fill in your database credentials and configuration values.
 
-### d. (Optional) Set up the database schema:
+#### d. (Optional) Set up the database schema:
 
 If your database is empty, push the schema:
 
@@ -87,7 +147,7 @@ If your database is empty, push the schema:
 npm run db:push
 ```
 
-### e. Start the backend server:
+#### e. Start the backend server:
 
 ```bash
 npm run dev
@@ -97,23 +157,23 @@ npm run dev
 
 ---
 
-## Step 3. Frontend Setup
+### Step 3. Frontend Setup
 
 > Open a **new terminal window or tab** for this part.
 
-### a. Navigate to the frontend directory:
+#### a. Navigate to the frontend directory:
 
 ```bash
 cd project-4-utm-solutions/frontend/my-react-app
 ```
 
-### b. Install dependencies:
+#### b. Install dependencies:
 
 ```bash
 npm install
 ```
 
-### c. Start the frontend development server:
+#### c. Start the frontend development server:
 
 ```bash
 npm run dev
@@ -123,19 +183,6 @@ npm run dev
 
 ---
 
-## Step 4. All Set!
+### Step 4. All Set!
 
 The project should now be running with both backend and frontend servers. You can begin development and testing locally.
-    
-
-## Deployment and Github Workflow
-We keep things organized by tracking our tasks in Jira and working on separate branches for each new feature. When you're ready to merge your code, create a pull request to the main branch. Both the project lead and another team member working on the same part of the app will review your changes before the project lead merges everything together. This way, we catch issues early and keep our code consistent across the project.
-
-## Coding Standards and Guidelines
- - Use meaningful and clear variable and function names; avoid ambiguous or reused identifiers.
- - Follow TypeScript best practices
- - Maintain consistent code style
- - Document all public APIs
-
-## Licenses
- - **License**: GPL-3 license

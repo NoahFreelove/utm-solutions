@@ -20,7 +20,7 @@ import {
     doAllCategoriesExist,
     getAllPosts,
     getChallengeByPostId,
-    getFollowedPosts,
+    getFollowedPosts, getInterestedPosts,
     getPostById,
     getPostCategories,
     getPostsFromFollowedUsers,
@@ -69,7 +69,7 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
     } else {
         if (post.isAnonymous) {
             authorDto = {
-                id: author.id,
+                id: -1,
                 first_name: "Anonymous",
                 last_name: "",
                 anonAlias: author.anonAlias,
@@ -185,7 +185,16 @@ export const getBulkPosts = async (req: Request, res: Response, next: NextFuncti
             return;
         }
 
-        const posts = await getAllPosts(bulkParams?.limit ?? 10, bulkParams?.skip ?? 0, bulkParams?.type ?? "any", bulkParams.form ?? "recent");
+        let posts: Post[];
+        if (bulkParams.form === 'interests') {
+            const userId = req.user.userId;
+            posts = await getInterestedPosts(userId, bulkParams?.limit ?? 10, bulkParams?.skip ?? 0, bulkParams?.type ?? "any", bulkParams.interestSort);
+        } else {
+            // Ensure we only pass valid order values ("recent" | "top") to getAllPosts
+            const order: "recent" | "top" = bulkParams.form === "top" ? "top" : "recent";
+            posts = await getAllPosts(bulkParams?.limit ?? 10, bulkParams?.skip ?? 0, bulkParams?.type ?? "any", order);
+        }
+        
         // convert posts to PostResponseDto
         const postResponses = await Promise.all(posts.map(async (post) => {
             return await fillPostInfo(post);
@@ -216,7 +225,8 @@ export const getFollowedPeoplePosts = async (req: Request, res: Response, next: 
             return;
         }
 
-        const posts = await getPostsFromFollowedUsers(userId, bulkParams.limit, bulkParams.skip, bulkParams.form?? "recent");
+        const order: "recent" | "top" = bulkParams.form === "top" ? "top" : "recent";
+        const posts = await getPostsFromFollowedUsers(userId, bulkParams.limit, bulkParams.skip, order);
         const postResponses = await Promise.all(posts.map(async (post) => {
             return await fillPostInfo(post);
         }));
@@ -290,7 +300,7 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
 
         // run everything in one transaction
         const createdPost = await db.transaction(async (tx) => {
-            if (!await doAllCategoriesExist(postData.categories ?? [])) {
+            if (!await doAllCategoriesExist(postData.categories)) {
                 throw new Error('One or more categories do not exist');
             }
             const [post] = await tx.insert(posts).values({
@@ -306,8 +316,6 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
             }).returning();
             if (!post) throw new Error('Error creating post');
 
-            const added = await addAllCategoriesToPost(post.id, postData.categories);
-            if (!added) throw new Error('Error adding categories');
 
             if (postData.type === 'challenge') {
                 const [challenge] = await tx.insert(challenges).values({
@@ -320,6 +328,14 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
 
             return post;
         });
+        
+        const addedCategories = await addAllCategoriesToPost(createdPost.id, postData.categories);
+        if (!addedCategories) {
+            return res.status(500). json({
+                success: false,
+                message: 'Error adding categories to post',
+            });
+        }
 
         // fill and send response
         const postResponse = await fillPostInfo(createdPost);
@@ -340,8 +356,9 @@ export const updatePost = async (req: Request, res: Response, next: NextFunction
             return;
         }
 
-        // also make it work for challenge posts
-        const postUpdate: PostUpdateDto | PostChallengeUpdateDto | null = enforceEitherSchema<PostUpdateDto, PostChallengeUpdateDto>(PostUpdateSchema, PostChallengeUpdateSchema, req.body, res);
+        // we check challenge first, as it has more specific fields
+        // if it fails, we check for idea
+        const postUpdate: PostUpdateDto | PostChallengeUpdateDto | null = enforceEitherSchema<PostChallengeUpdateDto, PostUpdateDto>(PostChallengeUpdateSchema, PostUpdateSchema, req.body, res);
         if (postUpdate === null) {
             return;
         }
@@ -373,31 +390,38 @@ export const updatePost = async (req: Request, res: Response, next: NextFunction
         const updatedPost = await db.transaction(async (tx) => {
 
             // first ensure categories are valid
-            if (!await doAllCategoriesExist(postUpdate.categories ?? [])) {
+            if (postUpdate.categories && !await doAllCategoriesExist(postUpdate.categories)) {
                 throw new Error('One or more categories do not exist');
             }
+
+            const postUpdateData: any = {};
+            if (postUpdate.title) postUpdateData.title = postUpdate.title;
+            if (postUpdate.bodyMd) postUpdateData.bodyMd = postUpdate.bodyMd;
+            if (postUpdate.isAnonymous !== undefined) postUpdateData.isAnonymous = postUpdate.isAnonymous;
+            if(Object.keys(postUpdateData).length > 0) postUpdateData.updatedAt = new Date();
+
+
+            let row: any = post;
             // update post content
-            let [row]: any = await tx.update(posts)
-                .set({
-                    title: postUpdate.title ?? post.title,
-                    bodyMd: postUpdate.bodyMd ?? post.bodyMd,
-                    isAnonymous: postUpdate.isAnonymous ?? post.isAnonymous,
-                    updatedAt: new Date()
-                })
-                .where(eq(posts.id, postId))
-                .returning();
-            if (!row) throw new Error('Error updating post');
+            if (Object.keys(postUpdateData).length > 0) {
+                 [row] = await tx.update(posts)
+                    .set(postUpdateData)
+                    .where(eq(posts.id, postId))
+                    .returning();
+                if (!row) throw new Error('Error updating post');
+            }
 
-            const oldCategories = await getPostCategories(postId);
 
-            // clear old categories
-            await tx.delete(postCategories).where(eq(postCategories.postId, postId));
-
-            // add new categories
-            // we union the old categories with the new ones to avoid duplicates
-            const union = [...new Set([...oldCategories, ...(postUpdate.categories ?? [])])];
-            const added = await addAllCategoriesToPost(postId, union);
-            if (!added) throw new Error('Error updating categories');
+            if (postUpdate.categories) {
+                const oldCategories = await getPostCategories(postId);
+                // clear old categories
+                await tx.delete(postCategories).where(eq(postCategories.postId, postId));
+                // add new categories
+                // we union the old categories with the new ones to avoid duplicates
+                const union = [...new Set([...oldCategories, ...(postUpdate.categories ?? [])])];
+                const added = await addAllCategoriesToPost(postId, union);
+                if (!added) throw new Error('Error updating categories');
+            }
 
 
             // if it's a challenge post, update the challenge
@@ -405,22 +429,24 @@ export const updatePost = async (req: Request, res: Response, next: NextFunction
                 // ensure its PostChallengeUpdateDto
                 const postChallenge = postUpdate as PostChallengeUpdateDto;
 
-                const [challengeRow] = await tx.update(challenges)
-                    .set({
-                        acceptedSolutionId: postChallenge.acceptedSolutionId,
-                        featured: postChallenge.featured,
-                    })
-                    .where(eq(challenges.postId, postId))
-                    .returning();
+                const challengeUpdateData: any = {};
+                if (postChallenge.acceptedSolutionId !== undefined) challengeUpdateData.acceptedSolutionId = postChallenge.acceptedSolutionId;
+                if (postChallenge.featured !== undefined) challengeUpdateData.featured = postChallenge.featured;
 
-                if (!challengeRow) {
-                    throw new Error('Error updating challenge');
-                }
+                if (Object.keys(challengeUpdateData).length > 0) {
+                    const [challengeRow] = await tx.update(challenges)
+                        .set(challengeUpdateData)
+                        .where(eq(challenges.postId, postId))
+                        .returning();
 
-                row = {
-                    ...row,
-                    acceptedSolutionId: challengeRow.acceptedSolutionId,
-                    featured: challengeRow.featured
+                    if (!challengeRow) {
+                        throw new Error('Error updating challenge');
+                    }
+
+                    row = {
+                        ...row,
+                        ...challengeRow
+                    };
                 }
             }
             return row;

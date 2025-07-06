@@ -28,12 +28,12 @@ export async function getNotification(notification: Notification){
         queryConditions.push(eq(notifications.projectIdeaId, notification.projectIdeaId));
     }
     
-    return await db.select().from(notifications)
-                    .where(
-                        and(
-                            ...queryConditions
-                        )
-                    );
+    return db.select().from(notifications)
+        .where(
+            and(
+                ...queryConditions
+            )
+        );
 }
     
 
@@ -42,20 +42,20 @@ export async function getNotification(notification: Notification){
  */
 export const getNotificationsByUserId = async (
     userId: number, 
-    limit: number = 10, 
+    limit: number = 100,
     skip: number = 0, 
     sort: string = "desc"
 ) => {
-    return await db.select().from(notifications)
-                    .where(
-                        and(
-                            eq(notifications.recipientId, userId),
-                            eq(notifications.isRead, false)
-                        )
-                    )
-                    .orderBy(sort === "asc" ? notifications.createdAt : desc(notifications.createdAt))
-                    .limit(limit)
-                    .offset(skip);
+    return db.select().from(notifications)
+        .where(
+            and(
+                eq(notifications.recipientId, userId),
+                eq(notifications.isRead, false)
+            )
+        )
+        .orderBy(sort === "asc" ? notifications.created_at : desc(notifications.created_at))
+        .limit(limit)
+        .offset(skip);
 }
 
 /**

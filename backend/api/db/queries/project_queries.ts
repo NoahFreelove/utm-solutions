@@ -1,7 +1,7 @@
 // DISCLAIMER: This file was enhanced or created using Cursor (specifically the gemini 2.5-pro model). Functions within this file were enhanced or generated using Cursor.
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 import { db } from "../index.js";
-import { projects, projectIdeas, project_tasks, postCategories, postCategoryOptions, teams, teamMembers } from "../schema.js";
+import { projects, projectIdeas, project_tasks, postCategories, humanInterests, teams, teamMembers } from "../schema.js";
 import { eq, inArray } from "drizzle-orm";
 
 export const getProjectById = async (projectId: number) => {
@@ -18,9 +18,9 @@ export const getProjectTasks = async (projectId: number) => {
 };
 
 export const getProjectCategories = async (projectId: number): Promise<string[]> => {
-    const categories = await db.select({ name: postCategoryOptions.name })
+    const categories = await db.select({ name: humanInterests.name })
         .from(postCategories)
-        .innerJoin(postCategoryOptions, eq(postCategories.categoryId, postCategoryOptions.id))
+        .innerJoin(humanInterests, eq(postCategories.categoryId, humanInterests.id))
         .where(eq(postCategories.projectId, projectId));
     return categories.map(c => c.name);
 };
@@ -47,4 +47,19 @@ export const getIdeaById = async (ideaId: number) => {
 export const getTaskById = async (taskId: number) => {
     const task = await db.select().from(project_tasks).where(eq(project_tasks.id, taskId)).limit(1);
     return task[0] ?? null;
+};
+
+export const getProjectsByUserId = async (userId: number) => {
+    const userProjects = await db.select({
+        id: projects.id,
+        name: projects.name,
+        description: projects.description,
+        stage: projects.stage,
+    })
+    .from(projects)
+    .innerJoin(teams, eq(projects.teamId, teams.id))
+    .innerJoin(teamMembers, eq(teams.id, teamMembers.teamId))
+    .where(eq(teamMembers.userId, userId));
+    
+    return userProjects;
 }; 
