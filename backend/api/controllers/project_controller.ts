@@ -95,7 +95,7 @@ export const createIdeaHandler = async (req: Request, res: Response, next: NextF
     
     const project = await getProjectById(data.projectId);
     if (!project) return res.status(404).json({ success: false, message: "Project not found" });
-    if (project.stage !== 'brainstorming') return res.status(403).json({ success: false, message: "Ideas can only be created during the brainstorming phase" });
+    if (project.stage !== 'brainstorming' && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Ideas can only be created during the brainstorming phase" });
     const newIdea = await createProjectIdea(data.projectId, data.body, req.user.userId);
     res.status(201).json({ success: true, data: newIdea });
     return notifyUserProjectIdea(data.projectId, req.user.userId);
@@ -119,7 +119,7 @@ export const createTaskHandler = async (req: Request, res: Response, next: NextF
 
     const project = await getProjectById(data.projectId);
     if (!project) return res.status(404).json({ success: false, message: "Project not found" });
-    if (project.stage !== 'development') return res.status(403).json({ success: false, message: "Tasks can only be created during the development phase" });
+    if (project.stage !== 'development' && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Tasks can only be created during the development phase" });
     
     const newTask = await createProjectTask(data.projectId, data.title, data.description, req.user.userId);
     return res.status(201).json({ success: true, data: newTask });
@@ -136,7 +136,7 @@ export const updateTaskHandler = async (req: Request, res: Response, next: NextF
     if (!task) return res.status(404).json({ success: false, message: "Task not found" });
 
     const project = await getProjectById(task.projectId);
-    if (project?.stage === 'done') return res.status(403).json({ success: false, message: "Tasks cannot be updated when the project is done" });
+    if (project?.stage === 'done' && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Tasks cannot be updated when the project is done" });
 
     const updatedTask = await updateProjectTaskStatus((params as any).id, data.isDone);
     res.status(200).json({ success: true, data: updatedTask });
@@ -152,7 +152,7 @@ export const deleteTaskHandler = async (req: Request, res: Response, next: NextF
     if (task.creatorId !== req.user.userId && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Forbidden" });
 
     const project = await getProjectById(task.projectId);
-    if (project?.stage === 'done') return res.status(403).json({ success: false, message: "Tasks cannot be deleted when the project is done" });
+    if (project?.stage === 'done' && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Tasks cannot be deleted when the project is done" });
 
     await deleteTask((params as any).id);
     return res.status(200).json({ success: true, message: "Task deleted" });
@@ -164,9 +164,9 @@ export const voteForStageChangeHandler = async (req: Request, res: Response, nex
     const project = await getProjectById(data.projectId);
     if (!project) return res.status(404).json({ success: false, message: "Project not found" });
 
-    if (project.stage === 'done') return res.status(403).json({ success: false, message: "Project is already done" });
-    if (project.stage === 'brainstorming' && data.stage !== 'development') return res.status(403).json({ success: false, message: "Invalid stage transition" });
-    if (project.stage === 'development' && data.stage !== 'done') return res.status(403).json({ success: false, message: "Invalid stage transition" });
+    if (project.stage === 'done' && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Project is already done" });
+    if (project.stage === 'brainstorming' && data.stage !== 'development' && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Invalid stage transition" });
+    if (project.stage === 'development' && data.stage !== 'done' && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Invalid stage transition" });
 
     await recordStageVote(data.projectId, req.user.userId, data.stage);
 

@@ -14,9 +14,9 @@ import {
     users,
     userFollows,
     reactions,
-    comments
+    comments, userInterests
 } from "../schema.js";
-import {and, eq, exists, notExists, count, sql, notInArray, inArray, desc, ilike} from "drizzle-orm";
+import {and, eq, exists, notExists, count, sql, notInArray, inArray, desc, ilike, asc} from "drizzle-orm";
 import { alias } from 'drizzle-orm/pg-core';
 
 export type PostWithAuthorAndVotes = {
@@ -105,6 +105,36 @@ export const getAllPosts = async (limit: number = 10, skip: number = 0, type: "a
         .orderBy(order === "recent" ? sql`created_at DESC` : sql`score DESC`);
 
 }
+
+export const getInterestedPosts = async (userId: number, limit: number = 10, skip: number = 0, type: "any" | "idea" | "challenge", order: "recent" | "top" = "recent"): Promise<Post[]> => {
+
+    const userInterestIdsQuery = db.select({interestId: userInterests.interestId})
+        .from(userInterests)
+        .where(eq(userInterests.userId, userId));
+
+    const conditions = [
+        inArray(postCategories.categoryId, userInterestIdsQuery)
+    ];
+
+    if (type !== "any") {
+        conditions.push(eq(posts.type, type));
+    }
+
+    const interestedPostsQuery = db.selectDistinct({post: posts})
+        .from(posts)
+        .innerJoin(postCategories, eq(posts.id, postCategories.postId))
+        .where(and(...conditions));
+
+    const orderByCondition = order === 'recent' ? desc(posts.createdAt) : desc(posts.score);
+
+    const interestedPosts = await interestedPostsQuery
+        .limit(limit)
+        .offset(skip)
+        .orderBy(orderByCondition);
+
+    return interestedPosts.map(p => p.post);
+}
+
 
 /**
  * Get posts the user hasnt viewed yet.

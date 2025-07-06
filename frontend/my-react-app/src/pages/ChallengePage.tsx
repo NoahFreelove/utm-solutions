@@ -28,6 +28,19 @@ const ChallengePage = () => {
                         } else {
                             setChallenge(challengeRes.data);
                             await logPostView(id);
+
+                            // Record viewed post id locally
+                            try {
+                                const viewedRaw = localStorage.getItem('viewedPostIds');
+                                const viewed: number[] = viewedRaw ? JSON.parse(viewedRaw) : [];
+                                const postIdNum = Number(id);
+                                if (!isNaN(postIdNum) && !viewed.includes(postIdNum)) {
+                                    viewed.push(postIdNum);
+                                    localStorage.setItem('viewedPostIds', JSON.stringify(viewed));
+                                }
+                            } catch (e) {
+                                console.error('Failed to record viewed challenge locally', e);
+                            }
                             setSolutions(challengeRes.data.solutions);
                         }
                     } else {

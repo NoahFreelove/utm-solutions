@@ -307,15 +307,18 @@ export const postDrafts = pgTable('post_drafts', {
 });
 
 export const settings = pgTable('settings', {
-    key: varchar('key', { length: 255 }).primaryKey(),
+    key: varchar('key', { length: 255 }),
+    userId: integer('user_id').references(() => users.id, { onDelete: 'cascade' }),
     value: text('value').notNull(),
-});
+}, t => [primaryKey({columns: [t.key, t.userId]})]);
 
 export const reports = pgTable('reports', {
     id: serial('id').primaryKey(),
     reporterId: integer('reporter_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
     postId: integer('post_id').references(() => posts.id, { onDelete: 'cascade' }),
     commentId: integer('comment_id').references(() => comments.id, { onDelete: 'cascade' }),
+    projectId: integer('project_id').references(() => projects.id, { onDelete: 'cascade' }),
+    reportedUserId: integer('reported_user_id').references(() => users.id, { onDelete: 'cascade' }),
     reason: text('reason').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
 }, t => [

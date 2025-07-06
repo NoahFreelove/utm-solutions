@@ -3,12 +3,14 @@ import Layout from '@/components/Layout';
 import PostCard from '@/components/PostCard';
 import {useEffect, useState} from "react";
 import type {Challenge} from "@/components/types.ts";
-import {getFeaturedChallenge} from "@/lib/api.ts";
+import {getFeaturedChallenge, getPosts} from "@/lib/api.ts";
 import {useNavigate} from "react-router-dom";
 
 export default function Dashboard() {
 
     const [featuredPost, setFeaturedPost] = useState<Challenge | null>(null);
+    const [interestPosts, setInterestPosts] = useState<any[]>([]);
+    const [interestLoading, setInterestLoading] = useState<boolean>(true);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -17,6 +19,26 @@ export default function Dashboard() {
                 setFeaturedPost(res.data);
             }
         });
+
+        // Fetch posts matching user's interests and remove already-viewed ones
+        const fetchInterestPosts = async () => {
+            setInterestLoading(true);
+            try {
+                const res = await getPosts(100, 0, 'any', 'interests', 'recent');
+                if (res.success) {
+                    const viewedRaw = localStorage.getItem('viewedPostIds');
+                    const viewed: number[] = viewedRaw ? JSON.parse(viewedRaw) : [];
+                    const filtered = (res.data as any[]).filter(p => !viewed.includes(p.id));
+                    setInterestPosts(filtered);
+                }
+            } catch (e) {
+                console.error('Failed to fetch interest posts', e);
+            } finally {
+                setInterestLoading(false);
+            }
+        };
+
+        fetchInterestPosts();
     }, []);
 
   return (
@@ -33,9 +55,27 @@ export default function Dashboard() {
                     <PostCard {...featuredPost}/>
                 </div>}
             </div>
-            <h3 className='text-2xl font-bold text-black'>Recommended posts are currently a work in progress!</h3>
-            <h5 className='text-black'>When we have posts that you may like - they'll show up here</h5>
 
+            <div className="w-full max-w-2xl p-6 bg-white border rounded-xl shadow-lg">
+                <h2 className="text-2xl font-bold text-black mb-4">New Posts From Your Interests</h2>
+                {interestLoading ? (
+                    <p className="text-center">Loading...</p>
+                ) : interestPosts.length > 0 ? (
+                    <div className="flex flex-col gap-4 items-center">
+                        {interestPosts.slice(0, 5).map(post => (
+                            <PostCard key={post.id} {...post} />
+                        ))}
+                    </div>
+                ) : (
+                    <div>
+                        <p className="text-center text-black">You're all caught up! - There are no new posts matching your interests.</p>
+                        <br/>
+                        <p> Want to explore more? <a href="/explore" className="text-blue-500 hover:underline">Check out the Explore page</a>.</p> <br/>
+                        <p> Alternatively you can <a href="/createpost" className="text-blue-500 hover:underline">click here create a new post</a>.</p> <br/>
+                        <p> You can also <a href="/profile" className="text-blue-500 hover:underline">change your interests here</a> to see more diverse content.</p>
+                    </div>
+                )}
+            </div>
         </div>
     </Layout>
   );

@@ -26,7 +26,8 @@ export const bulkRequestParams = z.object({
 // id, limit, skip, sort, type
 export const postBulkRequestParams = bulkRequestParams.extend({
     type: z.enum(["idea", "challenge", "any"]).default("idea").optional(),
-    form: z.enum(["recent", "top"]).default("recent").optional(),
+    form: z.enum(["recent", "top", "interests"]).default("recent").optional(),
+    interestSort: z.enum(["recent", "top"]).default("recent").optional(),
 }).strict();
 
 export type IdRequestParams = z.infer<typeof idRequestParams>;

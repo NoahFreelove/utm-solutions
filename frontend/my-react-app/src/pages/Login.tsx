@@ -194,7 +194,7 @@ export default function LoginPage() {
               </div>
               {activeTab === 'Login' && (
                 <div className="w-[335px] lg:w-[435px] flex justify-between items-center text-sm mt-[22px]">
-                  <div className="flex items-center">
+                  {/*<div className="flex items-center">
                     <input
                       id="remember-me"
                       type="checkbox"
@@ -203,7 +203,7 @@ export default function LoginPage() {
                     <label htmlFor="remember-me" className="text-gray-700">
                       Remember me
                     </label>
-                  </div>
+                  </div>*/}
                   <a href="#" className="font-medium text-black hover:underline">
                     Forgot Password?
                   </a>

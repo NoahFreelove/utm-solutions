@@ -15,6 +15,7 @@ import { fileURLToPath } from 'url';
 // @ts-ignore
 import cors from 'cors';
 import notificationRoutes from "./routes/notifications.js";
+import reportRoutes from "./routes/report.js";
 
 
 const app: Application = express();
@@ -42,6 +43,7 @@ app.use('/api/solution', solutionRoutes);
 app.use('/api/project', projectRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/search', searchRoutes);
+app.use('/api/report', reportRoutes);
 
 app.get(/(.*)/, (req: Request, res: Response) => {
     res.sendFile(path.join(__dirname, '../../../frontend/my-react-app/dist/index.html'));
