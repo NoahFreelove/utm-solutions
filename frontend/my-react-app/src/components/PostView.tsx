@@ -9,8 +9,18 @@ import {
 import {useEffect, useState} from 'react';
 import {type Post} from './types';
 import MarkdownRenderer from './MarkdownRenderer';
-import {getMyReactionForPost, reactToPost, removePostReaction} from '@/lib/api';
+import Editor from './Editor';
+import {
+    getMyReactionForPost,
+    reactToPost,
+    removePostReaction,
+    updatePost,
+    deletePostById,
+    createReport
+} from '@/lib/api';
+import {useAuth} from "@/contexts/AuthContext";
 import {useNavigate} from "react-router-dom";
+import ReportDialog from "@/components/ReportDialog.tsx";
 
 
 export type PostViewProps = {
@@ -25,6 +35,7 @@ export default function PostView({
                                      minWidth
                                  }: PostViewProps) {
     const navigate = useNavigate();
+    const {user} = useAuth();
     const {id, author, createdAt, title, bodyMd, categories, score, isAnonymous} =
         post;
 
@@ -39,6 +50,23 @@ export default function PostView({
 
     const [currentVoteCount, setCurrentVoteCount] = useState(score);
     const [userVote, setUserVote] = useState<'up' | 'down' | null>(null);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
+    const [editTitle, setEditTitle] = useState(title);
+    const [editBody, setEditBody] = useState(bodyMd);
+    const [processing, setProcessing] = useState(false);
+    const [isReportOpen, setIsReportOpen] = useState(false);
+
+    // Disable navigation for anonymous posts so profile is not clickable
+    const handleAuthorClick = () => {
+        if (!isAnonymous) {
+            navigate("/user/" + (author.id ?? "-1"));
+        }
+    };
+
+    const isAdmin = user && user.adminLevel !== undefined && user.adminLevel! > 0;
+    const isOwner = user && user.id === author.id;
+    const canModify = (isOwner && !isAnonymous) || isAdmin;
 
     useEffect(() => {
         const fetchReaction = async () => {
@@ -102,8 +130,8 @@ export default function PostView({
         <div className={"mx-auto p-6 bg-white rounded-xl border border-gray-200 shadow-sm " + (minWidth??"")}>
             {/* Header */}
             <div className="flex justify-between items-start">
-                <div onClick={() => navigate("/user/" + (post.author?.id ?? "-1"))}
-                     className="flex items-center space-x-3 cursor-pointer">
+                <div onClick={handleAuthorClick}
+                     className={`flex items-center space-x-3 ${isAnonymous ? "" : "cursor-pointer"}`}>
                     <img
                         src={authorAvatarUrl}
                         alt={authorName}
@@ -116,34 +144,106 @@ export default function PostView({
                         </p>
                     </div>
                 </div>
-                <button className="text-gray-400 hover:text-gray-600">
-                    <EllipsisHorizontalIcon className="w-5 h-5"/>
-                </button>
+                <div className="relative">
+                    <button onClick={(e)=>{e.stopPropagation();setMenuOpen(v=>!v);}} className="text-gray-400 hover:text-gray-600">
+                        <EllipsisHorizontalIcon className="w-5 h-5"/>
+                    </button>
+                    {menuOpen && (
+                        <div className="absolute right-0 mt-2 w-32 bg-white border rounded shadow-md z-20">
+                            {canModify && (
+                                <>
+                                    <button onClick={()=>{setIsEditing(true); setMenuOpen(false);}} className="block w-full text-left px-4 py-2 hover:bg-gray-100">Edit</button>
+                                    <button onClick={async ()=>{
+                                        if(!window.confirm('Are you sure you want to delete this post?')) return;
+                                        setProcessing(true);
+                                        const res = await deletePostById(id);
+                                        setProcessing(false);
+                                        if(res.success){
+                                           navigate('/');
+                                        } else {
+                                           alert(res.message);
+                                        }
+                                    }} className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-red-600">Delete</button>
+                                </>
+                            )}
+                            <button onClick={() => setIsReportOpen(true)} className="block w-full text-left px-4 py-2 hover:bg-gray-100">Report</button>
+                        </div>
+                    )}
+                </div>
             </div>
 
-            {/* Title */}
-            <h1 className="mt-4 text-xl font-bold text-gray-900">{title}</h1>
+            <ReportDialog
+                open={isReportOpen}
+                onOpenChange={setIsReportOpen}
+                reportData={{ postId: id, reportedUserId: parseInt(author.id) }}
+            />
 
-            {/* Body */}
-            <div className="mt-4 text-gray-800 text-sm space-y-3">
-                <MarkdownRenderer content={bodyMd}/>
-            </div>
+            {/* Editing Interface */}
+            {isEditing && (
+                <div className="mt-4 border-t pt-4">
+                    <input
+                        type="text"
+                        value={editTitle}
+                        onChange={(e)=>setEditTitle(e.target.value)}
+                        className="w-full p-2 border rounded mb-3"
+                    />
+                    <Editor content={editBody} onChange={setEditBody} />
+                    <div className="flex gap-3 mt-4">
+                        <button disabled={processing} onClick={async ()=>{
+                            setProcessing(true);
+                            const extra: any = {};
+                            if(post.type === 'challenge') {
+                               // @ts-ignore
+                               extra.featured = (post as any).featured ?? false;
+                               if((post as any).acceptedSolutionId !== undefined) {
+                                   extra.acceptedSolutionId = (post as any).acceptedSolutionId;
+                               } else {
+                                   extra.acceptedSolutionId = null;
+                               }
+                            }
+                            const res = await updatePost(id,{title: editTitle, bodyMd: editBody, ...extra});
+                            setProcessing(false);
+                            if(res.success){
+                                post.title = editTitle;
+                                post.bodyMd = editBody;
+                                setIsEditing(false);
+                                window.location.reload();
+                            } else {
+                                alert(res.message);
+                            }
+                        }} className={`px-4 py-2 rounded text-white ${processing? 'bg-gray-400':'bg-blue-800 hover:bg-blue-700'}`}>{processing? 'Saving...' : 'Save'}</button>
+                        <button onClick={()=>{setIsEditing(false); setEditTitle(title); setEditBody(bodyMd);}} className="px-4 py-2 rounded border">Cancel</button>
+                    </div>
+                </div>
+            )}
 
-            {/* Tags */}
-            <div className="mt-5 flex flex-wrap gap-2">
-                {categories?.map((tag, index) => (
-                    <span
-                        key={index}
-                        className={`text-xs px-3 py-1 rounded-full ${
-                            tag === 'Featured Challenge'
-                                ? 'bg-green-100 text-green-800 font-semibold'
-                                : 'bg-gray-200 text-gray-700'
-                        }`}
-                    >
-            {tag}
-          </span>
-                ))}
-            </div>
+            {!isEditing && (
+                <>
+                    {/* Title */}
+                    <h1 className="mt-4 text-xl font-bold text-gray-900">{title}</h1>
+
+                    {/* Body */}
+                    <div className="mt-4 text-gray-800 text-sm space-y-3">
+                        <MarkdownRenderer content={bodyMd}/>
+                    </div>
+
+                    {/* Tags */}
+                    <div className="mt-5 flex flex-wrap gap-2">
+                        {categories?.map((tag, index) => (
+                            <span
+                                key={index}
+                                className={`text-xs px-3 py-1 rounded-full ${
+                                    tag === 'Featured Challenge'
+                                        ? 'bg-green-100 text-green-800 font-semibold'
+                                        : 'bg-gray-200 text-gray-700'
+                                }`}
+                            >
+                                {tag}
+                            </span>
+                        ))}
+                    </div>
+                </>
+            )}
 
             {/* Footer */}
             <div className="mt-6 flex justify-between items-center text-sm text-black">

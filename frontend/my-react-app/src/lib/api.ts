@@ -44,17 +44,20 @@ export const register = async (
 export const getPosts = async (
   limit: number,
   skip: number,
-  type: 'idea' | 'challenge',
-  form: 'recent' | 'top'
+  type: 'idea' | 'challenge' | 'any',
+  form: 'recent' | 'top' | 'interests',
+  interestSort?: 'recent' | 'top'
 ): Promise<{
   success: boolean;
   data: any[];
   message: string;
 }> => {
   try {
-    const res = await axiosInstance.get(
-      `/post/bulk?limit=${limit}&skip=${skip}&type=${type}&form=${form}`
-    );
+    let url = `/post/bulk?limit=${limit}&skip=${skip}&type=${type}&form=${form}`;
+    if (form === 'interests' && interestSort) {
+        url += `&interestSort=${interestSort}`;
+    }
+    const res = await axiosInstance.get(url);
     return res.data;
   } catch (error) {
     console.error('Failed to fetch posts', error);
@@ -584,5 +587,96 @@ export const searchAll = async (
   } catch (error) {
     console.error('Failed to fetch search results', error);
     return { success: false, message: 'Failed to fetch search results', data: { ideas: [], challenges: [], projects: [], people: [] } };
+  }
+};
+
+// Added helpers for updating and deleting posts/comments
+
+export const updatePost = async (
+  id: number,
+  updateData: {
+    title?: string;
+    bodyMd?: string;
+    categories?: string[];
+    isAnonymous?: boolean;
+    // challenge-only fields
+    acceptedSolutionId?: number | null;
+    featured?: boolean;
+  }
+): Promise<{ success: boolean; data?: any; message: string }> => {
+  try {
+    // Remove undefined values to prevent backend 'No values to set' error
+    const filtered: any = {};
+    Object.entries(updateData).forEach(([k, v]) => {
+      if (v !== undefined) filtered[k] = v;
+    });
+    const res = await axiosInstance.patch(`/post/update/${id}`, filtered);
+    return { success: true, data: res.data.data, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to update post',
+    };
+  }
+};
+
+export const deletePostById = async (
+  id: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.delete(`/post/by_id/${id}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to delete post',
+    };
+  }
+};
+
+export const updateComment = async (
+  id: number,
+  updateData: { bodyMd: string }
+): Promise<{ success: boolean; data?: any; message: string }> => {
+  try {
+    const res = await axiosInstance.patch(`/comment/post/by_id/${id}`, updateData);
+    return { success: true, data: res.data.data, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to update comment',
+    };
+  }
+};
+
+export const deleteCommentById = async (
+  id: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.delete(`/comment/post/by_id/${id}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to delete comment',
+    };
+  }
+};
+
+export const createReport = async (reportData: {
+  reason: string;
+  postId?: number;
+  commentId?: number;
+  projectId?: number;
+  reportedUserId?: number;
+}): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post('/report', reportData);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to submit report',
+    };
   }
 };

@@ -8,9 +8,10 @@ interface PostListProps {
   posts: Post[];
   onFormChange: (form: string) => void;
   allow: string[] | undefined;
+  currentForm: 'recent' | 'top';
 }
 
-export default function PostList({ posts, onFormChange, allow }: PostListProps) {
+export default function PostList({ posts, onFormChange, allow, currentForm }: PostListProps) {
   const [pageNum, setPageNum] = useState<number>(0);
 
 
@@ -18,7 +19,7 @@ export default function PostList({ posts, onFormChange, allow }: PostListProps) 
   return (
     <div>
       <div className="mb-10">
-        <PostFilterCategories onFormChange={onFormChange} allowCategories={allow} />
+        <PostFilterCategories onFormChange={onFormChange} allowCategories={allow} currentForm={currentForm} />
       </div>
         {(posts?.length === 0) && (
             <div className="text-center text-black">

@@ -31,16 +31,19 @@ export const PostChallengeResponseSchema = PostResponseSchema.extend({
     featured: z.boolean().default(false),
 });
 
-export const PostUpdateSchema = z.object({
-    title: z.string().min(1, "Title cannot be empty.").max(255, "Title must be at most 255 characters long").optional(),
-    bodyMd: z.string().min(1, "Body content cannot be empty.").optional(),
-    isAnonymous: z.boolean().default(false).optional(),
-    categories: z.array(z.string()).optional().default([]),
-}).partial().strict();
+// Base schema for updates, without strict or partial
+const PostUpdateBaseSchema = z.object({
+    title: z.string().min(1, "Title cannot be empty.").max(255, "Title must be at most 255 characters long"),
+    bodyMd: z.string().min(1, "Body content cannot be empty."),
+    isAnonymous: z.boolean(),
+    categories: z.array(z.string()),
+});
 
-export const PostChallengeUpdateSchema = PostUpdateSchema.extend({
-    acceptedSolutionId: z.number().optional(),
-    featured: z.boolean().default(false).optional(),
+export const PostUpdateSchema = PostUpdateBaseSchema.partial().strict();
+
+export const PostChallengeUpdateSchema = PostUpdateBaseSchema.extend({
+    acceptedSolutionId: z.number().nullish(),
+    featured: z.boolean(),
 }).partial().strict();
 
 
