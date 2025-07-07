@@ -680,3 +680,31 @@ export const createReport = async (reportData: {
     };
   }
 };
+
+export const verifyEmail = async (
+  code: string
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post('/auth/verify', { code });
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to verify email',
+    };
+  }
+};
+
+export const resendVerificationCode = async (
+  email: string
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post('/auth/resend_verification_code', { email });
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to resend verification code',
+    };
+  }
+};

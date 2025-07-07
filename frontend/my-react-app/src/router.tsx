@@ -20,6 +20,7 @@ import UserPage from "@/pages/UserPage.tsx";
 import FollowingListPage from "@/pages/FollowingListPage.tsx";
 import SearchPage from "@/pages/SearchPage.tsx";
 import ProjectOverview from './pages/ProjectOverview';
+import Verify from './pages/Verify';
 
 const router = createBrowserRouter([
   {
@@ -30,6 +31,7 @@ const router = createBrowserRouter([
       // Unprotected routes
       { path: 'login', element: <Login /> },
       { path: '', element: <Home /> },
+      { path: 'verify', element: <Verify /> },
       // Protected routes
       {
         element: <ProtectedRoute />,
