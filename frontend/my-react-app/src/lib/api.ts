@@ -680,3 +680,18 @@ export const createReport = async (reportData: {
     };
   }
 };
+
+export const enhanceAccessibility = async (postData: {
+    title: string;
+    bodyMd: string;
+}): Promise<{ success: boolean; data?: any; message: string }> => {
+    try {
+        const res = await axiosInstance.post('/post/enhance_accessibility', postData);
+        return { success: true, data: res.data.data, message: res.data.message };
+    } catch (error: any) {
+        return {
+            success: false,
+            message: error.response?.data?.message || 'Failed to enhance accessibility',
+        };
+    }
+};

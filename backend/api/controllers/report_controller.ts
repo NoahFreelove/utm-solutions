@@ -4,7 +4,7 @@ import {CreateReportDto, CreateReportSchema} from "../dto/report.dto.js";
 import {db} from "../db/index.js";
 import {reports} from "../db/schema.js";
 
-export const createReport = async (req: Request, res: Response, next: NextFunction) => {
+export const createReport = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reportData: CreateReportDto | null = enforceSchema(CreateReportSchema, req.body, res);
         if (!reportData) {
