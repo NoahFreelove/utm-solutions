@@ -22,9 +22,13 @@ import {
     UpdateProjectTaskDto,
     UpdateProjectTaskSchema,
     VoteForStageChangeDto,
-    VoteForStageChangeSchema
+    VoteForStageChangeSchema,
+    GenerateIdeaBoardDto,
+    GenerateIdeaBoardSchema
 } from "../dto/project_dto.js";
 import { notifyUserProjectIdea, notifyUserTaskUpdate } from "./notifications_controller.js";
+import { getGptResponse } from "../services/openai_service.js";
+import { getSolutionById } from "../db/queries/solution_queries.js";
 
 const formatUserForProject = (user: any, isRevealed: boolean): UserProfileResponseDto => {
     if (isRevealed) {
@@ -180,3 +184,85 @@ export const voteForStageChangeHandler = async (req: Request, res: Response, nex
 
     return res.status(200).json({ success: true, message: "Vote recorded" });
 }; 
+
+const createPromptForIdeaBoard = (name: string, description: string, solution: string): string => {
+  return `
+    You are a helpful assistant aiding in the early brainstorming stage of an Ontario Public Service (OPS) collaborative project.
+
+    The project is called: ${name}
+
+    The project is based on this solution:
+    ${solution}
+
+    ${description ? `Here is some additional context / a description:\n${description}` : ''}
+
+    Your task is to populate the Idea Board for this project. The board contains three columns:
+    1. **Key Questions** – Open-ended, thought-provoking questions to guide problem exploration.
+    2. **Focus** – Specific goals or design priorities for the team.
+    3. **Resources** – Useful materials, tools, partnerships, or references to help the team succeed.
+
+    Your response should contain **3–6 values per column**, and be returned in this exact format:
+    Key Questions: value1, value2, value3  
+    Focus: value1, value2, value3  
+    Resources: value1, value2, value3
+
+    Important DOs:
+    - Phrase Key Questions starting with "How might we...", "What if...", or "In what ways..."
+    - Use short, clear, and relevant phrases for Focus and Resources
+    - Tailor all content to the OPS and public service context
+    - Be concise: each item should be no more than 12 words
+
+    Important DON'Ts:
+    - Do NOT repeat ideas across columns
+    - Do NOT include paragraphs or full sentences
+    - Do NOT use emojis, slang, or vague phrases like "be better"
+    - Do NOT add placeholder values like "X resource"
+
+    Output your response in this exact format:
+
+    Key Questions: [comma-separated list of 3–6 values]\nFocus: [comma-separated list of 3–6 values]\nResources: [comma-separated list of 3–6 values]
+
+    Please return only the list in the format specified. No commentary or explanation.
+
+    Begin:
+  `.trim();
+};
+
+export const generateIdeaBoard = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<any> => {
+  const data = enforceSchema<GenerateIdeaBoardDto>(
+    GenerateIdeaBoardSchema,
+    req.body,
+    res,
+  );
+  if (!data) return;
+  const project = await getProjectById(data.projectId);
+  if (!project) return res.status(404).json({ success: false, message: "Project not found" });
+  const solution = await getSolutionById(project.solutionId!);
+  if (!solution) return res.status(404).json({ success: false, message: "Solution not found" });
+  const prompt = createPromptForIdeaBoard(
+    project.name,
+    project.description ?? "",
+    solution?.bodyMd ?? "",
+  );
+  const rawResponse = await getGptResponse(prompt);
+
+    const regex = /Key Questions:\s*([\s\S]+?)\s*Focus:\s*([\s\S]+?)\s*Resources:\s*([\s\S]+)/i;
+    const match = rawResponse?.match(regex);
+
+  if (match) {
+    const keyQuestions = match[1].split(",").map((v) => v.trim());
+    const focus = match[2].split(",").map((v) => v.trim());
+    const resources = match[3].split(",").map((v) => v.trim());
+
+    return res
+      .status(200)
+      .json({ success: true, data: { keyQuestions, focus, resources } });
+  }
+  return res
+    .status(400)
+    .json({ success: false, message: "Invalid response format" });
+};
