@@ -4,10 +4,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { CheckCircle, Circle, Users, ArrowRight } from 'lucide-react';
+import { CheckCircle, Circle, Users, ArrowRight, Car } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import Layout from '@/components/Layout';
 import ThreadView from '@/components/ThreadView';
+import SkillsCloud from '@/components/SkillsCloud';
 
 // Mock todo items for the "In Progress" stage
 const mockTodos = [
@@ -153,83 +154,101 @@ export default function ProjectOverview() {
               ))}
             </div>
           </div>
-
-          <div className="flex flex-col lg:flex-row gap-6">
-            {/* Participants Sidebar */}
-            <Card className="w-full lg:w-1/2">
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <Users className="h-5 w-5" />
-                  <span className="text-2xl">Participants</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3 overflow-hidden">
-                {mockProject.participants.map((participant) => (
-                  <div key={participant.id} className="flex items-center space-x-3 min-w-0">
-                    <Avatar className="w-10 h-10 rounded-full object-cover shrink-0">
-                      <AvatarFallback className="text-xs">{participant.initials}</AvatarFallback>
-                    </Avatar>
-                    <span className="text-md truncate w-full">{participant.name}</span>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-
-            {/* Main Content Area */}
-            <div className="w-full lg:w-3/4 space-y-6">
-              <Card>
+          <div>
+            <div className="flex flex-col lg:flex-row gap-6">
+              {/* Participants Sidebar */}
+              <Card className="w-full lg:w-1/2">
                 <CardHeader>
-                  <CardTitle className="text-2xl">
-                    {mockProject.currentStage} {mockProject.currentStage !== 'Done' ? 'Stage' : ''}
+                  <CardTitle className="flex items-center space-x-2">
+                    <Users className="h-5 w-5" />
+                    <span className="text-2xl">Participants</span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  {mockProject.currentStage === 'In Progress' && <TodoList />}
-                  {mockProject.currentStage === 'Planning' && (
-                    <div className="text-center py-8 text-muted-foreground">
-                      Planning stage content will be displayed here
+                <CardContent className="space-y-3 overflow-hidden">
+                  {mockProject.participants.map((participant) => (
+                    <div key={participant.id} className="flex items-center space-x-3 min-w-0">
+                      <Avatar className="w-10 h-10 rounded-full object-cover shrink-0">
+                        <AvatarFallback className="text-xs">{participant.initials}</AvatarFallback>
+                      </Avatar>
+                      <span className="text-md truncate w-full">{participant.name}</span>
                     </div>
-                  )}
-                  {mockProject.currentStage === 'Review' && (
-                    <div className="text-center py-8 text-muted-foreground">
-                      Review stage content will be displayed here
-                    </div>
-                  )}
-                  {mockProject.currentStage === 'Done' && (
-                    <div className="text-center py-8">
-                      <CheckCircle className="h-16 w-16 text-green-600 mx-auto mb-4" />
-                      <h3 className="text-xl font-semibold text-green-800">Project Completed!</h3>
-                      <p className="text-muted-foreground">
-                        All stages have been successfully completed.
-                      </p>
-                    </div>
-                  )}
+                  ))}
                 </CardContent>
               </Card>
 
-              {/* Voting Section */}
-              {!isLastStage && (
+              {/* Main Content Area */}
+              <div className="w-full lg:w-3/4 space-y-6">
                 <Card>
+                  <CardHeader>
+                    <CardTitle className="text-2xl">
+                      {mockProject.currentStage}{' '}
+                      {mockProject.currentStage !== 'Done' ? 'Stage' : ''}
+                    </CardTitle>
+                  </CardHeader>
                   <CardContent>
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 flex-wrap">
-                      <div>
-                        <h2 className="font-semibold text-2xl">Ready to move to {nextStage}?</h2>
-                        <p className="text-md text-muted-foreground">
-                          {mockProject.votesToAdvance}/{mockProject.totalVotes} votes needed to
-                          advance
-                        </p>
-                        <Progress
-                          value={(mockProject.votesToAdvance / mockProject.totalVotes) * 100}
-                          className="w-full md:w-48 mt-2"
-                        />
+                    {mockProject.currentStage === 'In Progress' && <TodoList />}
+                    {mockProject.currentStage === 'Planning' && (
+                      <div className="text-center py-8 text-muted-foreground">
+                        Planning stage content will be displayed here
                       </div>
-                      <Button onClick={handleVote} disabled={hasVoted} className="w-full md:w-auto">
-                        {hasVoted ? 'Vote Recorded' : `Vote to Move to ${nextStage}`}
-                      </Button>
-                    </div>
+                    )}
+                    {mockProject.currentStage === 'Review' && (
+                      <div className="text-center py-8 text-muted-foreground">
+                        Review stage content will be displayed here
+                      </div>
+                    )}
+                    {mockProject.currentStage === 'Done' && (
+                      <div className="text-center py-8">
+                        <CheckCircle className="h-16 w-16 text-green-600 mx-auto mb-4" />
+                        <h3 className="text-xl font-semibold text-green-800">Project Completed!</h3>
+                        <p className="text-muted-foreground">
+                          All stages have been successfully completed.
+                        </p>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
-              )}
+
+                {/* Voting Section */}
+                {!isLastStage && (
+                  <Card>
+                    <CardContent>
+                      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 flex-wrap">
+                        <div>
+                          <h2 className="font-semibold text-2xl">Ready to move to {nextStage}?</h2>
+                          <p className="text-md text-muted-foreground">
+                            {mockProject.votesToAdvance}/{mockProject.totalVotes} votes needed to
+                            advance
+                          </p>
+                          <Progress
+                            value={(mockProject.votesToAdvance / mockProject.totalVotes) * 100}
+                            className="w-full md:w-48 mt-2"
+                          />
+                        </div>
+                        <Button
+                          onClick={handleVote}
+                          disabled={hasVoted}
+                          className="w-full md:w-auto"
+                        >
+                          {hasVoted ? 'Vote Recorded' : `Vote to Move to ${nextStage}`}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+                {isLastStage && (
+                  <Card>
+                    <CardContent>
+                      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 flex-wrap">
+                        <h2 className="font-semibold text-2xl">
+                          Contributor Strengths and Weaknesses
+                        </h2>
+                        <SkillsCloud />
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
             </div>
           </div>
           <div className="mt-20 flex justify-center">
