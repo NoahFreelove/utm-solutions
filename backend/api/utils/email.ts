@@ -47,5 +47,3 @@ export const sendVerificationEmail = async (
         console.error('Error sending verification email:', error);
     }
 }
-
-sendVerificationEmail("ahsann.malik@mail.utoronto.ca", "123456", "Ahsan", "Malik", "token");
