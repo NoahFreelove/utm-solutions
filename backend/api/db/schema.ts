@@ -308,8 +308,8 @@ export const postDrafts = pgTable('post_drafts', {
 });
 
 export const settings = pgTable('settings', {
-    key: varchar('key', { length: 255 }),
-    userId: integer('user_id').references(() => users.id, { onDelete: 'cascade' }),
+    key: varchar('key', { length: 255 }).notNull(),
+    userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
     value: text('value').notNull(),
 }, t => [primaryKey({columns: [t.key, t.userId]})]);
 

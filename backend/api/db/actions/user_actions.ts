@@ -22,9 +22,28 @@ export const createUser = async (user: UserCreateDto): Promise<User> => {
     return result;
 };
 
+export const getVerificationStatus = async (email: string): Promise<boolean> => {
+    const user = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    return user?.[0]?.verified ?? false;
+};
+
+export const verifyUser = async (email: string): Promise<void> => {
+    await db.update(users)
+        .set({ verified: true })
+        .where(eq(users.email, email));
+};
+
 export const createVerificationCode = async (email: string, code: string, expires: Date): Promise<VerificationCode> => {
     const [ result ] = await db.insert(verificationCodes)
         .values({ email, code, expires })
+        .returning();
+    return result;
+};
+
+export const updateVerificationCode = async (email: string, code: string, expires: Date): Promise<VerificationCode> => {
+    const [ result ] = await db.update(verificationCodes)
+        .set({ code, expires })
+        .where(eq(verificationCodes.email, email))
         .returning();
     return result;
 };
