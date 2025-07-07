@@ -94,6 +94,11 @@ export default function ProjectOverview() {
     isLastStage ? null : mockProject.stages[currentStageIndex + 1]
   );
 
+  const [summary, setSummary] = useState<string>(
+    'This was a very interesting and impactful project that all our contributors and community members enjoyed working on. What started as an idea became a full scale research and implementation project. From 24/7 AI customer service to a website navigator chatbot, we have utilized AI in various innovative ways across the OPS. This project is the start of revolutionizing OPS online services with AI.'
+  );
+  const [editingSummary, setEditingSummary] = useState<boolean>(false);
+
   const handleVote = () => {
     setHasVoted(true);
     if (mockProject.votesToAdvance + 1 < mockProject.totalVotes) {
@@ -114,6 +119,10 @@ export default function ProjectOverview() {
       }
     }
   };
+
+  function handleSummaryEdit() {
+    setEditingSummary(!editingSummary);
+  }
 
   return (
     <Layout>
@@ -154,7 +163,7 @@ export default function ProjectOverview() {
               ))}
             </div>
           </div>
-          <div>
+          <div className="space-y-6">
             <div className="flex flex-col lg:flex-row gap-6">
               {/* Participants Sidebar */}
               <Card className="w-full lg:w-1/2">
@@ -238,11 +247,13 @@ export default function ProjectOverview() {
                 )}
                 {isLastStage && (
                   <Card>
+                    <CardHeader>
+                      <CardTitle className="text-2xl">
+                        Contributor Strengths and Weaknesses
+                      </CardTitle>
+                    </CardHeader>
                     <CardContent>
                       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 flex-wrap">
-                        <h2 className="font-semibold text-2xl">
-                          Contributor Strengths and Weaknesses
-                        </h2>
                         <SkillsCloud />
                       </div>
                     </CardContent>
@@ -250,6 +261,31 @@ export default function ProjectOverview() {
                 )}
               </div>
             </div>
+            {isLastStage && (
+              <Card className="w-full">
+                <CardHeader className="flex justify-between">
+                  <CardTitle className="text-2xl">Project Summary</CardTitle>
+                  <button
+                    className={`${
+                      editingSummary ? 'bg-blue-600 text-blue-100' : 'bg-blue-100 text-blue-600'
+                    } px-6 py-1 rounded-full text-sm`}
+                    onClick={() => handleSummaryEdit()}
+                  >
+                    {' '}
+                    {/* Gotta make it so that only contributors of this project can Edit the description */}
+                    {editingSummary ? 'Save' : 'Edit'}
+                  </button>
+                </CardHeader>
+                <CardContent className="w-full">
+                  <textarea
+                    className="w-full min-h-[100px] max-h-[200px] outline-none text-gray-800 dark:text-white"
+                    value={summary}
+                    onChange={(e) => setSummary(e.target.value)}
+                    readOnly={!editingSummary}
+                  />
+                </CardContent>
+              </Card>
+            )}
           </div>
           <div className="mt-20 flex justify-center">
             <h2 className="text-3xl font-bold py-4r">Discussion</h2>
