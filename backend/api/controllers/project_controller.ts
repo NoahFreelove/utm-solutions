@@ -100,7 +100,7 @@ export const createIdeaHandler = async (req: Request, res: Response, next: NextF
     const project = await getProjectById(data.projectId);
     if (!project) return res.status(404).json({ success: false, message: "Project not found" });
     if (project.stage !== 'brainstorming' && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Ideas can only be created during the brainstorming phase" });
-    const newIdea = await createProjectIdea(data.projectId, data.body, req.user.userId);
+    const newIdea = await createProjectIdea(data.projectId, data.body, req.user.userId, data.type || 'focus' );
     res.status(201).json({ success: true, data: newIdea });
     return notifyUserProjectIdea(data.projectId, req.user.userId);
 };
@@ -219,12 +219,9 @@ const createPromptForIdeaBoard = (name: string, description: string, solution: s
     - Do NOT add placeholder values like "X resource"
 
     Output your response in this exact format:
+    Key Questions: [comma-separated list of 3-6 values]\nFocus: [comma-separated list of 3-6 values]\nResources: [comma-separated list of 3-6 values]
 
-    Key Questions: [comma-separated list of 3–6 values]\nFocus: [comma-separated list of 3–6 values]\nResources: [comma-separated list of 3–6 values]
-
-    Please return only the list in the format specified. No commentary or explanation.
-
-    Begin:
+    Please return only the list in the format specified. No commentary or explanation. Do not forget to comma separate the values.
   `.trim();
 };
 
@@ -241,26 +238,36 @@ export const generateIdeaBoard = async (
   if (!data) return;
   const project = await getProjectById(data.projectId);
   if (!project) return res.status(404).json({ success: false, message: "Project not found" });
-  const solution = await getSolutionById(project.solutionId!);
-  if (!solution) return res.status(404).json({ success: false, message: "Solution not found" });
-  const prompt = createPromptForIdeaBoard(
-    project.name,
-    project.description ?? "",
-    solution?.bodyMd ?? "",
-  );
+  let prompt = "";
+  if(project.description === null && project.solutionId === null){
+    return res.status(400).json({ success: false, message: "There isn't enough information to generate an idea board" });
+  }else if (project.description !== null){
+    prompt = createPromptForIdeaBoard(
+      project.name,
+      project.description ?? "",
+      "",
+    );
+  }else if (project.solutionId !== null){
+    const solution = await getSolutionById(project.solutionId!);
+    prompt = createPromptForIdeaBoard(
+      project.name,
+      "",
+      solution?.bodyMd ?? "",
+    );
+  }
   const rawResponse = await getGptResponse(prompt);
 
     const regex = /Key Questions:\s*([\s\S]+?)\s*Focus:\s*([\s\S]+?)\s*Resources:\s*([\s\S]+)/i;
     const match = rawResponse?.match(regex);
 
   if (match) {
-    const keyQuestions = match[1].split(",").map((v) => v.trim());
+    const key_questions = match[1].split(",").map((v) => v.trim());
     const focus = match[2].split(",").map((v) => v.trim());
     const resources = match[3].split(",").map((v) => v.trim());
 
     return res
       .status(200)
-      .json({ success: true, data: { keyQuestions, focus, resources } });
+      .json({ success: true, data: { key_questions, focus, resources } });
   }
   return res
     .status(400)

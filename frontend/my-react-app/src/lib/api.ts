@@ -1,3 +1,4 @@
+import type { ProjectIdea } from '@/components/types';
 import axiosInstance from './axios';
 
 // post api/auth/login
@@ -692,6 +693,42 @@ export const enhanceAccessibility = async (postData: {
         return {
             success: false,
             message: error.response?.data?.message || 'Failed to enhance accessibility',
+        };
+    }
+};
+
+export const generateIdeas = async (projectId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+    try {
+        const res = await axiosInstance.post('/project/ideas/generate', {projectId});
+        return { success: true, data: res.data.data, message: res.data.message };
+    } catch (error: any) {
+        return {
+            success: false,
+            message: error.response?.data?.message || 'Failed to generate ideas',
+        };
+    }
+};
+
+export const getProjectById = async (projectId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+    try {
+        const res = await axiosInstance.get(`/project/${projectId}`);
+        return { success: true, data: res.data.data, message: res.data.message };
+    } catch (error: any) {
+        return {
+            success: false,
+            message: error.response?.data?.message || 'Failed to get project',
+        };
+    }
+};
+
+export const createProjectIdea = async (idea: ProjectIdea, projectId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+    try {
+        const res = await axiosInstance.post('/project/idea/create', {body: idea.body, type: idea.type, projectId});
+        return { success: true, data: res.data.data, message: res.data.message };
+    } catch (error: any) {
+        return {
+            success: false,
+            message: error.response?.data?.message || 'Failed to create idea',
         };
     }
 };

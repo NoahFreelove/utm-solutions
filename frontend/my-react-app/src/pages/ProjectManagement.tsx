@@ -2,79 +2,121 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import Layout from '@/components/Layout';
-import { 
-  UserGroupIcon, 
-  LightBulbIcon, 
+import {
+  UserGroupIcon,
+  LightBulbIcon,
   CheckCircleIcon,
   PlusIcon,
   CalendarIcon,
-  ExclamationTriangleIcon
+  ExclamationTriangleIcon,
 } from '@heroicons/react/24/outline';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { createProjectIdea, generateIdeas, getProjectById } from '@/lib/api';
+import type { Project, ProjectIdea } from '@/components/types';
+import { set } from 'date-fns';
 
 // Dummy data for projects
 const projectsData = {
   1: {
     id: 1,
-    name: "Student Mental Health Support Platform",
-    description: "A comprehensive platform to connect UTM students with mental health resources, peer support groups, and counseling services."
+    name: 'Student Mental Health Support Platform',
+    description:
+      'A comprehensive platform to connect UTM students with mental health resources, peer support groups, and counseling services.',
   },
   2: {
     id: 2,
-    name: "Sustainable Campus Initiative",
-    description: "An eco-friendly project aimed at reducing UTM's carbon footprint through smart waste management, energy monitoring, and student engagement programs."
+    name: 'Sustainable Campus Initiative',
+    description:
+      "An eco-friendly project aimed at reducing UTM's carbon footprint through smart waste management, energy monitoring, and student engagement programs.",
   },
   3: {
     id: 3,
-    name: "Course Planning Assistant",
-    description: "AI-powered tool to help students plan their academic journey, suggesting optimal course sequences, identifying prerequisites, and predicting graduation timelines."
+    name: 'Course Planning Assistant',
+    description:
+      'AI-powered tool to help students plan their academic journey, suggesting optimal course sequences, identifying prerequisites, and predicting graduation timelines.',
   },
   4: {
     id: 4,
-    name: "Campus Safety Network",
-    description: "Real-time safety monitoring system with emergency alerts, safe walk companions, and incident reporting for the UTM campus community."
+    name: 'Campus Safety Network',
+    description:
+      'Real-time safety monitoring system with emergency alerts, safe walk companions, and incident reporting for the UTM campus community.',
   },
   5: {
     id: 5,
-    name: "Digital Student Services Hub",
-    description: "Centralized portal for all student services including registration, financial aid, housing applications, and academic advising appointments."
+    name: 'Digital Student Services Hub',
+    description:
+      'Centralized portal for all student services including registration, financial aid, housing applications, and academic advising appointments.',
   },
   6: {
     id: 6,
-    name: "Research Collaboration Platform",
-    description: "Platform connecting undergraduate students with research opportunities, faculty mentors, and peer researchers across different departments."
-  }
+    name: 'Research Collaboration Platform',
+    description:
+      'Platform connecting undergraduate students with research opportunities, faculty mentors, and peer researchers across different departments.',
+  },
 };
 
 // Dummy data for sticky notes
 const stickyNotes = {
   keyQuestions: [
-    { id: 1, text: "How might we make mental health resources more accessible to students?", color: "bg-yellow-200" },
-    { id: 2, text: "What are the main barriers preventing students from seeking help?", color: "bg-purple-200" },
-    { id: 3, text: "How can we ensure user privacy and confidentiality?", color: "bg-red-200" },
-    { id: 4, text: "What features would students find most valuable?", color: "bg-green-200" }
+    {
+      id: 1,
+      text: 'How might we make mental health resources more accessible to students?',
+      color: 'bg-yellow-200',
+    },
+    {
+      id: 2,
+      text: 'What are the main barriers preventing students from seeking help?',
+      color: 'bg-purple-200',
+    },
+    { id: 3, text: 'How can we ensure user privacy and confidentiality?', color: 'bg-red-200' },
+    { id: 4, text: 'What features would students find most valuable?', color: 'bg-green-200' },
   ],
   focus: [
-    { id: 5, text: "User-friendly interface design", color: "bg-red-200" },
-    { id: 6, text: "24/7 crisis support integration", color: "bg-green-200" },
-    { id: 7, text: "Peer support community features", color: "bg-purple-200" }
+    { id: 5, text: 'User-friendly interface design', color: 'bg-red-200' },
+    { id: 6, text: '24/7 crisis support integration', color: 'bg-green-200' },
+    { id: 7, text: 'Peer support community features', color: 'bg-purple-200' },
   ],
   resources: [
-    { id: 8, text: "UTM Health & Counseling Centre partnership", color: "bg-yellow-200" },
-    { id: 9, text: "Mental Health First Aid training materials", color: "bg-red-200" },
-    { id: 10, text: "Crisis intervention protocols", color: "bg-yellow-200" }
-  ]
+    { id: 8, text: 'UTM Health & Counseling Centre partnership', color: 'bg-yellow-200' },
+    { id: 9, text: 'Mental Health First Aid training materials', color: 'bg-red-200' },
+    { id: 10, text: 'Crisis intervention protocols', color: 'bg-yellow-200' },
+  ],
 };
 
 // Dummy data for team roles
 const teamRoles = [
-  { id: 1, role: "Project Manager", name: "Sarah Chen", skills: ["Leadership", "Communication", "Project Planning"] },
-  { id: 2, role: "Frontend Developer", name: "Mike Johnson", skills: ["React", "TypeScript", "UI/UX"] },
-  { id: 3, role: "Backend Developer", name: "Alex Rodriguez", skills: ["Node.js", "Database Design", "API Development"] },
-  { id: 4, role: "UX Designer", name: "Emma Wilson", skills: ["User Research", "Prototyping", "Accessibility"] },
-  { id: 5, role: "Mental Health Consultant", name: "Dr. Lisa Park", skills: ["Psychology", "Crisis Intervention", "Counseling"] }
+  {
+    id: 1,
+    role: 'Project Manager',
+    name: 'Sarah Chen',
+    skills: ['Leadership', 'Communication', 'Project Planning'],
+  },
+  {
+    id: 2,
+    role: 'Frontend Developer',
+    name: 'Mike Johnson',
+    skills: ['React', 'TypeScript', 'UI/UX'],
+  },
+  {
+    id: 3,
+    role: 'Backend Developer',
+    name: 'Alex Rodriguez',
+    skills: ['Node.js', 'Database Design', 'API Development'],
+  },
+  {
+    id: 4,
+    role: 'UX Designer',
+    name: 'Emma Wilson',
+    skills: ['User Research', 'Prototyping', 'Accessibility'],
+  },
+  {
+    id: 5,
+    role: 'Mental Health Consultant',
+    name: 'Dr. Lisa Park',
+    skills: ['Psychology', 'Crisis Intervention', 'Counseling'],
+  },
 ];
 
 // Dummy data for tasks
@@ -82,42 +124,42 @@ const tasks = {
   upcoming: [
     {
       id: 1,
-      title: "Design User Authentication Flow",
-      description: "Create wireframes and user flow for secure login/registration process",
-      dueDate: "2024-01-20",
-      completed: false
+      title: 'Design User Authentication Flow',
+      description: 'Create wireframes and user flow for secure login/registration process',
+      dueDate: '2024-01-20',
+      completed: false,
     },
     {
       id: 2,
-      title: "Research Crisis Intervention APIs",
-      description: "Identify and evaluate third-party services for crisis support integration",
-      dueDate: "2024-01-25",
-      completed: false
+      title: 'Research Crisis Intervention APIs',
+      description: 'Identify and evaluate third-party services for crisis support integration',
+      dueDate: '2024-01-25',
+      completed: false,
     },
     {
       id: 3,
-      title: "Develop Database Schema",
-      description: "Design database structure for user profiles, resources, and interactions",
-      dueDate: "2024-01-30",
-      completed: false
-    }
+      title: 'Develop Database Schema',
+      description: 'Design database structure for user profiles, resources, and interactions',
+      dueDate: '2024-01-30',
+      completed: false,
+    },
   ],
   overdue: [
     {
       id: 4,
-      title: "Complete User Research Survey",
-      description: "Gather feedback from 50+ UTM students about mental health resource needs",
-      dueDate: "2024-01-10",
-      completed: false
+      title: 'Complete User Research Survey',
+      description: 'Gather feedback from 50+ UTM students about mental health resource needs',
+      dueDate: '2024-01-10',
+      completed: false,
     },
     {
       id: 5,
-      title: "Finalize Privacy Policy Draft",
-      description: "Work with legal team to draft comprehensive privacy policy",
-      dueDate: "2024-01-12",
-      completed: false
-    }
-  ]
+      title: 'Finalize Privacy Policy Draft',
+      description: 'Work with legal team to draft comprehensive privacy policy',
+      dueDate: '2024-01-12',
+      completed: false,
+    },
+  ],
 };
 
 type TabType = 'roles' | 'ideation' | 'tasks';
@@ -132,7 +174,7 @@ const RolesAndSkills = () => (
         Add Member
       </Button>
     </div>
-    
+
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       {teamRoles.map((member) => (
         <Card key={member.id} className="p-4">
@@ -158,92 +200,213 @@ const RolesAndSkills = () => (
   </div>
 );
 
-const IdeationBoard = () => (
-  <div className="space-y-6">
-    <div className="flex items-center justify-between">
-      <h2 className="text-2xl font-bold">Idea Board</h2>
-      <div className="flex items-center gap-3">
-        <Button className="flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white">
-          <LightBulbIcon className="w-4 h-4" />
-          Brainstorm
-        </Button>
-        <Button className="flex items-center gap-2">
-          <PlusIcon className="w-4 h-4" />
-          Add Idea
-        </Button>
+const IdeationBoard = ({
+  ideas,
+  setIdeas,
+}: {
+  ideas: ProjectIdea[];
+  setIdeas: (ideas: ProjectIdea[]) => void;
+}) => {
+  const projectId = useParams<{ id: string }>().id;
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [pendingIdeas, setPendingIdeas] = useState<ProjectIdea[]>([]);
+  const [pendingIdeaIds, setPendingIdeaIds] = useState<Set<number>>(new Set());
+  const bgColors = ['bg-yellow-200', 'bg-purple-200', 'bg-red-200', 'bg-green-200'];
+
+  const aiGenerateIdeas = async () => {
+    setIsGenerating(true);
+    const {
+      success,
+      data,
+    }: {
+      success: boolean;
+      data?: { key_questions: string[]; focus: string[]; resources: string[] };
+    } = await generateIdeas(parseInt(projectId!));
+    if (success && data) {
+      let nextId = ideas.length > 0 ? Math.max(...ideas.map((i) => i.id)) + 1 : 1;
+      const transformedIdeas: ProjectIdea[] = [];
+
+      if (data.key_questions) {
+        data.key_questions.forEach((question: string) => {
+          transformedIdeas.push({
+            id: nextId++,
+            body: question,
+            type: 'key_questions',
+            project_id: parseInt(projectId!),
+            upvotes: 0,
+          });
+        });
+      }
+
+      if (data.focus) {
+        data.focus.forEach((focusItem: string) => {
+          transformedIdeas.push({
+            id: nextId++,
+            body: focusItem,
+            type: 'focus',
+            project_id: parseInt(projectId!),
+            upvotes: 0,
+          });
+        });
+      }
+
+      if (data.resources) {
+        data.resources.forEach((resource: string) => {
+          transformedIdeas.push({
+            id: nextId++,
+            body: resource,
+            type: 'resources',
+            project_id: parseInt(projectId!),
+            upvotes: 0,
+          });
+        });
+      }
+
+      setPendingIdeas(transformedIdeas);
+      setPendingIdeaIds(new Set(transformedIdeas.map((idea) => idea.id)));
+    }
+    setIsGenerating(false);
+  };
+
+  const acceptIdea = async (ideaId: number) => {
+    const idea = pendingIdeas.find((i) => i.id === ideaId);
+    if (idea) {
+      setIdeas([...ideas, idea]);
+      setPendingIdeas(pendingIdeas.filter((i) => i.id !== ideaId));
+      setPendingIdeaIds((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(ideaId);
+        return newSet;
+      });
+      await createProjectIdea(idea, parseInt(projectId!));
+    }
+  };
+
+  const rejectIdea = (ideaId: number) => {
+    setPendingIdeas(pendingIdeas.filter((i) => i.id !== ideaId));
+    setPendingIdeaIds((prev) => {
+      const newSet = new Set(prev);
+      newSet.delete(ideaId);
+      return newSet;
+    });
+  };
+
+  const renderIdeaCard = (note: ProjectIdea) => {
+    const isPending = pendingIdeaIds.has(note.id);
+
+    return (
+      <div
+        key={note.id}
+        className={`p-4 rounded-lg shadow-sm border-l-4 ${
+          bgColors[note.id % bgColors.length]
+        } hover:shadow-md transition-shadow cursor-pointer relative`}
+      >
+        <p className="text-sm font-medium">{note.body}</p>
+        {isPending && (
+          <div className="absolute top-2 right-2 flex gap-2">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                acceptIdea(note.id);
+              }}
+              className="w-6 h-6 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center text-sm font-bold"
+            >
+              ✓
+            </button>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                rejectIdea(note.id);
+              }}
+              className="w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center text-sm font-bold"
+            >
+              ✗
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const allIdeas = [...ideas, ...pendingIdeas];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold">Idea Board</h2>
+        <div className="flex items-center gap-3">
+          <Button
+            className="flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white"
+            onClick={aiGenerateIdeas}
+            disabled={isGenerating}
+          >
+            <LightBulbIcon className="w-4 h-4" />
+            {isGenerating ? 'Generating...' : 'Brainstorm'}
+          </Button>
+          <Button className="flex items-center gap-2">
+            <PlusIcon className="w-4 h-4" />
+            Add Idea
+          </Button>
+        </div>
+      </div>
+
+      {pendingIdeas.length > 0 && (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <h3 className="text-lg font-semibold text-blue-800 mb-2">
+            Review Generated Ideas ({pendingIdeas.length})
+          </h3>
+          <p className="text-sm text-blue-600">Click ✓ to accept or ✗ to reject each idea</p>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold border-b pb-2">Key Questions</h3>
+          <div className="space-y-3">
+            {allIdeas
+              .filter((note) => note.type === 'key_questions')
+              .map((note) => renderIdeaCard(note))}
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold border-b pb-2">Focus</h3>
+          <div className="space-y-3">
+            {allIdeas.filter((note) => note.type === 'focus').map((note) => renderIdeaCard(note))}
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold border-b pb-2">Resources</h3>
+          <div className="space-y-3">
+            {allIdeas
+              .filter((note) => note.type === 'resources')
+              .map((note) => renderIdeaCard(note))}
+          </div>
+        </div>
       </div>
     </div>
-    
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      {/* Key Questions */}
-      <div className="space-y-4 hover:cursor-pointer">
-        <h3 className="text-lg font-semibold border-b pb-2">Key Questions</h3>
-        <div className="space-y-3">
-          {stickyNotes.keyQuestions.map((note) => (
-            <div
-              key={note.id}
-              className={`p-4 rounded-lg shadow-sm border-l-4 ${note.color} hover:shadow-md transition-shadow cursor-pointer`}
-            >
-              <p className="text-sm font-medium">{note.text}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-      
-      {/* Focus Areas */}
-      <div className="space-y-4">
-        <h3 className="text-lg font-semibold border-b pb-2">Focus</h3>
-        <div className="space-y-3">
-          {stickyNotes.focus.map((note) => (
-            <div
-              key={note.id}
-              className={`p-4 rounded-lg shadow-sm border-l-4 ${note.color} hover:shadow-md transition-shadow cursor-pointer`}
-            >
-              <p className="text-sm font-medium">{note.text}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-      
-      {/* Resources */}
-      <div className="space-y-4">
-        <h3 className="text-lg font-semibold border-b pb-2">Resources</h3>
-        <div className="space-y-3">
-          {stickyNotes.resources.map((note) => (
-            <div
-              key={note.id}
-              className={`p-4 rounded-lg shadow-sm border-l-4 ${note.color} hover:shadow-md transition-shadow cursor-pointer`}
-            >
-              <p className="text-sm font-medium">{note.text}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  </div>
-);
+  );
+};
 
 const TaskManager = () => {
   const [taskList, setTaskList] = useState(tasks);
-  
+
   const toggleTask = (taskId: number, category: 'upcoming' | 'overdue') => {
-    setTaskList(prev => ({
+    setTaskList((prev) => ({
       ...prev,
-      [category]: prev[category].map(task =>
+      [category]: prev[category].map((task) =>
         task.id === taskId ? { ...task, completed: !task.completed } : task
-      )
+      ),
     }));
   };
 
-  const TaskCard = ({ task, category }: { task: any, category: 'upcoming' | 'overdue' }) => (
+  const TaskCard = ({ task, category }: { task: any; category: 'upcoming' | 'overdue' }) => (
     <Card className="p-4 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-3 flex-1">
-          <button
-            onClick={() => toggleTask(task.id, category)}
-            className="mt-1"
-          >
-            <CheckCircleIcon 
+          <button onClick={() => toggleTask(task.id, category)} className="mt-1">
+            <CheckCircleIcon
               className={`w-5 h-5 ${task.completed ? 'text-green-600' : 'text-gray-400'}`}
             />
           </button>
@@ -254,7 +417,9 @@ const TaskManager = () => {
             <p className="text-sm text-gray-600 mt-1">{task.description}</p>
             <div className="flex items-center gap-2 mt-2">
               <CalendarIcon className="w-4 h-4 text-gray-400" />
-              <span className={`text-sm ${category === 'overdue' ? 'text-red-600' : 'text-gray-500'}`}>
+              <span
+                className={`text-sm ${category === 'overdue' ? 'text-red-600' : 'text-gray-500'}`}
+              >
                 {new Date(task.dueDate).toLocaleDateString()}
               </span>
             </div>
@@ -273,8 +438,7 @@ const TaskManager = () => {
           Add Task
         </Button>
       </div>
-      
-      {/* Overdue Tasks */}
+
       {taskList.overdue.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-center gap-2">
@@ -289,8 +453,7 @@ const TaskManager = () => {
           </div>
         </div>
       )}
-      
-      {/* Upcoming Tasks */}
+
       <div className="space-y-4">
         <div className="flex items-center gap-2">
           <CalendarIcon className="w-5 h-5 text-blue-600" />
@@ -310,26 +473,50 @@ const TaskManager = () => {
 export default function ProjectManagement() {
   const [activeTab, setActiveTab] = useState<TabType>('ideation');
   const { id } = useParams<{ id: string }>();
-  
-  // Get the project data based on the ID from URL
-  const projectData = projectsData[parseInt(id || '1') as keyof typeof projectsData] || projectsData[1];
+  const [projectDataActual, setProjectDataActual] = useState<Project | null>(null);
 
   const tabs = [
     { id: 'roles', label: 'Roles & Skills', icon: UserGroupIcon },
     { id: 'ideation', label: 'Ideation', icon: LightBulbIcon },
-    { id: 'tasks', label: 'Tasks', icon: CheckCircleIcon }
+    { id: 'tasks', label: 'Tasks', icon: CheckCircleIcon },
   ];
 
-  const renderContent = () => {
+  useEffect(() => {
+    if (id) {
+      const fetchProject = async () => {
+        const { success, data } = await getProjectById(parseInt(id));
+        success && console.log(data);
+        setProjectDataActual(data);
+      };
+      fetchProject();
+    }
+  }, [id]);
+
+  const handleIdeasGenerated = (newIdeas: ProjectIdea[]) => {
+    setProjectDataActual((prev) =>
+      prev
+        ? {
+            ...prev,
+            ideas: newIdeas,
+          }
+        : null
+    );
+  };
+
+  const renderContent = (projectDataActual: Project | null) => {
     switch (activeTab) {
       case 'roles':
         return <RolesAndSkills />;
       case 'ideation':
-        return <IdeationBoard />;
+        return (
+          <IdeationBoard ideas={projectDataActual?.ideas || []} setIdeas={handleIdeasGenerated} />
+        );
       case 'tasks':
         return <TaskManager />;
       default:
-        return <IdeationBoard />;
+        return (
+          <IdeationBoard ideas={projectDataActual?.ideas || []} setIdeas={handleIdeasGenerated} />
+        );
     }
   };
 
@@ -339,10 +526,10 @@ export default function ProjectManagement() {
         {/* Project Management Sidebar */}
         <div className="w-64 bg-white border-r border-gray-200 min-h-screen p-4">
           <div className="mb-6">
-            <h1 className="text-lg font-semibold text-gray-800">Project [NAME]</h1>
-            <p className="text-sm text-gray-600 mt-1">{projectData.name}</p>
+            <h1 className="text-lg font-semibold text-gray-800">{projectDataActual?.name}</h1>
+            <p className="text-sm text-gray-600 mt-1">{projectDataActual?.description}</p>
           </div>
-          
+
           <nav className="space-y-2">
             {tabs.map((tab) => {
               const Icon = tab.icon;
@@ -363,12 +550,10 @@ export default function ProjectManagement() {
             })}
           </nav>
         </div>
-        
+
         {/* Main Content */}
-        <div className="flex-1 p-6">
-          {renderContent()}
-        </div>
+        <div className="flex-1 p-6">{renderContent(projectDataActual)}</div>
       </div>
     </Layout>
   );
-} 
+}
