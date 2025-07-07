@@ -1,7 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 
-
 export default function App() {
   const { isLoading } = useAuth();
 
@@ -12,7 +11,7 @@ export default function App() {
   return (
     <div>
       <main className="">
-        <Outlet />    
+        <Outlet />
       </main>
     </div>
   );
