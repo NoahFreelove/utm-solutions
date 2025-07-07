@@ -16,7 +16,8 @@ export const sendVerificationEmail = async (
     email: string, 
     code: string, 
     first_name: string, 
-    last_name: string
+    last_name: string,
+    token: string
 ) => {
     try {
         const transporter = nodemailer.createTransport({
@@ -31,7 +32,8 @@ export const sendVerificationEmail = async (
 
         const htmlContent = htmlTemplate.replace('{{VERIFICATION_CODE}}', code)
                                         .replace('{{FIRST_NAME}}', first_name)
-                                        .replace('{{LAST_NAME}}', last_name);
+                                        .replace('{{LAST_NAME}}', last_name)
+                                        .replace('{{TOKEN}}', token);
 
         const mailOptions = {
             from: process.env.EMAIL_USER!,
@@ -46,4 +48,4 @@ export const sendVerificationEmail = async (
     }
 }
 
-sendVerificationEmail("ahsann.malik@mail.utoronto.ca", "123456", "Ahsan", "Malik");
+sendVerificationEmail("ahsann.malik@mail.utoronto.ca", "123456", "Ahsan", "Malik", "token");

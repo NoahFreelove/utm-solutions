@@ -2,11 +2,13 @@
 import { useState } from 'react';
 import loginImage from '../assets/login_image.png';
 import { verifyEmail, resendVerificationCode } from '../lib/api';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 
 export default function Verify() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const token = searchParams.get('token');
   const [verificationEmail, setVerificationEmail] = useState('');
   const [verificationCode, setVerificationCode] = useState(['', '', '', '', '', '']);
   const [error, setError] = useState('');
@@ -32,7 +34,7 @@ export default function Verify() {
     e.preventDefault();
     const code = verificationCode.join('');
     setVerifying(true);
-    const result = await verifyEmail(code);
+    const result = await verifyEmail(code, token || '');
     if (result.success) {
       alert('Email verified successfully!');
       setVerificationEmail('');
@@ -77,6 +79,7 @@ export default function Verify() {
       const result = await resendVerificationCode(resendEmail);
       if (result.success) {
         alert('Verification email resent!');
+        navigate(`/verify?token=${result.token}`);
         setError('');
       } else {
         setError(result.message);

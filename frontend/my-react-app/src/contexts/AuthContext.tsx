@@ -10,7 +10,7 @@ interface AuthContextType {
   setUser: (user: User | null) => void;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; failureReason: string }>;
-  register: (first_name: string, last_name:string, email: string, password: string) => Promise<{ success: boolean; failureReason: string }>;
+  register: (first_name: string, last_name:string, email: string, password: string) => Promise<{ success: boolean; failureReason: string, token: string }>;
   logout: () => void;
   isLoading: boolean;
   checkLoggedIn: () => Promise<void>;

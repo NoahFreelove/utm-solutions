@@ -50,23 +50,25 @@ export const register = async (req: Request, res: Response, next: NextFunction):
             { expiresIn: '10m' }
         );
 
-        res.cookie('email_verification_token', token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            maxAge: 60 * 60 * 1000
-        });
+        // res.cookie('email_verification_token', token, {
+        //     httpOnly: true,
+        //     secure: process.env.NODE_ENV === 'production',
+        //     maxAge: 60 * 60 * 1000
+        // });
 
         await sendVerificationEmail(
             email, 
             verificationCode.toString(), 
             first_name,
             last_name,
+            token
         );
 
         return res.status(201).json({
             success: true,
             message: 'User created successfully',
             data: toUserProfileResponse(userData),
+            token: token
         });
     } catch (error) {
 
@@ -183,20 +185,17 @@ export const resendVerificationCode = async (req: Request, res: Response, next: 
             process.env.JWT_SECRET as string,
             { expiresIn: '10m' }
         );
-        res.cookie('email_verification_token', token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            maxAge: 60 * 60 * 1000
-        });
         await sendVerificationEmail(
             email, 
             verificationCode.toString(), 
             user.first_name!,
             user.last_name!,
+            token
         );
         return res.status(200).json({
             success: true,
-            message: "Verification email sent successfully."
+            message: "Verification email sent successfully.",
+            token: token
         });
     } catch (error: any) {
         next(error);
@@ -206,7 +205,7 @@ export const resendVerificationCode = async (req: Request, res: Response, next: 
 export const verifyEmail = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
 
-        const email_token = req.cookies.email_verification_token;
+        const email_token = req.query.token as string;
         if (!email_token) {
             return res.status(401).json({
                 success: false,
@@ -252,7 +251,6 @@ export const verifyEmail = async (req: Request, res: Response, next: NextFunctio
         }
 
         await verifyUser(email);
-        res.clearCookie('email_verification_token');
         res.status(200).json({
             success: true,
             message: "Email verified successfully."
