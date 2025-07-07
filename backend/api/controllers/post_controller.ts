@@ -771,7 +771,7 @@ const createPrompt = (title: string, bodyMd: string): string => {
             - [Links](https://example.com)
             - Ordered lists (1., 2., 3.)
             - Unordered lists (- or *)
-        - The reponse should look exactly like the following format: Title:\n[Title]\n\nBody:\n[Body] 
+        - The response should look exactly like the following format: Title:\n[Title]\n\nBody:\n[Body] 
         
         Below is the original post to be enhanced:
         ---
