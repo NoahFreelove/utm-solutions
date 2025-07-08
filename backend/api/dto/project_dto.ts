@@ -41,6 +41,7 @@ export const PromoteToProjectSchema = z.object({
 export const CreateProjectIdeaSchema = z.object({
   projectId: z.number(),
   body: z.string().min(1, "Idea body cannot be empty"),
+  type: z.enum(["key_questions", "focus", "resources"]).default("focus").optional(),
 });
 
 export const CreateProjectTaskSchema = z.object({

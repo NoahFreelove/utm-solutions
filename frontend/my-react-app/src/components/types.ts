@@ -106,6 +106,7 @@ export type ProjectIdea = {
   body: string;
   upvotes: number;
   author?: User;
+  type: 'key_questions' | 'focus' | 'resources';
 };
 
 export type Project = {
