@@ -3,7 +3,7 @@ import {useEffect, useState} from 'react';
 import Editor from './Editor';
 import {useNavigate} from "react-router-dom";
 import { SaveAsDraft } from '../assets/SaveAsDraft.tsx';
-import { Loader2, Wand2 } from 'lucide-react';
+import { CheckCircle, Loader2, Wand2 } from 'lucide-react';
 import {createPost, saveDraft, getDraft, deleteDraft, getValidInterests, enhanceAccessibility} from "../lib/api.ts";
 
 
@@ -18,6 +18,7 @@ export default function PostCreation() {
   const [interests, setInterests] = useState<{ id: number; name: string }[]>([]);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [isEnhancing, setIsEnhancing] = useState(false);
+  const [enhancementCompleted, setEnhancementCompleted] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -111,6 +112,9 @@ export default function PostCreation() {
     if (result.success) {
       setTitle(result.data.title);
       setContent(result.data.bodyMd);
+      setEnhancementCompleted(true);
+
+      setTimeout(() => setEnhancementCompleted(false), 3000);
     } else {
       setError(result.message);
     }
@@ -165,6 +169,14 @@ export default function PostCreation() {
           <div className="mb-[20px]">
             <Editor content={content} onChange={handleContentChange} />
           </div>
+          {enhancementCompleted && (
+            <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-md flex items-center gap-2">
+              <CheckCircle size={16} className="text-green-600" />
+              <span className="text-green-800 text-sm font-medium">
+                AI enhancement completed! Your content has been made more accessible.
+              </span>
+            </div>
+          )}
           {error && <p className="text-red-500">{error}</p>}
           {success && <p className="text-green-500">{success}</p>}
           <div className="flex flex-row justify-between items-center">

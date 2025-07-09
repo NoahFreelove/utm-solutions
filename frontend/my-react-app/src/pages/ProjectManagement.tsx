@@ -299,17 +299,17 @@ const IdeationBoard = ({
         key={note.id}
         className={`p-4 rounded-lg shadow-sm border-l-4 ${
           bgColors[note.id % bgColors.length]
-        } hover:shadow-md transition-shadow cursor-pointer relative`}
+        } hover:shadow-md transition-shadow cursor-pointer relative overflow-visible`}
       >
-        <p className="text-sm font-medium">{note.body}</p>
+        <p className="text-sm font-medium pr-8">{note.body}</p>
         {isPending && (
-          <div className="absolute top-2 right-2 flex gap-2">
+          <div className="absolute -bottom-3 -right-3 flex gap-2">
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 acceptIdea(note.id);
               }}
-              className="w-6 h-6 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center text-sm font-bold"
+              className="w-8 h-8 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-lg border-2 border-white transition-all duration-200 hover:scale-110 z-10"
             >
               ✓
             </button>
@@ -318,7 +318,7 @@ const IdeationBoard = ({
                 e.stopPropagation();
                 rejectIdea(note.id);
               }}
-              className="w-6 h-6 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center text-sm font-bold"
+              className="w-8 h-8 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-lg border-2 border-white transition-all duration-200 hover:scale-110 z-10 -ml-2"
             >
               ✗
             </button>
