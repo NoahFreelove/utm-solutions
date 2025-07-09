@@ -12,6 +12,6 @@ describe('POST /api/auth/register', () => {
         last_name: 'user'
       });
 
-    expect(res.statusCode).toBe(409); // or 200 depending on your logic
+    expect(res.statusCode).toBe(409);
   });
 });
