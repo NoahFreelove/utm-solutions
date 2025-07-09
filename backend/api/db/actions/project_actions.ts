@@ -97,8 +97,8 @@ export const promoteSolutionToProject = async (solutionId: number, name: string,
     });
 };
 
-export const createProjectIdea = async (projectId: number, body: string, authorId: number) => {
-    const [newIdea] = await db.insert(projectIdeas).values({ projectId, body, ownedBy: authorId, upvotes: 0 }).returning();
+export const createProjectIdea = async (projectId: number, body: string, authorId: number, type: 'key_questions' | 'focus' | 'resources') => {
+    const [newIdea] = await db.insert(projectIdeas).values({ projectId, body, ownedBy: authorId, upvotes: 0, type }).returning();
     return newIdea;
 };
 
