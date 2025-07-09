@@ -6,6 +6,7 @@ import postRoutes from "./routes/post.js";
 import commentRoutes from "./routes/comment.js";
 import solutionRoutes from "./routes/solution.js";
 import projectRoutes from "./routes/project.js";
+import chatbotRoutes from "./routes/chatbot.js";
 import searchRoutes from "./routes/search.js";
 import { verifyToken } from "./middleware/auth.js";
 import cookieParser from "cookie-parser";
@@ -42,6 +43,7 @@ app.use('/api/comment', commentRoutes)
 app.use('/api/solution', solutionRoutes);
 app.use('/api/project', projectRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/chatbot', chatbotRoutes)
 app.use('/api/search', searchRoutes);
 app.use('/api/report', reportRoutes);
 
