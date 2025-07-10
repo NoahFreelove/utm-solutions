@@ -1,37 +1,56 @@
 import ReactWordcloud from 'react-wordcloud';
 import type { Word, Callbacks, Options } from 'react-wordcloud';
 
-export default function SkillsCloud() {
-  const words = [
-    {
-      text: 'Tech Savvy',
-      value: 2,
-    },
-    {
-      text: 'Marketing',
-      value: 2,
-    },
-    {
-      text: 'Administrative Management',
-      value: 4,
-    },
-    {
-      text: 'Leadership',
-      value: 3,
-    },
-    {
-      text: 'Verbal Communication',
-      value: 1,
-    },
-    {
-      text: 'Innovative Ideas',
-      value: 5,
-    },
-    {
-      text: 'Public Speaking',
-      value: 1,
-    },
-  ];
+interface SkillCloudProps {
+  skills: string[];
+}
+
+export default function SkillsCloud({ skills }: SkillCloudProps) {
+  const wordCounts: Record<string, number> = {};
+
+  for (const skill of skills) {
+    if (skill in wordCounts) {
+      wordCounts[skill]++;
+    } else {
+      wordCounts[skill] = 1;
+    }
+  }
+  const words = Object.entries(wordCounts).map(([key, val]) => ({
+    text: key,
+    value: val,
+  }));
+  console.log(words);
+
+  // const words = [
+  //   {
+  //     text: 'Tech Savvy',
+  //     value: 2,
+  //   },
+  //   {
+  //     text: 'Marketing',
+  //     value: 2,
+  //   },
+  //   {
+  //     text: 'Administrative Management',
+  //     value: 4,
+  //   },
+  //   {
+  //     text: 'Leadership',
+  //     value: 3,
+  //   },
+  //   {
+  //     text: 'Verbal Communication',
+  //     value: 1,
+  //   },
+  //   {
+  //     text: 'Innovative Ideas',
+  //     value: 5,
+  //   },
+  //   {
+  //     text: 'Public Speaking',
+  //     value: 1,
+  //   },
+  // ];
 
   const callbacks: Callbacks = {
     getWordColor: () => '#' + Math.floor(Math.random() * 16777215).toString(16),

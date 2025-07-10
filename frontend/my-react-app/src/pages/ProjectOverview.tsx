@@ -152,6 +152,7 @@ export default function ProjectOverview() {
       }));
     };
     getData();
+    console.log(projectData);
   }, []);
 
   const handleVote = () => {
@@ -309,7 +310,7 @@ export default function ProjectOverview() {
                     </CardHeader>
                     <CardContent>
                       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 flex-wrap">
-                        <SkillsCloud />
+                        <SkillsCloud skills={projectData.stengthsWeaknesses} />
                       </div>
                     </CardContent>
                   </Card>
