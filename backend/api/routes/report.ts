@@ -3,7 +3,6 @@ import { createReport } from "../controllers/report_controller.js";
 
 const router = express.Router();
 
-// @ts-ignore
-router.post("/", createReport);
+router.post("/", createReport as any);
 
 export default router; 

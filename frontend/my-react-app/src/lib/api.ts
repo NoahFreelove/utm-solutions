@@ -30,14 +30,16 @@ export const register = async (
 ): Promise<{
   success: boolean;
   failureReason: string;
+  token: string;
 }> => {
   try {
-    await axiosInstance.post('/auth/register', { first_name, last_name, email, password });
-    return { success: true, failureReason: '' };
+    const res = await axiosInstance.post('/auth/register', { first_name, last_name, email, password });
+    console.log(res.data);
+    return { success: true, failureReason: '', token: res.data.token };
   } catch (error: any) {
     // get message from error
     const errorMessage = error.response?.data?.message || 'An unknown error occured';
-    return { success: false, failureReason: errorMessage };
+    return { success: false, failureReason: errorMessage, token: '' };
   }
 };
 
@@ -682,6 +684,34 @@ export const createReport = async (reportData: {
   }
 };
 
+export const verifyEmail = async (
+  code: string,
+  token: string
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post('/auth/verify?token=' + token, { code });
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to verify email',
+    };
+  }
+};
+
+export const resendVerificationCode = async (
+  email: string
+): Promise<{ success: boolean; message: string, token: string }> => {
+  try {
+    const res = await axiosInstance.post('/auth/resend_verification_code', { email });
+    return { success: true, message: res.data.message, token: res.data.token };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to resend verification code',
+      token: ''
+    };
+
 export const enhanceAccessibility = async (postData: {
     title: string;
     bodyMd: string;
@@ -775,5 +805,6 @@ export const askChatbot = async (request: ChatBotRequest): Promise<ChatBotRespon
   } catch (error) {
     console.error("API Error:", error);
     throw error;
+
   }
 };

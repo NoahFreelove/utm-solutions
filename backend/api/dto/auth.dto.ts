@@ -26,3 +26,18 @@ export const RegisterRequestBody = z.object({
     anonAlias: z.string().optional(),
 }).strict();
 
+export const VerifyRequestBody = z.object({
+    code: z.string({
+        required_error: "Code is required",
+    }).nonempty(),
+}).strict();
+
+export const ResendVerificationCodeRequestBody = z.object({
+    email: z.string({
+        required_error: "Email is required",
+    }).email(),
+}).strict();
+
+export type VerifyRequestBodyDto = z.infer<typeof VerifyRequestBody>;
+export type ResendVerificationCodeRequestBodyDto = z.infer<typeof ResendVerificationCodeRequestBody>;
+

@@ -46,6 +46,7 @@ export const users = pgTable('users', {
     avatarUrl: text('avatar_url'),
     createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
     adminLevel: integer('admin_level').default(0),
+    verified: boolean('verified').default(false),
     language: language('language').default('English'),
     verified: boolean('verified').default(false),
     region: text('region'),

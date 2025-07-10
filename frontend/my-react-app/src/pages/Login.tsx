@@ -3,23 +3,25 @@ import { useState, useEffect } from 'react';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/solid';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { Loader2 } from 'lucide-react';
 
 export default function LoginPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { login, register, isAuthenticated, isLoading } = useAuth();
-  
+
   const initialTabFromQuery = searchParams.get('tab');
   const [activeTab, setActiveTab] = useState(
     initialTabFromQuery === 'Login' ? 'Login' : 'Register'
   );
-  
+
   const [showPassword, setShowPassword] = useState(false);
   const [first_name, set_first_name] = useState('');
   const [last_name, set_last_name] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loggingIn, setLoggingIn] = useState(false);
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
@@ -37,7 +39,7 @@ export default function LoginPage() {
     setActiveTab(getInitialTab());
     setError(''); // Clear error on tab change
   }, [searchParams, initialTabFromQuery]);
-  
+
   const handleTabChange = (tab: 'Login' | 'Register') => {
     setActiveTab(tab);
     setSearchParams({ tab: tab.toLowerCase() });
@@ -49,17 +51,20 @@ export default function LoginPage() {
     setError('');
 
     if (activeTab === 'Login') {
+      setLoggingIn(true);
       const result = await login(email, password);
       if (result.success) {
         navigate('/profile');
       } else {
         setError(result.failureReason);
       }
+      setLoggingIn(false);
     } else {
-      const result = await register(first_name,last_name, email, password);
+      setLoggingIn(true);
+      const result = await register(first_name, last_name, email, password);
       if (result.success) {
-        alert('Registration successful! Please log in.');
-        handleTabChange('Login');
+        console.log(result.token);
+        navigate(`/verify?token=${result.token}`);
         // Clear fields after registration
         set_first_name('');
         set_last_name('');
@@ -68,6 +73,7 @@ export default function LoginPage() {
       } else {
         setError(result.failureReason);
       }
+      setLoggingIn(false);
     }
   };
 
@@ -134,37 +140,37 @@ export default function LoginPage() {
               />
             </div>
             {activeTab === 'Register' && (
-                <div className="mb-[30px]">
-                  <label className="block mb-[12px] text-[16px]" htmlFor="name">
-                    First Name
-                  </label>
-                  <input
-                      type="text"
-                      id="name"
-                      placeholder="Enter your first name"
-                      value={first_name}
-                      onChange={(e) => set_first_name(e.target.value)}
-                      className="w-[335px] lg:w-[435px] p-3 px-[31px] border border-[#1682FD] rounded-[40px] placeholder:text-[#ACACAC] placeholder:font-light"
-                      required
-                  />
-                </div>
+              <div className="mb-[30px]">
+                <label className="block mb-[12px] text-[16px]" htmlFor="name">
+                  First Name
+                </label>
+                <input
+                  type="text"
+                  id="name"
+                  placeholder="Enter your first name"
+                  value={first_name}
+                  onChange={(e) => set_first_name(e.target.value)}
+                  className="w-[335px] lg:w-[435px] p-3 px-[31px] border border-[#1682FD] rounded-[40px] placeholder:text-[#ACACAC] placeholder:font-light"
+                  required
+                />
+              </div>
             )}
 
             {activeTab === 'Register' && (
-                <div className="mb-[30px]">
-                  <label className="block mb-[12px] text-[16px]" htmlFor="name">
-                    Last Name
-                  </label>
-                  <input
-                      type="text"
-                      id="name"
-                      placeholder="Enter your last name"
-                      value={last_name}
-                      onChange={(e) => set_last_name(e.target.value)}
-                      className="w-[335px] lg:w-[435px] p-3 px-[31px] border border-[#1682FD] rounded-[40px] placeholder:text-[#ACACAC] placeholder:font-light"
-                      required
-                  />
-                </div>
+              <div className="mb-[30px]">
+                <label className="block mb-[12px] text-[16px]" htmlFor="name">
+                  Last Name
+                </label>
+                <input
+                  type="text"
+                  id="name"
+                  placeholder="Enter your last name"
+                  value={last_name}
+                  onChange={(e) => set_last_name(e.target.value)}
+                  className="w-[335px] lg:w-[435px] p-3 px-[31px] border border-[#1682FD] rounded-[40px] placeholder:text-[#ACACAC] placeholder:font-light"
+                  required
+                />
+              </div>
             )}
             <div className="mb-[30px]">
               <label className="block mb-[12px] text-[16px]" htmlFor="password">
@@ -213,11 +219,13 @@ export default function LoginPage() {
             <div className="w-[335px] lg:w-[435px] mb-4 lg:mb-0 flex justify-center lg:justify-end ">
               <button
                 type="submit"
-                className={`w-[232px] bg-[#1682FD] text-white py-[13px] rounded-[36px] font-[16px] ${
+                className={`w-[232px] bg-[#1682FD] text-white py-[13px] rounded-[36px] text-[16px] font-medium flex items-center justify-center transition-opacity ${
                   activeTab === 'Login' ? 'mt-8 lg:mt-[108px] lg:mb-2' : 'mt-8 lg:mt-[34px] lg:mb-2'
                 }`}
+                disabled={loggingIn}
               >
                 {activeTab === 'Login' ? 'Login' : 'Register'}
+                {loggingIn && <Loader2 size={18} className="ml-2 animate-spin" />}
               </button>
             </div>
           </form>
