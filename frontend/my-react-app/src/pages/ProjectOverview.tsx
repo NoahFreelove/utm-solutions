@@ -7,20 +7,26 @@ import { Progress } from '@/components/ui/progress';
 import { CheckCircle, Circle, Users, ArrowRight, Car } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import Layout from '@/components/Layout';
-import ThreadView from '@/components/ThreadView';
+// import ThreadView from '@/components/ThreadView';
 import SkillsCloud from '@/components/SkillsCloud';
 import { getProjectById } from '../lib/api';
 
 type Stages = 'brainstorming' | 'development' | 'done';
-type Members = { id: number; name: string; initials: string };
+type Members = { id: number; anonAlias: string; initials: string };
 
 type ProjectFields = {
   title: string;
   description: string;
   currentStage: Stages;
   participants: Members[];
+  stengthsWeaknesses: string[];
   votesToAdvance: number;
   totalVotes: number;
+};
+
+type StrengthsandWeaknesses = {
+  strengths: string[];
+  weaknesses: string[];
 };
 
 // Mock todo items for the "In Progress" stage
@@ -86,10 +92,19 @@ export default function ProjectOverview() {
     description: 'This is a sample project',
     currentStage: 'development',
     participants: [
-      { id: 1, name: 'Anonymous Owl', initials: 'AO' },
-      { id: 2, name: 'Anonymous Fox', initials: 'AF' },
-      { id: 3, name: 'Anonymous Bear', initials: 'AB' },
-      { id: 4, name: 'Anonymous Wolf', initials: 'AW' },
+      { id: 1, anonAlias: '', initials: '' },
+      { id: 2, anonAlias: '', initials: '' },
+      { id: 3, anonAlias: '', initials: '' },
+      { id: 4, anonAlias: '', initials: '' },
+    ],
+    stengthsWeaknesses: [
+      'Tech Savvy',
+      'Marketing',
+      'Administrative Management',
+      'Leadership',
+      'Verbal Communication',
+      'Innovative Ideas',
+      'Public Speaking',
     ],
     votesToAdvance: 3,
     totalVotes: 4,
@@ -117,11 +132,23 @@ export default function ProjectOverview() {
         return;
       }
       const project = response.data;
+      const strengthsANDweaknesses: StrengthsandWeaknesses[] = Object.values(project.memberData);
+      const participants: Members[] = Object.keys(project.memberData).map((key, idx) => ({
+        id: idx,
+        anonAlias: key,
+        initials: `${key.split(' ')[0]?.[0] ?? ''}${key.split(' ')[1]?.[0] ?? ''}`,
+      }));
       setProjectData((prev) => ({
         ...prev,
         title: project.name,
         description: project.description,
         currentStage: project.stage,
+        participants: participants,
+        stengthsWeaknesses: [
+          ...prev.stengthsWeaknesses,
+          ...strengthsANDweaknesses.flatMap((sANDw) => sANDw.strengths),
+          ...strengthsANDweaknesses.flatMap((sANDw) => sANDw.weaknesses),
+        ],
       }));
     };
     getData();
@@ -207,7 +234,7 @@ export default function ProjectOverview() {
                       <Avatar className="w-10 h-10 rounded-full object-cover shrink-0">
                         <AvatarFallback className="text-xs">{participant.initials}</AvatarFallback>
                       </Avatar>
-                      <span className="text-md truncate w-full">{participant.name}</span>
+                      <span className="text-md truncate w-full">{participant.anonAlias}</span>
                     </div>
                   ))}
                 </CardContent>
