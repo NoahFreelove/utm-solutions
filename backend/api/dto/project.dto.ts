@@ -62,6 +62,8 @@ export const ProjectResponseSchema = z.object({
     tasks: z.array(ProjectTaskSchema),
 });
 
+
+
 export type PromoteToProjectDto = z.infer<typeof PromoteToProjectSchema>;
 export type CreateProjectIdeaDto = z.infer<typeof CreateProjectIdeaSchema>;
 export type CreateProjectTaskDto = z.infer<typeof CreateProjectTaskSchema>;

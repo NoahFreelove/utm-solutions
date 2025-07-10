@@ -1,3 +1,4 @@
+import type { ProjectIdea } from '@/components/types';
 import axiosInstance from './axios';
 
 // post api/auth/login
@@ -710,5 +711,100 @@ export const resendVerificationCode = async (
       message: error.response?.data?.message || 'Failed to resend verification code',
       token: ''
     };
+
+export const enhanceAccessibility = async (postData: {
+    title: string;
+    bodyMd: string;
+}): Promise<{ success: boolean; data?: any; message: string }> => {
+    try {
+        const res = await axiosInstance.post('/post/enhance_accessibility', postData);
+        return { success: true, data: res.data.data, message: res.data.message };
+    } catch (error: any) {
+        return {
+            success: false,
+            message: error.response?.data?.message || 'Failed to enhance accessibility',
+        };
+    }
+};
+
+export const generateIdeas = async (projectId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+    try {
+        const res = await axiosInstance.post('/project/ideas/generate', {projectId});
+        return { success: true, data: res.data.data, message: res.data.message };
+    } catch (error: any) {
+        return {
+            success: false,
+            message: error.response?.data?.message || 'Failed to generate ideas',
+        };
+    }
+};
+
+export const getProjectById = async (projectId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+    try {
+        const res = await axiosInstance.get(`/project/${projectId}`);
+        return { success: true, data: res.data.data, message: res.data.message };
+    } catch (error: any) {
+        return {
+            success: false,
+            message: error.response?.data?.message || 'Failed to get project',
+        };
+    }
+};
+
+export const createProjectIdea = async (idea: ProjectIdea, projectId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+    try {
+        const res = await axiosInstance.post('/project/idea/create', {body: idea.body, type: idea.type, projectId});
+        return { success: true, data: res.data.data, message: res.data.message };
+    } catch (error: any) {
+        return {
+            success: false,
+            message: error.response?.data?.message || 'Failed to create idea',
+        };
+    }
+};
+
+export type MessageRole = 'system' | 'user' | 'assistant';
+export type ChatMessage = [MessageRole, string];
+export type ResourceLink = [string, string];
+
+export interface ChatBotRequest {
+  query: string;
+  context?: ChatMessage[];
+}
+
+export interface ChatBotResponse {
+  response: string;
+  links?: ResourceLink[];
+  context?: ChatMessage[];
+}
+
+export const askChatbot = async (request: ChatBotRequest): Promise<ChatBotResponse> => {
+  try {
+    const res = await axiosInstance.post("/chatbot/send", {
+      query: request.query.trim(),
+      context: request.context || []
+    });
+
+    console.log("🧾 Full server response:", res.data);
+
+    // Drill down into: data.response (the chatbot block)
+    const botResponse = res.data?.data?.response;
+
+    if (
+      !botResponse ||
+      typeof botResponse.response !== "string"
+    ) {
+      throw new Error("Invalid response format from server");
+    }
+
+    return {
+      response: botResponse.response,
+      links: Array.isArray(botResponse.links) ? botResponse.links : [],
+      context: Array.isArray(botResponse.context) ? botResponse.context : []
+    };
+  } catch (error) {
+    console.error("API Error:", error);
+    throw error;
+
   }
 };

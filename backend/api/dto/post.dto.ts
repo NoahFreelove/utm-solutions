@@ -71,6 +71,16 @@ export const CreatePostRequestDto = z.object({
     categories: z.array(z.string()),
 });
 
+export const EnhanceAccessibilitySchema = z.object({
+    title: z.string().min(1, "Title cannot be empty"),
+    bodyMd: z.string().min(1, "Body cannot be empty"),
+});
+
+export const EnhanceAccessibilityResponse = z.object({
+    title: z.string(),
+    bodyMd: z.string(),
+});
+
 export type CreatePostDto = z.infer<typeof CreatePostSchema>;
 export type PostResponseDto = z.infer<typeof PostResponseSchema>;
 export type PostChallengeResponseDto = z.infer<typeof PostChallengeResponseSchema>;
@@ -79,3 +89,5 @@ export type PostChallengeUpdateDto = z.infer<typeof PostChallengeUpdateSchema>;
 export type ReactToPostDto = z.infer<typeof ReactToPostSchema>;
 export type DraftCreateDto = z.infer<typeof DraftCreateSchema>;
 export type CreatePostRequest = z.infer<typeof CreatePostRequestDto>;
+export type EnhanceAccessibilityRequestDTO = z.infer<typeof EnhanceAccessibilitySchema>;
+export type EnhanceAccessibilityResponseDTO = z.infer<typeof EnhanceAccessibilityResponse>;

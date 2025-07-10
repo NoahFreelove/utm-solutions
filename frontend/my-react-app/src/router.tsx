@@ -21,6 +21,8 @@ import FollowingListPage from "@/pages/FollowingListPage.tsx";
 import SearchPage from "@/pages/SearchPage.tsx";
 import ProjectOverview from './pages/ProjectOverview';
 import Verify from './pages/Verify';
+import ProjectManagement from './pages/ProjectManagement';
+
 
 const router = createBrowserRouter([
   {
@@ -53,6 +55,7 @@ const router = createBrowserRouter([
             {path: 'post/:id', element: <PostPage />},
             { path: 'challenge/:id', element: <ChallengePage />},
             { path: 'project-overview', element: <ProjectOverview />},
+            { path: 'project/:id', element: <ProjectManagement />},
 
         ]
       }

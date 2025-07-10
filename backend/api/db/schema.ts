@@ -17,6 +17,8 @@ export const postType = pgEnum('post_type', ['idea', 'challenge']);
 export const projectStage = pgEnum('project_stage', ['brainstorming', 'development', 'done']);
 export const reactionType = pgEnum('reaction_type', ['upvote', 'downvote']);
 
+export const ideaType = pgEnum('idea_type', ['key_questions', 'focus', 'resources']);
+
 export const notificationType = pgEnum('notification_type', [
     'reaction', 'comment', 'solution', 'invite', 'project_task_update', 'project_idea_creation',
 ]);
@@ -46,6 +48,7 @@ export const users = pgTable('users', {
     adminLevel: integer('admin_level').default(0),
     verified: boolean('verified').default(false),
     language: language('language').default('English'),
+    verified: boolean('verified').default(false),
     region: text('region'),
 }, t => [unique('users_email_uq').on(t.email)]);
 
@@ -256,6 +259,7 @@ export const projectIdeas = pgTable('project_ideas', {
         .references(() => projects.id, {onDelete: 'cascade'}),
     body: text('body').notNull(),
     upvotes: integer('upvotes').default(0),
+    type: ideaType('type').notNull(),
 });
 
 export const reactions = pgTable('reactions', {
