@@ -126,7 +126,7 @@ export default function ProjectOverview() {
 
   useEffect(() => {
     const getData = async () => {
-      const response = await getProjectById(1);
+      const response = await getProjectById(1); // Hard coded project 1 for now
       if (!response.success) {
         console.error('Failed to fetch project information:', response.message);
         return;
