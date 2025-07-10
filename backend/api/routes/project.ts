@@ -8,6 +8,7 @@ import {
     updateTaskHandler,
     deleteTaskHandler,
     voteForStageChangeHandler,
+    generateIdeaBoard,
 } from "../controllers/project_controller.js";
 
 const router = express.Router();
@@ -20,10 +21,14 @@ router.post("/vote_stage", voteForStageChangeHandler);
 // Idea routes
 router.post("/idea/create", createIdeaHandler);
 router.delete("/idea/:id", deleteIdeaHandler);
+// ai generation of ideas
+router.post("/ideas/generate", generateIdeaBoard);
 
 // Task routes
 router.post("/task/create", createTaskHandler);
 router.patch("/task/:id", updateTaskHandler);
 router.delete("/task/:id", deleteTaskHandler);
+
+
 
 export default router; 

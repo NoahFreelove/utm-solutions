@@ -3,7 +3,8 @@ import {
     createPost, deletePost, getBulkPosts, getPost,
     reactPost, unreactPost, recommendPosts, updatePost, createDraftPost, getDraftPost, deleteDraftPost, getFollowedPeoplePosts,
     logPostView,
-    getMyReactionForPost
+    getMyReactionForPost, 
+    enhanceWithAI
 } from "../controllers/post_controller.js";
 
 import express from "express";
@@ -27,5 +28,7 @@ router.get("/reaction/:id", getMyReactionForPost);
 router.post("/draft", createDraftPost);
 router.get("/draft", getDraftPost);
 router.delete("/draft", deleteDraftPost);
+
+router.post("/enhance_accessibility", enhanceWithAI);
 
 export default router;

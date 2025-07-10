@@ -91,7 +91,7 @@ const fillCommentInfo = async (
         locked: comment.locked ?? false,
         previousBodyMd: comment.previousBodyMd,
         score: comment.score,
-        isAnonymous: effectiveIsAnonymous, // Return the effective state
+        isAnonymous: effectiveIsAnonymous,
         postId: comment.postId,
         projectId: (comment as any).projectId,
         parentId: (comment as any).parentComment,
