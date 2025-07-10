@@ -6,7 +6,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "dev": "tsc && node dist/server.js",
-    "test": "node --experimental-vm-modules --loader ts-node/esm ./node_modules/jest/bin/jest.js --config jest.config.js --coverage",
+    "test": "node --experimental-vm-modules --loader ts-node/esm ./node_modules/jest/bin/jest.js --config jest.config.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push"
