@@ -18,9 +18,7 @@ import cors from 'cors';
 import notificationRoutes from "./routes/notifications.js";
 import reportRoutes from "./routes/report.js";
 
-
 const app: Application = express();
-const PORT: string | number = process.env.PORT || 3001;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -38,8 +36,8 @@ app.use(verifyToken);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/profile', profileRoutes);
-app.use('/api/post', postRoutes)
-app.use('/api/comment', commentRoutes)
+app.use('/api/post', postRoutes);
+app.use('/api/comment', commentRoutes);
 app.use('/api/solution', solutionRoutes);
 app.use('/api/project', projectRoutes);
 app.use('/api/notifications', notificationRoutes);
@@ -48,11 +46,9 @@ app.use('/api/search', searchRoutes);
 app.use('/api/report', reportRoutes);
 
 app.get(/(.*)/, (req: Request, res: Response) => {
-    res.sendFile(path.join(__dirname, '../../../frontend/my-react-app/dist/index.html'));
+  res.sendFile(path.join(__dirname, '../../../frontend/my-react-app/dist/index.html'));
 });
 
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});
+export default app;
