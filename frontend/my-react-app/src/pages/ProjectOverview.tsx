@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import Layout from '@/components/Layout';
 import ThreadView from '@/components/ThreadView';
 import SkillsCloud from '@/components/SkillsCloud';
-// import { getProjectById } from '../lib/api';
+import { getProjectById } from '../lib/api';
 
 type Stages = 'brainstorming' | 'development' | 'done';
 type Members = { id: number; name: string; initials: string };
@@ -91,7 +91,7 @@ export default function ProjectOverview() {
       { id: 3, name: 'Anonymous Bear', initials: 'AB' },
       { id: 4, name: 'Anonymous Wolf', initials: 'AW' },
     ],
-    votesToAdvance: 0,
+    votesToAdvance: 3,
     totalVotes: 4,
   });
   const stages = ['brainstorming', 'development', 'done'];
@@ -117,7 +117,12 @@ export default function ProjectOverview() {
         return;
       }
       const project = response.data;
-      // setProjectData({ title: project.title, description: project, currentStage: project.stage });
+      setProjectData((prev) => ({
+        ...prev,
+        title: project.name,
+        description: project.description,
+        currentStage: project.stage,
+      }));
     };
     getData();
   }, []);
@@ -131,10 +136,10 @@ export default function ProjectOverview() {
       setProjectData({
         ...projectData,
         votesToAdvance: 0,
-        currentStage: stages[stageIdx],
+        currentStage: stages[stageIdx] as Stages,
       });
       setCurrentStageIndex(stageIdx);
-      if (stages[stageIdx] === 'Done') {
+      if (stages[stageIdx] === 'done') {
         setIsLastStage(true);
         setNextStage(null);
       } else {
@@ -312,7 +317,7 @@ export default function ProjectOverview() {
           </div>
           <div className="mt-20 flex justify-center">
             <h2 className="text-3xl font-bold py-4r">Discussion</h2>
-            <ThreadView id={'insert-id-here'} type="challenge" />
+            {/* <ThreadView id={'insert-id-here'} type="challenge" /> */}
           </div>
         </div>
       </div>

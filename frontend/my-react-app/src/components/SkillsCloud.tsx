@@ -4,20 +4,32 @@ import type { Word, Callbacks, Options } from 'react-wordcloud';
 export default function SkillsCloud() {
   const words = [
     {
-      text: 'told',
-      value: 150,
+      text: 'Tech Savvy',
+      value: 2,
     },
     {
-      text: 'mistake',
-      value: 110,
+      text: 'Marketing',
+      value: 2,
     },
     {
-      text: 'thought',
-      value: 162,
+      text: 'Administrative Management',
+      value: 4,
     },
     {
-      text: 'bad',
-      value: 120,
+      text: 'Leadership',
+      value: 3,
+    },
+    {
+      text: 'Verbal Communication',
+      value: 1,
+    },
+    {
+      text: 'Innovative Ideas',
+      value: 5,
+    },
+    {
+      text: 'Public Speaking',
+      value: 1,
     },
   ];
 

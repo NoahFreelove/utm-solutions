@@ -11,14 +11,14 @@ import MarkdownDemo from './pages/MarkdownDemo';
 import Projects from './pages/Projects';
 import Explore from './pages/Explore';
 import ProtectedRoute from './components/ProtectedRoute';
-import Dashboard from "@/pages/Dashboard.tsx";
-import Following from "@/pages/Following.tsx";
+import Dashboard from '@/pages/Dashboard.tsx';
+import Following from '@/pages/Following.tsx';
 import FeaturedChallenge from './pages/FeaturedChallenge';
 import PostPage from './pages/PostPage';
 import ChallengePage from './pages/ChallengePage';
-import UserPage from "@/pages/UserPage.tsx";
-import FollowingListPage from "@/pages/FollowingListPage.tsx";
-import SearchPage from "@/pages/SearchPage.tsx";
+import UserPage from '@/pages/UserPage.tsx';
+import FollowingListPage from '@/pages/FollowingListPage.tsx';
+import SearchPage from '@/pages/SearchPage.tsx';
 import ProjectOverview from './pages/ProjectOverview';
 import ProjectManagement from './pages/ProjectManagement';
 
@@ -35,27 +35,26 @@ const router = createBrowserRouter([
       {
         element: <ProtectedRoute />,
         children: [
-            { path: 'error', element: <Error /> },
-            { path: 'profile', element: <Profile /> },
-            { path: 'dashboard', element: <Dashboard /> },
-            { path: 'createpost', element: <CreatePost /> },
-            { path: 'following', element: <Following /> },
+          { path: 'error', element: <Error /> },
+          { path: 'profile', element: <Profile /> },
+          { path: 'dashboard', element: <Dashboard /> },
+          { path: 'createpost', element: <CreatePost /> },
+          { path: 'following', element: <Following /> },
 
-            { path: 'strengths', element: <StrengthsPage /> },
-            { path: 'markdown-demo', element: <MarkdownDemo /> },
-            { path: '/projects', element: <Projects /> },
-            { path: '/explore', element: <Explore /> },
-            { path: '/featured', element: <FeaturedChallenge /> },
-            { path: '/user/:id', element: <UserPage /> },
-            { path: '/user/:id/follow-lists', element: <FollowingListPage /> },
-            {path: 'search', element: <SearchPage />},
-            {path: 'post/:id', element: <PostPage />},
-            { path: 'challenge/:id', element: <ChallengePage />},
-            { path: 'project-overview', element: <ProjectOverview />},
-            { path: 'project/:id', element: <ProjectManagement />},
-
-        ]
-      }
+          { path: 'strengths', element: <StrengthsPage /> },
+          { path: 'markdown-demo', element: <MarkdownDemo /> },
+          { path: '/projects', element: <Projects /> },
+          { path: '/explore', element: <Explore /> },
+          { path: '/featured', element: <FeaturedChallenge /> },
+          { path: '/user/:id', element: <UserPage /> },
+          { path: '/user/:id/follow-lists', element: <FollowingListPage /> },
+          { path: 'search', element: <SearchPage /> },
+          { path: 'post/:id', element: <PostPage /> },
+          { path: 'challenge/:id', element: <ChallengePage /> },
+          { path: 'project-overview', element: <ProjectOverview /> },
+          { path: 'project/:id', element: <ProjectManagement /> },
+        ],
+      },
     ],
   },
 ]);
