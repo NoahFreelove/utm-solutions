@@ -703,14 +703,16 @@ export const resendVerificationCode = async (
   email: string
 ): Promise<{ success: boolean; message: string, token: string }> => {
   try {
-    const res = await axiosInstance.post('/auth/resend_verification_code', { email });
-    return { success: true, message: res.data.message, token: res.data.token };
+    const res = await axiosInstance.post('/auth/resend_verification_code', {email});
+    return {success: true, message: res.data.message, token: res.data.token};
   } catch (error: any) {
     return {
       success: false,
       message: error.response?.data?.message || 'Failed to resend verification code',
       token: ''
     };
+  }
+}
 
 export const enhanceAccessibility = async (postData: {
     title: string;
