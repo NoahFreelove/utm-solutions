@@ -8,9 +8,9 @@ import {
 } from "../db/actions/project_actions.js";
 import {
     getProjectById, getProjectIdeas, getProjectTasks,
-    getProjectCategories, getTeamByProjectId, getIdeaById, getTaskById,
+    getProjectCategories, getTeamByProjectId, getIdeaById, getTaskById, getTeamMembers
 } from "../db/queries/project_queries.js";
-import { getUserById } from "../db/queries/user_queries.js";
+import { getUserAttributes, getUserById } from "../db/queries/user_queries.js";
 import { UserProfileResponseDto } from "../dto/user.dto.js";
 import {
     CreateProjectIdeaDto,
@@ -85,10 +85,24 @@ export const getProjectHandler = async (req: Request, res: Response, next: NextF
     }));
 
     const categories = await getProjectCategories((params as any).id);
+    const memberIDs = await getTeamMembers(team.id);
+    let memberData: { name: string; strengths: string[]; weaknesses: string[] }[] = [];
+    for (const memberID of memberIDs) {
+      const user = await getUserById(memberID);
+      const anonAlias = user?.anonAlias;
+      const userAttributes = await getUserAttributes(Number(memberID))
+      if (anonAlias) {
+        memberData.push({
+          name: anonAlias,
+          strengths: userAttributes.strengths,
+          weaknesses: userAttributes.weaknesses
+        })
+      }
+    }
 
     return res.status(200).json({
         success: true,
-        data: { ...project, team, ideas, tasks, categories }
+        data: { ...project, team, ideas, tasks, categories, memberData }
     });
 };
 
