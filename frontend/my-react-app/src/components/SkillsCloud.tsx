@@ -54,8 +54,7 @@ export default function SkillsCloud({ skills }: SkillCloudProps) {
 
   const callbacks: Callbacks = {
     getWordColor: () => '#' + Math.floor(Math.random() * 16777215).toString(16),
-    getWordTooltip: (word: Word) =>
-      `${word.text} (${word.value}) [${word.value > 50 ? 'good' : 'bad'}]`,
+    getWordTooltip: (word: Word) => `${word.text} (${word.value})`,
   };
 
   const options: Partial<Options> = {

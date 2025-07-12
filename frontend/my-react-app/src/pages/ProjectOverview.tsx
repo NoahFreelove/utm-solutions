@@ -132,11 +132,18 @@ export default function ProjectOverview() {
         return;
       }
       const project = response.data;
-      const strengthsANDweaknesses: StrengthsandWeaknesses[] = Object.values(project.memberData);
-      const participants: Members[] = Object.keys(project.memberData).map((key, idx) => ({
+      const projectMembers: { name: string; strengths: string[]; weaknesses: string[] }[] =
+        project.memberData;
+      const strengthsANDweaknesses: StrengthsandWeaknesses[] = projectMembers.map(
+        ({ strengths, weaknesses }) => ({
+          strengths,
+          weaknesses,
+        })
+      );
+      const participants: Members[] = projectMembers.map((member, idx) => ({
         id: idx,
-        anonAlias: key,
-        initials: `${key.split(' ')[0]?.[0] ?? ''}${key.split(' ')[1]?.[0] ?? ''}`,
+        anonAlias: member.name,
+        initials: `${member.name.split(' ')[0]?.[0] ?? ''}${member.name.split(' ')[1]?.[0] ?? ''}`,
       }));
       setProjectData((prev) => ({
         ...prev,

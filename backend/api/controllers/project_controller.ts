@@ -86,22 +86,17 @@ export const getProjectHandler = async (req: Request, res: Response, next: NextF
 
     const categories = await getProjectCategories((params as any).id);
     const memberIDs = await getTeamMembers(team.id);
-    let memberData: { [key: string]: { strengths: any; weaknesses: any } } = {};
+    let memberData: { name: string; strengths: string[]; weaknesses: string[] }[] = [];
     for (const memberID of memberIDs) {
       const user = await getUserById(memberID);
       const anonAlias = user?.anonAlias;
-      const userAttributes = getUserAttributes(Number(memberID))
+      const userAttributes = await getUserAttributes(Number(memberID))
       if (anonAlias) {
-        let name = anonAlias;
-        let usernameCount = 1;
-        while (name in memberData) {
-          name = anonAlias + usernameCount;
-          usernameCount++;
-        }
-        memberData[name] = {
-          strengths: (await userAttributes).strengths,
-          weaknesses: (await userAttributes).weaknesses
-        }
+        memberData.push({
+          name: anonAlias,
+          strengths: userAttributes.strengths,
+          weaknesses: userAttributes.weaknesses
+        })
       }
     }
 
