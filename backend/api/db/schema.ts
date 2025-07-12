@@ -48,7 +48,6 @@ export const users = pgTable('users', {
     adminLevel: integer('admin_level').default(0),
     verified: boolean('verified').default(false),
     language: language('language').default('English'),
-    verified: boolean('verified').default(false),
     region: text('region'),
 }, t => [unique('users_email_uq').on(t.email)]);
 
