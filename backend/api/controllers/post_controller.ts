@@ -106,6 +106,7 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
             createdAt: s.createdAt.toISOString(),
             editedAt: s.editedAt?.toISOString() ?? null,
             isAnonymous: s.isAnonymous,
+            prosCons: s.prosCons ?? [],
         }));
 
         const postChallengeResponse: PostChallengeResponseDto = {

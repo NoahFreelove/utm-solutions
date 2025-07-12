@@ -10,6 +10,7 @@ export const CreateProConSchema = z.object({
     title: z.string().min(1, {message: "Title cannot be empty."}),
     bodyMd: z.string().min(1, {message: "Body cannot be empty."}),
     type: z.enum(['pro', 'con']),
+    isAnonymous: z.boolean().optional(),
 }).strict();
 
 export const VoteOnSolutionSchema = z.object({
@@ -20,8 +21,19 @@ const SolutionAuthorSchema = z.object({
     id: z.number().nullable(),
     first_name: z.string().nullable(),
     last_name: z.string().nullable(),
-    anonAlias: z.string().nullable(),
     avatarUrl: z.string().nullable(),
+    anonAlias: z.string().nullable().optional(),
+});
+
+const ProConAuthorSchema = SolutionAuthorSchema; // same structure
+
+export const ProConResponseSchema = z.object({
+    id: z.number(),
+    author: ProConAuthorSchema,
+    title: z.string(),
+    bodyMd: z.string(),
+    type: z.enum(['pro', 'con']),
+    isAnonymous: z.boolean(),
 });
 
 export const SolutionResponseSchema = z.object({
@@ -31,9 +43,11 @@ export const SolutionResponseSchema = z.object({
     createdAt: z.string(),
     editedAt: z.string().nullable(),
     isAnonymous: z.boolean(),
+    prosCons: z.array(ProConResponseSchema),
 });
 
 export type CreateProConDto = z.infer<typeof CreateProConSchema>;
 export type CreateSolutionDto = z.infer<typeof CreateSolutionSchema>;
 export type VoteOnSolutionDto = z.infer<typeof VoteOnSolutionSchema>;
 export type SolutionResponseDto = z.infer<typeof SolutionResponseSchema>;
+export type ProConResponseDto = z.infer<typeof ProConResponseSchema>;

@@ -100,7 +100,7 @@ export const handleCreateProCon = async (req: Request, res: Response, next: Next
         const data = enforceSchema<CreateProConDto>(CreateProConSchema, req.body, res);
         if (!data) return;
 
-        const {title, bodyMd, type} = data;
+        const {title, bodyMd, type, isAnonymous} = data;
         const user = req.user!;
 
         const solution = await getSolutionById(solutionId);
@@ -115,6 +115,7 @@ export const handleCreateProCon = async (req: Request, res: Response, next: Next
             bodyMd,
             type,
             authorId: user.userId,
+            isAnonymous: isAnonymous ?? false,
         });
 
         res.status(201).json(newProCon);

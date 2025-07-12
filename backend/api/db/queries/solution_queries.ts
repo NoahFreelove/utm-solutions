@@ -34,7 +34,7 @@ export const getSolutionVote = async (solutionId: number, userId: number) => {
 
 export const getSolutionsForChallenge = async (challengeId: number) => {
     const author = alias(users, "author");
-    const results = await db.select({
+    const solutionRows = await db.select({
         id: solutions.id,
         author: {
             id: author.id,
@@ -48,33 +48,76 @@ export const getSolutionsForChallenge = async (challengeId: number) => {
         editedAt: solutions.editedAt,
         isAnonymous: solutions.isAnonymous,
     })
-        // we do a join to get the author details without a whole separate query
-        // i think this is perfomant? idk
         .from(solutions)
         .innerJoin(author, eq(solutions.authorId, author.id))
-        .where(eq(solutions.challengeId, challengeId)); // further filter by challengeId because authors can have multiple solutions for different challenges
+        .where(eq(solutions.challengeId, challengeId));
 
-    return results.map(s => {
+    // Attach pro/cons to each solution in parallel
+    const solutionsWithProsCons = await Promise.all(solutionRows.map(async (s) => {
+        const prosCons = await getProsConsForSolution(s.id);
+
+        // Apply anonymity transformations to author
         if (s.isAnonymous) {
-            const { ...rest } = s;
             return {
-                ...rest,
+                ...s,
                 author: {
                     id: null,
                     first_name: null,
                     last_name: null,
                     anonAlias: "Anonymous",
                     avatarUrl: null,
-                }
-            }
+                },
+                prosCons,
+            };
         }
-        const { ...rest } = s;
-        return rest;
-    });
+        const { anonAlias, ...authorNoAlias } = s.author as any;
+        return {
+            ...s,
+            author: authorNoAlias,
+            prosCons,
+        };
+    }));
+
+    return solutionsWithProsCons;
 }
 
 export const getProsConsForSolution = async (solutionId: number) => {
-    return db.query.solutionsProsCons.findMany({
-        where: eq(solutionsProsCons.solutionId, solutionId),
+    const author = alias(users, "author");
+    const rows = await db.select({
+        id: solutionsProsCons.id,
+        author: {
+            id: author.id,
+            first_name: author.first_name,
+            last_name: author.last_name,
+            anonAlias: author.anonAlias,
+            avatarUrl: author.avatarUrl,
+        },
+        title: solutionsProsCons.title,
+        bodyMd: solutionsProsCons.bodyMd,
+        type: solutionsProsCons.type,
+        isAnonymous: solutionsProsCons.isAnonymous,
+    })
+        .from(solutionsProsCons)
+        .innerJoin(author, eq(solutionsProsCons.authorId, author.id))
+        .where(eq(solutionsProsCons.solutionId, solutionId));
+
+    return rows.map(p => {
+        if (p.isAnonymous) {
+            return {
+                ...p,
+                author: {
+                    id: null,
+                    first_name: null,
+                    last_name: null,
+                    anonAlias: "Anonymous",
+                    avatarUrl: null,
+                },
+            };
+        }
+        const { anonAlias, ...authorNoAlias } = p.author as any;
+        return {
+            ...p,
+            author: authorNoAlias,
+        };
     });
 } 

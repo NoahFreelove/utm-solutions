@@ -163,7 +163,8 @@ export const solutionsProsCons = pgTable('solutions_pros_cons', {
         .references(() => users.id, {onDelete: 'cascade'}),
     title: text('title').notNull(),
     bodyMd: text('body_md').notNull(),
-    type: proconType('type').default('pro'),
+    type: proconType('type').default('pro').notNull(),
+    isAnonymous: boolean('is_anonymous').default(false).notNull(),
 });
 
 export const solutionVotes = pgTable('solution_votes', {

@@ -155,7 +155,8 @@ CREATE TABLE solutions_pros_cons
     author_id   INT REFERENCES users (id) ON DELETE CASCADE,
     title       TEXT        NOT NULL,
     body_md     TEXT        NOT NULL,
-    type        procon_type NOT NULL default 'pro'
+    type        procon_type NOT NULL default 'pro',
+    is_anonymous BOOLEAN DEFAULT FALSE
 );
 
 -- add the cross-ref for accepted_solution_id
