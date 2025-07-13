@@ -9,7 +9,8 @@ import {
 } from "../db/actions/project_actions.js";
 import {
     getProjectById, getProjectIdeas, getProjectTasks,
-    getProjectCategories, getTeamByProjectId, getIdeaById, getTaskById, getTeamMembers
+    getProjectCategories, getTeamByProjectId, getIdeaById, getTaskById, getTeamMembers,
+    getProjectsBulk,
 } from "../db/queries/project_queries.js";
 import { getUserAttributes, getUserById } from "../db/queries/user_queries.js";
 import { UserProfileResponseDto } from "../dto/user.dto.js";
@@ -145,7 +146,7 @@ export const createTaskHandler = async (req: Request, res: Response, next: NextF
     if (!project) return res.status(404).json({ success: false, message: "Project not found" });
     if (project.stage !== 'development' && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Tasks can only be created during the development phase" });
     
-    const newTask = await createProjectTask(data.projectId, data.title, data.description, req.user.userId);
+    const newTask = await createProjectTask(data.projectId, data.title, data.description, (data as any).dueDate, req.user.userId);
     return res.status(201).json({ success: true, data: newTask });
 };
 
@@ -304,4 +305,19 @@ export const generateIdeaBoard = async (
   return res
     .status(400)
     .json({ success: false, message: "Invalid response format" });
+};
+
+export const getProjectsBulkHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 20;
+        const skip = req.query.skip ? parseInt(req.query.skip as string, 10) : 0;
+        const stageParam = req.query.stage as string | undefined;
+        const validStages = ['brainstorming', 'development', 'done'];
+        const stage = stageParam && validStages.includes(stageParam) ? stageParam as any : undefined;
+
+        const projects = await getProjectsBulk(limit, skip, stage);
+        return res.status(200).json({ success: true, data: projects });
+    } catch (error) {
+        next(error);
+    }
 };

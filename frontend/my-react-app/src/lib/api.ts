@@ -780,6 +780,16 @@ export const createProjectIdea = async (
   }
 };
 
+export const deleteProjectIdea = async (ideaId: number) => {
+  try {
+    const response = await axiosInstance.delete(`/project/idea/${ideaId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error deleting project idea:', error);
+    return { success: false, message: error.response?.data?.message || 'Failed to delete idea' };
+  }
+};
+
 export type MessageRole = 'system' | 'user' | 'assistant';
 export type ChatMessage = [MessageRole, string];
 export type ResourceLink = [string, string];
@@ -897,3 +907,62 @@ export const unfollowComment = async (commentId: number): Promise<{ success: boo
         return { success: false, message: error.response?.data?.message || 'Failed to unfollow comment' };
     }
 }
+
+export const getProjects = async (
+  limit: number = 50,
+  skip: number = 0
+): Promise<{ success: boolean; data: any[]; message: string }> => {
+  try {
+    const res = await axiosInstance.get(`/project/bulk?limit=${limit}&skip=${skip}`);
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch projects', error);
+    return { success: false, message: 'Failed to fetch projects', data: [] };
+  }
+};
+
+// ---------------- Project Tasks ----------------
+
+export const createProjectTask = async (taskData: {
+  projectId: number;
+  title: string;
+  description?: string;
+  dueDate?: string;
+}) => {
+  try {
+    const response = await axiosInstance.post('/project/task/create', taskData);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error creating project task:', error);
+    return { success: false, message: error.response?.data?.message || 'Failed to create task' };
+  }
+};
+
+export const updateProjectTaskStatusApi = async (
+  taskId: number,
+  isDone: boolean
+): Promise<{ success: boolean; data?: any; message: string }> => {
+  try {
+    const res = await axiosInstance.patch(`/project/task/${taskId}`, { isDone });
+    return { success: true, data: res.data.data, message: res.data.message } as any;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to update task',
+    } as any;
+  }
+};
+
+export const deleteProjectTaskApi = async (
+  taskId: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.delete(`/project/task/${taskId}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to delete task',
+    };
+  }
+};

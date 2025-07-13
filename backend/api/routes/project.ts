@@ -10,11 +10,13 @@ import {
     voteForStageChangeHandler,
     generateIdeaBoard,
     joinProjectHandler,
+    getProjectsBulkHandler,
 } from "../controllers/project_controller.js";
 
 const router = express.Router();
 
 // Project-level routes
+router.get("/bulk", getProjectsBulkHandler);
 router.post("/promote", promoteToProjectHandler);
 router.get("/:id", getProjectHandler);
 router.post("/vote_stage", voteForStageChangeHandler);

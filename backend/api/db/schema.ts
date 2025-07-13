@@ -257,7 +257,7 @@ export const project_tasks = pgTable('project_tasks', {
     description: text('description'),
     isDone: boolean('is_done').default(false),
     orderIndex: integer('order_index').default(0),
-    dueDate: date('due_date'),
+    dueDate: timestamp('due_date', {withTimezone: true}),
     createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
     updatedAt: timestamp('updated_at', {withTimezone: true}).defaultNow(),
 }, t => [

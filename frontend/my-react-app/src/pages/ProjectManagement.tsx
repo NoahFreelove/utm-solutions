@@ -9,124 +9,70 @@ import {
   PlusIcon,
   CalendarIcon,
   ExclamationTriangleIcon,
+  TrashIcon,
 } from '@heroicons/react/24/outline';
 import { Button } from '@/components/ui/button';
 import { Card} from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { createProjectIdea, generateIdeas, getProjectById, joinProject } from '@/lib/api';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Calendar } from '@/components/ui/calendar';
+import {
+  createProjectIdea,
+  generateIdeas,
+  getProjectById,
+  joinProject,
+  createProjectTask,
+  updateProjectTaskStatusApi,
+  deleteProjectTaskApi,
+  deleteProjectIdea,
+} from '@/lib/api';
 import type { Project, ProjectIdea } from '@/components/types';
 import ChatRoomPanel from '@/components/ChatRoom';
 import { Users } from 'lucide-react';
 
-// Dummy data for team roles
-const teamRoles = [
-  {
-    id: 1,
-    role: 'Project Manager',
-    name: 'Sarah Chen',
-    skills: ['Leadership', 'Communication', 'Project Planning'],
-  },
-  {
-    id: 2,
-    role: 'Frontend Developer',
-    name: 'Mike Johnson',
-    skills: ['React', 'TypeScript', 'UI/UX'],
-  },
-  {
-    id: 3,
-    role: 'Backend Developer',
-    name: 'Alex Rodriguez',
-    skills: ['Node.js', 'Database Design', 'API Development'],
-  },
-  {
-    id: 4,
-    role: 'UX Designer',
-    name: 'Emma Wilson',
-    skills: ['User Research', 'Prototyping', 'Accessibility'],
-  },
-  {
-    id: 5,
-    role: 'Mental Health Consultant',
-    name: 'Dr. Lisa Park',
-    skills: ['Psychology', 'Crisis Intervention', 'Counseling'],
-  },
-];
-
-// Dummy data for tasks
-const tasks = {
-  upcoming: [
-    {
-      id: 1,
-      title: 'Design User Authentication Flow',
-      description: 'Create wireframes and user flow for secure login/registration process',
-      dueDate: '2024-01-20',
-      completed: false,
-    },
-    {
-      id: 2,
-      title: 'Research Crisis Intervention APIs',
-      description: 'Identify and evaluate third-party services for crisis support integration',
-      dueDate: '2024-01-25',
-      completed: false,
-    },
-    {
-      id: 3,
-      title: 'Develop Database Schema',
-      description: 'Design database structure for user profiles, resources, and interactions',
-      dueDate: '2024-01-30',
-      completed: false,
-    },
-  ],
-  overdue: [
-    {
-      id: 4,
-      title: 'Complete User Research Survey',
-      description: 'Gather feedback from 50+ UTM students about mental health resource needs',
-      dueDate: '2024-01-10',
-      completed: false,
-    },
-    {
-      id: 5,
-      title: 'Finalize Privacy Policy Draft',
-      description: 'Work with legal team to draft comprehensive privacy policy',
-      dueDate: '2024-01-12',
-      completed: false,
-    },
-  ],
-};
-
 type TabType = 'roles' | 'ideation' | 'tasks' | 'chatroom';
 
 // Components for each subpage
-const RolesAndSkills = () => (
+const RolesAndSkills = ({
+  members,
+}: {
+  members: { name: string; strengths: string[]; weaknesses: string[] }[];
+}) => (
   <div className="space-y-6">
-    <div className="flex items-center justify-between">
-      <h2 className="text-2xl font-bold">Team Roles & Skills</h2>
-      <Button className="flex items-center gap-2">
-        <PlusIcon className="w-4 h-4" />
-        Add Member
-      </Button>
-    </div>
-
+    <h2 className="text-2xl font-bold">Team Skills</h2>
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      {teamRoles.map((member) => (
-        <Card key={member.id} className="p-4">
+      {members.map((member, idx) => (
+        <Card key={idx} className="p-4">
           <div className="flex items-start justify-between mb-3">
             <div>
               <h3 className="font-semibold text-lg">{member.name}</h3>
-              <p className="text-sm text-gray-600">{member.role}</p>
             </div>
             <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
               <UserGroupIcon className="w-5 h-5 text-blue-600" />
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {member.skills.map((skill, index) => (
-              <Badge key={index} variant="outline" className="text-xs">
-                {skill}
-              </Badge>
-            ))}
+          <div className="mb-2">
+            <p className="text-sm font-semibold mb-1">Strengths</p>
+            <div className="flex flex-wrap gap-2">
+              {member.strengths.map((s, i) => (
+                <Badge key={i} variant="outline" className="text-xs bg-green-100 text-green-800">
+                  {s}
+                </Badge>
+              ))}
+            </div>
           </div>
+          {/*<div>
+            <p className="text-sm font-semibold mb-1">Weaknesses</p>
+            <div className="flex flex-wrap gap-2">
+              {member.weaknesses.map((w, i) => (
+                <Badge key={i} variant="outline" className="text-xs bg-red-100 text-red-800">
+                  {w}
+                </Badge>
+              ))}
+            </div>
+          </div>*/}
         </Card>
       ))}
     </div>
@@ -145,6 +91,21 @@ const IdeationBoard = ({
   const [pendingIdeas, setPendingIdeas] = useState<ProjectIdea[]>([]);
   const [pendingIdeaIds, setPendingIdeaIds] = useState<Set<number>>(new Set());
   const bgColors = ['bg-yellow-200', 'bg-purple-200', 'bg-red-200', 'bg-green-200'];
+  const [showAddIdea, setShowAddIdea] = useState(false);
+  const [newIdeaBody, setNewIdeaBody] = useState('');
+  const [ideaType, setIdeaType] = useState<'key_questions' | 'focus' | 'resources'>('focus');
+
+  // Add deleteIdea function
+  const deleteIdea = async (ideaId: number) => {
+    try {
+      const response = await deleteProjectIdea(ideaId);
+      if (response.success) {
+        setIdeas(ideas.filter(idea => idea.id !== ideaId));
+      }
+    } catch (error) {
+      console.error('Error deleting idea:', error);
+    }
+  };
 
   const aiGenerateIdeas = async () => {
     setIsGenerating(true);
@@ -232,9 +193,23 @@ const IdeationBoard = ({
         key={note.id}
         className={`p-4 rounded-lg shadow-sm border-l-4 ${
           bgColors[note.id % bgColors.length]
-        } hover:shadow-md transition-shadow cursor-pointer relative overflow-visible`}
+        } hover:shadow-md transition-shadow relative overflow-visible`}
       >
-        <p className="text-sm font-medium pr-8">{note.body}</p>
+        <div className="flex justify-between items-start">
+          <p className="text-sm font-medium pr-8">{note.body}</p>
+          {!isPending && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                deleteIdea(note.id);
+              }}
+              className="text-gray-400 hover:text-red-500 ml-2"
+              title="Delete idea"
+            >
+              <TrashIcon className="w-4 h-4" />
+            </button>
+          )}
+        </div>
         {isPending && (
           <div className="absolute -bottom-3 -right-3 flex gap-2">
             <button
@@ -276,10 +251,51 @@ const IdeationBoard = ({
             <LightBulbIcon className="w-4 h-4" />
             {isGenerating ? 'Generating...' : 'Brainstorm'}
           </Button>
-          <Button className="flex items-center gap-2">
-            <PlusIcon className="w-4 h-4" />
-            Add Idea
-          </Button>
+          <Dialog open={showAddIdea} onOpenChange={setShowAddIdea}>
+            <DialogTrigger asChild>
+              <Button className="flex items-center gap-2">
+                <PlusIcon className="w-4 h-4" /> Add Idea
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>New Idea</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                <Textarea value={newIdeaBody} onChange={(e) => setNewIdeaBody(e.target.value)} placeholder="Idea details" />
+                <div>
+                  <p className="text-sm mb-1">Category</p>
+                  <select value={ideaType} onChange={(e) => setIdeaType(e.target.value as any)} className="border rounded px-2 py-1 text-sm">
+                    <option value="key_questions">Key Questions</option>
+                    <option value="focus">Focus</option>
+                    <option value="resources">Resources</option>
+                  </select>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button
+                  onClick={async () => {
+                    if (!newIdeaBody.trim()) return;
+                    const idea: ProjectIdea = {
+                      id: Date.now(),
+                      body: newIdeaBody.trim(),
+                      type: ideaType,
+                      project_id: parseInt(projectId!),
+                      upvotes: 0,
+                    } as any;
+                    const res = await createProjectIdea(idea, parseInt(projectId!));
+                    if (res.success && res.data) {
+                      setIdeas([...ideas, res.data]);
+                      setNewIdeaBody('');
+                      setShowAddIdea(false);
+                    }
+                  }}
+                >
+                  Save
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
@@ -322,81 +338,169 @@ const IdeationBoard = ({
   );
 };
 
-const TaskManager = () => {
-  const [taskList, setTaskList] = useState(tasks);
+const TaskManager = ({
+  projectId,
+  tasks,
+}: {
+  projectId: number;
+  tasks: any[];
+}) => {
+  const [taskList, setTaskList] = useState<any[]>(tasks);
+  const [openTaskDialog, setOpenTaskDialog] = useState(false);
+  const [taskTitle, setTaskTitle] = useState('');
+  const [taskDesc, setTaskDesc] = useState('');
+  const [taskDue, setTaskDue] = useState<Date | undefined>();
 
-  const toggleTask = (taskId: number, category: 'upcoming' | 'overdue') => {
-    setTaskList((prev) => ({
-      ...prev,
-      [category]: prev[category].map((task) =>
-        task.id === taskId ? { ...task, completed: !task.completed } : task
-      ),
-    }));
+  const handleCreateTask = async () => {
+    if (!taskTitle.trim()) return;
+    const res = await createProjectTask({
+      projectId,
+      title: taskTitle.trim(),
+      description: taskDesc || undefined,
+      dueDate: taskDue?.toISOString(),
+    });
+    if (res.success && res.data) {
+      setTaskList((prev) => [...prev, res.data]);
+      setTaskTitle('');
+      setTaskDesc('');
+      setTaskDue(undefined);
+      setOpenTaskDialog(false);
+    }
   };
 
-  const TaskCard = ({ task, category }: { task: any; category: 'upcoming' | 'overdue' }) => (
-    <Card className="p-4 hover:shadow-md transition-shadow">
-      <div className="flex items-start justify-between">
-        <div className="flex items-start gap-3 flex-1">
-          <button onClick={() => toggleTask(task.id, category)} className="mt-1">
-            <CheckCircleIcon
-              className={`w-5 h-5 ${task.completed ? 'text-green-600' : 'text-gray-400'}`}
-            />
-          </button>
-          <div className="flex-1">
-            <h3 className={`font-semibold ${task.completed ? 'line-through text-gray-500' : ''}`}>
-              {task.title}
-            </h3>
-            <p className="text-sm text-gray-600 mt-1">{task.description}</p>
-            <div className="flex items-center gap-2 mt-2">
-              <CalendarIcon className="w-4 h-4 text-gray-400" />
-              <span
-                className={`text-sm ${category === 'overdue' ? 'text-red-600' : 'text-gray-500'}`}
-              >
-                {new Date(task.dueDate).toLocaleDateString()}
-              </span>
-            </div>
+  const toggleTask = async (taskId: number, isDone: boolean) => {
+    const res = await updateProjectTaskStatusApi(taskId, isDone);
+    if (res.success) {
+      setTaskList((prev) =>
+        prev.map((t) => (t.id === taskId ? { ...t, is_done: isDone, isDone } : t))
+      );
+    }
+  };
+
+  const deleteProjectTask = async (taskId: number) => {
+    const res = await deleteProjectTaskApi(taskId);
+    if (res.success) {
+      setTaskList((prev) => prev.filter((t) => t.id !== taskId));
+    }
+  };
+
+  const TaskCard = ({ task }: { task: any }) => (
+    <Card className="p-4 hover:shadow-md transition-shadow flex items-start gap-4">
+      <button
+        onClick={() => toggleTask(task.id, !(task.is_done || task.isDone))}
+        className="mt-1"
+        title={task.is_done || task.isDone ? 'Mark as not done' : 'Mark as done'}
+      >
+        <CheckCircleIcon
+          className={`w-6 h-6 ${
+            task.is_done || task.isDone
+              ? 'text-green-600'
+              : 'text-gray-300 hover:text-gray-400'
+          }`}
+        />
+      </button>
+      <div className="flex-1">
+        <h3
+          className={`font-semibold ${
+            task.is_done || task.isDone ? 'line-through text-gray-500' : ''
+          }`}
+        >
+          {task.title}
+        </h3>
+        <p className="text-sm text-gray-600 mt-1">{task.description}</p>
+        {(task.dueDate || task.due_date) && (
+          <div className="flex items-center gap-2 mt-2">
+            <CalendarIcon className="w-4 h-4 text-gray-400" />
+            <span className="text-sm text-gray-500">
+              {new Date(task.dueDate || task.due_date).toLocaleDateString()}
+            </span>
           </div>
-        </div>
+        )}
       </div>
+      <button
+        onClick={() => deleteProjectTask(task.id)}
+        className="text-gray-400 hover:text-red-500"
+        title="Delete task"
+      >
+        <TrashIcon className="w-5 h-5" />
+      </button>
     </Card>
   );
+
+  const now = new Date();
+  const overdueTasks = taskList.filter(t => !(t.is_done || t.isDone) && t.dueDate && new Date(t.dueDate) < now);
+  const upcomingTasks = taskList.filter(t => !(t.is_done || t.isDone) && (!t.dueDate || new Date(t.dueDate) >= now));
+  const doneTasks = taskList.filter(t => t.is_done || t.isDone);
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold">Project Tasks</h2>
-        <Button className="flex items-center gap-2">
-          <PlusIcon className="w-4 h-4" />
-          Add Task
-        </Button>
+        <Dialog open={openTaskDialog} onOpenChange={setOpenTaskDialog}>
+          <DialogTrigger asChild>
+            <Button className="flex items-center gap-2">
+              <PlusIcon className="w-4 h-4" /> Add Task
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Create Task</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <Input placeholder="Title" value={taskTitle} onChange={(e) => setTaskTitle(e.target.value)} />
+              <Textarea placeholder="Description" value={taskDesc} onChange={(e) => setTaskDesc(e.target.value)} />
+              <div>
+                <p className="text-sm mb-2">Due Date</p>
+                <Calendar mode="single" selected={taskDue} onSelect={setTaskDue as any} />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                onClick={handleCreateTask}
+              >
+                Save
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
 
-      {taskList.overdue.length > 0 && (
+      {/* Task Columns */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Upcoming */}
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <CalendarIcon className="w-5 h-5 text-blue-600" />
+            <h3 className="text-lg font-semibold">Upcoming</h3>
+            <Badge variant="outline">{upcomingTasks.length}</Badge>
+          </div>
+          <div className="space-y-3">
+            {upcomingTasks.map((task) => <TaskCard key={task.id} task={task} />)}
+          </div>
+        </div>
+
+        {/* Overdue */}
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <ExclamationTriangleIcon className="w-5 h-5 text-red-600" />
-            <h3 className="text-lg font-semibold text-red-600">Overdue Tasks</h3>
-            <Badge variant="destructive">{taskList.overdue.length}</Badge>
+            <h3 className="text-lg font-semibold text-red-600">Overdue</h3>
+            <Badge variant="destructive">{overdueTasks.length}</Badge>
           </div>
           <div className="space-y-3">
-            {taskList.overdue.map((task) => (
-              <TaskCard key={task.id} task={task} category="overdue" />
-            ))}
+            {overdueTasks.map((task) => <TaskCard key={task.id} task={task} />)}
           </div>
         </div>
-      )}
 
-      <div className="space-y-4">
-        <div className="flex items-center gap-2">
-          <CalendarIcon className="w-5 h-5 text-blue-600" />
-          <h3 className="text-lg font-semibold">Upcoming Tasks</h3>
-          <Badge variant="outline">{taskList.upcoming.length}</Badge>
-        </div>
-        <div className="space-y-3">
-          {taskList.upcoming.map((task) => (
-            <TaskCard key={task.id} task={task} category="upcoming" />
-          ))}
+        {/* Completed */}
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <CheckCircleIcon className="w-5 h-5 text-green-600" />
+            <h3 className="text-lg font-semibold text-green-700">Completed</h3>
+            <Badge className="bg-green-100 text-green-800">{doneTasks.length}</Badge>
+          </div>
+          <div className="space-y-3">
+            {doneTasks.map((task) => <TaskCard key={task.id} task={task} />)}
+          </div>
         </div>
       </div>
     </div>
@@ -477,13 +581,13 @@ export default function ProjectManagement() {
   const renderContent = (projectDataActual: Project | null) => {
     switch (activeTab) {
       case 'roles':
-        return <RolesAndSkills />;
+        return <RolesAndSkills members={(projectDataActual as any).memberData || []} />;
       case 'ideation':
         return (
           <IdeationBoard ideas={projectDataActual?.ideas || []} setIdeas={handleIdeasGenerated} />
         );
       case 'tasks':
-        return <TaskManager />;
+        return <TaskManager projectId={parseInt(id!)} tasks={projectDataActual?.tasks || []} />;
       case 'chatroom':
         return <ChatRoomPanel projectId={id} />;
       default:

@@ -107,8 +107,8 @@ export const deleteProjectIdea = async (ideaId: number) => {
     return (result.rowCount ?? 0) > 0;
 };
 
-export const createProjectTask = async (projectId: number, title: string, description: string | undefined, creatorId: number) => {
-    const [newTask] = await db.insert(project_tasks).values({ projectId, title, description, creatorId }).returning();
+export const createProjectTask = async (projectId: number, title: string, description: string | undefined, dueDate: string | undefined, creatorId: number) => {
+    const [newTask] = await db.insert(project_tasks).values({ projectId, title, description, dueDate: dueDate ? new Date(dueDate) : undefined, creatorId }).returning();
     return newTask;
 };
 

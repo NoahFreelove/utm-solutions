@@ -13,6 +13,7 @@ export const ProjectTaskSchema = z.object({
   title: z.string(),
   description: z.string().nullable(),
   isDone: z.boolean(),
+  dueDate: z.string().datetime().nullable(),
   creator: UserProfileSchema,
 });
 
@@ -49,6 +50,7 @@ export const CreateProjectTaskSchema = z.object({
   projectId: z.number(),
   title: z.string().min(1, "Task title is required"),
   description: z.string().optional(),
+  dueDate: z.string().datetime().optional(),
 });
 
 export const UpdateProjectTaskSchema = z.object({

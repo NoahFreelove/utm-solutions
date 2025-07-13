@@ -7,121 +7,45 @@
  * Page for viewing and filtering projects with dummy data and stage-based filtering.
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Layout from '@/components/Layout';
 import ProjectList from '@/components/ProjectList';
 import { type Project, ProjectStage } from '@/components/types';
+import { getProjects } from '../lib/api';
 
-// Dummy data for projects
-const dummyProjects: Project[] = [
-  {
-    id: 1,
-    name: "Student Mental Health Support Platform",
-    description: "A comprehensive platform to connect UTM students with mental health resources, peer support groups, and counseling services. Features include mood tracking, crisis intervention, and community forums.",
-    stage: ProjectStage.DEVELOPMENT,
-    updated_at: "2024-01-15T10:30:00Z",
-    team: {
-      id: 1,
-      name: "WellnessTech",
-      description: "Focused on mental health tech solutions",
-      revealed: true,
-      created_at: "2024-01-01T00:00:00Z",
-      member_count: 5
-    },
-    task_completion_percentage: 67,
-    idea_count: 12
-  },
-  {
-    id: 2,
-    name: "Sustainable Campus Initiative",
-    description: "An eco-friendly project aimed at reducing UTM's carbon footprint through smart waste management, energy monitoring, and student engagement programs.",
-    stage: ProjectStage.BRAINSTORMING,
-    updated_at: "2024-01-14T14:20:00Z",
-    team: {
-      id: 2,
-      name: "EcoWarriors",
-      description: "Environmental sustainability advocates",
-      revealed: true,
-      created_at: "2024-01-10T00:00:00Z",
-      member_count: 3
-    },
-    task_completion_percentage: 0,
-    idea_count: 8
-  },
-  {
-    id: 3,
-    name: "Course Planning Assistant",
-    description: "AI-powered tool to help students plan their academic journey, suggesting optimal course sequences, identifying prerequisites, and predicting graduation timelines.",
-    stage: ProjectStage.DONE,
-    updated_at: "2024-01-13T09:15:00Z",
-    team: {
-      id: 3,
-      name: "AcademicAI",
-      description: "AI solutions for academic success",
-      revealed: true,
-      created_at: "2023-12-15T00:00:00Z",
-      member_count: 4
-    },
-    task_completion_percentage: 100,
-    idea_count: 15
-  },
-  {
-    id: 4,
-    name: "Campus Safety Network",
-    description: "Real-time safety monitoring system with emergency alerts, safe walk companions, and incident reporting for the UTM campus community.",
-    stage: ProjectStage.DEVELOPMENT,
-    updated_at: "2024-01-12T16:45:00Z",
-    team: {
-      id: 4,
-      name: "SafeGuard",
-      description: "Campus safety technology team",
-      revealed: true,
-      created_at: "2024-01-05T00:00:00Z",
-      member_count: 6
-    },
-    task_completion_percentage: 45,
-    idea_count: 9
-  },
-  {
-    id: 5,
-    name: "Digital Student Services Hub",
-    description: "Centralized portal for all student services including registration, financial aid, housing applications, and academic advising appointments.",
-    stage: ProjectStage.BRAINSTORMING,
-    updated_at: "2024-01-11T11:30:00Z",
-    team: {
-      id: 5,
-      name: "ServiceSync",
-      description: "Streamlining student services",
-      revealed: true,
-      created_at: "2024-01-08T00:00:00Z",
-      member_count: 7
-    },
-    task_completion_percentage: 0,
-    idea_count: 6
-  },
-  {
-    id: 6,
-    name: "Research Collaboration Platform",
-    description: "Platform connecting undergraduate students with research opportunities, faculty mentors, and peer researchers across different departments.",
-    stage: ProjectStage.DEVELOPMENT,
-    updated_at: "2024-01-10T13:20:00Z",
-    team: {
-      id: 6,
-      name: "ResearchConnect",
-      description: "Bridging research gaps",
-      revealed: true,
-      created_at: "2023-12-20T00:00:00Z",
-      member_count: 4
-    },
-    task_completion_percentage: 78,
-    idea_count: 11
-  }
-];
+// Utility to adapt API response to Project type (mainly camelCase to snake)
+const adaptProject = (p: any): Project => ({
+  id: p.id,
+  name: p.name,
+  description: p.description ?? '',
+  stage: p.stage as ProjectStage,
+  updated_at: p.updated_at ?? p.updatedAt ?? new Date().toISOString(),
+  team: p.team,
+  task_completion_percentage: p.task_completion_percentage ?? 0,
+  idea_count: p.idea_count ?? 0,
+});
 
 export default function Projects() {
-  const projects = dummyProjects;
-  const [filteredProjects, setFilteredProjects] = useState<Project[]>(dummyProjects);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [filteredProjects, setFilteredProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchProjects = async () => {
+      setLoading(true);
+      const res = await getProjects(50, 0);
+      if (res.success) {
+        const adapted = res.data.map(adaptProject);
+        setProjects(adapted);
+        setFilteredProjects(adapted);
+      } else {
+        console.error(res.message);
+      }
+      setLoading(false);
+    };
+
+    fetchProjects();
+  }, []);
 
   const handleStageFilter = (filter: string) => {
     setLoading(true);
