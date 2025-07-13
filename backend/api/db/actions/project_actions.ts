@@ -156,3 +156,25 @@ export const advanceProjectStage = async (projectId: number, newStage: 'developm
     const [updatedProject] = await db.update(projects).set({ stage: newStage }).where(eq(projects.id, projectId)).returning();
     return updatedProject;
 }; 
+
+export const joinProjectTeam = async (projectId: number, userId: number) => {
+    const project = await getProjectById(projectId);
+    if (!project || !project.teamId) {
+        throw new Error("Project or team not found");
+    }
+
+    const teamId = project.teamId;
+
+    const existingMember = await db.select()
+        .from(teamMembers)
+        .where(and(eq(teamMembers.teamId, teamId), eq(teamMembers.userId, userId)))
+        .limit(1);
+
+    if (existingMember.length > 0) {
+        // User is already a member
+        return { success: true, message: "User is already a member of the project team." };
+    }
+
+    await db.insert(teamMembers).values({ teamId, userId });
+    return { success: true, message: "User successfully joined the project team." };
+}; 

@@ -29,6 +29,10 @@ const testimonials = [
 
 
 
+/**
+ * LandingPage Component
+ * Main landing page with hero section, about cards, and contact information.
+ */
 export default function LandingPage() {
 
   const { isAuthenticated } = useAuth();

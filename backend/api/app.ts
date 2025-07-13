@@ -17,6 +17,7 @@ import { fileURLToPath } from 'url';
 import cors from 'cors';
 import notificationRoutes from "./routes/notifications.js";
 import reportRoutes from "./routes/report.js";
+import chatroomRoutes from "./routes/chatroom.js";
 
 const app: Application = express();
 
@@ -44,6 +45,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/chatbot', chatbotRoutes)
 app.use('/api/search', searchRoutes);
 app.use('/api/report', reportRoutes);
+app.use('/api/chatroom', chatroomRoutes);
 
 app.get(/(.*)/, (req: Request, res: Response) => {
   res.sendFile(path.join(__dirname, '../../../frontend/my-react-app/dist/index.html'));

@@ -822,3 +822,78 @@ export const askChatbot = async (request: ChatBotRequest): Promise<ChatBotRespon
 
   }
 };
+
+export const joinProject = async (
+  projectId: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post('/project/join', { projectId });
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to join project',
+    };
+  }
+};
+
+// Chatroom APIs
+export const getChatroomsByProject = async (
+  projectId: number
+): Promise<{ success: boolean; data: any[]; message: string }> => {
+  try {
+    const res = await axiosInstance.get(`/chatroom/by_project/${projectId}`);
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch chatrooms', error);
+    return { success: false, message: 'Failed to fetch chatrooms', data: [] } as any;
+  }
+};
+
+export const createChatroomApi = async (
+  projectId: number,
+  title: string
+): Promise<{ success: boolean; data?: any; message: string }> => {
+  try {
+    const res = await axiosInstance.post('/chatroom/create', { projectId, title });
+    return { success: true, data: res.data.data, message: res.data.message } as any;
+  } catch (error: any) {
+    return { success: false, message: error.response?.data?.message || 'Failed to create chatroom' };
+  }
+};
+
+export const getChatroomMessages = async (chatroomId: number, limit: number, offset: number) => {
+    return (await axiosInstance.get(`/chatroom/messages/${chatroomId}?limit=${limit}&offset=${offset}`)).data;
+}
+
+export const sendChatMessage = async (
+  chatroomId: number,
+  bodyMd: string,
+  isAnonymous: boolean = false,
+  parentId?: number
+): Promise<{ success: boolean; data?: any; message: string }> => {
+  try {
+    const res = await axiosInstance.post('/chatroom/message', { chatroomId, bodyMd, isAnonymous, parentId });
+    return { success: true, data: res.data.data, message: res.data.message } as any;
+  } catch (error: any) {
+    return { success: false, message: error.response?.data?.message || 'Failed to send message' };
+  }
+};
+
+export const followComment = async (commentId: number): Promise<{ success: boolean; message: string }> => {
+    try {
+        const res = await axiosInstance.post(`/comment/follow/${commentId}`);
+        return { success: true, message: res.data.message };
+    } catch (error: any) {
+        return { success: false, message: error.response?.data?.message || 'Failed to follow comment' };
+    }
+}
+
+export const unfollowComment = async (commentId: number): Promise<{ success: boolean; message: string }> => {
+    try {
+        const res = await axiosInstance.delete(`/comment/follow/${commentId}`);
+        return { success: true, message: res.data.message };
+    } catch (error: any) {
+        return { success: false, message: error.response?.data?.message || 'Failed to unfollow comment' };
+    }
+}

@@ -2,7 +2,7 @@
 import ProjectCard from './ProjectCard';
 import { useState } from 'react';
 import PageController from './PageController';
-import { type Project, ProjectStage } from "@/components/types.ts";
+import type { Project } from "@/components/types.ts";
 
 interface ProjectListProps {
   projects: Project[];

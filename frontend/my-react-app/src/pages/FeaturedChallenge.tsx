@@ -34,7 +34,7 @@ export default function FeaturedChallenge() {
       ) : (
         <>
           <div className="flex justify-center items-center p-10 ">
-            <PostView post={featuredPost} showReportButton={false} minWidth={"min-w-[500px]"}/>
+            <PostView post={featuredPost} minWidth={"min-w-[500px]"}/>
           </div>
           {featuredPost &&           <div className="flex justify-center items-center p-10 ">
 

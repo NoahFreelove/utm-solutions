@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { CheckCircle, Circle, Users, ArrowRight, Car } from 'lucide-react';
+import { CheckCircle, Circle, Users, ArrowRight } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import Layout from '@/components/Layout';
 // import ThreadView from '@/components/ThreadView';
@@ -22,6 +22,7 @@ type ProjectFields = {
   stengthsWeaknesses: string[];
   votesToAdvance: number;
   totalVotes: number;
+  isMember: boolean;
 };
 
 type StrengthsandWeaknesses = {
@@ -108,6 +109,7 @@ export default function ProjectOverview() {
     ],
     votesToAdvance: 3,
     totalVotes: 4,
+    isMember: false,
   });
   const stages = ['brainstorming', 'development', 'done'];
   const [hasVoted, setHasVoted] = useState(false);
@@ -156,6 +158,7 @@ export default function ProjectOverview() {
           ...strengthsANDweaknesses.flatMap((sANDw) => sANDw.strengths),
           ...strengthsANDweaknesses.flatMap((sANDw) => sANDw.weaknesses),
         ],
+        isMember: project.isMember,
       }));
     };
     getData();
@@ -186,8 +189,10 @@ export default function ProjectOverview() {
   function handleSummaryEdit() {
     setEditingSummary(!editingSummary);
   }
-
+  
+    // Renders project overview with conditional content based on membership
   return (
+
     <Layout>
       <div className="min-h-screen p-4 md:p-20">
         <div className="mx-auto space-y-6">
@@ -198,13 +203,16 @@ export default function ProjectOverview() {
                 <h1 className="text-5xl font-bold mb-[19px]">{projectData.title}</h1>
                 <p className="text-lg text-gray-600">{projectData.description}</p>
               </div>
-              <Badge variant="outline" className="w-fit">
-                Current Stage: {projectData.currentStage}
-              </Badge>
+              {projectData.isMember && (
+                <Badge variant="outline" className="w-fit">
+                  Current Stage: {projectData.currentStage}
+                </Badge>
+              )}
             </div>
 
-            {/* Stage Progress */}
-            <div className="flex items-center space-x-2 overflow-x-auto pb-2 flex-wrap">
+            {/* Stage Progress - Visible only to members */}
+            {projectData.isMember && (
+              <div className="flex items-center space-x-2 overflow-x-auto pb-2 flex-wrap">
               {stages.map((stage, index) => (
                 <div key={stage} className="flex items-center space-x-2 py-1">
                   <div
@@ -224,8 +232,10 @@ export default function ProjectOverview() {
                   )}
                 </div>
               ))}
-            </div>
+              </div>
+            )}
           </div>
+          {/* Main Content Conditioned on Membership */}
           <div className="space-y-6">
             <div className="flex flex-col lg:flex-row gap-6">
               {/* Participants Sidebar */}
@@ -248,83 +258,92 @@ export default function ProjectOverview() {
                 </CardContent>
               </Card>
 
-              {/* Main Content Area */}
-              <div className="w-full lg:w-3/4 space-y-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-2xl">
-                      {projectData.currentStage}{' '}
-                      {projectData.currentStage !== 'done' ? 'Stage' : ''}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    {projectData.currentStage === 'development' && <TodoList />}
-                    {projectData.currentStage === 'brainstorming' && (
-                      <div className="text-center py-8 text-muted-foreground">
-                        Planning stage content will be displayed here
-                      </div>
-                    )}
-                    {/* {projectData.currentStage === 'Review' && (
-                      <div className="text-center py-8 text-muted-foreground">
-                        Review stage content will be displayed here
-                      </div>
-                    )} */}
-                    {projectData.currentStage === 'done' && (
-                      <div className="text-center py-8">
-                        <CheckCircle className="h-16 w-16 text-green-600 mx-auto mb-4" />
-                        <h3 className="text-xl font-semibold text-green-800">Project Completed!</h3>
-                        <p className="text-muted-foreground">
-                          All stages have been successfully completed.
-                        </p>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-
-                {/* Voting Section */}
-                {!isLastStage && (
-                  <Card>
-                    <CardContent>
-                      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 flex-wrap">
-                        <div>
-                          <h2 className="font-semibold text-2xl">Ready to move to {nextStage}?</h2>
-                          <p className="text-md text-muted-foreground">
-                            {projectData.votesToAdvance}/{projectData.totalVotes} votes needed to
-                            advance
-                          </p>
-                          <Progress
-                            value={(projectData.votesToAdvance / projectData.totalVotes) * 100}
-                            className="w-full md:w-48 mt-2"
-                          />
-                        </div>
-                        <Button
-                          onClick={handleVote}
-                          disabled={hasVoted}
-                          className="w-full md:w-auto"
-                        >
-                          {hasVoted ? 'Vote Recorded' : `Vote to Move to ${nextStage}`}
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
-                {isLastStage && (
+              {/* Main Content Area - Only for Members */}
+              {projectData.isMember && (
+                <div className="w-full lg:w-3/4 space-y-6">
                   <Card>
                     <CardHeader>
                       <CardTitle className="text-2xl">
-                        Contributor Strengths and Weaknesses
+                        {projectData.currentStage}{' '}
+                        {projectData.currentStage !== 'done' ? 'Stage' : ''}
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 flex-wrap">
-                        <SkillsCloud skills={projectData.stengthsWeaknesses} />
-                      </div>
+                      {projectData.currentStage === 'development' && <TodoList />}
+                      {projectData.currentStage === 'brainstorming' && (
+                        <div className="text-center py-8 text-muted-foreground">
+                          Planning stage content will be displayed here
+                        </div>
+                      )}
+                      {/* {projectData.currentStage === 'Review' && (
+                        <div className="text-center py-8 text-muted-foreground">
+                          Review stage content will be displayed here
+                        </div>
+                      )} */}
+                      {projectData.currentStage === 'done' && (
+                        <div className="text-center py-8">
+                          <CheckCircle className="h-16 w-16 text-green-600 mx-auto mb-4" />
+                          <h3 className="text-xl font-semibold text-green-800">Project Completed!</h3>
+                          <p className="text-muted-foreground">
+                            All stages have been successfully completed.
+                          </p>
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
-                )}
-              </div>
+
+                  {/* Voting Section */}
+                  {!isLastStage && (
+                    <Card>
+                      <CardContent>
+                        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 flex-wrap">
+                          <div>
+                            <h2 className="font-semibold text-2xl">Ready to move to {nextStage}?</h2>
+                            <p className="text-md text-muted-foreground">
+                              {projectData.votesToAdvance}/{projectData.totalVotes} votes needed to
+                              advance
+                            </p>
+                            <Progress
+                              value={(projectData.votesToAdvance / projectData.totalVotes) * 100}
+                              className="w-full md:w-48 mt-2"
+                            />
+                          </div>
+                          <Button
+                            onClick={handleVote}
+                            disabled={hasVoted}
+                            className="w-full md:w-auto"
+                          >
+                            {hasVoted ? 'Vote Recorded' : `Vote to Move to ${nextStage}`}
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+                  {isLastStage && (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-2xl">
+                          Contributor Strengths and Weaknesses
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 flex-wrap">
+                          <SkillsCloud skills={projectData.stengthsWeaknesses} />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
+              )}
             </div>
-            {isLastStage && (
+            {/* For non-members, show join prompt */}
+            {!projectData.isMember && (
+              <div className="flex flex-col items-center space-y-4 mt-8">
+                <h2 className="text-2xl font-semibold">Interested in contributing to this project?</h2>
+                <Button variant="default">Request to Join</Button>
+              </div>
+            )}
+            {projectData.isMember && isLastStage && (
               <Card className="w-full">
                 <CardHeader className="flex justify-between">
                   <CardTitle className="text-2xl">Project Summary</CardTitle>
@@ -350,10 +369,12 @@ export default function ProjectOverview() {
               </Card>
             )}
           </div>
+          {projectData.isMember && (
           <div className="mt-20 flex justify-center">
             <h2 className="text-3xl font-bold py-4r">Discussion</h2>
             {/* <ThreadView id={'insert-id-here'} type="challenge" /> */}
           </div>
+          )}
         </div>
       </div>
     </Layout>

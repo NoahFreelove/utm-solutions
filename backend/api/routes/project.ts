@@ -9,6 +9,7 @@ import {
     deleteTaskHandler,
     voteForStageChangeHandler,
     generateIdeaBoard,
+    joinProjectHandler,
 } from "../controllers/project_controller.js";
 
 const router = express.Router();
@@ -17,6 +18,7 @@ const router = express.Router();
 router.post("/promote", promoteToProjectHandler);
 router.get("/:id", getProjectHandler);
 router.post("/vote_stage", voteForStageChangeHandler);
+router.post("/join", joinProjectHandler);
 
 // Idea routes
 router.post("/idea/create", createIdeaHandler);

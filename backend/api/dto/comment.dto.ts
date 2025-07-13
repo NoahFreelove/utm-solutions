@@ -15,6 +15,8 @@ const BaseCommentResponseSchema = z.object({
     postId: z.number().nullable(),
     projectId: z.number().optional().nullable(),
     parentId: z.number().nullable(),
+    chatroomId: z.number().optional().nullable(),
+    isFollowing: z.boolean().optional(),
 });
 
 type CommentWithChildren = z.infer<typeof BaseCommentResponseSchema> & {
@@ -28,14 +30,16 @@ export const CommentResponseSchema: z.ZodType<CommentWithChildren> = BaseComment
 export const CreateCommentSchema = z.object({
     postId: z.number({invalid_type_error: "Post ID must be a number."}).optional(),
     projectId: z.number({invalid_type_error: "Project ID must be a number."}).optional(),
+    chatroomId: z.number({invalid_type_error: "Chatroom ID must be a number."}).optional(),
     parentId: z.number().optional(),
     bodyMd: z.string({ required_error: "Comment body is required." }).min(1, "Comment body cannot be empty"),
     isAnonymous: z.boolean().optional().default(false),
 }).strict().refine(data => {
-    return data.postId !== undefined || data.projectId !== undefined;
+    const defined = [data.postId !== undefined, data.projectId !== undefined, data.chatroomId !== undefined].filter(Boolean).length;
+    return defined === 1; // exactly one context should be provided
 }, {
-    message: "Either postId or projectId must be provided, but not both.",
-    path: ["postId", "projectId"],
+    message: "Exactly one of postId, projectId, or chatroomId must be provided.",
+    path: ["postId", "projectId", "chatroomId"],
 });
 
 export const UpdateCommentSchema = z.object({

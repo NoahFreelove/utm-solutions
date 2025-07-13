@@ -5,6 +5,7 @@ import {
     promoteSolutionToProject, createProjectIdea, deleteProjectIdea,
     createProjectTask, updateProjectTaskStatus, deleteTask,
     recordStageVote, countStageVotes, countTeamMembers, advanceProjectStage,
+    joinProjectTeam
 } from "../db/actions/project_actions.js";
 import {
     getProjectById, getProjectIdeas, getProjectTasks,
@@ -24,8 +25,10 @@ import {
     VoteForStageChangeDto,
     VoteForStageChangeSchema,
     GenerateIdeaBoardDto,
-    GenerateIdeaBoardSchema
-} from "../dto/project_dto.js";
+    GenerateIdeaBoardSchema,
+    JoinProjectDto,
+    JoinProjectSchema
+} from "../dto/project.dto.js";
 import { notifyUserProjectIdea, notifyUserTaskUpdate } from "./notifications_controller.js";
 import { getGptResponse } from "../services/openai_service.js";
 import { getSolutionById } from "../db/queries/solution_queries.js";
@@ -86,6 +89,7 @@ export const getProjectHandler = async (req: Request, res: Response, next: NextF
 
     const categories = await getProjectCategories((params as any).id);
     const memberIDs = await getTeamMembers(team.id);
+    const teamWithMemberCount = { ...team, member_count: memberIDs.length };
     let memberData: { name: string; strengths: string[]; weaknesses: string[] }[] = [];
     for (const memberID of memberIDs) {
       const user = await getUserById(memberID);
@@ -100,9 +104,11 @@ export const getProjectHandler = async (req: Request, res: Response, next: NextF
       }
     }
 
+    const isMember = memberIDs.includes(req.user.userId);
+
     return res.status(200).json({
         success: true,
-        data: { ...project, team, ideas, tasks, categories, memberData }
+        data: { ...project, team: teamWithMemberCount, ideas, tasks, categories, memberData, isMember }
     });
 };
 
@@ -198,6 +204,18 @@ export const voteForStageChangeHandler = async (req: Request, res: Response, nex
 
     return res.status(200).json({ success: true, message: "Vote recorded" });
 }; 
+
+export const joinProjectHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    const data = enforceSchema<JoinProjectDto>(JoinProjectSchema, req.body, res);
+    if (!data) return;
+
+    try {
+        const result = await joinProjectTeam(data.projectId, req.user.userId);
+        return res.status(200).json(result);
+    } catch (error: any) {
+        return res.status(400).json({ success: false, message: error.message });
+    }
+};
 
 const createPromptForIdeaBoard = (name: string, description: string, solution: string): string => {
   return `

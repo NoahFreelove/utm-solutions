@@ -122,4 +122,25 @@ export type Project = {
   ideas?: ProjectIdea[];
   task_completion_percentage: number;
   idea_count: number;
+  isMember?: boolean;
 };
+
+export interface Chatroom {
+  id: number;
+  projectId: number;
+  title: string;
+  createdAt: string;
+}
+
+export interface ChatMessage {
+  id: number;
+  chatroomId: number;
+  author: User;
+  bodyMd: string;
+  createdAt: string;
+  updatedAt?: string;
+  isAnonymous: boolean;
+  parentId?: number;
+  children: ChatMessage[];
+  isFollowing?: boolean;
+}
