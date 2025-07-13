@@ -1,5 +1,16 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * Footer.tsx
+ * Footer component with company info, navigation links, and contact details.
+ */
+
 import { Link } from 'react-router-dom';
 
+/**
+ * Footer Component
+ * Renders footer with company information, navigation links, and contact details.
+ */
 export default function Footer() {
   return (
     <footer className="bg-gray-100   py-8">

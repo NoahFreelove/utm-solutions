@@ -1,3 +1,10 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * UserPage.tsx
+ * User profile page displaying user information and tabbed content for ideas, challenges, and projects.
+ */
+
 import Layout from '@/components/Layout';
 import type { User, Post } from '@/components/types';
 import { useEffect, useState } from 'react';
@@ -22,6 +29,10 @@ interface Project {
     stage: string;
 }
 
+/**
+ * UserPage Component
+ * Displays user profile with avatar, stats, follow functionality, and tabbed content.
+ */
 export default function UserPage() {
     const { id } = useParams<{ id: string }>();
     const { user: currentUser } = useAuth();
@@ -34,6 +45,9 @@ export default function UserPage() {
     const [isFollowing, setIsFollowing] = useState<boolean | undefined>(undefined);
     const [activeTab, setActiveTab] = useState<'ideas' | 'challenges' | 'projects'>('ideas');
 
+    /**
+     * Fetches user data including profile, posts, projects, and follow counts.
+     */
     useEffect(() => {
         const fetchUserData = async () => {
             if (id) {
@@ -62,6 +76,9 @@ export default function UserPage() {
         fetchUserData();
     }, [id]);
 
+    /**
+     * Handles follow/unfollow functionality and updates state accordingly.
+     */
     const handleFollowToggle = async () => {
         if (!id || !currentUser || currentUser.id === user?.id) return;
 

@@ -1,3 +1,10 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * ReportDialog.tsx
+ * Dialog component for reporting posts, comments, projects, or users.
+ */
+
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -22,12 +29,19 @@ interface ReportDialogProps {
   };
 }
 
+/**
+ * ReportDialog Component
+ * Renders modal dialog for submitting content reports with reason textarea.
+ */
 export default function ReportDialog({ open, onOpenChange, reportData }: ReportDialogProps) {
   const [reason, setReason] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
+  /**
+   * Handles report submission and shows success/error states.
+   */
   const handleSubmit = async () => {
     if (!reason.trim()) {
       setError('Please provide a reason for the report.');
@@ -44,6 +58,9 @@ export default function ReportDialog({ open, onOpenChange, reportData }: ReportD
     }
   };
 
+  /**
+   * Handles dialog close and resets state with delay for transition.
+   */
   const handleClose = () => {
     onOpenChange(false);
     // Reset state after a delay to allow the dialog to fade out

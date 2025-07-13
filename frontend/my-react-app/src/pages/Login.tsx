@@ -1,3 +1,10 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * Login.tsx
+ * Login and registration page with tabbed interface and form handling.
+ */
+
 import loginImage from '../assets/login_image.png';
 import { useState, useEffect } from 'react';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/solid';
@@ -5,6 +12,10 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { Loader2 } from 'lucide-react';
 
+/**
+ * LoginPage Component
+ * Handles both login and registration with tab switching and form validation.
+ */
 export default function LoginPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -23,12 +34,18 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
 
+  /**
+   * Redirects authenticated users to home page.
+   */
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
       navigate('/');
     }
   }, [isAuthenticated, isLoading, navigate]);
 
+  /**
+   * Updates active tab based on URL parameters.
+   */
   useEffect(() => {
     const getInitialTab = () => {
       if (initialTabFromQuery?.toLowerCase() === 'login' || !initialTabFromQuery) {
@@ -40,12 +57,18 @@ export default function LoginPage() {
     setError(''); // Clear error on tab change
   }, [searchParams, initialTabFromQuery]);
 
+  /**
+   * Handles tab switching and updates URL parameters.
+   */
   const handleTabChange = (tab: 'Login' | 'Register') => {
     setActiveTab(tab);
     setSearchParams({ tab: tab.toLowerCase() });
     setError('');
   };
 
+  /**
+   * Handles form submission for both login and registration.
+   */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -198,36 +221,21 @@ export default function LoginPage() {
                   )}
                 </button>
               </div>
-              {activeTab === 'Login' && (
-                <div className="w-[335px] lg:w-[435px] flex justify-between items-center text-sm mt-[22px]">
-                  {/*<div className="flex items-center">
-                    <input
-                      id="remember-me"
-                      type="checkbox"
-                      className="h-4 w-4 rounded border-gray-400 text-[#1682FD] focus:ring-[#1682FD] mr-2"
-                    />
-                    <label htmlFor="remember-me" className="text-gray-700">
-                      Remember me
-                    </label>
-                  </div>*/}
-                  <a href="#" className="font-medium text-black hover:underline">
-                    Forgot Password?
-                  </a>
-                </div>
+            </div>
+            <button
+              type="submit"
+              className="w-[232px] bg-[#1682FD] text-white py-3 rounded-full text-[16px] font-medium hover:opacity-90 flex items-center justify-center gap-2 disabled:opacity-60"
+              disabled={loggingIn}
+            >
+              {loggingIn ? (
+                <>
+                  <Loader2 size={18} className="animate-spin" />
+                  {activeTab === 'Login' ? 'Signing In...' : 'Registering...'}
+                </>
+              ) : (
+                activeTab === 'Login' ? 'Sign In' : 'Register'
               )}
-            </div>
-            <div className="w-[335px] lg:w-[435px] mb-4 lg:mb-0 flex justify-center lg:justify-end ">
-              <button
-                type="submit"
-                className={`w-[232px] bg-[#1682FD] text-white py-[13px] rounded-[36px] text-[16px] font-medium flex items-center justify-center transition-opacity ${
-                  activeTab === 'Login' ? 'mt-8 lg:mt-[108px] lg:mb-2' : 'mt-8 lg:mt-[34px] lg:mb-2'
-                }`}
-                disabled={loggingIn}
-              >
-                {activeTab === 'Login' ? 'Login' : 'Register'}
-                {loggingIn && <Loader2 size={18} className="ml-2 animate-spin" />}
-              </button>
-            </div>
+            </button>
           </form>
         </div>
       </div>

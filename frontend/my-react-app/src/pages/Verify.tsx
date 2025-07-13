@@ -1,10 +1,21 @@
 //DISCLAIMER: The input fields for the verification code of this file was generated partly by AI using Windsurf using the model Claude 3.7 Sonnet.
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * Verify.tsx
+ * Email verification page with 6-digit code input and resend functionality.
+ */
+
 import { useState } from 'react';
 import loginImage from '../assets/login_image.png';
 import { verifyEmail, resendVerificationCode } from '../lib/api';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 
+/**
+ * Verify Component
+ * Handles email verification with 6-digit code input and resend email functionality.
+ */
 export default function Verify() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -17,6 +28,9 @@ export default function Verify() {
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
 
+  /**
+   * Handles verification code input with auto-focus to next field.
+   */
   const handleVerificationInputChange = (index: number, value: string) => {
     if (value && !/^\d$/.test(value)) return;
 
@@ -30,6 +44,9 @@ export default function Verify() {
     }
   };
 
+  /**
+   * Handles form submission for email verification.
+   */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const code = verificationCode.join('');
@@ -47,6 +64,9 @@ export default function Verify() {
     setVerifying(false);
   };
 
+  /**
+   * Handles backspace navigation between input fields.
+   */
   const handleVerificationKeyDown = (index: number, e: React.KeyboardEvent) => {
     if (e.key === 'Backspace' && index > 0 && !verificationCode[index]) {
       const prevInput = document.getElementById(`verification-${index - 1}`);
@@ -54,6 +74,9 @@ export default function Verify() {
     }
   };
 
+  /**
+   * Handles paste functionality for 6-digit codes.
+   */
   const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault();
     const paste = e.clipboardData.getData('text').trim();
@@ -68,7 +91,9 @@ export default function Verify() {
     if (lastInput) lastInput.focus();
   };
 
-
+  /**
+   * Handles resending verification email.
+   */
   const handleResendCode = async () => {
     try {
       if (!resendEmail) {
@@ -199,14 +224,14 @@ export default function Verify() {
                   <button
                     type="button"
                     onClick={() => setResendMode(true)}
-                    className="text-[#1682FD] hover:underline cursor-pointer"
+                    className="text-gray-500 hover:underline cursor-pointer"
                   >
-                    Resend Email Instead
+                    Didn't receive code?
                   </button>
                   <button
                     type="button"
                     onClick={handleCancelVerification}
-                    className="text-gray-600 hover:underline cursor-pointer"
+                    className="text-gray-500 hover:underline cursor-pointer"
                   >
                     Cancel
                   </button>

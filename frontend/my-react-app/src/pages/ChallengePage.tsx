@@ -1,3 +1,10 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * ChallengePage.tsx
+ * Page for viewing individual challenges with solutions and discussion.
+ */
+
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { getPostById, logPostView } from '@/lib/api';
@@ -8,6 +15,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import ThreadView from "@/components/ThreadView.tsx";
 import MarkdownRenderer from "@/components/MarkdownRenderer.tsx";
 
+/**
+ * ChallengePage Component
+ * Displays individual challenge with solutions and discussion thread.
+ */
 const ChallengePage = () => {
     const { id } = useParams<{ id: string }>();
     const [challenge, setChallenge] = useState<Post | null>(null);
@@ -15,6 +26,9 @@ const ChallengePage = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
+    /**
+     * Fetches challenge data, validates it's a challenge type, and logs view.
+     */
     useEffect(() => {
         if (id) {
             const fetchChallengeData = async () => {

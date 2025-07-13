@@ -1,3 +1,10 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * SkillBlock.tsx
+ * Interactive skill selection component with dialog for adding custom skills.
+ */
+
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import NewSkillField from '@/components/NewSkillField';
@@ -12,6 +19,10 @@ interface SkillProps {
   onSelect?: () => void;
 }
 
+/**
+ * SkillBlock Component
+ * Displays skill cards with selection state or custom skill creation dialog.
+ */
 export default function SkillBlock({ name, description, adder, addSkill, selected, onSelect }: SkillProps) {
   const [skillAddOpen, setSkillAddOpen] = useState<boolean>(false);
   const [skillName, setSkillName] = useState('');
@@ -21,6 +32,9 @@ export default function SkillBlock({ name, description, adder, addSkill, selecte
   const [fillNameWarn, setFillNameWarn] = useState<boolean>(false);
   const [fillDescWarn, setFillDescWarn] = useState<boolean>(false);
 
+  /**
+   * Resets form state when dialog is closed.
+   */
   useEffect(() => {
     if (!skillAddOpen) {
       setFillDescWarn(false);

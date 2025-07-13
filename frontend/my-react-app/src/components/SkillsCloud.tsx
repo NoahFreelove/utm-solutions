@@ -1,3 +1,10 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * SkillsCloud.tsx
+ * Word cloud component that displays skills with frequency-based sizing.
+ */
+
 import ReactWordcloud from 'react-wordcloud';
 import type { Word, Callbacks, Options } from 'react-wordcloud';
 
@@ -5,9 +12,16 @@ interface SkillCloudProps {
   skills: string[];
 }
 
+/**
+ * SkillsCloud Component
+ * Renders a word cloud of skills with random colors and frequency-based sizing.
+ */
 export default function SkillsCloud({ skills }: SkillCloudProps) {
   const wordCounts: Record<string, number> = {};
 
+  /**
+   * Counts skill occurrences and converts to word cloud format.
+   */
   for (const skill of skills) {
     if (skill in wordCounts) {
       wordCounts[skill]++;

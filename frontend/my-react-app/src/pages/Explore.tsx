@@ -1,10 +1,20 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * Explore.tsx
+ * Page for exploring posts with tabs for ideas, challenges, and user interests.
+ */
+
 import { useState, useEffect } from 'react';
 import Layout from '@/components/Layout';
 import PostList from '@/components/PostList';
 import { getPosts } from '@/lib/api';
 import type { Post } from '@/components/types';
 
-
+/**
+ * Explore Component
+ * Displays tabbed interface for exploring different types of posts with sorting options.
+ */
 export default function Explore() {
   const [activeTab, setActiveTab] = useState<'ideas' | 'challenges' | 'interests'>('ideas');
 
@@ -21,6 +31,9 @@ export default function Explore() {
   const [challengesLoading, setChallengesLoading] = useState(true);
   const [interestsLoading, setInterestsLoading] = useState(false);
 
+  /**
+   * Fetches posts based on active tab and sort preferences.
+   */
   useEffect(() => {
     const fetchPosts = async () => {
 
@@ -57,6 +70,9 @@ export default function Explore() {
     fetchPosts();
   }, [activeTab, ideasSort, challengesSort, interestsSort]);
 
+  /**
+   * Handles sort order changes for the active tab.
+   */
   const handleFormChange = (form: string) => {
     const newSort = form.toLowerCase();
     if (activeTab === 'ideas') {
@@ -72,7 +88,6 @@ export default function Explore() {
   const isLoading = activeTab === 'ideas' ? ideasLoading : (activeTab === 'interests' ? interestsLoading : challengesLoading);
   const currentSort = activeTab === 'ideas' ? ideasSort : (activeTab === 'interests' ? interestsSort : challengesSort);
   const allowOptions = ['New', 'Top'];
-
 
   return (
     <Layout>

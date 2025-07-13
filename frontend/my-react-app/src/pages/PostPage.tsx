@@ -1,3 +1,10 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * PostPage.tsx
+ * Individual post page that displays a single post with comments and discussion.
+ */
+
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { getPostById, logPostView } from '@/lib/api';
@@ -7,11 +14,18 @@ import Layout from '@/components/Layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import ThreadView from "@/components/ThreadView.tsx";
 
+/**
+ * PostPage Component
+ * Displays individual post with comments and logs post view to localStorage.
+ */
 const PostPage = () => {
     const { id } = useParams<{ id: string }>();
     const [post, setPost] = useState<Post | null>(null);
     const [loading, setLoading] = useState(true);
 
+    /**
+     * Fetches post data and logs view to localStorage for filtering.
+     */
     useEffect(() => {
         if (id) {
             const fetchPost = async () => {

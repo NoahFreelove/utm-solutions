@@ -1,3 +1,10 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * SearchPage.tsx
+ * Search page with tabbed results for ideas, challenges, people, and projects.
+ */
+
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Layout from '@/components/Layout';
@@ -8,6 +15,10 @@ import PeopleCard from '@/components/PeopleCard';
 
 type TabKey = 'ideas' | 'challenges' | 'people' | 'projects';
 
+/**
+ * SearchPage Component
+ * Displays search interface with tabbed results for different content types.
+ */
 export default function SearchPage() {
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState<string>('');
@@ -18,6 +29,9 @@ export default function SearchPage() {
   const [loading, setLoading] = useState<boolean>(false);
   const [searched, setSearched] = useState<boolean>(false);
 
+  /**
+   * Executes search API call and processes results into appropriate format.
+   */
   const executeSearch = useCallback(async (searchTerm: string) => {
     if (!searchTerm.trim()) return;
     setQuery(searchTerm);
@@ -48,6 +62,9 @@ export default function SearchPage() {
     setLoading(false);
   }, []);
 
+  /**
+   * Handles URL search parameters and executes search on component mount.
+   */
   useEffect(() => {
     const queryFromUrl = searchParams.get('query');
     if (queryFromUrl) {
@@ -55,12 +72,18 @@ export default function SearchPage() {
     }
   }, [searchParams, executeSearch]);
 
+  /**
+   * Handles Enter key press in search input.
+   */
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       executeSearch(query);
     }
   };
 
+  /**
+   * Renders content based on active tab and search state.
+   */
   const renderTabContent = () => {
     if (loading) {
       return <p className="text-center mt-10">Loading...</p>;

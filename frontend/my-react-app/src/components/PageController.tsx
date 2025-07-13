@@ -1,9 +1,20 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * PageController.tsx
+ * Pagination component with previous/next buttons and page number selectors.
+ */
+
 interface PageControllerProps {
   pages: number;
   currPage: number;
   setPages: (num: number) => void;
 }
 
+/**
+ * PageController Component
+ * Renders pagination controls with navigation arrows and page number buttons.
+ */
 export default function PageController({ pages, setPages, currPage }: PageControllerProps) {
   return (
     <div className="flex w-full justify-center items-center cursor-pointer">

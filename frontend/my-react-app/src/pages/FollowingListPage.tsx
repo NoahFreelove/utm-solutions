@@ -1,3 +1,10 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * FollowingListPage.tsx
+ * Page displaying a user's followers and following lists with pagination.
+ */
+
 import Layout from '@/components/Layout';
 import type { User } from '@/components/types';
 import { useEffect, useState } from 'react';
@@ -5,6 +12,10 @@ import {useNavigate, useParams} from 'react-router-dom';
 import {getFollowers, getFollowing, getUserById} from '@/lib/api';
 import PageController from '@/components/PageController';
 
+/**
+ * UserList Component
+ * Displays a collapsible, paginated list of users.
+ */
 const UserList = ({ users, title }: { users: Partial<User>[], title: string }) => {
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [pageNum, setPageNum] = useState(0);
@@ -41,13 +52,19 @@ const UserList = ({ users, title }: { users: Partial<User>[], title: string }) =
     );
 }
 
-
+/**
+ * FollowingListPage Component
+ * Displays followers and following lists for a specific user.
+ */
 export default function FollowingListPage() {
     const { id } = useParams<{ id: string }>();
     const [followers, setFollowers] = useState<Partial<User>[]>([]);
     const [following, setFollowing] = useState<Partial<User>[]>([]);
     const [user, setUser] = useState<User | null>(null);
 
+    /**
+     * Fetches follower lists and user data for the specified user.
+     */
     useEffect(() => {
         const fetchLists = async () => {
             if (id) {
