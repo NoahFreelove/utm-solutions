@@ -1,3 +1,10 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * PostList.tsx
+ * Component that displays a paginated list of posts with filtering options.
+ */
+
 import PostCard from './PostCard';
 import { useState } from 'react';
 import PageController from './PageController';
@@ -11,6 +18,10 @@ interface PostListProps {
   currentForm: 'recent' | 'top';
 }
 
+/**
+ * PostList Component
+ * Renders paginated posts with filtering controls (4 posts per page).
+ */
 export default function PostList({ posts, onFormChange, allow, currentForm }: PostListProps) {
   const [pageNum, setPageNum] = useState<number>(0);
 

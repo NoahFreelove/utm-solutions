@@ -1,3 +1,10 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * types.ts
+ * Type definitions for the application including User, Post, Comment, Project, and related interfaces.
+ */
+
 'use client';
 
 export interface User {

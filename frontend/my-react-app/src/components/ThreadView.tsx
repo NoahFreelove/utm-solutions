@@ -1,13 +1,27 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * ThreadView.tsx
+ * Component that displays comment threads for posts or projects.
+ */
+
 import {useEffect, useState} from 'react';
 import Thread from './Thread.tsx';
 import type {Comment} from './types.ts';
 import {getCommentsByPostId, getCommentsByProjectId} from "@/lib/api.ts";
 import CreateComment from "@/components/CreateComment.tsx";
 
+/**
+ * ThreadView Component
+ * Renders comment creation form and displays comment threads for posts/projects.
+ */
 // @ts-ignore
 export default function ThreadView({id, type}) {
     const [comments, setComments] = useState<Comment[]>([]);
 
+    /**
+     * Fetches comments from API based on type (post or project).
+     */
     const fetchComments = async () => {
         if (type === 'post') {
             const res = await getCommentsByPostId(id);

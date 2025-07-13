@@ -1,3 +1,10 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * Editor.tsx
+ * Rich text editor component built with TipTap for markdown content creation.
+ */
+
 import { useEditor, EditorContent, Editor as TipTapEditor } from '@tiptap/react';
 import { useEffect } from 'react';
 import StarterKit from '@tiptap/starter-kit';
@@ -16,6 +23,10 @@ interface EditorProps {
   onChange: (content: string) => void;
 }
 
+/**
+ * MenuBar Component
+ * Renders toolbar with formatting buttons for the editor.
+ */
 const MenuBar = ({ editor }: { editor: TipTapEditor | null }) => {
   if (!editor) {
     return null;
@@ -72,6 +83,10 @@ const MenuBar = ({ editor }: { editor: TipTapEditor | null }) => {
   );
 };
 
+/**
+ * Editor Component
+ * Rich text editor with markdown support and formatting toolbar.
+ */
 export default function Editor({ content, onChange }: EditorProps) {
   const editor = useEditor({
     extensions: [
@@ -119,6 +134,9 @@ export default function Editor({ content, onChange }: EditorProps) {
     },
   });
 
+  /**
+   * Synchronizes editor content with external content changes.
+   */
   useEffect(() => {
     if (editor && content !== editor.storage.markdown.getMarkdown()) {
       editor.commands.setContent(content, false);

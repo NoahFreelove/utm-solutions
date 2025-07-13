@@ -1,3 +1,10 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * PostFilterCategories.tsx
+ * Component for filtering posts by categories (New, Top, Hot, Closed).
+ */
+
 import { useState, useEffect } from 'react';
 
 interface PostFilterCategoriesProps {
@@ -6,8 +13,15 @@ interface PostFilterCategoriesProps {
   currentForm: 'recent' | 'top' | 'hot' | 'closed';
 }
 
+/**
+ * PostFilterCategories Component
+ * Renders filter buttons for post categories with icons and conditional display.
+ */
 export default function PostFilterCategories({ onFormChange, allowCategories, currentForm }: PostFilterCategoriesProps) {
 
+  /**
+   * Handles filter button clicks and updates the form state.
+   */
   const handleFilterChange = (filter: 'recent' | 'top' | 'hot' | 'closed') => {
     onFormChange(filter);
   }

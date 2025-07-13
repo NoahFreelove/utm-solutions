@@ -1,5 +1,16 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * MarkdownDemo.tsx
+ * Demo page showcasing the MarkdownRenderer component capabilities.
+ */
+
 import MarkdownRenderer from "../components/MarkdownRenderer";
 
+/**
+ * MarkdownDemo Component
+ * Renders a demo page with sample markdown content to showcase rendering capabilities.
+ */
 export default function MarkdownDemo() {
   const sampleMarkdown = `
 # Markdown Renderer Demo

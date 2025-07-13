@@ -1,3 +1,10 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * Strengths.tsx
+ * Page for users to select their strengths from predefined skills.
+ */
+
 import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import SkillBlock from '@/components/SkillBlock';
@@ -11,12 +18,19 @@ export type Skill = {
   description: string;
 };
 
+/**
+ * StrengthsPage Component
+ * Displays skills grid for users to select their strengths and updates user attributes.
+ */
 export default function StrengthsPage() {
   const [allSkills, setAllSkills] = useState<Skill[]>([]);
   const [selectedSkills, setSelectedSkills] = useState<Set<string>>(new Set());
   const { user, checkLoggedIn } = useAuth();
   const navigate = useNavigate();
 
+  /**
+   * Fetches available skills from API on component mount.
+   */
   useEffect(() => {
     const fetchAttributes = async () => {
       const res = await getValidAttributes();
@@ -27,12 +41,18 @@ export default function StrengthsPage() {
     fetchAttributes();
   }, []);
 
+  /**
+   * Initializes selected skills from user's existing strengths.
+   */
   useEffect(() => {
     if (user?.attributes?.strengths) {
       setSelectedSkills(new Set(user.attributes.strengths));
     }
   }, [user]);
 
+  /**
+   * Toggles skill selection state.
+   */
   const handleSelectSkill = (skillName: string) => {
     const newSelectedSkills = new Set(selectedSkills);
     if (newSelectedSkills.has(skillName)) {
@@ -43,6 +63,9 @@ export default function StrengthsPage() {
     setSelectedSkills(newSelectedSkills);
   };
 
+  /**
+   * Saves selected strengths and navigates back to profile.
+   */
   const handleReturn = async () => {
     const strengths = Array.from(selectedSkills).map(name => ({ name, isWeakness: false }));
     const weaknesses = user?.attributes?.weaknesses?.map((name: string) => ({ name, isWeakness: true })) || [];

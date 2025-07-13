@@ -1,3 +1,10 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * NewSkillField.tsx
+ * Input field component for skills with character count display and validation.
+ */
+
 interface CharCountProps {
   type: string;
   val: string;
@@ -6,6 +13,10 @@ interface CharCountProps {
   warn: boolean;
 }
 
+/**
+ * NewSkillField Component
+ * Renders skill input field with character counter and validation warnings.
+ */
 export default function NewSkillField({ type, val, length, changeVal, warn }: CharCountProps) {
   return (
     <div className="space-y-1">

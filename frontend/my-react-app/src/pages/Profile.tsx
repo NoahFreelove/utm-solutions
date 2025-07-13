@@ -1,3 +1,10 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * Profile.tsx
+ * User profile management page with editable fields, profile picture upload, and interest selection.
+ */
+
 import InfoField from '../components/InfoField';
 import { Link } from 'react-router-dom';
 import {
@@ -12,6 +19,10 @@ import { useAuth } from '@/contexts/AuthContext.tsx';
 import Layout from '@/components/Layout.tsx';
 import { updateUserProfile, uploadProfilePicture, getValidInterests } from '@/lib/api.ts';
 
+/**
+ * Profile Component
+ * Comprehensive profile management with editable fields, image upload, and interest selection.
+ */
 export default function Profile() {
   const user2 = useAuth().user;
   const reloadUserData = useAuth().checkLoggedIn;
@@ -31,6 +42,9 @@ export default function Profile() {
 
   const [validInterests, setValidInterests] = useState<string[]>([]);
 
+  /**
+   * Updates user profile in database with accumulated changes and profile image.
+   */
   const updateProfileInDB = async () => {
     let allSuccess = true;
     // enforce no empty map fields
@@ -82,6 +96,9 @@ export default function Profile() {
     setSaving(false);
   };
 
+  /**
+   * Manages profile image preview URL lifecycle.
+   */
   useEffect(() => {
     if (!profileImg) {
       setImgPreview(null);
@@ -92,6 +109,9 @@ export default function Profile() {
     return () => URL.revokeObjectURL(objectUrl);
   }, [profileImg]);
 
+  /**
+   * Initializes user data and sets default avatar.
+   */
   useEffect(() => {
     const tmp = async () => {
       while (!user2) {
@@ -103,6 +123,9 @@ export default function Profile() {
     tmp();
   }, []);
 
+  /**
+   * Fetches available interests for selection.
+   */
   useEffect(() => {
     const tmp = async () => {
       const res = await getValidInterests();
@@ -116,11 +139,18 @@ export default function Profile() {
     };
     tmp();
   }, []);
+  
+  /**
+   * Validates email format using regex.
+   */
   function checkValidEmail(email: string): boolean {
     const reg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return reg.test(email);
   }
 
+  /**
+   * Handles email change validation and updates changes map.
+   */
   const handleSubmit = () => {
     if (!newEmail || !confirmEmail) {
       alert('Please file in both fields.');
@@ -197,210 +227,222 @@ export default function Profile() {
                       </svg>
                     </div>
                   )}
-                  {/* Used chat gpt for this part to figure out how to hide the native "choose file text"
-                                        for the file input. After looking through some stack overflow, this seems to be the correct way
-                                        to go about doing so (hidding the input and then using htmlFor to style it).*/}
-                  <label
-                    htmlFor="profile-img-upload"
-                    className="absolute rounded-b-full rounded-tl-full w-full h-full inline-block cursor-pointer transition"
-                  />
-                </div>
-                <div className="space-y-[9px] mt-[13px] min-w-[150px]">
-                  <h4 className="text-[21.7px]">{user?.first_name ?? '?'}</h4>
-                  <h5 className="text-[16.5px] font-light">Alias: {user?.anonAlias ?? '?'}</h5>
-                </div>
-              </div>
-              <div className="w-[60%] flex flex-col justify-center items-center">
-                <Link
-                  to="/strengths"
-                  className="border rounded-lg bg-blue-100 font h-[35px] w-[170px] font-poppins text-blue-800 hover:cursor-pointer items-center flex justify-center"
-                >
-                  Modify Strengths
-                </Link>
-                <div className="flex flex-row flex-wrap space-x-2 mt-[20px] gap-y-2 items-center justify-center">
-                  {/*@ts-ignore*/}
-                  {user?.attributes?.strengths?.map((skill, key) => (
-                    <div
-                      key={key}
-                      className="py-1 px-3 text-[13px] font-poppins bg-gray-100 shadom-sm rounded-md flex-wrap flex items-center jusify-center text-center whitespace-nowrap"
-                    >
-                      {skill}
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <button
-                onClick={async () => {
-                  if (editMode) {
-                    await updateProfileInDB();
-                  }
-                  setEditMode(!editMode);
-                }}
-                disabled={saving}
-                className="bg-blue-800 text-white font-light h-[44px] w-[100px] rounded-lg mt-[20px] lg:mt-[50px] mr-[5px] hover:cursor-pointer "
-              >
-                {saving ? 'Saving...' : !editMode ? 'Edit' : 'Save'}
-              </button>
-            </div>
-            <div className="flex flex-col md:flex-row mx-[18.5px] mt-[50px] space-x-9 w-full">
-              <div className="space-y-8 md:w-[47.5%] w-[90%]">
-                <InfoField
-                  fieldName="First Name"
-                  placeholder={'Enter First Name'}
-                  inputValue={user?.first_name ?? ''}
-                  calendar={false}
-                  dropdown={false}
-                  edit={editMode}
-                  setInputValue={(str: string) => {
-                    setChangesMap(new Map(changesMap).set('first_name', str));
-                    setUser({ ...user, first_name: str });
-                  }}
-                />
-                <InfoField
-                  fieldName="Last Name"
-                  placeholder={'Enter Last Name'}
-                  inputValue={user?.last_name ?? ''}
-                  calendar={false}
-                  dropdown={false}
-                  edit={editMode}
-                  setInputValue={(str: string) => {
-                    setChangesMap(new Map(changesMap).set('last_name', str));
-                    setUser({ ...user, last_name: str });
-                  }}
-                />
-                {/* <InfoField
-                  fieldName="Date of Birth"
-                  placeholder="YYYY-MM-DD"
-                  calendar={true}
-                  dropdown={false}
-                /> */}
-                <InfoField
-                  fieldName="Language"
-                  placeholder={'Select Language'}
-                  calendar={false}
-                  dropdown={true}
-                  dropdownOptions={['English', 'French']}
-                  edit={editMode}
-                  inputValue={user?.language ?? ''}
-                  setInputValue={(str: string) => {
-                    setChangesMap(new Map(changesMap).set('language', str));
-                    setUser({ ...user, language: str });
-                  }}
-                />
-                <div className="mt-[40px]">
-                  <h3 className="text-[19px] font-semibold font-poppins">My Email Address</h3>
-                  <div className="flex space-x-5 mt-[20px]">
-                    <img
-                      src={imgPreview ?? ''}
-                      alt="Profile Picture"
-                      className="w-[48px] h-[48px] rounded-full bg-gray-100 border border-gray-200"
-                    />
-                    <div>
-                      <h4 className="text-[18px] mt-[11px] font-poppins">{user?.email}</h4>
-                    </div>
+                  {/* Used chat gpt for this part to figure out how to hide the native "choose file text"*/}
+                  <div
+                    className={`absolute top-[60px] h-[50px] text-center font-inter bg-blue-500 w-[100px] rounded-[9px] ${
+                      editMode ? 'block' : 'hidden'
+                    }`}
+                    onClick={() => {
+                      document.getElementById('profile-img-upload')?.click();
+                    }}
+                  >
+                    <p className="text-white text-[12px] pt-[8px] font-inter">
+                      Add <br />
+                      Image
+                    </p>
                   </div>
-                  {editMode && (
+                </div>
+                <div className="flex flex-col space-y-3">
+                  <h2 className="text-[30px] font-bold">
+                    {user?.first_name ?? 'Unknown'} {user?.last_name ?? ''}
+                  </h2>
+                  <p className="font-inter text-black">
+                    {user?.email ?? 'No email provided'}
+                  </p>
+                  <div className="flex flex-col lg:flex-row gap-[20px] lg:gap-[30px]">
+                    <button className="bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700 w-[150px]">
+                      <Link to="/strengths">Update strengths</Link>
+                    </button>
                     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                      <DialogTrigger
-                        className="bg-blue-100 text-blue-800 py-2 px-5 rounded-lg mt-[18px]"
-                        onClick={() => setDialogOpen(true)}
-                      >
-                        Change Email Address
-                      </DialogTrigger>
-                      <DialogContent className="w-[330px]">
-                        <DialogHeader>
-                          <DialogTitle>New Email Address</DialogTitle>
-                        </DialogHeader>
-                        <div className="mt-4">
-                          <h3>New Email</h3>
-                          <input
-                            className="border rounded-md py-1 pl-3 w-full"
-                            placeholder="Enter New Email Address"
-                            onChange={(e) => {
-                              setNewEmail(e.target.value);
-                            }}
-                          />
-                          <h3 className="mt-2">Confirm Email</h3>
-                          <input
-                            className="border rounded-md py-1 pl-3 w-full"
-                            placeholder="Confirm New Email Address"
-                            onChange={(e) => setConfirmEmail(e.target.value)}
-                          />
-                        </div>
-                        <button
-                          type="button"
-                          className="bg-blue-800 text-white w-[100px] mx-auto py-1 rounded-lg"
-                          onClick={() => handleSubmit()}
-                        >
-                          Submit
+                      <DialogTrigger asChild>
+                        <button className="bg-orange-500 text-white p-2 rounded-md hover:bg-orange-600 w-[150px]">
+                          Change Email
                         </button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Change Email Address</DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          <div>
+                            <label className="block text-sm font-medium mb-1">New Email</label>
+                            <input
+                              type="email"
+                              value={newEmail}
+                              onChange={(e) => setNewEmail(e.target.value)}
+                              className="w-full p-2 border rounded-md"
+                              placeholder="Enter new email"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-sm font-medium mb-1">
+                              Confirm Email
+                            </label>
+                            <input
+                              type="email"
+                              value={confirmEmail}
+                              onChange={(e) => setConfirmEmail(e.target.value)}
+                              className="w-full p-2 border rounded-md"
+                              placeholder="Confirm new email"
+                            />
+                          </div>
+                          <button
+                            onClick={handleSubmit}
+                            className="w-full bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700"
+                          >
+                            Update Email
+                          </button>
+                        </div>
                       </DialogContent>
                     </Dialog>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-[25px] lg:mt-[35px] flex lg:flex-col gap-[15px] lg:gap-[20px]">
+                <button
+                  className={`font-inter text-[15px] px-[20px] py-[10px] rounded-lg border ${
+                    editMode
+                      ? 'bg-[#F56C6C] text-white border-[#F56C6C]'
+                      : 'bg-blue-600 text-white border-blue-600'
+                  }`}
+                  onClick={() => {
+                    if (editMode) {
+                      setEditMode(false);
+                      setChangesMap(new Map());
+                    } else {
+                      setEditMode(true);
+                    }
+                  }}
+                >
+                  {editMode ? 'Cancel' : 'Edit Profile'}
+                </button>
+                {editMode && (
+                  <button
+                    className="bg-green-600 text-white px-[20px] py-[10px] rounded-lg font-inter text-[15px] hover:bg-green-700 disabled:opacity-50"
+                    onClick={updateProfileInDB}
+                    disabled={saving}
+                  >
+                    {saving ? 'Saving...' : 'Save Changes'}
+                  </button>
+                )}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-[35px]">
+              <div className="space-y-[30px]">
+                <InfoField
+                  type="First Name"
+                  val={user?.first_name ?? ''}
+                  maxLength={50}
+                  changeVal={(val) => setChangesMap(new Map(changesMap).set('first_name', val))}
+                  editMode={editMode}
+                />
+                <InfoField
+                  type="Last Name"
+                  val={user?.last_name ?? ''}
+                  maxLength={50}
+                  changeVal={(val) => setChangesMap(new Map(changesMap).set('last_name', val))}
+                  editMode={editMode}
+                />
+                <InfoField
+                  type="Location"
+                  val={user?.region ?? ''}
+                  maxLength={100}
+                  changeVal={(val) => setChangesMap(new Map(changesMap).set('region', val))}
+                  editMode={editMode}
+                />
+              </div>
+              <div className="space-y-[30px]">
+                <div>
+                  <h3 className="font-medium mb-2">Language Preference</h3>
+                  <div className="flex space-x-4">
+                    {editMode ? (
+                      <>
+                        <label className="flex items-center">
+                          <input
+                            type="radio"
+                            name="language"
+                            value="English"
+                            checked={user?.language === 'English'}
+                            onChange={(e) => {
+                              setUser({ ...user, language: e.target.value });
+                              setChangesMap(
+                                new Map(changesMap).set('language', e.target.value)
+                              );
+                            }}
+                            className="mr-2"
+                          />
+                          English
+                        </label>
+                        <label className="flex items-center">
+                          <input
+                            type="radio"
+                            name="language"
+                            value="French"
+                            checked={user?.language === 'French'}
+                            onChange={(e) => {
+                              setUser({ ...user, language: e.target.value });
+                              setChangesMap(
+                                new Map(changesMap).set('language', e.target.value)
+                              );
+                            }}
+                            className="mr-2"
+                          />
+                          French
+                        </label>
+                      </>
+                    ) : (
+                      <p className="font-inter">{user?.language ?? 'Not set'}</p>
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <h3 className="font-medium mb-2">Your Interests</h3>
+                  {editMode ? (
+                    <div className="flex flex-wrap gap-2">
+                      {validInterests.map((interest) => (
+                        <button
+                          key={interest}
+                          type="button"
+                          onClick={() => {
+                            const currentInterests = user?.interests || [];
+                            const newInterests = currentInterests.includes(interest)
+                              ? currentInterests.filter((i) => i !== interest)
+                              : [...currentInterests, interest];
+                            setUser({ ...user, interests: newInterests });
+                            setChangesMap(new Map(changesMap).set('interests', newInterests));
+                          }}
+                          className={`px-3 py-1.5 rounded-full text-sm font-semibold border-2 cursor-pointer 
+                                      ${
+                                        user?.interests?.includes(interest)
+                                          ? 'bg-blue-800 text-white border-blue-700'
+                                          : 'bg-gray-100 text-gray-800 border-gray-300 hover:bg-gray-200'
+                                      }`}
+                        >
+                          {interest}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      {user?.interests && user.interests.length > 0 ? (
+                        user.interests.map((interest, index) => (
+                          <span
+                            key={index}
+                            className="px-3 py-1 bg-blue-100 text-blue-800 text-sm rounded-full"
+                          >
+                            {interest}
+                          </span>
+                        ))
+                      ) : (
+                        <p className="text-gray-500">No interests selected</p>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>
-              <div className="space-y-8 md:w-[47.5%] w-[90%] max-md:mt-[30px]">
-                <InfoField
-                  fieldName="Anonymous Alias"
-                  placeholder={'Enter Your Anonymous Alias'}
-                  calendar={false}
-                  dropdown={false}
-                  edit={editMode}
-                  inputValue={user?.anonAlias ?? ''}
-                  setInputValue={(str: string) => {
-                    setChangesMap(new Map(changesMap).set('anonAlias', str));
-                    setUser({ ...user, anonAlias: str });
-                  }}
-                />
-                <InfoField
-                  fieldName="City/Region"
-                  placeholder={'Select City/Region'}
-                  calendar={false}
-                  dropdown={true}
-                  dropdownOptions={[
-                    'Toronto',
-                    'Mississauga',
-                    'Oakville',
-                    'Muskoka Region',
-                    'Halton Region',
-                    'Peel Region',
-                  ]}
-                  inputValue={user?.region ?? ''}
-                  setInputValue={(str: string) => {
-                    setChangesMap(new Map(changesMap).set('region', str));
-                    setUser({ ...user, region: str });
-                  }}
-                  edit={editMode}
-                />
-                <>
-                  <InfoField
-                      fieldName="Interests"
-                      placeholder={editMode ? 'Search' : 'Press Edit to Add Interests'}
-                      calendar={false}
-                      dropdown={true}
-                      dropdownOptions={validInterests}
-                      inputValue={''}
-                      setInputValue={() => {}}
-                      interests={user?.interests ?? []}
-                      setInterests={(interests: string[]) => {
-                        setChangesMap(new Map(changesMap).set('interests', interests));
-                        setUser({ ...user, interests: interests });
-                      }}
-                      edit={editMode}
-                  />
-                </>
-              </div>
-
             </div>
-            <div className="flex flex-col items-center mt-[50px] text-center font-poppins text-[19px] text-gray-800">
-              Your interests are used to find you Ideas and Challenges which may interest you.
-              <br/>
-              Your strengths are used to match you with Projects which you may have an aptitude for.
-            </div>
-
           </div>
         </div>
-
       </div>
     </Layout>
   );

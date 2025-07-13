@@ -1,3 +1,10 @@
+//DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
+
+/**
+ * CreateComment.tsx
+ * Form component for creating comments on posts or projects with optional anonymity.
+ */
+
 import { useState } from 'react';
 import { Button } from "@/components/ui/button.tsx";
 import { createComment } from "@/lib/api.ts";
@@ -11,11 +18,18 @@ interface CreateCommentProps {
     showAnonSwitch?: boolean;
 }
 
+/**
+ * CreateComment Component
+ * Renders comment form with textarea, anonymous toggle, and submit button.
+ */
 export default function CreateComment({ postId, projectId, parentId, onCommentCreated, showAnonSwitch = true }: CreateCommentProps) {
     const [body, setBody] = useState('');
     const [isAnonymous, setIsAnonymous] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    /**
+     * Handles comment submission and resets form on success.
+     */
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!body.trim()) return;
