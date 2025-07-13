@@ -118,15 +118,44 @@ export type ProjectIdea = {
 
 export type Project = {
   id: number;
-  team_id?: number;
-  solution_id?: number;
   name: string;
-  description?: string;
+  description: string;
   stage: ProjectStage;
+  team: {
+    id: number;
+    name: string;
+    revealed: boolean;
+    member_count: number;
+  };
+  solutionId: number | null;
+  categories: string[];
+  ideas: ProjectIdea[];
+  tasks: any[]; // You might want to define a proper type for tasks
+  memberData: any[]; // You might want to define a proper type for memberData
+  isMember: boolean;
+  isOwner: boolean;
+  interests?: string[];
   updated_at: string;
-  team?: Team;
-  tasks?: ProjectTask[];
-  ideas?: ProjectIdea[];
   task_completion_percentage: number;
   idea_count: number;
 };
+
+export interface Chatroom {
+  id: number;
+  projectId: number;
+  title: string;
+  createdAt: string;
+}
+
+export interface ChatMessage {
+  id: number;
+  chatroomId: number;
+  author: User;
+  bodyMd: string;
+  createdAt: string;
+  updatedAt?: string;
+  isAnonymous: boolean;
+  parentId?: number;
+  children: ChatMessage[];
+  isFollowing?: boolean;
+}

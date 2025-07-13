@@ -780,6 +780,56 @@ export const createProjectIdea = async (
   }
 };
 
+export const deleteProjectIdea = async (ideaId: number) => {
+  try {
+    const response = await axiosInstance.delete(`/project/idea/${ideaId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error deleting project idea:', error);
+    return { success: false, message: error.response?.data?.message || 'Failed to delete idea' };
+  }
+};
+
+export const updateProjectStage = async (projectId: number, stage: 'brainstorming' | 'development' | 'done') => {
+  try {
+    const response = await axiosInstance.patch(`/project/${projectId}/stage`, { stage });
+    return response.data;
+  } catch (error: any) {
+    console.error('Error updating project stage:', error);
+    return { success: false, message: error.response?.data?.message || 'Failed to update stage' };
+  }
+};
+
+export const getAllInterests = async () => {
+  try {
+    const response = await axiosInstance.get('/project/interests');
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching interests:', error);
+    return { success: false, message: error.response?.data?.message || 'Failed to fetch interests' };
+  }
+};
+
+export const addProjectInterest = async (projectId: number, interestName: string) => {
+  try {
+    const response = await axiosInstance.post(`/project/${projectId}/interests`, { interestName });
+    return response.data;
+  } catch (error: any) {
+    console.error('Error adding project interest:', error);
+    return { success: false, message: error.response?.data?.message || 'Failed to add interest' };
+  }
+};
+
+export const removeProjectInterest = async (projectId: number, interestName: string) => {
+  try {
+    const response = await axiosInstance.delete(`/project/${projectId}/interests`, { data: { interestName } });
+    return response.data;
+  } catch (error: any) {
+    console.error('Error removing project interest:', error);
+    return { success: false, message: error.response?.data?.message || 'Failed to remove interest' };
+  }
+};
+
 export type MessageRole = 'system' | 'user' | 'assistant';
 export type ChatMessage = [MessageRole, string];
 export type ResourceLink = [string, string];
@@ -820,5 +870,139 @@ export const askChatbot = async (request: ChatBotRequest): Promise<ChatBotRespon
     console.error('API Error:', error);
     throw error;
 
+  }
+};
+
+export const joinProject = async (
+  projectId: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post('/project/join', { projectId });
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to join project',
+    };
+  }
+};
+
+// Chatroom APIs
+export const getChatroomsByProject = async (
+  projectId: number
+): Promise<{ success: boolean; data: any[]; message: string }> => {
+  try {
+    const res = await axiosInstance.get(`/chatroom/by_project/${projectId}`);
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch chatrooms', error);
+    return { success: false, message: 'Failed to fetch chatrooms', data: [] } as any;
+  }
+};
+
+export const createChatroomApi = async (
+  projectId: number,
+  title: string
+): Promise<{ success: boolean; data?: any; message: string }> => {
+  try {
+    const res = await axiosInstance.post('/chatroom/create', { projectId, title });
+    return { success: true, data: res.data.data, message: res.data.message } as any;
+  } catch (error: any) {
+    return { success: false, message: error.response?.data?.message || 'Failed to create chatroom' };
+  }
+};
+
+export const getChatroomMessages = async (chatroomId: number, limit: number, offset: number) => {
+    return (await axiosInstance.get(`/chatroom/messages/${chatroomId}?limit=${limit}&offset=${offset}`)).data;
+}
+
+export const sendChatMessage = async (
+  chatroomId: number,
+  bodyMd: string,
+  isAnonymous: boolean = false,
+  parentId?: number
+): Promise<{ success: boolean; data?: any; message: string }> => {
+  try {
+    const res = await axiosInstance.post('/chatroom/message', { chatroomId, bodyMd, isAnonymous, parentId });
+    return { success: true, data: res.data.data, message: res.data.message } as any;
+  } catch (error: any) {
+    return { success: false, message: error.response?.data?.message || 'Failed to send message' };
+  }
+};
+
+export const followComment = async (commentId: number): Promise<{ success: boolean; message: string }> => {
+    try {
+        const res = await axiosInstance.post(`/comment/follow/${commentId}`);
+        return { success: true, message: res.data.message };
+    } catch (error: any) {
+        return { success: false, message: error.response?.data?.message || 'Failed to follow comment' };
+    }
+}
+
+export const unfollowComment = async (commentId: number): Promise<{ success: boolean; message: string }> => {
+    try {
+        const res = await axiosInstance.delete(`/comment/follow/${commentId}`);
+        return { success: true, message: res.data.message };
+    } catch (error: any) {
+        return { success: false, message: error.response?.data?.message || 'Failed to unfollow comment' };
+    }
+}
+
+export const getProjects = async (
+  limit: number = 50,
+  skip: number = 0
+): Promise<{ success: boolean; data: any[]; message: string }> => {
+  try {
+    const res = await axiosInstance.get(`/project/bulk?limit=${limit}&skip=${skip}`);
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch projects', error);
+    return { success: false, message: 'Failed to fetch projects', data: [] };
+  }
+};
+
+// ---------------- Project Tasks ----------------
+
+export const createProjectTask = async (taskData: {
+  projectId: number;
+  title: string;
+  description?: string;
+  dueDate?: string;
+}) => {
+  try {
+    const response = await axiosInstance.post('/project/task/create', taskData);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error creating project task:', error);
+    return { success: false, message: error.response?.data?.message || 'Failed to create task' };
+  }
+};
+
+export const updateProjectTaskStatusApi = async (
+  taskId: number,
+  isDone: boolean
+): Promise<{ success: boolean; data?: any; message: string }> => {
+  try {
+    const res = await axiosInstance.patch(`/project/task/${taskId}`, { isDone });
+    return { success: true, data: res.data.data, message: res.data.message } as any;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to update task',
+    } as any;
+  }
+};
+
+export const deleteProjectTaskApi = async (
+  taskId: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.delete(`/project/task/${taskId}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to delete task',
+    };
   }
 };

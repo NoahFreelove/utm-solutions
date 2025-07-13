@@ -1,14 +1,22 @@
-import { NextFunction, Request, Response } from "express";
+import { NextFunction, Request, Response, RequestHandler } from "express";
 
 import {enforceSchema, IdRequestParams, idRequestParams, tryParse} from "../dto/common.dto.js";
 import {
     promoteSolutionToProject, createProjectIdea, deleteProjectIdea,
     createProjectTask, updateProjectTaskStatus, deleteTask,
     recordStageVote, countStageVotes, countTeamMembers, advanceProjectStage,
+    joinProjectTeam,
+    updateProjectStage,
+    addProjectInterest,
+    removeProjectInterest,
+    getProjectInterests as getProjectInterestsFromDb,
+    getAllHumanInterests,
 } from "../db/actions/project_actions.js";
 import {
     getProjectById, getProjectIdeas, getProjectTasks,
-    getProjectCategories, getTeamByProjectId, getIdeaById, getTaskById, getTeamMembers
+    getProjectCategories, getTeamByProjectId, getIdeaById, getTaskById, getTeamMembers,
+    getProjectsBulk,
+    getProjectInterests,
 } from "../db/queries/project_queries.js";
 import { getUserAttributes, getUserById } from "../db/queries/user_queries.js";
 import { UserProfileResponseDto } from "../dto/user.dto.js";
@@ -24,11 +32,18 @@ import {
     VoteForStageChangeDto,
     VoteForStageChangeSchema,
     GenerateIdeaBoardDto,
-    GenerateIdeaBoardSchema
-} from "../dto/project_dto.js";
+    GenerateIdeaBoardSchema,
+    JoinProjectDto,
+    JoinProjectSchema,
+    UpdateProjectStageSchema,
+    UpdateProjectStageDto,
+    ManageProjectInterestSchema,
+    ManageProjectInterestDto,
+} from "../dto/project.dto.js";
 import { notifyUserProjectIdea, notifyUserTaskUpdate } from "./notifications_controller.js";
 import { getGptResponse } from "../services/openai_service.js";
 import { getSolutionById } from "../db/queries/solution_queries.js";
+import { getPostById } from "../db/queries/post_queries.js";
 
 const formatUserForProject = (user: any, isRevealed: boolean): UserProfileResponseDto => {
     if (isRevealed) {
@@ -85,7 +100,9 @@ export const getProjectHandler = async (req: Request, res: Response, next: NextF
     }));
 
     const categories = await getProjectCategories((params as any).id);
+    const interests = await getProjectInterests((params as any).id);
     const memberIDs = await getTeamMembers(team.id);
+    const teamWithMemberCount = { ...team, member_count: memberIDs.length };
     let memberData: { name: string; strengths: string[]; weaknesses: string[] }[] = [];
     for (const memberID of memberIDs) {
       const user = await getUserById(memberID);
@@ -100,10 +117,93 @@ export const getProjectHandler = async (req: Request, res: Response, next: NextF
       }
     }
 
+    const isMember = memberIDs.includes(req.user.userId);
+    let isOwner = false;
+    if (project.solutionId) {
+        const solution = await getSolutionById(project.solutionId);
+        if (solution) {
+            const post = await getPostById(solution.challengeId);
+            if (post && post.authorId === req.user.userId) {
+                isOwner = true;
+            }
+        }
+    }
+
+
     return res.status(200).json({
         success: true,
-        data: { ...project, team, ideas, tasks, categories, memberData }
+        data: { ...project, team: teamWithMemberCount, ideas, tasks, categories, memberData, isMember, isOwner, interests }
     });
+};
+
+export const updateProjectStageHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    const params = tryParse(idRequestParams, req.params, res);
+    if (!params) return;
+
+    const data = enforceSchema<UpdateProjectStageDto>(UpdateProjectStageSchema, req.body, res);
+    if (!data) return;
+
+    const projectId = (params as IdRequestParams).id;
+    const project = await getProjectById(projectId);
+    if (!project) return res.status(404).json({ success: false, message: "Project not found" });
+
+    // Authorization check
+    let isOwner = false;
+    if (project.solutionId) {
+        const solution = await getSolutionById(project.solutionId);
+        if (solution) {
+            const post = await getPostById(solution.challengeId);
+            if (post && post.authorId === req.user.userId) {
+                isOwner = true;
+            }
+        }
+    }
+
+    if (!isOwner && req.user.adminLevel === 0) {
+        return res.status(403).json({ success: false, message: "Forbidden: Only the project owner can change the stage." });
+    }
+
+    const updatedProject = await updateProjectStage(projectId, data.stage);
+    return res.status(200).json({ success: true, data: updatedProject });
+};
+
+export const addProjectInterestHandler = async (req: Request, res: Response, next: NextFunction) => {
+    const params = tryParse(idRequestParams, req.params, res);
+    if (!params) return;
+    const data = enforceSchema<ManageProjectInterestDto>(ManageProjectInterestSchema, req.body, res);
+    if (!data) return;
+
+    try {
+        await addProjectInterest((params as any).id, data.interestName);
+        const interests = await getProjectInterestsFromDb((params as any).id);
+        res.status(200).json({ success: true, interests });
+    } catch (error: any) {
+        res.status(400).json({ success: false, message: error.message });
+    }
+};
+
+export const removeProjectInterestHandler = async (req: Request, res: Response, next: NextFunction) => {
+    const params = tryParse(idRequestParams, req.params, res);
+    if (!params) return;
+    const data = enforceSchema<ManageProjectInterestDto>(ManageProjectInterestSchema, req.body, res);
+    if (!data) return;
+
+    try {
+        await removeProjectInterest((params as any).id, data.interestName);
+        const interests = await getProjectInterestsFromDb((params as any).id);
+        res.status(200).json({ success: true, interests });
+    } catch (error: any) {
+        res.status(400).json({ success: false, message: error.message });
+    }
+};
+
+export const getInterestsHandler = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const interests = await getAllHumanInterests();
+        res.status(200).json({ success: true, data: interests });
+    } catch (error: any) {
+        res.status(500).json({ success: false, message: "Failed to fetch interests" });
+    }
 };
 
 export const createIdeaHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
@@ -139,7 +239,7 @@ export const createTaskHandler = async (req: Request, res: Response, next: NextF
     if (!project) return res.status(404).json({ success: false, message: "Project not found" });
     if (project.stage !== 'development' && req.user.adminLevel === 0) return res.status(403).json({ success: false, message: "Tasks can only be created during the development phase" });
     
-    const newTask = await createProjectTask(data.projectId, data.title, data.description, req.user.userId);
+    const newTask = await createProjectTask(data.projectId, data.title, data.description, (data as any).dueDate, req.user.userId);
     return res.status(201).json({ success: true, data: newTask });
 };
 
@@ -198,6 +298,18 @@ export const voteForStageChangeHandler = async (req: Request, res: Response, nex
 
     return res.status(200).json({ success: true, message: "Vote recorded" });
 }; 
+
+export const joinProjectHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    const data = enforceSchema<JoinProjectDto>(JoinProjectSchema, req.body, res);
+    if (!data) return;
+
+    try {
+        const result = await joinProjectTeam(data.projectId, req.user.userId);
+        return res.status(200).json(result);
+    } catch (error: any) {
+        return res.status(400).json({ success: false, message: error.message });
+    }
+};
 
 const createPromptForIdeaBoard = (name: string, description: string, solution: string): string => {
   return `
@@ -294,4 +406,25 @@ export const generateIdeaBoard = async (
   return res
     .status(400)
     .json({ success: false, message: "Invalid response format" });
+};
+
+export const getProjectsBulkHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 20;
+        const skip = req.query.skip ? parseInt(req.query.skip as string, 10) : 0;
+        const stageParam = req.query.stage as string | undefined;
+        const validStages = ['brainstorming', 'development', 'done'];
+        const stage = stageParam && validStages.includes(stageParam) ? stageParam as any : undefined;
+
+        const projects = await getProjectsBulk(limit, skip, stage);
+
+        const projectsWithInterests = await Promise.all(projects.map(async (p) => {
+            const interests = await getProjectInterests(p.id);
+            return { ...p, interests };
+        }));
+
+        return res.status(200).json({ success: true, data: projectsWithInterests });
+    } catch (error) {
+        next(error);
+    }
 };

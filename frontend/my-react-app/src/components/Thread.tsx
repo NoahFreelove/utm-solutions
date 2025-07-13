@@ -10,7 +10,7 @@ import type { Comment, User } from './types';
 import { useState, useEffect } from 'react';
 import { ThumbsUp, ThumbsDown, MessageSquare, MoreHorizontal, ChevronDown } from 'lucide-react';
 import { Textarea } from "@/components/ui/textarea.tsx";
-import { updateComment, deleteCommentById, createReport } from '@/lib/api';
+import { updateComment, deleteCommentById } from '@/lib/api';
 import { useAuth } from "@/contexts/AuthContext";
 import MarkdownRenderer from "@/components/MarkdownRenderer.tsx";
 import CreateComment from "@/components/CreateComment.tsx";

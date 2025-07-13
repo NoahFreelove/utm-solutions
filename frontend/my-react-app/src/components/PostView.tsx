@@ -6,49 +6,43 @@
  * Individual post view component with voting, editing, and moderation features.
  */
 
+import { useState, useEffect } from 'react';
 import {
-    EllipsisHorizontalIcon,
-    HeartIcon,
     ArrowUpIcon,
     ArrowDownIcon,
-} from '@heroicons/react/24/solid';
+    EllipsisHorizontalIcon,
+    HeartIcon,
+} from '@heroicons/react/24/outline';
+import { useNavigate } from 'react-router-dom';
+import type { Post } from './types';
+import { deletePostById, getMyReactionForPost, reactToPost, removePostReaction, updatePost } from '@/lib/api';
+import { useAuth } from '@/contexts/AuthContext';
+import Editor from '@/components/Editor';
+import MarkdownRenderer from '@/components/MarkdownRenderer';
+import ReportDialog from '@/components/ReportDialog';
 
-import {useEffect, useState} from 'react';
-import {type Post} from './types';
-import MarkdownRenderer from './MarkdownRenderer';
-import Editor from './Editor';
-import {
-    getMyReactionForPost,
-    reactToPost,
-    removePostReaction,
-    updatePost,
-    deletePostById,
-    createReport
-} from '@/lib/api';
-import {useAuth} from "@/contexts/AuthContext";
-import {useNavigate} from "react-router-dom";
-import ReportDialog from "@/components/ReportDialog.tsx";
-
-
-export type PostViewProps = {
+interface PostViewProps {
     post: Post;
-    showReportButton?: boolean;
+    isOwner?: boolean;
+    isAdmin?: boolean;
+    onDelete?: () => void;
     minWidth?: string;
-};
+}
 
-/**
- * PostView Component
- * Displays individual post with voting, editing capabilities, and action menu.
- */
 export default function PostView({
-                                     post,
-                                     showReportButton,
-                                     minWidth
-                                 }: PostViewProps) {
+    post,
+    isOwner: propIsOwner,
+    isAdmin: propIsAdmin,
+    onDelete,
+    minWidth,
+}: PostViewProps) {
     const navigate = useNavigate();
-    const {user} = useAuth();
-    const {id, author, createdAt, title, bodyMd, categories, score, isAnonymous} =
-        post;
+    const { user } = useAuth();
+    const {id, author, createdAt, title, bodyMd, categories, score, isAnonymous} = post;
+
+    const isAdmin = propIsAdmin ?? (user?.adminLevel ?? 0) > 0;
+    const isOwner = propIsOwner ?? (user?.id === author.id);
+    const canModify = (isOwner && !isAnonymous) || isAdmin;
 
     const authorName = isAnonymous
         ? author.anonAlias || 'Anonymous'
@@ -67,20 +61,13 @@ export default function PostView({
     const [editBody, setEditBody] = useState(bodyMd);
     const [processing, setProcessing] = useState(false);
     const [isReportOpen, setIsReportOpen] = useState(false);
-
-    /**
-     * Handles author profile navigation (disabled for anonymous posts).
-     */
+    const [showReportButton, setShowReportButton] = useState(false);
     // Disable navigation for anonymous posts so profile is not clickable
     const handleAuthorClick = () => {
         if (!isAnonymous) {
             navigate("/user/" + (author.id ?? "-1"));
         }
     };
-
-    const isAdmin = user && user.adminLevel !== undefined && user.adminLevel! > 0;
-    const isOwner = user && user.id === author.id;
-    const canModify = (isOwner && !isAnonymous) || isAdmin;
 
     /**
      * Fetches user's current reaction for this post.
@@ -99,9 +86,6 @@ export default function PostView({
         fetchReaction();
     }, [id]);
 
-    /**
-     * Handles upvote functionality with optimistic UI updates.
-     */
     const handleUpvote = async () => {
         let newVoteCount = currentVoteCount;
         let newUserVote: 'up' | 'down' | null = null;
@@ -124,9 +108,6 @@ export default function PostView({
         setUserVote(newUserVote);
     };
 
-    /**
-     * Handles downvote functionality with optimistic UI updates.
-     */
     const handleDownvote = async () => {
         let newVoteCount = currentVoteCount;
         let newUserVote: 'up' | 'down' | null = null;
@@ -149,8 +130,19 @@ export default function PostView({
         setUserVote(newUserVote);
     };
 
+    const handleDelete = async () => {
+        if (!window.confirm('Delete this post?')) return;
+        const res = await deletePostById(id);
+        if (res.success) {
+            onDelete?.();  // Call onDelete if provided
+            window.location.reload();
+        } else {
+            alert(res.message);
+        }
+    };
+
     return (
-        <div className={"mx-auto p-6 bg-white rounded-xl border border-gray-200 shadow-sm " + (minWidth??"")}>
+        <div className={`mx-auto p-6 bg-white rounded-xl border border-gray-200 shadow-sm ${minWidth ?? ''}`}>
             {/* Header */}
             <div className="flex justify-between items-start">
                 <div onClick={handleAuthorClick}
@@ -176,17 +168,7 @@ export default function PostView({
                             {canModify && (
                                 <>
                                     <button onClick={()=>{setIsEditing(true); setMenuOpen(false);}} className="block w-full text-left px-4 py-2 hover:bg-gray-100">Edit</button>
-                                    <button onClick={async ()=>{
-                                        if(!window.confirm('Are you sure you want to delete this post?')) return;
-                                        setProcessing(true);
-                                        const res = await deletePostById(id);
-                                        setProcessing(false);
-                                        if(res.success){
-                                           navigate('/');
-                                        } else {
-                                           alert(res.message);
-                                        }
-                                    }} className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-red-600">Delete</button>
+                                    <button onClick={handleDelete} className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-red-600">Delete</button>
                                 </>
                             )}
                             <button onClick={() => setIsReportOpen(true)} className="block w-full text-left px-4 py-2 hover:bg-gray-100">Report</button>
@@ -224,16 +206,17 @@ export default function PostView({
                                    extra.acceptedSolutionId = null;
                                }
                             }
-                            const res = await updatePost(id, { title: editTitle, bodyMd: editBody, ...extra });
+                            const res = await updatePost(id,{title: editTitle, bodyMd: editBody, ...extra});
                             setProcessing(false);
                             if(res.success){
-                                setIsEditing(false);
                                 post.title = editTitle;
                                 post.bodyMd = editBody;
+                                setIsEditing(false);
+                                window.location.reload();
                             } else {
                                 alert(res.message);
                             }
-                        }} className={`px-4 py-2 rounded text-white ${processing? 'bg-gray-400':'bg-blue-800 hover:bg-blue-700'}`}>{processing? 'Saving...' : 'Save Changes'}</button>
+                        }} className={`px-4 py-2 rounded text-white ${processing? 'bg-gray-400':'bg-blue-800 hover:bg-blue-700'}`}>{processing? 'Saving...' : 'Save'}</button>
                         <button onClick={()=>{setIsEditing(false); setEditTitle(title); setEditBody(bodyMd);}} className="px-4 py-2 rounded border">Cancel</button>
                     </div>
                 </div>
@@ -241,54 +224,68 @@ export default function PostView({
 
             {!isEditing && (
                 <>
-                    {/* Content */}
-                    <div className="mt-4">
-                        <h1 className="text-2xl font-bold text-gray-900 mb-3">{title}</h1>
+                    {/* Title */}
+                    <h1 className="mt-4 text-xl font-bold text-gray-900">{title}</h1>
 
-                        {categories && categories.length > 0 && (
-                            <div className="flex flex-wrap gap-2 mb-4">
-                                {categories.map((category, index) => (
-                                    <span
-                                        key={index}
-                                        className="px-3 py-1 bg-blue-100 text-blue-800 text-sm rounded-full"
-                                    >
-                                        {category}
-                                    </span>
-                                ))}
-                            </div>
-                        )}
-
+                    {/* Body */}
+                    <div className="mt-4 text-gray-800 text-sm space-y-3">
                         <MarkdownRenderer content={bodyMd}/>
                     </div>
 
-                    {/* Actions */}
-                    <div className="flex items-center justify-between mt-6 pt-4 border-t">
-                        <div className="flex items-center space-x-4">
-                            <button
-                                onClick={handleUpvote}
-                                className={`flex items-center space-x-2 p-2 rounded-md transition-colors ${
-                                    userVote === 'up'
-                                        ? 'text-blue-600 bg-blue-100'
-                                        : 'text-black hover:bg-gray-100'
+                    {/* Tags */}
+                    <div className="mt-5 flex flex-wrap gap-2">
+                        {categories?.map((tag, index) => (
+                            <span
+                                key={index}
+                                className={`text-xs px-3 py-1 rounded-full ${
+                                    tag === 'Featured Challenge'
+                                        ? 'bg-green-100 text-green-800 font-semibold'
+                                        : 'bg-gray-200 text-gray-700'
                                 }`}
                             >
-                                <ArrowUpIcon className="w-5 h-5"/>
-                                <span className="font-medium">{currentVoteCount}</span>
-                            </button>
-                            <button
-                                onClick={handleDownvote}
-                                className={`flex items-center space-x-2 p-2 rounded-md transition-colors ${
-                                    userVote === 'down'
-                                        ? 'text-red-600 bg-red-100'
-                                        : 'text-black hover:bg-gray-100'
-                                }`}
-                            >
-                                <ArrowDownIcon className="w-5 h-5"/>
-                            </button>
-                        </div>
+                                {tag}
+                            </span>
+                        ))}
                     </div>
                 </>
             )}
+
+            {/* Footer */}
+            <div className="mt-6 flex justify-between items-center text-sm text-black">
+                <button className="border border-gray-300 px-4 py-1 rounded-full hover:bg-gray-50">
+                    <div className="flex items-center gap-1">
+                        <HeartIcon className="w-4 h-4 text-gray-400"/>
+                        <span className="text-sm">{currentVoteCount}</span>
+                    </div>
+                </button>
+                <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={handleUpvote}
+                            className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
+                                userVote === 'up'
+                                    ? 'bg-blue-600 text-white'
+                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                            }`}
+                        >
+                            <ArrowUpIcon className="w-4 h-4"/>
+                            <span className="text-sm">Up</span>
+                        </button>
+
+                        <button
+                            onClick={handleDownvote}
+                            className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
+                                userVote === 'down'
+                                    ? 'bg-red-500 text-white'
+                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                            }`}
+                        >
+                            <ArrowDownIcon className="w-4 h-4"/>
+                            <span className="text-sm">Down</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     );
 }

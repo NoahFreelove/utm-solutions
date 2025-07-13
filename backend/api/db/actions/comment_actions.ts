@@ -12,16 +12,18 @@ export enum ReactionType {
 
 type Comment = typeof comments.$inferSelect;
 
+// Creates a comment in the database, optionally anonymous, and associates it with a post or project.
 export const createComment = async (
     authorId: number,
     bodyMd: string,
     isAnonymous: boolean = false,
-    options: { postId?: number; projectId?: number; parentId?: number },
+    options: { postId?: number; projectId?: number; chatroomId?: number; parentId?: number },
 ): Promise<Comment> => {
-    const { postId, projectId, parentId } = options;
+    const { postId, projectId, chatroomId, parentId } = options;
     const [newComment] = await db.insert(comments).values({
         postId: postId ?? null,
         projectId: projectId ?? null,
+        chatroomId: chatroomId ?? null,
         authorId,
         bodyMd,
         parentComment: parentId,
@@ -35,6 +37,7 @@ export const createComment = async (
     return newComment;
 };
 
+// Modifies an existing comment in the database.
 export const updateComment = async (commentId: number, updates: { bodyMd?: string; locked?: boolean }): Promise<Comment | null> => {
     const currentComment = await getCommentById(commentId);
     if (!currentComment || currentComment.locked) return null;
@@ -57,7 +60,7 @@ export const updateComment = async (commentId: number, updates: { bodyMd?: strin
     return updatedComment ?? null;
 };
 
-// soft delete
+// soft delete as to not purge sub-threads
 export const deleteComment = async (commentId: number): Promise<boolean> => {
     const result = await db.update(comments)
         .set({
@@ -69,6 +72,7 @@ export const deleteComment = async (commentId: number): Promise<boolean> => {
     return (result.rowCount ?? 0) > 0;
 };
 
+// follow a comment
 export const followComment = async (userId: number, commentId: number): Promise<boolean> => {
     const comment = await getCommentById(commentId);
     if (!comment) {
@@ -90,6 +94,7 @@ export const followComment = async (userId: number, commentId: number): Promise<
     return true;
 }
 
+// unfollow a comment
 export const unfollowComment = async (userId: number, commentId: number): Promise<boolean> => {
     const result = await db.delete(commentFollows).where(
         and(

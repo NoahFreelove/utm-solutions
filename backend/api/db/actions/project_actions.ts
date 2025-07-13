@@ -1,7 +1,7 @@
 // DISCLAIMER: This file was enhanced or created using Cursor (specifically the gemini 2.5-pro model). Functions within this file were enhanced or generated using Cursor.
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 import { db } from "../index.js";
-import { projects, teamMembers, teams, solutions, projectIdeas, project_tasks, posts, stage_votes } from "../schema.js";
+import { projects, teamMembers, teams, solutions, projectIdeas, project_tasks, posts, stage_votes, projectInterests, humanInterests } from "../schema.js";
 import { and, eq, sql, inArray, count } from "drizzle-orm";
 import { getProjectById } from "../queries/project_queries.js";
 
@@ -97,6 +97,44 @@ export const promoteSolutionToProject = async (solutionId: number, name: string,
     });
 };
 
+export const getProjectInterests = async (projectId: number): Promise<string[]> => {
+    const interests = await db.select({ name: humanInterests.name })
+        .from(projectInterests)
+        .innerJoin(humanInterests, eq(projectInterests.interestId, humanInterests.id))
+        .where(eq(projectInterests.projectId, projectId));
+    return interests.map(i => i.name);
+};
+
+export const getAllHumanInterests = async (): Promise<{id: number, name: string}[]> => {
+    return db.select({id: humanInterests.id, name: humanInterests.name}).from(humanInterests);
+}
+
+export const addProjectInterest = async (projectId: number, interestName: string) => {
+    const interest = await db.query.humanInterests.findFirst({ where: eq(humanInterests.name, interestName) });
+    if (!interest) {
+        throw new Error("Interest not found");
+    }
+    await db.insert(projectInterests).values({ projectId, interestId: interest.id });
+};
+
+export const removeProjectInterest = async (projectId: number, interestName: string) => {
+    const interest = await db.query.humanInterests.findFirst({ where: eq(humanInterests.name, interestName) });
+    if (interest) {
+        await db.delete(projectInterests).where(and(
+            eq(projectInterests.projectId, projectId),
+            eq(projectInterests.interestId, interest.id)
+        ));
+    }
+};
+
+export const updateProjectStage = async (projectId: number, stage: 'brainstorming' | 'development' | 'done') => {
+    const [updatedProject] = await db.update(projects)
+        .set({ stage: stage, updatedAt: new Date() })
+        .where(eq(projects.id, projectId))
+        .returning();
+    return updatedProject;
+};
+
 export const createProjectIdea = async (projectId: number, body: string, authorId: number, type: 'key_questions' | 'focus' | 'resources') => {
     const [newIdea] = await db.insert(projectIdeas).values({ projectId, body, ownedBy: authorId, upvotes: 0, type }).returning();
     return newIdea;
@@ -107,8 +145,8 @@ export const deleteProjectIdea = async (ideaId: number) => {
     return (result.rowCount ?? 0) > 0;
 };
 
-export const createProjectTask = async (projectId: number, title: string, description: string | undefined, creatorId: number) => {
-    const [newTask] = await db.insert(project_tasks).values({ projectId, title, description, creatorId }).returning();
+export const createProjectTask = async (projectId: number, title: string, description: string | undefined, dueDate: string | undefined, creatorId: number) => {
+    const [newTask] = await db.insert(project_tasks).values({ projectId, title, description, dueDate: dueDate ? new Date(dueDate) : undefined, creatorId }).returning();
     return newTask;
 };
 
@@ -155,4 +193,26 @@ export const countTeamMembers = async (projectId: number) => {
 export const advanceProjectStage = async (projectId: number, newStage: 'development' | 'done') => {
     const [updatedProject] = await db.update(projects).set({ stage: newStage }).where(eq(projects.id, projectId)).returning();
     return updatedProject;
+}; 
+
+export const joinProjectTeam = async (projectId: number, userId: number) => {
+    const project = await getProjectById(projectId);
+    if (!project || !project.teamId) {
+        throw new Error("Project or team not found");
+    }
+
+    const teamId = project.teamId;
+
+    const existingMember = await db.select()
+        .from(teamMembers)
+        .where(and(eq(teamMembers.teamId, teamId), eq(teamMembers.userId, userId)))
+        .limit(1);
+
+    if (existingMember.length > 0) {
+        // User is already a member
+        return { success: true, message: "User is already a member of the project team." };
+    }
+
+    await db.insert(teamMembers).values({ teamId, userId });
+    return { success: true, message: "User successfully joined the project team." };
 }; 

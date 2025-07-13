@@ -77,7 +77,8 @@ export default function ProjectCard({
     updated_at,
     team,
     task_completion_percentage,
-    idea_count
+    idea_count,
+    interests,
 }: Project) {
     const navigate = useNavigate();
     
@@ -122,6 +123,16 @@ export default function ProjectCard({
                     </div>
                 )}
             </div>
+
+            {interests && interests.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                    {interests.map((interest, index) => (
+                        <span key={index} className="px-2 py-1 bg-gray-200 text-gray-800 rounded-full text-xs font-medium">
+                            {interest}
+                        </span>
+                    ))}
+                </div>
+            )}
 
             {/* Progress Bar for Tasks */}
             {stage !== 'brainstorming' && (

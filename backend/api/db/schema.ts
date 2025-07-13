@@ -1,3 +1,9 @@
+/**
+ * schemas.ts
+ * This file holds the postgres schema definitions for the app. Every table we used here is replicated in the supabase database.
+ *
+ * To replicate changes run: "npm run db:push"
+ */
 import {
     pgTable,
     pgEnum,
@@ -35,7 +41,10 @@ export enum NotificationType {
 export const proconType = pgEnum('procon_type', ['pro', 'con']);
 export const language = pgEnum('language', ['English', 'French']);
 
-
+/**
+ * Users
+ * This is the main user table, which holds all the information about users.
+ */
 export const users = pgTable('users', {
     id: serial('id').primaryKey(),
     email: text('email').notNull(),
@@ -51,6 +60,8 @@ export const users = pgTable('users', {
     region: text('region'),
 }, t => [unique('users_email_uq').on(t.email)]);
 
+
+// User profile pictures
 export const userProfileImages = pgTable('user_profile_images', {
     userId: integer('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
     cloudinaryPublicId: text('cloudinary_public_id').notNull(),
@@ -191,6 +202,8 @@ export const comments = pgTable('comments', {
         .references(() => solutions.id, {onDelete: 'cascade'}),
     authorId: integer('author_id')
         .references(() => users.id, {onDelete: 'cascade'}),
+    chatroomId: integer('chatroom_id')
+        .references(() => chatrooms.id, { onDelete: 'cascade' }),
     parentComment: integer('parent_comment')/*
       .references(() => comments.id, { onDelete: 'cascade' })*/,
     bodyMd: text('body_md').notNull(),
@@ -225,6 +238,11 @@ export const projects = pgTable('projects', {
     updatedAt: timestamp('updated_at', {withTimezone: true}).defaultNow(),
 });
 
+export const projectInterests = pgTable('project_interests', {
+    projectId: integer('project_id').notNull().references(() => projects.id, { onDelete: 'cascade' }),
+    interestId: integer('interest_id').notNull().references(() => humanInterests.id, { onDelete: 'cascade' }),
+}, t => [primaryKey({ columns: [t.projectId, t.interestId] })]);
+
 
 export const teamMembers = pgTable('team_members', {
     teamId: integer('team_id').notNull()
@@ -244,7 +262,7 @@ export const project_tasks = pgTable('project_tasks', {
     description: text('description'),
     isDone: boolean('is_done').default(false),
     orderIndex: integer('order_index').default(0),
-    dueDate: date('due_date'),
+    dueDate: timestamp('due_date', {withTimezone: true}),
     createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
     updatedAt: timestamp('updated_at', {withTimezone: true}).defaultNow(),
 }, t => [
@@ -344,3 +362,12 @@ export const postViews = pgTable(
   },
   (t) => [primaryKey({columns: [t.userId, t.postId]})],
 );
+
+// Add new chatrooms table definition just before comments table for proper reference
+export const chatrooms = pgTable('chatrooms', {
+    id: serial('id').primaryKey(),
+    projectId: integer('project_id').notNull()
+        .references(() => projects.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+});
