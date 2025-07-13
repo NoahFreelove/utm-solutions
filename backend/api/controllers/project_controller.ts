@@ -201,7 +201,7 @@ export const voteForStageChangeHandler = async (req: Request, res: Response, nex
 
 const createPromptForIdeaBoard = (name: string, description: string, solution: string): string => {
   return `
-    You are a helpful assistant aiding in the early brainstorming stage of an Ontario Public Service (OPS) collaborative project.
+    You are a helpful assistant helping in the early brainstorming stage of an Ontario Public Service (OPS) interdisciplinary collaborative project.
 
     The project is called: ${name}
 
@@ -211,13 +211,13 @@ const createPromptForIdeaBoard = (name: string, description: string, solution: s
     ${description ? `Here is some additional context / a description:\n${description}` : ''}
 
     Your task is to populate the Idea Board for this project. The board contains three columns:
-    1. **Key Questions** – Open-ended, thought-provoking questions to guide problem exploration.
-    2. **Focus** – Specific goals or design priorities for the team.
-    3. **Resources** – Useful materials, tools, partnerships, or references to help the team succeed.
+    1. **Key Questions** - Open-ended, thought-provoking questions to guide problem exploration.
+    2. **Focus** - Specific goals or design priorities for the team.
+    3. **Resources** - Useful materials, tools, partnerships, or references to help the team succeed.
 
-    Your response should contain **3–6 values per column**, and be returned in this exact format:
-    Key Questions: value1, value2, value3  
-    Focus: value1, value2, value3  
+    Your response should contain *3-6 values per column*, and be returned in this exact format:
+    Key Questions: value1, value2, value3
+    Focus: value1, value2, value3
     Resources: value1, value2, value3
 
     Important DOs:
@@ -235,7 +235,9 @@ const createPromptForIdeaBoard = (name: string, description: string, solution: s
     Output your response in this exact format:
     Key Questions: [comma-separated list of 3-6 values]\nFocus: [comma-separated list of 3-6 values]\nResources: [comma-separated list of 3-6 values]
 
-    Please return only the list in the format specified. No commentary or explanation. Do not forget to comma separate the values.
+    Since the response requires only a list of comma separated values, do not include any additional commas in individual values. For example, do not write "value1 (eg. this, that etc.), value2, value3".
+
+    Please return only the list in the format specified. No commentary or explanation. Do not forget to comma separate the values. 
   `.trim();
 };
 
@@ -275,7 +277,13 @@ export const generateIdeaBoard = async (
     const match = rawResponse?.match(regex);
 
   if (match) {
-    const key_questions = match[1].split(",").map((v) => v.trim());
+    let key_questions = match[1].split(",").map((v) => v.trim());
+
+    // If splitting by commas doesn't give multiple elements try splitting by question marks then pushing
+    // the question mark back on to the end of each element
+    if (key_questions.length <= 1) {
+      key_questions = match[1].split("?").filter((v) => v.trim()).map((v) => v.trim() + "?");
+    }
     const focus = match[2].split(",").map((v) => v.trim());
     const resources = match[3].split(",").map((v) => v.trim());
 
