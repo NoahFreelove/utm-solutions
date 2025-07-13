@@ -790,6 +790,46 @@ export const deleteProjectIdea = async (ideaId: number) => {
   }
 };
 
+export const updateProjectStage = async (projectId: number, stage: 'brainstorming' | 'development' | 'done') => {
+  try {
+    const response = await axiosInstance.patch(`/project/${projectId}/stage`, { stage });
+    return response.data;
+  } catch (error: any) {
+    console.error('Error updating project stage:', error);
+    return { success: false, message: error.response?.data?.message || 'Failed to update stage' };
+  }
+};
+
+export const getAllInterests = async () => {
+  try {
+    const response = await axiosInstance.get('/project/interests');
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching interests:', error);
+    return { success: false, message: error.response?.data?.message || 'Failed to fetch interests' };
+  }
+};
+
+export const addProjectInterest = async (projectId: number, interestName: string) => {
+  try {
+    const response = await axiosInstance.post(`/project/${projectId}/interests`, { interestName });
+    return response.data;
+  } catch (error: any) {
+    console.error('Error adding project interest:', error);
+    return { success: false, message: error.response?.data?.message || 'Failed to add interest' };
+  }
+};
+
+export const removeProjectInterest = async (projectId: number, interestName: string) => {
+  try {
+    const response = await axiosInstance.delete(`/project/${projectId}/interests`, { data: { interestName } });
+    return response.data;
+  } catch (error: any) {
+    console.error('Error removing project interest:', error);
+    return { success: false, message: error.response?.data?.message || 'Failed to remove interest' };
+  }
+};
+
 export type MessageRole = 'system' | 'user' | 'assistant';
 export type ChatMessage = [MessageRole, string];
 export type ResourceLink = [string, string];

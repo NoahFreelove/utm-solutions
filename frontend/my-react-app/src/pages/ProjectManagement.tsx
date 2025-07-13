@@ -10,7 +10,15 @@ import {
   CalendarIcon,
   ExclamationTriangleIcon,
   TrashIcon,
+  SparklesIcon,
 } from '@heroicons/react/24/outline';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Card} from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -27,12 +35,47 @@ import {
   updateProjectTaskStatusApi,
   deleteProjectTaskApi,
   deleteProjectIdea,
+  updateProjectStage,
+  getAllInterests,
+  addProjectInterest,
+  removeProjectInterest,
 } from '@/lib/api';
-import type { Project, ProjectIdea } from '@/components/types';
+import type { Project, ProjectIdea, ProjectStage } from '@/components/types';
 import ChatRoomPanel from '@/components/ChatRoom';
 import { Users } from 'lucide-react';
 
-type TabType = 'roles' | 'ideation' | 'tasks' | 'chatroom';
+type TabType = 'roles' | 'ideation' | 'tasks' | 'chatroom' | 'finished';
+
+type Stage = 'brainstorming' | 'development' | 'done';
+
+const stageConfig: Record<
+  Stage,
+  {
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    color: string;
+    bgColor: string;
+  }
+> = {
+  brainstorming: {
+    label: 'Brainstorming',
+    icon: LightBulbIcon,
+    color: 'text-yellow-700',
+    bgColor: 'bg-yellow-100',
+  },
+  development: {
+    label: 'Development',
+    icon: CheckCircleIcon,
+    color: 'text-blue-700',
+    bgColor: 'bg-blue-100',
+  },
+  done: {
+    label: 'Done',
+    icon: CheckCircleIcon,
+    color: 'text-green-700',
+    bgColor: 'bg-green-100',
+  },
+};
 
 // Components for each subpage
 const RolesAndSkills = ({
@@ -82,9 +125,11 @@ const RolesAndSkills = ({
 const IdeationBoard = ({
   ideas,
   setIdeas,
+  isDone,
 }: {
   ideas: ProjectIdea[];
   setIdeas: (ideas: ProjectIdea[]) => void;
+  isDone: boolean;
 }) => {
   const projectId = useParams<{ id: string }>().id;
   const [isGenerating, setIsGenerating] = useState(false);
@@ -205,6 +250,7 @@ const IdeationBoard = ({
               }}
               className="text-gray-400 hover:text-red-500 ml-2"
               title="Delete idea"
+              disabled={isDone}
             >
               <TrashIcon className="w-4 h-4" />
             </button>
@@ -218,6 +264,7 @@ const IdeationBoard = ({
                 acceptIdea(note.id);
               }}
               className="w-8 h-8 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-lg border-2 border-white transition-all duration-200 hover:scale-110 z-10"
+              disabled={isDone}
             >
               ✓
             </button>
@@ -227,6 +274,7 @@ const IdeationBoard = ({
                 rejectIdea(note.id);
               }}
               className="w-8 h-8 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-lg border-2 border-white transition-all duration-200 hover:scale-110 z-10 -ml-2"
+              disabled={isDone}
             >
               ✗
             </button>
@@ -246,14 +294,14 @@ const IdeationBoard = ({
           <Button
             className="flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white"
             onClick={aiGenerateIdeas}
-            disabled={isGenerating}
+            disabled={isGenerating || isDone}
           >
             <LightBulbIcon className="w-4 h-4" />
             {isGenerating ? 'Generating...' : 'Brainstorm'}
           </Button>
           <Dialog open={showAddIdea} onOpenChange={setShowAddIdea}>
             <DialogTrigger asChild>
-              <Button className="flex items-center gap-2">
+              <Button className="flex items-center gap-2" disabled={isDone}>
                 <PlusIcon className="w-4 h-4" /> Add Idea
               </Button>
             </DialogTrigger>
@@ -341,9 +389,11 @@ const IdeationBoard = ({
 const TaskManager = ({
   projectId,
   tasks,
+  isDone,
 }: {
   projectId: number;
   tasks: any[];
+  isDone: boolean;
 }) => {
   const [taskList, setTaskList] = useState<any[]>(tasks);
   const [openTaskDialog, setOpenTaskDialog] = useState(false);
@@ -390,6 +440,7 @@ const TaskManager = ({
         onClick={() => toggleTask(task.id, !(task.is_done || task.isDone))}
         className="mt-1"
         title={task.is_done || task.isDone ? 'Mark as not done' : 'Mark as done'}
+        disabled={isDone}
       >
         <CheckCircleIcon
           className={`w-6 h-6 ${
@@ -421,6 +472,7 @@ const TaskManager = ({
         onClick={() => deleteProjectTask(task.id)}
         className="text-gray-400 hover:text-red-500"
         title="Delete task"
+        disabled={isDone}
       >
         <TrashIcon className="w-5 h-5" />
       </button>
@@ -438,7 +490,7 @@ const TaskManager = ({
         <h2 className="text-2xl font-bold">Project Tasks</h2>
         <Dialog open={openTaskDialog} onOpenChange={setOpenTaskDialog}>
           <DialogTrigger asChild>
-            <Button className="flex items-center gap-2">
+            <Button className="flex items-center gap-2" disabled={isDone}>
               <PlusIcon className="w-4 h-4" /> Add Task
             </Button>
           </DialogTrigger>
@@ -507,22 +559,43 @@ const TaskManager = ({
   );
 };
 
+const FinishedProject = () => (
+  <div className="text-center p-10 bg-gray-50 rounded-lg">
+    <SparklesIcon className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
+    <h2 className="text-3xl font-bold text-gray-800">Project Finished!</h2>
+    <p className="text-gray-600 mt-2">
+      Congratulations on completing the project. This is where a summary or final report will be
+      displayed.
+    </p>
+  </div>
+);
+
 export default function ProjectManagement() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { id } = useParams<{ id: string }>();
-  
-  // Initialize activeTab from URL params or default to 'ideation'
+
   const initialTab = (searchParams.get('tab') as TabType) || 'ideation';
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
   const [projectDataActual, setProjectDataActual] = useState<Project | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isInterestDialogOpen, setInterestDialogOpen] = useState(false);
+  const [allInterests, setAllInterests] = useState<{ id: number; name: string }[]>([]);
 
-  const tabs = [
+  const isDone = projectDataActual?.stage === 'done';
+
+  const baseTabs = [
     { id: 'roles', label: 'Roles & Skills', icon: UserGroupIcon },
     { id: 'ideation', label: 'Ideation', icon: LightBulbIcon },
     { id: 'tasks', label: 'Tasks', icon: CheckCircleIcon },
-    {id: 'chatroom', label: 'Chatroom', icon: PlusIcon},
+    { id: 'chatroom', label: 'Chatroom', icon: PlusIcon },
   ];
+
+  const tabs = isDone
+    ? [
+        ...baseTabs,
+        { id: 'finished', label: 'Finished Project', icon: SparklesIcon },
+      ]
+    : baseTabs;
 
   /**
    * handleTabChange - Updates active tab state and URL query parameter
@@ -532,6 +605,24 @@ export default function ProjectManagement() {
     const newSearchParams = new URLSearchParams(searchParams);
     newSearchParams.set('tab', tabId);
     setSearchParams(newSearchParams);
+  };
+
+  const handleInterestAdd = async (interestName: string) => {
+    if (projectDataActual) {
+      const res = await addProjectInterest(projectDataActual.id, interestName);
+      if (res.success) {
+        setProjectDataActual({ ...projectDataActual, interests: res.interests });
+      }
+    }
+  };
+
+  const handleInterestRemove = async (interestName: string) => {
+    if (projectDataActual) {
+      const res = await removeProjectInterest(projectDataActual.id, interestName);
+      if (res.success) {
+        setProjectDataActual({ ...projectDataActual, interests: res.interests });
+      }
+    }
   };
 
   const handleJoinProject = async () => {
@@ -550,10 +641,12 @@ export default function ProjectManagement() {
   // Sync activeTab state with URL changes
   useEffect(() => {
     const tabFromUrl = (searchParams.get('tab') as TabType) || 'ideation';
-    if (tabFromUrl !== activeTab) {
+    if (projectDataActual && projectDataActual.stage !== 'done' && tabFromUrl === 'finished') {
+      handleTabChange('ideation');
+    } else if (tabFromUrl !== activeTab) {
       setActiveTab(tabFromUrl);
     }
-  }, [searchParams, activeTab]);
+  }, [searchParams, activeTab, projectDataActual]);
 
   useEffect(() => {
     if (id) {
@@ -562,6 +655,12 @@ export default function ProjectManagement() {
         success && console.log(data);
         setProjectDataActual(data);
         setIsLoading(false);
+        if (data.isOwner) {
+          const interestsData = await getAllInterests();
+          if (interestsData.success) {
+            setAllInterests(interestsData.data);
+          }
+        }
       };
       fetchProject();
     }
@@ -584,15 +683,31 @@ export default function ProjectManagement() {
         return <RolesAndSkills members={(projectDataActual as any).memberData || []} />;
       case 'ideation':
         return (
-          <IdeationBoard ideas={projectDataActual?.ideas || []} setIdeas={handleIdeasGenerated} />
+          <IdeationBoard
+            ideas={projectDataActual?.ideas || []}
+            setIdeas={handleIdeasGenerated}
+            isDone={isDone}
+          />
         );
       case 'tasks':
-        return <TaskManager projectId={parseInt(id!)} tasks={projectDataActual?.tasks || []} />;
+        return (
+          <TaskManager
+            projectId={parseInt(id!)}
+            tasks={projectDataActual?.tasks || []}
+            isDone={isDone}
+          />
+        );
       case 'chatroom':
         return <ChatRoomPanel projectId={id} />;
+      case 'finished':
+        return <FinishedProject />;
       default:
         return (
-          <IdeationBoard ideas={projectDataActual?.ideas || []} setIdeas={handleIdeasGenerated} />
+          <IdeationBoard
+            ideas={projectDataActual?.ideas || []}
+            setIdeas={handleIdeasGenerated}
+            isDone={isDone}
+          />
         );
     }
   };
@@ -635,6 +750,79 @@ export default function ProjectManagement() {
             <p className="text-sm text-gray-600 mt-1">{projectDataActual?.description}</p>
           </div>
 
+          <div className="mb-4">
+            <h3 className="text-sm font-medium text-gray-700 mb-2">Tags</h3>
+            <div className="flex flex-wrap gap-2">
+              {projectDataActual?.interests?.map((interest) => (
+                <Badge key={interest} variant="secondary">
+                  {interest}
+                </Badge>
+              ))}
+              {projectDataActual?.isOwner && (
+                <button
+                  onClick={() => setInterestDialogOpen(true)}
+                  className="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full px-2 py-1"
+                >
+                  + Edit
+                </button>
+              )}
+            </div>
+          </div>
+
+          {projectDataActual && (
+            <div className="mb-6">
+              <label className="text-sm font-medium text-gray-700">Project Status</label>
+              {projectDataActual.isOwner ? (
+                <Select
+                  value={projectDataActual.stage}
+                  onValueChange={async (value: ProjectStage) => {
+                    const res = await updateProjectStage(projectDataActual.id, value);
+                    if (res.success) {
+                      setProjectDataActual({ ...projectDataActual, stage: value });
+                      if (value === 'done') {
+                        handleTabChange('finished');
+                      }
+                    }
+                  }}
+                >
+                  <SelectTrigger
+                    className={`mt-1 w-full flex items-center justify-between capitalize ${
+                      stageConfig[projectDataActual.stage as Stage]?.bgColor
+                    } ${stageConfig[projectDataActual.stage as Stage]?.color}`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <SelectValue>{stageConfig[projectDataActual.stage as Stage]?.label}</SelectValue>
+                    </div>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.keys(stageConfig).map((stage) => {
+                      const Icon = stageConfig[stage as Stage].icon;
+                      return (
+                        <SelectItem key={stage} value={stage} className="capitalize">
+                          <div className="flex items-center gap-2">
+                            <Icon className={`w-4 h-4 ${stageConfig[stage as Stage].color}`} />
+                            {stageConfig[stage as Stage].label}
+                          </div>
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <div
+                  className={`mt-1 flex items-center gap-2 px-3 py-2 rounded-lg text-left capitalize ${
+                    stageConfig[projectDataActual.stage as Stage]?.bgColor
+                  } ${stageConfig[projectDataActual.stage as Stage]?.color}`}
+                >
+                  <UserGroupIcon className="w-5 h-5" />
+                  <span className="font-medium">
+                    {stageConfig[projectDataActual.stage as Stage]?.label}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
           <nav className="space-y-2">
             {tabs.map((tab) => {
               const Icon = tab.icon;
@@ -657,7 +845,52 @@ export default function ProjectManagement() {
         </div>
 
         {/* Main Content */}
-        <div className="flex-1 p-6">{renderContent(projectDataActual)}</div>
+        <div className="flex-1 p-6">
+          {renderContent(projectDataActual)}
+          <Dialog open={isInterestDialogOpen} onOpenChange={setInterestDialogOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Manage Project Interests</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                <h4 className="font-medium">Current Interests</h4>
+                <div className="flex flex-wrap gap-2">
+                  {projectDataActual?.interests?.map((interest) => (
+                    <div
+                      key={interest}
+                      className="flex items-center gap-2 bg-gray-100 rounded-full px-3 py-1"
+                    >
+                      <span>{interest}</span>
+                      <button
+                        onClick={() => handleInterestRemove(interest)}
+                        className="text-gray-500 hover:text-red-500"
+                      >
+                        &times;
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <hr />
+                <h4 className="font-medium">Available Interests</h4>
+                <div className="flex flex-wrap gap-2">
+                  {allInterests
+                    .filter(
+                      (i) => !projectDataActual?.interests?.includes(i.name)
+                    )
+                    .map((interest) => (
+                      <button
+                        key={interest.id}
+                        onClick={() => handleInterestAdd(interest.name)}
+                        className="bg-blue-100 text-blue-700 hover:bg-blue-200 rounded-full px-3 py-1 text-sm"
+                      >
+                        + {interest.name}
+                      </button>
+                    ))}
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
     </Layout>
   );

@@ -32,6 +32,7 @@ export const ProjectResponseSchema = z.object({
   ideas: z.array(ProjectIdeaSchema),
   tasks: z.array(ProjectTaskSchema),
   isMember: z.boolean(),
+  interests: z.array(z.string()).optional(),
 });
 
 export const PromoteToProjectSchema = z.object({
@@ -72,6 +73,14 @@ export const JoinProjectSchema = z.object({
   projectId: z.number(),
 });
 
+export const UpdateProjectStageSchema = z.object({
+  stage: z.enum(["brainstorming", "development", "done"]),
+});
+
+export const ManageProjectInterestSchema = z.object({
+  interestName: z.string(),
+});
+
 export type ProjectIdeaDto = z.infer<typeof ProjectIdeaSchema>;
 export type ProjectTaskDto = z.infer<typeof ProjectTaskSchema>;
 export type ProjectResponseDto = z.infer<typeof ProjectResponseSchema>;
@@ -82,5 +91,7 @@ export type UpdateProjectTaskDto = z.infer<typeof UpdateProjectTaskSchema>;
 export type VoteForStageChangeDto = z.infer<typeof VoteForStageChangeSchema>;
 export type GenerateIdeaBoardDto = z.infer<typeof GenerateIdeaBoardSchema>;
 export type JoinProjectDto = z.infer<typeof JoinProjectSchema>;
+export type UpdateProjectStageDto = z.infer<typeof UpdateProjectStageSchema>;
+export type ManageProjectInterestDto = z.infer<typeof ManageProjectInterestSchema>;
 
 

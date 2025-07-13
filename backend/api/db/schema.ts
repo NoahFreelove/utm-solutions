@@ -238,6 +238,11 @@ export const projects = pgTable('projects', {
     updatedAt: timestamp('updated_at', {withTimezone: true}).defaultNow(),
 });
 
+export const projectInterests = pgTable('project_interests', {
+    projectId: integer('project_id').notNull().references(() => projects.id, { onDelete: 'cascade' }),
+    interestId: integer('interest_id').notNull().references(() => humanInterests.id, { onDelete: 'cascade' }),
+}, t => [primaryKey({ columns: [t.projectId, t.interestId] })]);
+
 
 export const teamMembers = pgTable('team_members', {
     teamId: integer('team_id').notNull()

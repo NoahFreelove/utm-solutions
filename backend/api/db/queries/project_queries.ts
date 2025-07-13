@@ -1,7 +1,7 @@
 // DISCLAIMER: This file was enhanced or created using Cursor (specifically the gemini 2.5-pro model). Functions within this file were enhanced or generated using Cursor.
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 import { db } from "../index.js";
-import { projects, projectIdeas, project_tasks, postCategories, humanInterests, teams, teamMembers } from "../schema.js";
+import { projects, projectIdeas, project_tasks, postCategories, humanInterests, teams, teamMembers, projectInterests } from "../schema.js";
 import { eq, inArray } from "drizzle-orm";
 import { desc, count, and } from "drizzle-orm";
 
@@ -45,9 +45,16 @@ export const getIdeaById = async (ideaId: number) => {
     return idea[0] ?? null;
 };
 
-export const getTaskById = async (taskId: number) => {
-    const task = await db.select().from(project_tasks).where(eq(project_tasks.id, taskId)).limit(1);
-    return task[0] ?? null;
+export const getTaskById = async (taskId: number): Promise<any> => {
+    return db.query.project_tasks.findFirst({ where: eq(project_tasks.id, taskId) });
+};
+
+export const getProjectInterests = async (projectId: number): Promise<string[]> => {
+    const interests = await db.select({ name: humanInterests.name })
+        .from(projectInterests)
+        .innerJoin(humanInterests, eq(projectInterests.interestId, humanInterests.id))
+        .where(eq(projectInterests.projectId, projectId));
+    return interests.map(i => i.name);
 };
 
 export const getProjectsByUserId = async (userId: number) => {

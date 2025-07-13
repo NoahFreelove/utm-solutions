@@ -1,7 +1,7 @@
 // DISCLAIMER: This file was enhanced or created using Cursor (specifically the gemini 2.5-pro model). Functions within this file were enhanced or generated using Cursor.
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 import { db } from "../index.js";
-import { projects, teamMembers, teams, solutions, projectIdeas, project_tasks, posts, stage_votes } from "../schema.js";
+import { projects, teamMembers, teams, solutions, projectIdeas, project_tasks, posts, stage_votes, projectInterests, humanInterests } from "../schema.js";
 import { and, eq, sql, inArray, count } from "drizzle-orm";
 import { getProjectById } from "../queries/project_queries.js";
 
@@ -95,6 +95,44 @@ export const promoteSolutionToProject = async (solutionId: number, name: string,
 
         return newProject;
     });
+};
+
+export const getProjectInterests = async (projectId: number): Promise<string[]> => {
+    const interests = await db.select({ name: humanInterests.name })
+        .from(projectInterests)
+        .innerJoin(humanInterests, eq(projectInterests.interestId, humanInterests.id))
+        .where(eq(projectInterests.projectId, projectId));
+    return interests.map(i => i.name);
+};
+
+export const getAllHumanInterests = async (): Promise<{id: number, name: string}[]> => {
+    return db.select({id: humanInterests.id, name: humanInterests.name}).from(humanInterests);
+}
+
+export const addProjectInterest = async (projectId: number, interestName: string) => {
+    const interest = await db.query.humanInterests.findFirst({ where: eq(humanInterests.name, interestName) });
+    if (!interest) {
+        throw new Error("Interest not found");
+    }
+    await db.insert(projectInterests).values({ projectId, interestId: interest.id });
+};
+
+export const removeProjectInterest = async (projectId: number, interestName: string) => {
+    const interest = await db.query.humanInterests.findFirst({ where: eq(humanInterests.name, interestName) });
+    if (interest) {
+        await db.delete(projectInterests).where(and(
+            eq(projectInterests.projectId, projectId),
+            eq(projectInterests.interestId, interest.id)
+        ));
+    }
+};
+
+export const updateProjectStage = async (projectId: number, stage: 'brainstorming' | 'development' | 'done') => {
+    const [updatedProject] = await db.update(projects)
+        .set({ stage: stage, updatedAt: new Date() })
+        .where(eq(projects.id, projectId))
+        .returning();
+    return updatedProject;
 };
 
 export const createProjectIdea = async (projectId: number, body: string, authorId: number, type: 'key_questions' | 'focus' | 'resources') => {

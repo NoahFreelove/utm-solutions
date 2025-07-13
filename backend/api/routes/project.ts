@@ -11,6 +11,10 @@ import {
     generateIdeaBoard,
     joinProjectHandler,
     getProjectsBulkHandler,
+    updateProjectStageHandler,
+    addProjectInterestHandler,
+    removeProjectInterestHandler,
+    getInterestsHandler,
 } from "../controllers/project_controller.js";
 
 const router = express.Router();
@@ -19,8 +23,14 @@ const router = express.Router();
 router.get("/bulk", getProjectsBulkHandler);
 router.post("/promote", promoteToProjectHandler);
 router.get("/:id", getProjectHandler);
+router.patch("/:id/stage", updateProjectStageHandler);
 router.post("/vote_stage", voteForStageChangeHandler);
 router.post("/join", joinProjectHandler);
+
+// Interests routes
+router.get("/interests", getInterestsHandler);
+router.post("/:id/interests", addProjectInterestHandler);
+router.delete("/:id/interests", removeProjectInterestHandler);
 
 // Idea routes
 router.post("/idea/create", createIdeaHandler);
