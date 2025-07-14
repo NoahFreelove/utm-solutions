@@ -13,6 +13,27 @@ Public Service Innovators is built to help members of the Ontario Public Service
 ### User Stories and Accessibility Report
 You can find the user stories and accessibility report in the following files: [UserStoryUpdate.md](deliverables/D2/UserStoryUpdate.md), [AccessibilityReport.md](deliverables/D2/AccessibilityReport.md)
 
+## AI Report
+Part of this project was to implement features using AI. The development team split into two subgroups who each worked on features to enhance the user experience of the website:
+
+### Subgroup 1
+
+
+### Subgroup 2
+
+#### About Subgroup 2's AI Solution
+Subgroup 2 worked on a AI Chatbot which helped users with site navigation. It doesn't just tell you where things are, but it provides easy to press buttons to navigate to those places. The goal of this feature was to help people who find the site confusing or those with motor or visual disabilities to find the site more accessible.
+
+#### How to use it
+At the bottom right corner of the site you will see a black circle button which you can press to activate the assistant. From there you can ask it questions about finding site resources. As of now its limited to finding pages but we plan to expand it to be able to have search function as well. 
+
+#### Setup and Dependencies
+If you are using the deployed website no action is required on your part. But if you are deploying the site yourself you will just have to install the `package.json` dependencies in the backend and put your OPEN_AI_API_KEY in the `.env` file.
+
+#### Performance Results
+We have found from our testing that the tool works very well and provides the user with relevant resources almost every time. However due to it only having access to top-level pages and not subpages (like links to individual posts for instance), it may not always provide detailed results. We have also found that since we only provided it with the links to our webpages, sometimes it hallucinates steps on getting to that page manually which could lead to user confusion.
+
+
 ## Key Features
 1. **User Management**
    - Secure user authentication and authorization
