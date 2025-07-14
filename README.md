@@ -18,6 +18,22 @@ Part of this project was to implement features using AI. The development team sp
 
 ### Subgroup 1
 
+#### About Subgroup 1's AI Solution
+Subgroup 1 worked on two features. The first one was an 'Enhance with AI' button that helps improve the accessibility and quality of user-generateed posts. It simplifies overcomplicated language and makes posts easier to read and understand.
+
+The second feature was a 'Brainstorm' button in the projects page, that helped people generate ideas for new projects. It would put sticky notes under the idea board, which consisted of the following categories: Key Questions, Focus, and Resources.
+
+#### How to use it
+- For the first feature, navigate to the 'Create a New Post' page. Give your post a title, and type whatever you want in the textbox. You should see a purple button with the text 'Enhance with AI' near the bottom. Click on it, and AI will be used to enhance both the title and the content of your post to make it clearer and more accessible.
+- For the second feature, navigate to a new project, or create a project for yourself. Click on the brainstorm button in the top right. You should see a number of ideas show up, and you should have the ability to approve or remove the idea. 
+
+#### Setup and Dependencies
+If you are using the deployed website no action is required on your part. But if you are deploying the site yourself you will just have to install the `package.json` dependencies in the backend and put your OPEN_AI_API_KEY in the `.env` file.
+
+#### Performance Results
+For the first feature, the feature performed well with the 'Enhance with AI' enhancing the post appropriately every single time. 
+
+Howevever, for the second (Brainstorm) feature, it worked most of the time but it would have a small error where the AI response is not parsed well, leading to the generated ideas under the Key Questions category of the Idea Board showing up under one sticky note, rather than each one having their own sticky note. 
 
 ### Subgroup 2
 
