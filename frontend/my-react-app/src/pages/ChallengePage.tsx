@@ -12,113 +12,232 @@ import type { Post, Solution } from '@/components/types';
 import PostView from '@/components/PostView';
 import Layout from '@/components/Layout';
 import { Skeleton } from '@/components/ui/skeleton';
-import ThreadView from "@/components/ThreadView.tsx";
-import MarkdownRenderer from "@/components/MarkdownRenderer.tsx";
+import ThreadView from '@/components/ThreadView.tsx';
+import MarkdownRenderer from '@/components/MarkdownRenderer.tsx';
 
 /**
  * ChallengePage Component
  * Displays individual challenge with solutions and discussion thread.
  */
 const ChallengePage = () => {
-    const { id } = useParams<{ id: string }>();
-    const [challenge, setChallenge] = useState<Post | null>(null);
-    const [solutions, setSolutions] = useState<Solution[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+  const { id } = useParams<{ id: string }>();
+  const [challenge, setChallenge] = useState<Post | null>(null);
+  const [solutions, setSolutions] = useState<Solution[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [prosConsView, setProsConsView] = useState<Record<number, boolean>>({});
 
-    /**
-     * Fetches challenge data, validates it's a challenge type, and logs view.
-     */
-    useEffect(() => {
-        if (id) {
-            const fetchChallengeData = async () => {
-                setLoading(true);
-                setError(null);
-                try {
-                    const challengeRes = await getPostById(id);
-                    if (challengeRes.success) {
-                        if (challengeRes.data.type !== 'challenge') {
-                            setError("This is not a challenge post.");
-                        } else {
-                            setChallenge(challengeRes.data);
-                            await logPostView(id);
+  const temp_pro_con = [
+    {
+      id: 1,
+      title: 'Feasability',
+      bodyMd:
+        'This solution is very doable, just requires some govermental attention and a weeks worth of work',
+      type: 'pro',
+      isAnonymous: true,
+    },
+    {
+      id: 2,
+      title: 'Too Brief',
+      bodyMd:
+        'This solution scratches the surface and does not provide a clear strategy for solving the problem',
+      type: 'con',
+      isAnonymous: true,
+    },
+  ];
 
-                            // Record viewed post id locally
-                            try {
-                                const viewedRaw = localStorage.getItem('viewedPostIds');
-                                const viewed: number[] = viewedRaw ? JSON.parse(viewedRaw) : [];
-                                const postIdNum = Number(id);
-                                if (!isNaN(postIdNum) && !viewed.includes(postIdNum)) {
-                                    viewed.push(postIdNum);
-                                    localStorage.setItem('viewedPostIds', JSON.stringify(viewed));
-                                }
-                            } catch (e) {
-                                console.error('Failed to record viewed challenge locally', e);
-                            }
-                            setSolutions(challengeRes.data.solutions);
-                        }
-                    } else {
-                        setError(challengeRes.message);
-                    }
-                } catch (e) {
-                    throw e;
-                    setError("An unexpected error occurred.");
-                } finally {
-                    setLoading(false);
+  /**
+   * Fetches challenge data, validates it's a challenge type, and logs view.
+   */
+  useEffect(() => {
+    if (id) {
+      const fetchChallengeData = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+          const challengeRes = await getPostById(id);
+          if (challengeRes.success) {
+            if (challengeRes.data.type !== 'challenge') {
+              setError('This is not a challenge post.');
+            } else {
+              setChallenge(challengeRes.data);
+              await logPostView(id);
+
+              // Record viewed post id locally
+              try {
+                const viewedRaw = localStorage.getItem('viewedPostIds');
+                const viewed: number[] = viewedRaw ? JSON.parse(viewedRaw) : [];
+                const postIdNum = Number(id);
+                if (!isNaN(postIdNum) && !viewed.includes(postIdNum)) {
+                  viewed.push(postIdNum);
+                  localStorage.setItem('viewedPostIds', JSON.stringify(viewed));
                 }
-            };
-            fetchChallengeData();
+              } catch (e) {
+                console.error('Failed to record viewed challenge locally', e);
+              }
+              setSolutions(challengeRes.data.solutions);
+              console.log(challengeRes.data.solutions);
+            }
+          } else {
+            setError(challengeRes.message);
+          }
+        } catch (e) {
+          setError('An unexpected error occurred.');
+          throw e;
+        } finally {
+          setLoading(false);
         }
-    }, [id]);
-
-    if (loading) {
-        return (
-            <Layout>
-                <div className="p-4 max-w-4xl mx-auto">
-                    <Skeleton className="h-8 w-1/2 mb-4" />
-                    <Skeleton className="h-4 w-1/4 mb-4" />
-                    <Skeleton className="h-64 w-full" />
-                </div>
-            </Layout>
-        );
+      };
+      fetchChallengeData();
     }
+  }, [id]);
 
-    if (error) {
-        return <Layout><div className="text-center p-8 text-red-500">{error}</div></Layout>;
-    }
-
-    if (!challenge) {
-        return <Layout><div className="text-center p-8">Challenge not found</div></Layout>;
-    }
-
+  if (loading) {
     return (
-        <Layout>
-            <div className="max-w-4xl mx-auto p-4">
-                <PostView post={challenge} />
-
-                <div className="mt-8">
-                    <h2 className="text-2xl font-bold mb-4">Solutions</h2>
-                    {solutions.length > 0 ? (
-                        <div className="space-y-4">
-                            {solutions.map((solution) => (
-                                <div key={solution.id} className="p-4 border rounded-lg">
-                                    <MarkdownRenderer content={solution.bodyMd} />
-                                    <p className="text-sm text-black mt-2">Submitted by: {solution.isAnonymous ? solution.author.anonAlias : `${solution.author.first_name} ${solution.author.last_name}`}</p>
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <p>No solutions have been submitted yet.</p>
-                    )}
-                </div>
-
-                <div className="mt-8">
-                    <h2 className="text-2xl font-bold mb-4">Discussion</h2>
-                    <ThreadView id={challenge.id} type="post" />
-                </div>
-            </div>
-        </Layout>
+      <Layout>
+        <div className="p-4 max-w-4xl mx-auto">
+          <Skeleton className="h-8 w-1/2 mb-4" />
+          <Skeleton className="h-4 w-1/4 mb-4" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      </Layout>
     );
+  }
+
+  if (error) {
+    return (
+      <Layout>
+        <div className="text-center p-8 text-red-500">{error}</div>
+      </Layout>
+    );
+  }
+
+  if (!challenge) {
+    return (
+      <Layout>
+        <div className="text-center p-8">Challenge not found</div>
+      </Layout>
+    );
+  }
+
+  return (
+    <Layout>
+      <div className="max-w-4xl mx-auto p-4">
+        <PostView post={challenge} />
+
+        <div className="mt-8">
+          <h2 className="text-2xl font-bold mb-4">Solutions</h2>
+          {solutions.length > 0 ? (
+            <div className="space-y-4">
+              {solutions.map((solution) => {
+                return (
+                  <div key={solution.id}>
+                    <div
+                      className={`p-4 border shadow-xs ${
+                        prosConsView ? 'rounded-t-lg' : 'rounded-lg'
+                      }`}
+                    >
+                      <MarkdownRenderer content={solution.bodyMd} />
+                      <div className="flex justify-between mt-2 mr-4">
+                        <div className="flex space-x-6">
+                          <p className="text-sm text-gray-500">
+                            Submitted by:{' '}
+                            {solution.isAnonymous
+                              ? solution.author.anonAlias
+                              : `${solution.author.first_name} ${solution.author.last_name}`}
+                          </p>
+                          <button
+                            className="text-sm border rounded-xl px-3 shadow-xs hover:bg-gray-100 select-none"
+                            onClick={() =>
+                              setProsConsView((prev) => ({
+                                ...prosConsView,
+                                [solution.id]: !prev[solution.id],
+                              }))
+                            }
+                          >
+                            Pros & Cons
+                          </button>
+                        </div>
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 520 512"
+                          height={17}
+                          width={17}
+                        >
+                          <path
+                            d="M123.6 391.3c12.9-9.4 29.6-11.8 44.6-6.4c26.5 9.6 56.2 15.1 87.8 15.1c124.7 0 208-80.5 208-160s-83.3-160-208-160S48 160.5 48 240c0 32 12.4 62.8 
+                    35.7 89.2c8.6 9.7 12.8 22.5 11.8 35.5c-1.4 18.1-5.7 34.7-11.3 49.4c17-7.9 31.1-16.7 39.4-22.7zM21.2 431.9c1.8-2.7 3.5-5.4 5.1-8.1c10-16.6 19.5-38.4 21.4-62.9C17.7 
+                    326.8 0 285.1 0 240C0 125.1 114.6 32 256 32s256 93.1 256 208s-114.6 208-256 208c-37.1 0-72.3-6.4-104.1-17.9c-11.9 8.7-31.3 20.6-54.3 30.6c-15.1 6.6-32.3 12.6-50.1 16.1c-.8 
+                    .2-1.6 .3-2.4 .5c-4.4 .8-8.7 1.5-13.2 1.9c-.2 0-.5 .1-.7 .1c-5.1 .5-10.2 .8-15.3 .8c-6.5 0-12.3-3.9-14.8-9.9c-2.5-6-1.1-12.8 3.4-17.4c4.1-4.2 7.8-8.7 11.3-13.5c1.7-2.3 
+                    3.3-4.6 4.8-6.9l.3-.5z"
+                          />
+                        </svg>
+                      </div>
+                    </div>
+                    {prosConsView[solution.id] && (
+                      <div className="flex w-full border rounded-b-lg p-2">
+                        <div className="w-[50%] pl-2">
+                          <h2 className="font-bold mb-3 bg-gradient-to-r from-green-500 to-green-700 bg-clip-text text-transparent w-fit">
+                            Pros
+                          </h2>
+                          {/* {solution.prosCons.map((point, idx) => {
+                          return (
+                            <div key={idx}>{point.type === 'pro' && <p>{point.bodyMd}</p>}</div>
+                          );
+                        })} */}
+                          {temp_pro_con.map((point, idx) => {
+                            return (
+                              <div key={idx} className="text-green-800">
+                                {point.type === 'pro' && (
+                                  <>
+                                    <p className="font-medium text-[14px]">{point.title}</p>
+                                    <p className="text-[13px]">- {point.bodyMd}</p>
+                                  </>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <div className="w-[50%]">
+                          <h2 className="font-bold mb-3 bg-gradient-to-r from-red-700 to-red-500 bg-clip-text text-transparent w-fit">
+                            Cons
+                          </h2>
+                          {/* {solution.prosCons.map((point, idx) => {
+                          return (
+                            <div key={idx}>{point.type === 'pro' && <p>{point.bodyMd}</p>}</div>
+                          );
+                        })} */}
+                          {temp_pro_con.map((point, idx) => {
+                            return (
+                              <div key={idx} className="text-red-800">
+                                {point.type === 'con' && (
+                                  <>
+                                    <p className="font-medium text-[14px]">{point.title}</p>
+                                    <p className="text-[13px]">- {point.bodyMd}</p>
+                                  </>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p>No solutions have been submitted yet.</p>
+          )}
+        </div>
+
+        <div className="mt-8">
+          <h2 className="text-2xl font-bold mb-4">Discussion</h2>
+          <ThreadView id={challenge.id} type="post" />
+        </div>
+      </div>
+    </Layout>
+  );
 };
 
-export default ChallengePage; 
+export default ChallengePage;

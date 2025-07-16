@@ -18,9 +18,9 @@ export interface User {
   followersCount: number;
   followingCount: number;
   createdAt: string;
-  language: "English" | "French" | null;
+  language: 'English' | 'French' | null;
   region: string | null;
-  attributes: {strengths: string[], weaknesses: string[]} | undefined;
+  attributes: { strengths: string[]; weaknesses: string[] } | undefined;
   interests: string[] | undefined;
   isFollowing?: boolean;
 }
@@ -60,25 +60,35 @@ export type Post = {
   commentCount: number;
   categories?: string[];
 };
-export type Solution = {
-    id: number;
-    author: User;
-    bodyMd: string;
-    createdAt: string;
-    editedAt: string;
-    isAnonymous: boolean;
-}
-export type Challenge = Post & {
-    acceptedSolutionId?: number;
-    featured: boolean;
-    solutions: Solution[];
 
-    };
+export type proConsType = {
+  author: any;
+  id: number;
+  title: string;
+  bodyMd: string;
+  type: 'pro' | 'con';
+  isAnonymous: boolean;
+};
+
+export type Solution = {
+  id: number;
+  author: User;
+  bodyMd: string;
+  createdAt: string;
+  editedAt: string;
+  isAnonymous: boolean;
+  prosCons: proConsType[];
+};
+export type Challenge = Post & {
+  acceptedSolutionId?: number;
+  featured: boolean;
+  solutions: Solution[];
+};
 
 export enum ProjectStage {
   BRAINSTORMING = 'brainstorming',
   DEVELOPMENT = 'development',
-  DONE = 'done'
+  DONE = 'done',
 }
 
 export type Team = {
