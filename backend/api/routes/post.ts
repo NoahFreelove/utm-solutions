@@ -3,7 +3,7 @@ import {
     createPost, deletePost, getBulkPosts, getPost,
     reactPost, unreactPost, recommendPosts, updatePost, createDraftPost, getDraftPost, deleteDraftPost, getFollowedPeoplePosts,
     logPostView,
-    getMyReactionForPost, 
+    getMyReactionForPost, getMyFollowForPost, followPost, unfollowPost, 
     enhanceWithAI
 } from "../controllers/post_controller.js";
 
@@ -24,6 +24,10 @@ router.post("/react/:id", reactPost)
 router.delete("/react/:id", unreactPost);
 router.post("/recommendPosts", recommendPosts);
 router.get("/reaction/:id", getMyReactionForPost);
+
+router.get("/follow/:id", getMyFollowForPost);
+router.post("/follow/:id", followPost);
+router.delete("/follow/:id", unfollowPost);
 
 router.post("/draft", createDraftPost);
 router.get("/draft", getDraftPost);
