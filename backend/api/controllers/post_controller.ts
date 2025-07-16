@@ -40,7 +40,10 @@ import {
     ReactionType,
     removeReaction,
     createDraft, getDraft, deleteDraft,
-    viewPost
+    viewPost,
+    followPostDb,
+    unfollowPostDb,
+    getPostFollow
 } from "../db/actions/post_actions.js";
 import { notifyUserPost, removeNotificationPost } from "./notifications_controller.js";
 import { EnhanceAccessibilityRequestDTO, EnhanceAccessibilitySchema, EnhanceAccessibilityResponseDTO } from "../dto/post.dto.js";
@@ -555,6 +558,88 @@ export const unreactPost = async (req: Request, res: Response, next: NextFunctio
 
         // silently remove the notification from the receipient id
         removeNotificationPost(postId, userId);
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const getMyFollowForPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (reqParams === null) {
+            return;
+        }
+        const postId = reqParams.id;
+        const userId = req.user.userId;
+
+        const result: boolean = await getPostFollow(postId, userId);
+
+        if (!result) {
+            return res.status(500).json({
+                success: false,
+                message: 'Error getting post follow',
+            });
+        }
+         
+        res.status(200).json({
+            success: true,
+            message: 'Post follow retrieved successfully',
+            data: result,
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const followPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (reqParams === null) {
+            return;
+        }
+        const postId = reqParams.id;
+        const userId = req.user.userId;
+
+        const result = await followPostDb(userId, postId);
+
+        if (!result) {
+            return res.status(500).json({
+                success: false,
+                message: 'Error following post',
+            });
+        }
+         
+        res.status(200).json({
+            success: true,
+            message: 'Post followed successfully',
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export const unfollowPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (reqParams === null) {
+            return;
+        }
+        const postId = reqParams.id as number;
+        const userId = req.user.userId as number;
+
+        const result = await unfollowPostDb(userId, postId);
+        if (!result) {
+            
+            return res.status(500).json({
+                success: false,
+                message: 'Error unfollowing post',
+            });
+        }
+         
+        res.status(200).json({
+            success: true,
+            message: 'Post unfollowed successfully',
+        });
     } catch (error) {
         next(error);
     }
