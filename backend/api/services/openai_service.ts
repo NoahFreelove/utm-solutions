@@ -20,7 +20,7 @@ export async function getGptResponse(prompt: string | Array<[MessageRole, string
     try {
       const completion = await openai.chat.completions.create({
         messages: [{ role: 'user', content: prompt }],
-        model: 'gpt-4o-mini',
+        model: 'gpt-4.1-mini',
       });
 
       return completion.choices[0]?.message?.content || null;
@@ -39,7 +39,7 @@ export async function getGptResponse(prompt: string | Array<[MessageRole, string
 
       const completion = await openai.chat.completions.create({
         messages: messages,
-        model: 'gpt-4o-mini',
+        model: 'gpt-4.1-mini',
       });
 
       return completion.choices[0]?.message?.content || null;

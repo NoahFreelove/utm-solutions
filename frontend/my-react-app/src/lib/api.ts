@@ -33,7 +33,12 @@ export const register = async (
   token: string;
 }> => {
   try {
-    const res = await axiosInstance.post('/auth/register', { first_name, last_name, email, password });
+    const res = await axiosInstance.post('/auth/register', {
+      first_name,
+      last_name,
+      email,
+      password,
+    });
     console.log(res.data);
     return { success: true, failureReason: '', token: res.data.token };
   } catch (error: any) {
@@ -58,6 +63,7 @@ export const getPosts = async (
   try {
     let url = `/post/bulk?limit=${limit}&skip=${skip}&type=${type}&form=${form}`;
     if (form === 'interests' && interestSort) {
+      url += `&interestSort=${interestSort}`;
       url += `&interestSort=${interestSort}`;
     }
     const res = await axiosInstance.get(url);
@@ -705,18 +711,18 @@ export const verifyEmail = async (
 
 export const resendVerificationCode = async (
   email: string
-): Promise<{ success: boolean; message: string, token: string }> => {
+): Promise<{ success: boolean; message: string; token: string }> => {
   try {
-    const res = await axiosInstance.post('/auth/resend_verification_code', {email});
-    return {success: true, message: res.data.message, token: res.data.token};
+    const res = await axiosInstance.post('/auth/resend_verification_code', { email });
+    return { success: true, message: res.data.message, token: res.data.token };
   } catch (error: any) {
     return {
       success: false,
       message: error.response?.data?.message || 'Failed to resend verification code',
-      token: ''
+      token: '',
     };
   }
-}
+};
 
 export const enhanceAccessibility = async (postData: {
   title: string;
@@ -790,7 +796,10 @@ export const deleteProjectIdea = async (ideaId: number) => {
   }
 };
 
-export const updateProjectStage = async (projectId: number, stage: 'brainstorming' | 'development' | 'done') => {
+export const updateProjectStage = async (
+  projectId: number,
+  stage: 'brainstorming' | 'development' | 'done'
+) => {
   try {
     const response = await axiosInstance.patch(`/project/${projectId}/stage`, { stage });
     return response.data;
@@ -806,7 +815,10 @@ export const getAllInterests = async () => {
     return response.data;
   } catch (error: any) {
     console.error('Error fetching interests:', error);
-    return { success: false, message: error.response?.data?.message || 'Failed to fetch interests' };
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to fetch interests',
+    };
   }
 };
 
@@ -822,11 +834,16 @@ export const addProjectInterest = async (projectId: number, interestName: string
 
 export const removeProjectInterest = async (projectId: number, interestName: string) => {
   try {
-    const response = await axiosInstance.delete(`/project/${projectId}/interests`, { data: { interestName } });
+    const response = await axiosInstance.delete(`/project/${projectId}/interests`, {
+      data: { interestName },
+    });
     return response.data;
   } catch (error: any) {
     console.error('Error removing project interest:', error);
-    return { success: false, message: error.response?.data?.message || 'Failed to remove interest' };
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to remove interest',
+    };
   }
 };
 
@@ -847,10 +864,16 @@ export interface ChatBotResponse {
 
 export const askChatbot = async (request: ChatBotRequest): Promise<ChatBotResponse> => {
   try {
-    const res = await axiosInstance.post('/chatbot/send', {
-      query: request.query.trim(),
-      context: request.context || [],
-    });
+    const res = await axiosInstance.post(
+      '/chatbot/send',
+      {
+        query: request.query.trim(),
+        context: request.context || [],
+      },
+      {
+        timeout: 15000,
+      }
+    );
 
     console.log('🧾 Full server response:', res.data);
 
@@ -869,7 +892,6 @@ export const askChatbot = async (request: ChatBotRequest): Promise<ChatBotRespon
   } catch (error) {
     console.error('API Error:', error);
     throw error;
-
   }
 };
 
@@ -908,13 +930,18 @@ export const createChatroomApi = async (
     const res = await axiosInstance.post('/chatroom/create', { projectId, title });
     return { success: true, data: res.data.data, message: res.data.message } as any;
   } catch (error: any) {
-    return { success: false, message: error.response?.data?.message || 'Failed to create chatroom' };
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to create chatroom',
+    };
   }
 };
 
 export const getChatroomMessages = async (chatroomId: number, limit: number, offset: number) => {
-    return (await axiosInstance.get(`/chatroom/messages/${chatroomId}?limit=${limit}&offset=${offset}`)).data;
-}
+  return (
+    await axiosInstance.get(`/chatroom/messages/${chatroomId}?limit=${limit}&offset=${offset}`)
+  ).data;
+};
 
 export const sendChatMessage = async (
   chatroomId: number,
@@ -923,30 +950,42 @@ export const sendChatMessage = async (
   parentId?: number
 ): Promise<{ success: boolean; data?: any; message: string }> => {
   try {
-    const res = await axiosInstance.post('/chatroom/message', { chatroomId, bodyMd, isAnonymous, parentId });
+    const res = await axiosInstance.post('/chatroom/message', {
+      chatroomId,
+      bodyMd,
+      isAnonymous,
+      parentId,
+    });
     return { success: true, data: res.data.data, message: res.data.message } as any;
   } catch (error: any) {
     return { success: false, message: error.response?.data?.message || 'Failed to send message' };
   }
 };
 
-export const followComment = async (commentId: number): Promise<{ success: boolean; message: string }> => {
-    try {
-        const res = await axiosInstance.post(`/comment/follow/${commentId}`);
-        return { success: true, message: res.data.message };
-    } catch (error: any) {
-        return { success: false, message: error.response?.data?.message || 'Failed to follow comment' };
-    }
-}
+export const followComment = async (
+  commentId: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/comment/follow/${commentId}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return { success: false, message: error.response?.data?.message || 'Failed to follow comment' };
+  }
+};
 
-export const unfollowComment = async (commentId: number): Promise<{ success: boolean; message: string }> => {
-    try {
-        const res = await axiosInstance.delete(`/comment/follow/${commentId}`);
-        return { success: true, message: res.data.message };
-    } catch (error: any) {
-        return { success: false, message: error.response?.data?.message || 'Failed to unfollow comment' };
-    }
-}
+export const unfollowComment = async (
+  commentId: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.delete(`/comment/follow/${commentId}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to unfollow comment',
+    };
+  }
+};
 
 export const getProjects = async (
   limit: number = 50,
