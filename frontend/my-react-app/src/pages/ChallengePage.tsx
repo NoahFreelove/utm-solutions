@@ -165,7 +165,9 @@ const ChallengePage = () => {
                               : `${solution.author.first_name} ${solution.author.last_name}`}
                           </p>
                           <button
-                            className="text-sm border rounded-xl px-3 shadow-xs hover:bg-gray-100 select-none"
+                            className={`text-sm border rounded-xl px-3 shadow-xs hover:bg-gray-100 select-none ${
+                              prosConsView[solution.id] ? 'bg-gray-100' : ''
+                            }`}
                             onClick={() =>
                               setProsConsView((prev) => ({
                                 ...prosConsView,
