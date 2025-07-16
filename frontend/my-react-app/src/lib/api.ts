@@ -1006,3 +1006,37 @@ export const deleteProjectTaskApi = async (
     };
   }
 };
+
+// ---------------- Post Follow ----------------
+
+export const getMyFollowForPost = async (postId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+  try {
+    const res = await axiosInstance.get(`/post/follow/${postId}`);
+    return { success: true, data: res.data.data, message: res.data.message } as any;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to get follow for post',
+    } as any;
+  }
+};
+
+export const followPost = async (postId: number): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/post/follow/${postId}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return { success: false, message: error.response?.data?.message || 'Failed to follow post' };
+  }
+};
+
+export const unfollowPost = async (postId: number): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.delete(`/post/follow/${postId}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return { success: false, message: error.response?.data?.message || 'Failed to unfollow post' };
+  }
+};
+
+  
