@@ -232,7 +232,6 @@ export default function PostView({
                 setProcessing(true);
                 const extra: any = {};
                 if (post.type === 'challenge') {
-                  // @ts-ignore
                   extra.featured = (post as any).featured ?? false;
                   if ((post as any).acceptedSolutionId !== undefined) {
                     extra.acceptedSolutionId = (post as any).acceptedSolutionId;
