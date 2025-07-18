@@ -36,8 +36,10 @@ const ChallengePage = () => {
   const [error, setError] = useState<string | null>(null);
   const [prosConsView, setProsConsView] = useState<Record<number, boolean>>({});
   const [userVote, setUserVote] = useState<Record<number, 'up' | 'down' | null>>({});
-  // const [openFeedbackDialog, setOpenFeedbackDialog] = useState<boolean>(false);
+  const [openFeedbackDialog, setOpenFeedbackDialog] = useState<number | null>(null);
   const [feedbackType, setFeedbackType] = useState<'positive' | 'constructive' | ''>('');
+  const [feedback, setFeedback] = useState<string>('');
+  const [feedbackErr, setFeedbackErr] = useState<'response' | 'sentiment' | ''>('');
 
   const temp_pro_con = [
     {
@@ -57,6 +59,29 @@ const ChallengePage = () => {
       isAnonymous: true,
     },
   ];
+
+  function handleFeedbackSubmit() {
+    if (feedback.trim() === '') {
+      setFeedbackErr('response');
+    } else if (feedbackType === '') {
+      setFeedbackErr('sentiment');
+    } else {
+      setOpenFeedbackDialog(null);
+      console.log(feedback);
+    }
+  }
+
+  useEffect(() => {
+    const resetState = () => {
+      if (openFeedbackDialog === null) {
+        setFeedbackErr('');
+        setOpenFeedbackDialog(null);
+        setFeedback('');
+        setFeedbackType('');
+      }
+    };
+    resetState();
+  }, [openFeedbackDialog]);
 
   function handleUpvote(solution: Solution) {
     setUserVote((prev) => ({
@@ -162,7 +187,7 @@ const ChallengePage = () => {
                   <div key={solution.id}>
                     <div
                       className={`p-4 border shadow-xs ${
-                        prosConsView ? 'rounded-t-lg' : 'rounded-lg'
+                        prosConsView[solution.id] ? 'rounded-t-lg' : 'rounded-lg'
                       }`}
                     >
                       <MarkdownRenderer content={solution.bodyMd} />
@@ -213,7 +238,12 @@ const ChallengePage = () => {
                             <span className="text-[13px]">Down</span>
                           </button>
                           <div className="pl-5">
-                            <Dialog>
+                            <Dialog
+                              open={openFeedbackDialog === solution.id}
+                              onOpenChange={(open) =>
+                                setOpenFeedbackDialog(open ? solution.id : null)
+                              }
+                            >
                               <DialogTrigger>
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
@@ -265,10 +295,21 @@ const ChallengePage = () => {
                                 <textarea
                                   className="border p-2 rounded-lg w-full min-h-[42px] max-h-[350px]"
                                   placeholder="Enter thoughts and feedback"
+                                  onChange={(e) => setFeedback(e.target.value)}
                                 />
-                                <button className="ml-auto mr-3 bg-gray-100 shadow-sm hover:bg-blue-600 hover:text-white px-6 py-[3px] rounded-lg">
-                                  Send
-                                </button>
+                                <div className="flex">
+                                  {feedbackErr && (
+                                    <p className="text-red-500 text-sm">
+                                      Cannot submit empty {feedbackErr}
+                                    </p>
+                                  )}
+                                  <button
+                                    className="ml-auto mr-3 bg-gray-100 shadow-sm hover:bg-blue-600 hover:text-white px-6 py-[3px] rounded-lg"
+                                    onClick={() => handleFeedbackSubmit()}
+                                  >
+                                    Send
+                                  </button>
+                                </div>
                               </DialogContent>
                             </Dialog>
                           </div>
