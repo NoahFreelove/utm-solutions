@@ -258,7 +258,7 @@ const ChallengePage = () => {
                             <ArrowDownIcon className="w-3 h-3" />
                             <span className="text-[13px]">Down</span>
                           </button>
-                          <div className="pl-5">
+                          <div className="pl-5 flex">
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               viewBox="0 0 520 512"
@@ -270,6 +270,9 @@ const ChallengePage = () => {
                                   [solution.id]: !prev[solution.id],
                                 }))
                               }
+                              className={`${
+                                showFeedback[solution.id] ? 'fill-blue-500' : 'fill-black'
+                              }`}
                             >
                               <path
                                 d="M123.6 391.3c12.9-9.4 29.6-11.8 44.6-6.4c26.5 9.6 56.2 15.1 87.8 15.1c124.7 0 208-80.5 208-160s-83.3-160-208-160S48 160.5 48 240c0 32 12.4 62.8 
@@ -279,6 +282,13 @@ const ChallengePage = () => {
                     3.3-4.6 4.8-6.9l.3-.5z"
                               />
                             </svg>
+                            <p
+                              className={`text-sm ml-1 select-none ${
+                                showFeedback[solution.id] ? 'text-blue-500' : 'text-black'
+                              }`}
+                            >
+                              {Object.keys(solutionFeedback).length}
+                            </p>
                             <Dialog
                               open={openFeedbackDialog === solution.id}
                               onOpenChange={(open) =>
