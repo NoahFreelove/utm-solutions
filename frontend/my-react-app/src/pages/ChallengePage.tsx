@@ -37,9 +37,14 @@ const ChallengePage = () => {
   const [prosConsView, setProsConsView] = useState<Record<number, boolean>>({});
   const [userVote, setUserVote] = useState<Record<number, 'up' | 'down' | null>>({});
   const [openFeedbackDialog, setOpenFeedbackDialog] = useState<number | null>(null);
-  const [feedbackType, setFeedbackType] = useState<'positive' | 'constructive' | ''>('');
+  // const [feedbackType, setFeedbackType] = useState<'positive' | 'constructive' | ''>('');
   const [feedback, setFeedback] = useState<string>('');
   const [feedbackErr, setFeedbackErr] = useState<'response' | 'sentiment' | ''>('');
+  type solFeedback = { name: string | undefined; response: string; type: 'up' | 'down' | null };
+  const [solutionFeedback, setSolutionFeedback] = useState<Record<number, solFeedback[]>>({});
+  const [showFeedback, setShowFeedback] = useState<Record<number, boolean>>({});
+  const [currSol, setCurrSol] = useState<number | null>(null);
+  const [submitSuccess, setSubmitSuccess] = useState<boolean>(false);
 
   const temp_pro_con = [
     {
@@ -60,14 +65,23 @@ const ChallengePage = () => {
     },
   ];
 
-  function handleFeedbackSubmit() {
+  function handleFeedbackSubmit(
+    num: number,
+    person: string | undefined,
+    sentiment: 'up' | 'down' | null
+  ) {
     if (feedback.trim() === '') {
       setFeedbackErr('response');
-    } else if (feedbackType === '') {
+    } else if (userVote === '') {
       setFeedbackErr('sentiment');
     } else {
       setOpenFeedbackDialog(null);
       console.log(feedback);
+      setSolutionFeedback((prev) => ({
+        ...prev,
+        [num]: [...(prev[num] || []), { name: person, response: feedback, type: sentiment }],
+      }));
+      setSubmitSuccess(true);
     }
   }
 
@@ -77,7 +91,11 @@ const ChallengePage = () => {
         setFeedbackErr('');
         setOpenFeedbackDialog(null);
         setFeedback('');
-        setFeedbackType('');
+        if (!submitSuccess) {
+          setUserVote((prev) => (currSol ? { ...prev, [currSol]: null } : userVote));
+        }
+        setSubmitSuccess(false);
+        setCurrSol(null);
       }
     };
     resetState();
@@ -88,6 +106,8 @@ const ChallengePage = () => {
       ...userVote,
       [solution.id]: prev[solution.id] === 'up' ? null : 'up',
     }));
+    setOpenFeedbackDialog(solution.id);
+    setCurrSol(solution.id);
     return;
   }
 
@@ -96,6 +116,8 @@ const ChallengePage = () => {
       ...userVote,
       [solution.id]: prev[solution.id] === 'down' ? null : 'down',
     }));
+    setOpenFeedbackDialog(solution.id);
+    setCurrSol(solution.id);
     return;
   }
 
@@ -225,7 +247,6 @@ const ChallengePage = () => {
                             <ArrowUpIcon className="w-3 h-3" />
                             <span className="text-[13px]">Up</span>
                           </button>
-
                           <button
                             onClick={() => handleDownvote(solution)}
                             className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
@@ -238,28 +259,32 @@ const ChallengePage = () => {
                             <span className="text-[13px]">Down</span>
                           </button>
                           <div className="pl-5">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              viewBox="0 0 520 512"
+                              height={17}
+                              width={17}
+                              onClick={() =>
+                                setShowFeedback((prev) => ({
+                                  ...prev,
+                                  [solution.id]: !prev[solution.id],
+                                }))
+                              }
+                            >
+                              <path
+                                d="M123.6 391.3c12.9-9.4 29.6-11.8 44.6-6.4c26.5 9.6 56.2 15.1 87.8 15.1c124.7 0 208-80.5 208-160s-83.3-160-208-160S48 160.5 48 240c0 32 12.4 62.8 
+                    35.7 89.2c8.6 9.7 12.8 22.5 11.8 35.5c-1.4 18.1-5.7 34.7-11.3 49.4c17-7.9 31.1-16.7 39.4-22.7zM21.2 431.9c1.8-2.7 3.5-5.4 5.1-8.1c10-16.6 19.5-38.4 21.4-62.9C17.7 
+                    326.8 0 285.1 0 240C0 125.1 114.6 32 256 32s256 93.1 256 208s-114.6 208-256 208c-37.1 0-72.3-6.4-104.1-17.9c-11.9 8.7-31.3 20.6-54.3 30.6c-15.1 6.6-32.3 12.6-50.1 16.1c-.8 
+                    .2-1.6 .3-2.4 .5c-4.4 .8-8.7 1.5-13.2 1.9c-.2 0-.5 .1-.7 .1c-5.1 .5-10.2 .8-15.3 .8c-6.5 0-12.3-3.9-14.8-9.9c-2.5-6-1.1-12.8 3.4-17.4c4.1-4.2 7.8-8.7 11.3-13.5c1.7-2.3 
+                    3.3-4.6 4.8-6.9l.3-.5z"
+                              />
+                            </svg>
                             <Dialog
                               open={openFeedbackDialog === solution.id}
                               onOpenChange={(open) =>
                                 setOpenFeedbackDialog(open ? solution.id : null)
                               }
                             >
-                              <DialogTrigger>
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  viewBox="0 0 520 512"
-                                  height={17}
-                                  width={17}
-                                >
-                                  <path
-                                    d="M123.6 391.3c12.9-9.4 29.6-11.8 44.6-6.4c26.5 9.6 56.2 15.1 87.8 15.1c124.7 0 208-80.5 208-160s-83.3-160-208-160S48 160.5 48 240c0 32 12.4 62.8 
-                    35.7 89.2c8.6 9.7 12.8 22.5 11.8 35.5c-1.4 18.1-5.7 34.7-11.3 49.4c17-7.9 31.1-16.7 39.4-22.7zM21.2 431.9c1.8-2.7 3.5-5.4 5.1-8.1c10-16.6 19.5-38.4 21.4-62.9C17.7 
-                    326.8 0 285.1 0 240C0 125.1 114.6 32 256 32s256 93.1 256 208s-114.6 208-256 208c-37.1 0-72.3-6.4-104.1-17.9c-11.9 8.7-31.3 20.6-54.3 30.6c-15.1 6.6-32.3 12.6-50.1 16.1c-.8 
-                    .2-1.6 .3-2.4 .5c-4.4 .8-8.7 1.5-13.2 1.9c-.2 0-.5 .1-.7 .1c-5.1 .5-10.2 .8-15.3 .8c-6.5 0-12.3-3.9-14.8-9.9c-2.5-6-1.1-12.8 3.4-17.4c4.1-4.2 7.8-8.7 11.3-13.5c1.7-2.3 
-                    3.3-4.6 4.8-6.9l.3-.5z"
-                                  />
-                                </svg>
-                              </DialogTrigger>
                               <DialogContent>
                                 <DialogHeader className="mb-6">
                                   <DialogTitle>Thoughts and Feedback</DialogTitle>
@@ -270,25 +295,37 @@ const ChallengePage = () => {
                                   <div className="flex space-x-2">
                                     <h4>Sentiment:</h4>
                                     <button
-                                      onClick={() => setFeedbackType('positive')}
+                                      onClick={() =>
+                                        setUserVote((prev) => ({
+                                          ...prev,
+                                          [solution.id]: 'up',
+                                        }))
+                                      }
                                       className={`flex items-center gap-1 px-3 py-[2px] rounded-full transition ${
-                                        feedbackType === 'positive'
+                                        userVote[solution.id] === 'up'
                                           ? 'bg-blue-600 text-white'
                                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                       }`}
                                     >
-                                      <span className="text-[13px]">Positive</span>
+                                      <ArrowUpIcon className="h-3 w-3" />
+                                      <span className="text-[13px]">Up</span>
                                     </button>
 
                                     <button
-                                      onClick={() => setFeedbackType('constructive')}
+                                      onClick={() =>
+                                        setUserVote((prev) => ({
+                                          ...prev,
+                                          [solution.id]: 'down',
+                                        }))
+                                      }
                                       className={`flex items-center gap-1 px-3 py-[2px] rounded-full transition ${
-                                        feedbackType === 'constructive'
-                                          ? 'bg-blue-600 text-white'
+                                        userVote[solution.id] === 'down'
+                                          ? 'bg-red-600 text-white'
                                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                       }`}
                                     >
-                                      <span className="text-[13px]">Constructive</span>
+                                      <ArrowDownIcon className="h-3 w-3" />
+                                      <span className="text-[13px]">Down</span>
                                     </button>
                                   </div>
                                 </div>
@@ -305,7 +342,15 @@ const ChallengePage = () => {
                                   )}
                                   <button
                                     className="ml-auto mr-3 bg-gray-100 shadow-sm hover:bg-blue-600 hover:text-white px-6 py-[3px] rounded-lg"
-                                    onClick={() => handleFeedbackSubmit()}
+                                    onClick={() =>
+                                      handleFeedbackSubmit(
+                                        solution.id,
+                                        solution.isAnonymous
+                                          ? solution.author.anonAlias
+                                          : `${solution.author.first_name} ${solution.author.last_name}`,
+                                        userVote[solution.id]
+                                      )
+                                    }
                                   >
                                     Send
                                   </button>
@@ -316,54 +361,78 @@ const ChallengePage = () => {
                         </div>
                       </div>
                     </div>
-                    {prosConsView[solution.id] && (
-                      <div className="flex w-full border rounded-b-lg p-2">
-                        <div className="w-[50%] pl-2">
-                          <h2 className="font-bold mb-3 bg-gradient-to-r from-green-500 to-green-700 bg-clip-text text-transparent w-fit">
-                            Pros
-                          </h2>
-                          {/* {solution.prosCons.map((point, idx) => {
+                    <div>
+                      {prosConsView[solution.id] && (
+                        <div className="flex w-full border rounded-b-lg p-2">
+                          <div className="w-[50%] pl-2">
+                            <h2 className="font-bold mb-3 bg-gradient-to-r from-green-500 to-green-700 bg-clip-text text-transparent w-fit">
+                              Pros
+                            </h2>
+                            {/* {solution.prosCons.map((point, idx) => {
                           return (
                             <div key={idx}>{point.type === 'pro' && <p>{point.bodyMd}</p>}</div>
                           );
                         })} */}
-                          {temp_pro_con.map((point, idx) => {
-                            return (
-                              <div key={idx} className="text-green-800">
-                                {point.type === 'pro' && (
-                                  <>
-                                    <p className="font-medium text-[14px]">{point.title}</p>
-                                    <p className="text-[13px]">- {point.bodyMd}</p>
-                                  </>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                        <div className="w-[50%]">
-                          <h2 className="font-bold mb-3 bg-gradient-to-r from-red-700 to-red-500 bg-clip-text text-transparent w-fit">
-                            Cons
-                          </h2>
-                          {/* {solution.prosCons.map((point, idx) => {
+                            {temp_pro_con.map((point, idx) => {
+                              return (
+                                <div key={idx} className="text-green-800">
+                                  {point.type === 'pro' && (
+                                    <>
+                                      <p className="font-medium text-[14px]">{point.title}</p>
+                                      <p className="text-[13px]">- {point.bodyMd}</p>
+                                    </>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                          <div className="w-[50%]">
+                            <h2 className="font-bold mb-3 bg-gradient-to-r from-red-700 to-red-500 bg-clip-text text-transparent w-fit">
+                              Cons
+                            </h2>
+                            {/* {solution.prosCons.map((point, idx) => {
                           return (
                             <div key={idx}>{point.type === 'pro' && <p>{point.bodyMd}</p>}</div>
                           );
                         })} */}
-                          {temp_pro_con.map((point, idx) => {
-                            return (
-                              <div key={idx} className="text-red-800">
-                                {point.type === 'con' && (
-                                  <>
-                                    <p className="font-medium text-[14px]">{point.title}</p>
-                                    <p className="text-[13px]">- {point.bodyMd}</p>
-                                  </>
-                                )}
-                              </div>
-                            );
-                          })}
+                            {temp_pro_con.map((point, idx) => {
+                              return (
+                                <div key={idx} className="text-red-800">
+                                  {point.type === 'con' && (
+                                    <>
+                                      <p className="font-medium text-[14px]">{point.title}</p>
+                                      <p className="text-[13px]">- {point.bodyMd}</p>
+                                    </>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
+                      {showFeedback[solution.id] &&
+                        solutionFeedback[solution.id]?.map((feedback, idx) => (
+                          <div
+                            key={idx}
+                            className="border shadow-xs rounded-lg w-[97%] ml-auto p-2 bg-white"
+                          >
+                            <p className="mb-2">{feedback.response}</p>
+                            <div className="flex space-x-1">
+                              {feedback.type === 'up' && (
+                                <div className="bg-blue-600 items-center justify-center flex p-1 rounded-full text-white">
+                                  <ArrowUpIcon className="w-3 h-3" />
+                                </div>
+                              )}
+                              {feedback.type === 'down' && (
+                                <div className="bg-red-600 items-center justify-center flex p-1 rounded-full text-white">
+                                  <ArrowDownIcon className="w-3 h-3" />
+                                </div>
+                              )}
+                              <p className="text-sm text-gray-500">Submitted by: {feedback.name}</p>
+                            </div>
+                          </div>
+                        ))}
+                    </div>
                   </div>
                 );
               })}
