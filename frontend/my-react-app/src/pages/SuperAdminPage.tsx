@@ -20,15 +20,6 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
-import {
   Search,
   UserPlus,
   Shield,
@@ -65,9 +56,10 @@ interface User {
   email: string
   status: string
   joinedDate: string
-  posts: number
-  comments: number
+  isAdmin: boolean
+  role?: string // Optional for regular users
 }
+
 
 interface Report {
   id: number
@@ -90,18 +82,7 @@ interface Stats {
   totalAdmins: number
 }
 
-// Combined user type for the user management table
-interface CombinedUser {
-  id: number
-  name: string
-  email: string
-  status: string
-  joinedDate: string
-  posts: number
-  comments: number
-  isAdmin: boolean
-  role?: string // Optional for regular users
-}
+
 
 // ============================================================================
 // MOCK DATA
@@ -118,7 +99,7 @@ const initialMockAdmins: Admin[] = [
     email: "mike@company.com",
     role: "Admin",
     joinedDate: "2023-04-05",
-    status: "inactive",
+    status: "banned", 
   },
 ]
 
@@ -130,8 +111,7 @@ const initialMockUsers: User[] = [
     email: "alice@example.com",
     status: "active",
     joinedDate: "2023-05-01",
-    posts: 12,
-    comments: 45,
+    isAdmin: false,
   },
   {
     id: 6,
@@ -139,17 +119,15 @@ const initialMockUsers: User[] = [
     email: "bob@example.com",
     status: "active",
     joinedDate: "2023-05-15",
-    posts: 8,
-    comments: 23,
+    isAdmin: false,
   },
   {
     id: 7,
     name: "Charlie Brown",
     email: "charlie@example.com",
-    status: "banned",
+    status: "banned", 
     joinedDate: "2023-04-20",
-    posts: 3,
-    comments: 7,
+    isAdmin: false,
   },
   {
     id: 8,
@@ -157,8 +135,8 @@ const initialMockUsers: User[] = [
     email: "diana@example.com",
     status: "active",
     joinedDate: "2023-06-01",
-    posts: 15,
-    comments: 67,
+    isAdmin: false,
+
   },
 ]
 
@@ -219,10 +197,7 @@ export default function AdminDashboard() {
   const [editingAdmin, setEditingAdmin] = useState<Admin | null>(null)
   const [editDialogOpen, setEditDialogOpen] = useState(false)
   const [editForm, setEditForm] = useState({
-    name: "",
-    email: "",
-    role: "",
-    status: ""
+    role: ""
   })
 
   // ============================================================================
@@ -240,7 +215,7 @@ export default function AdminDashboard() {
   }
 
   // Filter users based on search term (including admins)
-  const allUsers: CombinedUser[] = [
+  const allUsers: User[] = [
     ...mockUsers.map(user => ({ ...user, isAdmin: false })),
     ...mockAdmins.map(admin => ({ 
       id: admin.id,
@@ -248,8 +223,7 @@ export default function AdminDashboard() {
       email: admin.email,
       status: admin.status,
       joinedDate: admin.joinedDate,
-      posts: 0,
-      comments: 0,
+
       isAdmin: true,
       role: admin.role
     }))
@@ -342,8 +316,7 @@ export default function AdminDashboard() {
         email: admin.email,
         status: "active",
         joinedDate: admin.joinedDate,
-        posts: 0,
-        comments: 0
+        isAdmin: false,
       }
       setMockUsers([...mockUsers, newUser])
       setMockAdmins(mockAdmins.filter(a => a.id !== adminId))
@@ -354,10 +327,7 @@ export default function AdminDashboard() {
   const openEditDialog = (admin: Admin) => {
     setEditingAdmin(admin)
     setEditForm({
-      name: admin.name,
-      email: admin.email,
       role: admin.role,
-      status: admin.status
     })
     setEditDialogOpen(true) 
   }
@@ -369,14 +339,11 @@ export default function AdminDashboard() {
         admin.id === editingAdmin.id 
           ? { 
               ...admin, 
-              name: editForm.name,
-              email: editForm.email,
               role: editForm.role,
-              status: editForm.status
             }
           : admin
       ))
-      setEditForm({ name: "", email: "", role: "", status: "" })
+      setEditForm({ role: "" })
       setEditingAdmin(null)
       setEditDialogOpen(false)
     }
@@ -385,7 +352,7 @@ export default function AdminDashboard() {
   // Cancel editing and close the dialog
   const cancelEdit = () => {
     setEditingAdmin(null)
-    setEditForm({ name: "", email: "", role: "", status: "" })
+    setEditForm({ role: ""})
     setEditDialogOpen(false)
   }
 
@@ -583,8 +550,6 @@ export default function AdminDashboard() {
                       <TableHead>Name</TableHead>
                       <TableHead>Email</TableHead>
                       <TableHead>Role</TableHead>
-                      <TableHead>Joined</TableHead>
-                      <TableHead>Status</TableHead>
                       <TableHead>Actions</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -595,10 +560,6 @@ export default function AdminDashboard() {
                         <TableCell>{admin.email}</TableCell>
                         <TableCell>
                           <Badge variant={admin.role === "Super Admin" ? "default" : "secondary"}>{admin.role}</Badge>
-                        </TableCell>
-                        <TableCell>{new Date(admin.joinedDate).toLocaleDateString()}</TableCell>
-                        <TableCell>
-                          <Badge variant={admin.status === "active" ? "default" : "secondary"}>{admin.status}</Badge>
                         </TableCell>
                         <TableCell>
                           {admin.name !== "You" && (
@@ -623,29 +584,7 @@ export default function AdminDashboard() {
                                       Make changes to {admin.name}'s admin profile here. Click save when you're done.
                                     </p>
                                     <div className="space-y-4">
-                                      <div className="grid grid-cols-4 items-center gap-4">
-                                        <Label htmlFor="name" className="text-right">
-                                          Name
-                                        </Label>
-                                        <Input
-                                          id="name"
-                                          value={editForm.name}
-                                          onChange={(e) => setEditForm({...editForm, name: e.target.value})}
-                                          className="col-span-3"
-                                        />
-                                      </div>
-                                      <div className="grid grid-cols-4 items-center gap-4">
-                                        <Label htmlFor="email" className="text-right">
-                                          Email
-                                        </Label>
-                                        <Input
-                                          id="email"
-                                          type="email"
-                                          value={editForm.email}
-                                          onChange={(e) => setEditForm({...editForm, email: e.target.value})}
-                                          className="col-span-3"
-                                        />
-                                      </div>
+                                       
                                       <div className="grid grid-cols-4 items-center gap-4">
                                         <Label htmlFor="role" className="text-right">
                                           Role
@@ -657,25 +596,10 @@ export default function AdminDashboard() {
                                           <SelectContent>
                                             <SelectItem value="Super Admin">Super Admin</SelectItem>
                                             <SelectItem value="Admin">Admin</SelectItem>
-                                            <SelectItem value="Moderator">Moderator</SelectItem>
                                           </SelectContent>
                                         </Select>
                                       </div>
-                                      <div className="grid grid-cols-4 items-center gap-4">
-                                        <Label htmlFor="status" className="text-right">
-                                          Status
-                                        </Label>
-                                        <Select value={editForm.status} onValueChange={(value) => setEditForm({...editForm, status: value})}>
-                                          <SelectTrigger className="col-span-3">
-                                            <SelectValue placeholder="Select status" />
-                                          </SelectTrigger>
-                                          <SelectContent>
-                                            <SelectItem value="active">Active</SelectItem>
-                                            <SelectItem value="inactive">Inactive</SelectItem>
-                                            <SelectItem value="suspended">Suspended</SelectItem>
-                                          </SelectContent>
-                                        </Select>
-                                      </div>
+                                  
                                     </div>
                                     <div className="flex justify-end space-x-2 mt-6">
                                       <Button variant="outline" onClick={cancelEdit}>
@@ -769,8 +693,6 @@ export default function AdminDashboard() {
                       <TableHead>Role</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead>Joined</TableHead>
-                      <TableHead>Posts</TableHead>
-                      <TableHead>Comments</TableHead>
                       <TableHead>Actions</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -792,8 +714,6 @@ export default function AdminDashboard() {
                           <Badge variant={user.status === "active" ? "default" : "destructive"}>{user.status}</Badge>
                         </TableCell>
                         <TableCell>{new Date(user.joinedDate).toLocaleDateString()}</TableCell>
-                        <TableCell>{user.posts}</TableCell>
-                        <TableCell>{user.comments}</TableCell>
                         <TableCell>
                           <div className="flex space-x-2">
                             {/* Promote User Button (only for non-admins) */}
@@ -810,7 +730,7 @@ export default function AdminDashboard() {
                             )}
                             
                             {/* Ban/Unban User Button */}
-                            {user.status === "active" ? (
+                            {user.status === "active"  ? (
                               <AlertDialog>
                                 <AlertDialogTrigger asChild>
                                   <Button variant="outline" size="sm" className="hover:cursor-pointer">
