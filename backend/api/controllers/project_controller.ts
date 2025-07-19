@@ -1,3 +1,11 @@
+/**
+ * @file project_controller.ts
+ * @description Controller for handling project-related routes including project creation, management,
+ * ideas, tasks, stage transitions, and team interactions. This controller interacts with the database
+ * to perform operations related to projects, teams, ideas, tasks, and project interests.
+ * It also integrates with OpenAI for idea board generation functionality.
+ */
+
 import { NextFunction, Request, Response, RequestHandler } from "express";
 
 import {enforceSchema, IdRequestParams, idRequestParams, tryParse} from "../dto/common.dto.js";
@@ -63,6 +71,18 @@ const formatUserForProject = (user: any, isRevealed: boolean): UserProfileRespon
     };
 };
 
+/**
+ * @function promoteToProjectHandler
+ * @description Promotes a solution to a project, creating a new project entry in the database.
+ * 
+ * @route POST /api/project/promote
+ * @access Private - Requires authentication
+ * 
+ * @param {Request} req - Express request object with solution promotion data in body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with newly created project or error message
+ */
 export const promoteToProjectHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const data = enforceSchema<PromoteToProjectDto>(PromoteToProjectSchema, req.body, res);
     if (!data) return;
@@ -75,6 +95,18 @@ export const promoteToProjectHandler = async (req: Request, res: Response, next:
     }
 };
 
+/**
+ * @function getProjectHandler
+ * @description Retrieves a project by ID, including its team, ideas, tasks, categories, interests, and member data.
+ * 
+ * @route GET /api/project/:id
+ * @access Private - Requires authentication
+ * 
+ * @param {Request} req - Express request object with project ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with project data and related information
+ */
 export const getProjectHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const params = tryParse(idRequestParams, req.params, res);
     if (!params) return;
@@ -136,6 +168,19 @@ export const getProjectHandler = async (req: Request, res: Response, next: NextF
     });
 };
 
+/**
+ * @function updateProjectStageHandler
+ * @description Override the normal voting mechanism and manually set the project's lifecycle stage (brainstorming → development → done).
+ * Only project owners or administrators can perform this action.
+ * 
+ * @route PATCH /api/project/:id/stage
+ * @access Private - Requires authentication and ownership/admin rights
+ * 
+ * @param {Request} req - Express request object with project ID in params and stage data in body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with updated project or error message
+ */
 export const updateProjectStageHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const params = tryParse(idRequestParams, req.params, res);
     if (!params) return;
@@ -167,6 +212,18 @@ export const updateProjectStageHandler = async (req: Request, res: Response, nex
     return res.status(200).json({ success: true, data: updatedProject });
 };
 
+/**
+ * @function addProjectInterestHandler
+ * @description Attaches an interest tag to a project to improve discovery and personalized recommendations.
+ * 
+ * @route POST /api/project/:id/interests
+ * @access Private - Requires authentication and project membership
+ * 
+ * @param {Request} req - Express request object with project ID in params and interest data in body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with updated list of project interests
+ */
 export const addProjectInterestHandler = async (req: Request, res: Response, next: NextFunction) => {
     const params = tryParse(idRequestParams, req.params, res);
     if (!params) return;
@@ -182,6 +239,18 @@ export const addProjectInterestHandler = async (req: Request, res: Response, nex
     }
 };
 
+/**
+ * @function removeProjectInterestHandler
+ * @description Detach a previously assigned interest from a project.
+ * 
+ * @route DELETE /api/project/:id/interests
+ * @access Private - Requires authentication and project membership
+ * 
+ * @param {Request} req - Express request object with project ID in params and interest data in body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with updated list of project interests
+ */
 export const removeProjectInterestHandler = async (req: Request, res: Response, next: NextFunction) => {
     const params = tryParse(idRequestParams, req.params, res);
     if (!params) return;
@@ -197,6 +266,18 @@ export const removeProjectInterestHandler = async (req: Request, res: Response, 
     }
 };
 
+/**
+ * @function getInterestsHandler
+ * @description Retrieves the list of all predefined human-interest keywords that can be associated with projects and user profiles.
+ * 
+ * @route GET /api/project/interests
+ * @access Public
+ * 
+ * @param {Request} req - Express request object
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with list of available interest keywords
+ */
 export const getInterestsHandler = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const interests = await getAllHumanInterests();
@@ -206,8 +287,20 @@ export const getInterestsHandler = async (req: Request, res: Response, next: Nex
     }
 };
 
+/**
+ * @function createIdeaHandler
+ * @description Adds a brainstorming idea (key question, focus area, or resource) to the project's Idea Board.
+ * This operation is only allowed during the project's brainstorming phase.
+ * 
+ * @route POST /api/project/idea/create
+ * @access Private - Requires authentication and project membership
+ * 
+ * @param {Request} req - Express request object with idea creation data in body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with created idea or error message
+ */
 export const createIdeaHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
-
     const data = enforceSchema<CreateProjectIdeaDto>(CreateProjectIdeaSchema, req.body, res);
     if (!data) return;
     
@@ -219,6 +312,19 @@ export const createIdeaHandler = async (req: Request, res: Response, next: NextF
     return notifyUserProjectIdea(data.projectId, req.user.userId);
 };
 
+/**
+ * @function deleteIdeaHandler
+ * @description Permanently removes an existing idea from the project's Idea Board.
+ * Only project owners or administrators can delete ideas.
+ * 
+ * @route DELETE /api/project/idea/:id
+ * @access Private - Requires authentication and ownership/admin rights
+ * 
+ * @param {Request} req - Express request object with idea ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response confirming idea deletion
+ */
 export const deleteIdeaHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const params: IdRequestParams| null = tryParse(idRequestParams, req.params, res);
     if (!params) return;
@@ -231,6 +337,19 @@ export const deleteIdeaHandler = async (req: Request, res: Response, next: NextF
     return res.status(200).json({ success: true, message: "Idea deleted" });
 };
 
+/**
+ * @function createTaskHandler
+ * @description Adds a task to the project during its development phase.
+ * This operation is only allowed during the project's development stage.
+ * 
+ * @route POST /api/project/task/create
+ * @access Private - Requires authentication and project membership
+ * 
+ * @param {Request} req - Express request object with task creation data in body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with created task or error message
+ */
 export const createTaskHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const data = enforceSchema<CreateProjectTaskDto>(CreateProjectTaskSchema, req.body, res);
     if (!data) return;
@@ -243,6 +362,19 @@ export const createTaskHandler = async (req: Request, res: Response, next: NextF
     return res.status(201).json({ success: true, data: newTask });
 };
 
+/**
+ * @function updateTaskHandler
+ * @description Updates a task's completion status (mark as done/undone).
+ * This operation is restricted if the project stage is marked as done.
+ * 
+ * @route PATCH /api/project/task/:id
+ * @access Private - Requires authentication and project membership
+ * 
+ * @param {Request} req - Express request object with task ID in params and update data in body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with updated task or error message
+ */
 export const updateTaskHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const params = tryParse(idRequestParams, req.params, res);
     if (!params) return;
@@ -261,6 +393,19 @@ export const updateTaskHandler = async (req: Request, res: Response, next: NextF
     return notifyUserTaskUpdate((params as any).id, task.projectId, req.user.userId);
 };
 
+/**
+ * @function deleteTaskHandler
+ * @description Permanently removes a task from the project.
+ * This operation is restricted if the project stage is marked as done.
+ * 
+ * @route DELETE /api/project/task/:id
+ * @access Private - Requires authentication and project membership
+ * 
+ * @param {Request} req - Express request object with task ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response confirming task deletion or error message
+ */
 export const deleteTaskHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const params = tryParse(idRequestParams, req.params, res);
     if (!params) return;
@@ -276,6 +421,19 @@ export const deleteTaskHandler = async (req: Request, res: Response, next: NextF
     return res.status(200).json({ success: true, message: "Task deleted" });
 };
 
+/**
+ * @function voteForStageChangeHandler
+ * @description Records a team member's vote to progress the project to the next lifecycle stage.
+ * When a majority of team members vote for advancement, the project automatically moves to the next stage.
+ * 
+ * @route POST /api/project/vote_stage
+ * @access Private - Requires authentication and project membership
+ * 
+ * @param {Request} req - Express request object with vote data in body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response confirming vote registration and potential stage change
+ */
 export const voteForStageChangeHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const data = enforceSchema<VoteForStageChangeDto>(VoteForStageChangeSchema, req.body, res);
     if (!data) return;
@@ -299,6 +457,18 @@ export const voteForStageChangeHandler = async (req: Request, res: Response, nex
     return res.status(200).json({ success: true, message: "Vote recorded" });
 }; 
 
+/**
+ * @function joinProjectHandler
+ * @description Adds the authenticated user to a project's team roster, provided they are not already a member.
+ * 
+ * @route POST /api/project/join
+ * @access Private - Requires authentication
+ * 
+ * @param {Request} req - Express request object with join project data in body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response confirming team membership or error message
+ */
 export const joinProjectHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     const data = enforceSchema<JoinProjectDto>(JoinProjectSchema, req.body, res);
     if (!data) return;
@@ -313,7 +483,7 @@ export const joinProjectHandler = async (req: Request, res: Response, next: Next
 
 const createPromptForIdeaBoard = (name: string, description: string, solution: string): string => {
   return `
-    You are a helpful assistant helping in the early brainstorming stage of an Ontario Public Service (OPS) interdisciplinary collaborative project.
+    You are a helpful assistant aiding in the early brainstorming stage of an Ontario Public Service (OPS) collaborative project.
 
     The project is called: ${name}
 
@@ -323,13 +493,13 @@ const createPromptForIdeaBoard = (name: string, description: string, solution: s
     ${description ? `Here is some additional context / a description:\n${description}` : ''}
 
     Your task is to populate the Idea Board for this project. The board contains three columns:
-    1. **Key Questions** - Open-ended, thought-provoking questions to guide problem exploration.
-    2. **Focus** - Specific goals or design priorities for the team.
-    3. **Resources** - Useful materials, tools, partnerships, or references to help the team succeed.
+    1. **Key Questions** – Open-ended, thought-provoking questions to guide problem exploration.
+    2. **Focus** – Specific goals or design priorities for the team.
+    3. **Resources** – Useful materials, tools, partnerships, or references to help the team succeed.
 
-    Your response should contain *3-6 values per column*, and be returned in this exact format:
-    Key Questions: value1, value2, value3
-    Focus: value1, value2, value3
+    Your response should contain **3–6 values per column**, and be returned in this exact format:
+    Key Questions: value1, value2, value3  
+    Focus: value1, value2, value3  
     Resources: value1, value2, value3
 
     Important DOs:
@@ -347,12 +517,23 @@ const createPromptForIdeaBoard = (name: string, description: string, solution: s
     Output your response in this exact format:
     Key Questions: [comma-separated list of 3-6 values]\nFocus: [comma-separated list of 3-6 values]\nResources: [comma-separated list of 3-6 values]
 
-    Since the response requires only a list of comma separated values, do not include any additional commas in individual values. For example, do not write "value1 (eg. this, that etc.), value2, value3".
-
-    Please return only the list in the format specified. No commentary or explanation. Do not forget to comma separate the values. 
+    Please return only the list in the format specified. No commentary or explanation. Do not forget to comma separate the values.
   `.trim();
 };
 
+/**
+ * @function generateIdeaBoard
+ * @description Uses OpenAI to auto-populate the Idea Board columns (Key Questions, Focus, Resources) based on solution markdown or project description.
+ * This helps teams kickstart their brainstorming process with AI-generated suggestions.
+ * 
+ * @route POST /api/project/ideas/generate
+ * @access Private - Requires authentication and project membership
+ * 
+ * @param {Request} req - Express request object with project data in body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with generated brainstorming prompts
+ */
 export const generateIdeaBoard = async (
   req: Request,
   res: Response,
@@ -389,13 +570,7 @@ export const generateIdeaBoard = async (
     const match = rawResponse?.match(regex);
 
   if (match) {
-    let key_questions = match[1].split(",").map((v) => v.trim());
-
-    // If splitting by commas doesn't give multiple elements try splitting by question marks then pushing
-    // the question mark back on to the end of each element
-    if (key_questions.length <= 1) {
-      key_questions = match[1].split("?").filter((v) => v.trim()).map((v) => v.trim() + "?");
-    }
+    const key_questions = match[1].split(",").map((v) => v.trim());
     const focus = match[2].split(",").map((v) => v.trim());
     const resources = match[3].split(",").map((v) => v.trim());
 
@@ -408,6 +583,19 @@ export const generateIdeaBoard = async (
     .json({ success: false, message: "Invalid response format" });
 };
 
+/**
+ * @function getProjectsBulkHandler
+ * @description Fetches a collection of projects with optional stage filtering and pagination support.
+ * Each project is augmented with its associated interest tags.
+ * 
+ * @route GET /api/project/bulk
+ * @access Public
+ * 
+ * @param {Request} req - Express request object with optional query parameters for filtering and pagination
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with filtered and paginated project data
+ */
 export const getProjectsBulkHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 20;

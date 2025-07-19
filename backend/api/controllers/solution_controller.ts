@@ -1,3 +1,10 @@
+/**
+ * @file solution_controller.ts
+ * @description Controller for handling solution-related routes including creation, deletion,
+ * voting, and pro/con management. This controller interacts with the database to perform
+ * operations related to solutions for challenges and their associated pros and cons.
+ */
+
 import {NextFunction, Request, Response} from "express";
 import {
     createProCon,
@@ -28,6 +35,18 @@ import {enforceSchema} from "../dto/common.dto.js";
 import {NotificationType} from "../db/schema.js";
 import { notifyUserSolution } from "./notifications_controller.js";
 
+/**
+ * @function handleCreateSolution
+ * @description Creates a new solution for a specific challenge with the provided content.
+ * 
+ * @route POST /api/solution
+ * @access Private - Requires authentication
+ * 
+ * @param {Request} req - Express request object with solution data in body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with newly created solution or error message
+ */
 export const handleCreateSolution = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const data = enforceSchema<CreateSolutionDto>(CreateSolutionSchema, req.body, res);
@@ -57,6 +76,18 @@ export const handleCreateSolution = async (req: Request, res: Response, next: Ne
     }
 }
 
+/**
+ * @function handleDeleteSolution
+ * @description Deletes an existing solution if the user is the author or an admin.
+ * 
+ * @route DELETE /api/solution/:solutionId
+ * @access Private - Requires authentication and ownership/admin rights
+ * 
+ * @param {Request} req - Express request object with solution ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} Empty response on success or error message
+ */
 export const handleDeleteSolution = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const solutionId = parseInt(req.params.solutionId, 10);
@@ -84,6 +115,18 @@ export const handleDeleteSolution = async (req: Request, res: Response, next: Ne
     }
 }
 
+/**
+ * @function handleGetSolutionsForChallenge
+ * @description Retrieves all solutions associated with a specific challenge.
+ * 
+ * @route GET /api/solution/challenge/:challengeId
+ * @access Public
+ * 
+ * @param {Request} req - Express request object with challenge ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with array of solutions for the challenge
+ */
 export const handleGetSolutionsForChallenge = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const challengeId = parseInt(req.params.challengeId, 10);
@@ -94,6 +137,18 @@ export const handleGetSolutionsForChallenge = async (req: Request, res: Response
     }
 }
 
+/**
+ * @function handleCreateProCon
+ * @description Creates a new pro or con entry for a specific solution.
+ * 
+ * @route POST /api/solution/:solutionId/procon
+ * @access Private - Requires authentication
+ * 
+ * @param {Request} req - Express request object with pro/con data in body and solution ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with newly created pro/con or error message
+ */
 export const handleCreateProCon = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const solutionId = parseInt(req.params.solutionId, 10);
@@ -124,6 +179,18 @@ export const handleCreateProCon = async (req: Request, res: Response, next: Next
     }
 }
 
+/**
+ * @function handleDeleteProCon
+ * @description Deletes an existing pro/con entry if the user is the author or an admin.
+ * 
+ * @route DELETE /api/solution/procon/:proConId
+ * @access Private - Requires authentication and ownership/admin rights
+ * 
+ * @param {Request} req - Express request object with pro/con ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} Empty response on success or error message
+ */
 export const handleDeleteProCon = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const proConId = parseInt(req.params.proConId, 10);
@@ -151,6 +218,18 @@ export const handleDeleteProCon = async (req: Request, res: Response, next: Next
     }
 }
 
+/**
+ * @function handleGetProsConsForSolution
+ * @description Retrieves all pro and con entries associated with a specific solution.
+ * 
+ * @route GET /api/solution/:solutionId/procon
+ * @access Public
+ * 
+ * @param {Request} req - Express request object with solution ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with array of pro/con entries for the solution
+ */
 export const handleGetProsConsForSolution = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const solutionId = parseInt(req.params.solutionId, 10);
@@ -161,6 +240,19 @@ export const handleGetProsConsForSolution = async (req: Request, res: Response, 
     }
 }
 
+/**
+ * @function handleVoteOnSolution
+ * @description Toggles a user's vote on a solution. If the user has already voted, the vote is removed.
+ * Otherwise, a new vote is cast. Optional feedback can be provided with the vote.
+ * 
+ * @route POST /api/solution/:solutionId/vote
+ * @access Private - Requires authentication
+ * 
+ * @param {Request} req - Express request object with solution ID in params and optional feedback in body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response confirming vote action or error message
+ */
 export const handleVoteOnSolution = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const solutionId = parseInt(req.params.solutionId, 10);
