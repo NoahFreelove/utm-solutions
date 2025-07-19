@@ -933,6 +933,18 @@ export const joinProject = async (
   }
 };
 
+export const leaveProject = async (projectId: number): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/project/${projectId}/leave`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to leave project',
+    };
+  }
+};
+
 // Chatroom APIs
 export const getChatroomsByProject = async (
   projectId: number
@@ -1102,4 +1114,3 @@ export const unfollowPost = async (postId: number): Promise<{ success: boolean; 
   }
 };
 
-  

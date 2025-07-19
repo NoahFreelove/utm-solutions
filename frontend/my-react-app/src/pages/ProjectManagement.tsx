@@ -12,6 +12,7 @@ import {
   TrashIcon,
   SparklesIcon,
 } from '@heroicons/react/24/outline';
+import { LogOut } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -31,6 +32,7 @@ import {
   generateIdeas,
   getProjectById,
   joinProject,
+  leaveProject,
   createProjectTask,
   updateProjectTaskStatusApi,
   deleteProjectTaskApi,
@@ -733,6 +735,9 @@ export default function ProjectManagement() {
   const [pendingStatusChange, setPendingStatusChange] = useState<ProjectStage | null>(null);
   const [confirmationStep, setConfirmationStep] = useState(0); // 0 = first warning, 1 = final confirmation
 
+  const [isLeaveProjectDialogOpen, setLeaveProjectDialogOpen] = useState(false);
+  const [isLeavingProject, setIsLeavingProject] = useState(false);
+
   const isDone = projectDataActual?.stage === 'done';
 
   const baseTabs = [
@@ -852,6 +857,28 @@ export default function ProjectManagement() {
       } else {
         // Handle error, e.g., show a toast notification
         console.error(response.message);
+      }
+    }
+  };
+
+  const handleLeaveProject = async () => {
+    if (id) {
+      setIsLeavingProject(true);
+      try {
+        const response = await leaveProject(parseInt(id));
+        if (response.success) {
+          // Redirect to projects list
+          window.location.href = '/projects';
+        } else {
+          // Handle error
+          console.error(response.message);
+          setIsLeavingProject(false);
+          setLeaveProjectDialogOpen(false);
+        }
+      } catch (error) {
+        console.error('Error leaving project:', error);
+        setIsLeavingProject(false);
+        setLeaveProjectDialogOpen(false);
       }
     }
   };
@@ -996,10 +1023,11 @@ export default function ProjectManagement() {
       <div className="flex">
         {/* Project Management Sidebar */}
         <div className="w-64 bg-white border-r border-gray-200 min-h-screen p-4">
-          <div className="mb-6">
-            <h1 className="text-lg font-semibold text-gray-800">{projectDataActual?.name}</h1>
-            <p className="text-sm text-gray-600 mt-1">{projectDataActual?.description}</p>
-          </div>
+          <div>
+            <div className="mb-6">
+              <h1 className="text-lg font-semibold text-gray-800">{projectDataActual?.name}</h1>
+              <p className="text-sm text-gray-600 mt-1">{projectDataActual?.description}</p>
+            </div>
 
           <div className="mb-4">
             <h3 className="text-sm font-medium text-gray-700 mb-2">Tags</h3>
@@ -1094,7 +1122,7 @@ export default function ProjectManagement() {
             </div>
           )}
 
-          <nav className="space-y-2">
+          <nav className="space-y-1">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               return (
@@ -1112,7 +1140,22 @@ export default function ProjectManagement() {
                 </button>
               );
             })}
+            
+            {/* Leave Project Button */}
+            {projectDataActual && projectDataActual.isMember && !projectDataActual.isOwner && (
+              <div className="mt-6 pt-4 border-t border-gray-200">
+                <button
+                  onClick={() => setLeaveProjectDialogOpen(true)}
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors"
+                >
+                  <LogOut className="w-5 h-5" />
+                  <span>Leave Project</span>
+                </button>
+              </div>
+            )}
           </nav>
+
+          </div>
         </div>
 
         {/* Main Content */}
@@ -1263,6 +1306,49 @@ export default function ProjectManagement() {
                   className="flex-1"
                 >
                   {confirmationStep === 0 ? "Continue" : "Yes, Mark as Done"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          {/* Leave Project Dialog */}
+          <Dialog open={isLeaveProjectDialogOpen} onOpenChange={setLeaveProjectDialogOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Leave Project</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                <p className="text-gray-700">Are you sure you want to leave this project?</p>
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                  <div className="flex items-start gap-3">
+                    <ExclamationTriangleIcon className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="font-medium text-amber-800">Please note:</h4>
+                      <ul className="mt-2 text-sm text-amber-700 space-y-1">
+                        <li>• You will no longer have access to this project</li>
+                        <li>• Tasks you created will be reassigned</li>
+                        <li>• You will not be given credits for this project</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <DialogFooter className="flex gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setLeaveProjectDialogOpen(false)}
+                  className="flex-1"
+                  disabled={isLeavingProject}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={handleLeaveProject}
+                  className="flex-1"
+                  disabled={isLeavingProject}
+                >
+                  {isLeavingProject ? "Leaving..." : "Yes, Leave Project"}
                 </Button>
               </DialogFooter>
             </DialogContent>
