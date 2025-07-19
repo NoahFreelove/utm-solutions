@@ -575,16 +575,17 @@ export const getMyFollowForPost = async (req: Request, res: Response, next: Next
         const result: boolean = await getPostFollow(postId, userId);
 
         if (!result) {
-            return res.status(500).json({
-                success: false,
-                message: 'Error getting post follow',
+            return res.status(200).json({
+                success: true,
+                data: false,
+                message: 'Post not followed',
             });
         }
          
         res.status(200).json({
             success: true,
+            data: true,
             message: 'Post follow retrieved successfully',
-            data: result,
         });
     } catch (error) {
         next(error);
