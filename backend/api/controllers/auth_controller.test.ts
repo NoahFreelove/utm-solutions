@@ -103,7 +103,6 @@ describe('POST /api/auth/login', () => {
 
 describe('POST /api/auth/logout', () => {
   it('should clear the access token cookie and return 200', async () => {
-    // Register and login to get a valid accessToken cookie
     const email = `logouttest${Date.now()}@example.com`;
     const password = 'Test123!';
 
@@ -122,7 +121,6 @@ describe('POST /api/auth/logout', () => {
 
     const cookie = loginRes.headers['set-cookie'][0];
 
-    // Now logout using the cookie
     const res = await request(app)
       .post('/api/auth/logout')
       .set('Cookie', cookie);
@@ -130,13 +128,12 @@ describe('POST /api/auth/logout', () => {
     expect(res.status).toBe(200);
     expect(res.body.message).toBe('Logout successful');
 
-    // Check that accessToken is being cleared
     const setCookie = res.headers['set-cookie']?.find((header: string) =>
       header.startsWith('accessToken='));
 
     expect(setCookie).toBeDefined();
-    expect(setCookie).toContain('accessToken='); // should set it to empty
-    expect(setCookie).toContain('Expires=');     // or Max-Age=0 depending on your config
+    expect(setCookie).toContain('accessToken=');
+    expect(setCookie).toContain('Expires=');
   });
 });
 
@@ -155,7 +152,7 @@ describe('GET /api/auth/me', () => {
     });
 
     const res = await request(app).post('/api/auth/login').send({ email, password });
-    cookie = res.headers['set-cookie'][0]; // Get JWT cookie
+    cookie = res.headers['set-cookie'][0];
   });
 
   it('should return user profile if authenticated', async () => {
