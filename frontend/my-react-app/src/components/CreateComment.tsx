@@ -40,7 +40,7 @@ export default function CreateComment({ postId, projectId, parentId, onCommentCr
             postId,
             projectId,
             parentId,
-            isAnonymous: showAnonSwitch ? isAnonymous : undefined,
+            isAnonymous: showAnonSwitch ? isAnonymous : false,
         });
         setIsSubmitting(false);
 
