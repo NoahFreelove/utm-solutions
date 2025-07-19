@@ -1000,7 +1000,7 @@ export default function ProjectManagement() {
     );
   }
 
-  if (projectDataActual && !projectDataActual.isMember) {
+  if (projectDataActual && projectDataActual.stage !== 'done' && !projectDataActual.isMember) {
     return (
       <Layout>
         <div className="flex flex-col items-center justify-center h-screen text-center p-6">
@@ -1142,7 +1142,7 @@ export default function ProjectManagement() {
             })}
             
             {/* Leave Project Button */}
-            {projectDataActual && projectDataActual.isMember && !projectDataActual.isOwner && (
+            {projectDataActual && projectDataActual.isMember && !projectDataActual.isOwner && projectDataActual.stage !== 'done' && (
               <div className="mt-6 pt-4 border-t border-gray-200">
                 <button
                   onClick={() => setLeaveProjectDialogOpen(true)}
