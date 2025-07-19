@@ -164,7 +164,6 @@ export default function Profile() {
       alert('Please enter a valid email address.');
       return;
     }
-    console.log('Email changed to:', newEmail);
     setChangesMap(new Map(changesMap).set('email', newEmail));
     setNewEmail('');
     setConfirmEmail('');

@@ -20,19 +20,33 @@ const adaptProject = (p: any): Project => ({
   description: p.description ?? '',
   stage: p.stage as ProjectStage,
   updated_at: p.updated_at ?? p.updatedAt ?? new Date().toISOString(),
-  team: p.team,
+  team: p.team || { id: 0, name: 'Unknown Team', revealed: false, member_count: 0 },
   task_completion_percentage: p.task_completion_percentage ?? 0,
   idea_count: p.idea_count ?? 0,
+  // Add missing required properties with defaults
+  solutionId: p.solutionId ?? null,
+  categories: p.categories ?? [],
+  ideas: p.ideas ?? [],
+  tasks: p.tasks ?? [],
+  memberData: p.memberData ?? [],
+  isMember: p.isMember ?? false,
+  isOwner: p.isOwner ?? false,
+  interests: p.interests ?? [],
+  requiredAttributes: p.requiredAttributes ?? [],
+  createdAt: p.createdAt ?? p.created_at ?? new Date().toISOString(),
+  finishedAt: p.finishedAt ?? p.finished_at ?? undefined,
 });
 
 export default function Projects() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [filteredProjects, setFilteredProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true); // Track initial load separately
 
   useEffect(() => {
     const fetchProjects = async () => {
       setLoading(true);
+      setInitialLoading(true);
       const res = await getProjects(50, 0);
       if (res.success) {
         const adapted = res.data.map(adaptProject);
@@ -42,6 +56,7 @@ export default function Projects() {
         console.error(res.message);
       }
       setLoading(false);
+      setInitialLoading(false);
     };
 
     fetchProjects();
@@ -93,7 +108,7 @@ export default function Projects() {
       </div>
 
       <div className="mt-4">
-        {loading && filteredProjects.length === 0 ? (
+        {initialLoading ? (
           <div className="flex justify-center mt-8">
             <p>Loading projects...</p>
           </div>
@@ -101,8 +116,9 @@ export default function Projects() {
           <div className="flex justify-center mr-[200px] mt-[70px] mb-[40px] min-w-[500px]">
             <ProjectList
               projects={filteredProjects}
-              allowFilters={['All Projects', 'Brainstorming', 'Development', 'Completed', 'Recent', 'Most Active']}
+              allowFilters={['All Projects', 'Brainstorming', 'Development', 'Completed', 'Recent']}
               onStageFilter={handleStageFilter}
+              loading={loading}
             />
           </div>
         )}

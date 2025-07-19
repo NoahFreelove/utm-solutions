@@ -1,9 +1,8 @@
 // DISCLAIMER: This file was enhanced or created using Cursor (specifically the gemini 2.5-pro model). Functions within this file were enhanced or generated using Cursor.
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 import { db } from "../index.js";
-import { projects, projectIdeas, project_tasks, postCategories, humanInterests, teams, teamMembers, projectInterests } from "../schema.js";
-import { eq, inArray } from "drizzle-orm";
-import { desc, count, and } from "drizzle-orm";
+import { projects, projectIdeas, project_tasks, postCategories, humanInterests, teams, teamMembers, projectInterests, projectRequiredAttributes, humanAttributes } from "../schema.js";
+import { sql, eq, desc, and, count } from "drizzle-orm";
 
 export const getProjectById = async (projectId: number) => {
     const project = await db.select().from(projects).where(eq(projects.id, projectId)).limit(1);
@@ -55,6 +54,14 @@ export const getProjectInterests = async (projectId: number): Promise<string[]> 
         .innerJoin(humanInterests, eq(projectInterests.interestId, humanInterests.id))
         .where(eq(projectInterests.projectId, projectId));
     return interests.map(i => i.name);
+};
+
+export const getProjectRequiredAttributes = async (projectId: number): Promise<string[]> => {
+    const attributes = await db.select({ name: humanAttributes.name })
+        .from(projectRequiredAttributes)
+        .innerJoin(humanAttributes, eq(projectRequiredAttributes.attributeId, humanAttributes.id))
+        .where(eq(projectRequiredAttributes.projectId, projectId));
+    return attributes.map(a => a.name);
 };
 
 export const getProjectsByUserId = async (userId: number) => {

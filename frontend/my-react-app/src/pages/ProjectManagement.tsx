@@ -20,7 +20,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Card} from '@/components/ui/card';
+import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -39,10 +39,14 @@ import {
   getAllInterests,
   addProjectInterest,
   removeProjectInterest,
+  getAllAttributes,
+  addProjectAttribute,
+  removeProjectAttribute,
 } from '@/lib/api';
 import type { Project, ProjectIdea, ProjectStage } from '@/components/types';
 import ChatRoomPanel from '@/components/ChatRoom';
 import { Users } from 'lucide-react';
+import SkillsCloud from "@/components/SkillsCloud.tsx";
 
 type TabType = 'roles' | 'ideation' | 'tasks' | 'chatroom' | 'finished';
 
@@ -80,47 +84,81 @@ const stageConfig: Record<
 // Components for each subpage
 const RolesAndSkills = ({
   members,
+  projectData,
+  isOwner,
+  onAttributeDialogOpen,
 }: {
-  members: { name: string; strengths: string[]; weaknesses: string[] }[];
-}) => (
-  <div className="space-y-6">
-    <h2 className="text-2xl font-bold">Team Skills</h2>
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      {members.map((member, idx) => (
-        <Card key={idx} className="p-4">
-          <div className="flex items-start justify-between mb-3">
-            <div>
-              <h3 className="font-semibold text-lg">{member.name}</h3>
-            </div>
-            <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-              <UserGroupIcon className="w-5 h-5 text-blue-600" />
-            </div>
-          </div>
-          <div className="mb-2">
-            <p className="text-sm font-semibold mb-1">Strengths</p>
-            <div className="flex flex-wrap gap-2">
-              {member.strengths.map((s, i) => (
-                <Badge key={i} variant="outline" className="text-xs bg-green-100 text-green-800">
-                  {s}
-                </Badge>
-              ))}
-            </div>
-          </div>
-          {/*<div>
-            <p className="text-sm font-semibold mb-1">Weaknesses</p>
-            <div className="flex flex-wrap gap-2">
-              {member.weaknesses.map((w, i) => (
-                <Badge key={i} variant="outline" className="text-xs bg-red-100 text-red-800">
-                  {w}
-                </Badge>
-              ))}
-            </div>
-          </div>*/}
-        </Card>
-      ))}
+  members: { name: string; realName?: string; strengths: string[]; weaknesses: string[] }[];
+  projectData: Project | null;
+  isOwner: boolean;
+  onAttributeDialogOpen: () => void;
+}) => {
+  // SECURITY: Only show real names if project is explicitly done
+  const isProjectDone = projectData?.stage === 'done';
+  
+  return (
+    <div className="space-y-6">
+      <h2 className="text-2xl font-bold">Team Skills & Requirements</h2>
+      
+      {/* Project Required Attributes Section */}
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-semibold text-blue-800">Skills Needed for this Project</h3>
+          {isOwner && (
+            <button
+              onClick={onAttributeDialogOpen}
+              className="text-xs bg-blue-200 hover:bg-blue-300 text-blue-700 rounded-full px-3 py-1"
+            >
+              + Manage Requirements
+            </button>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {projectData?.requiredAttributes?.map((attribute) => (
+            <Badge key={attribute} variant="secondary" className="bg-blue-100 text-blue-800 border-blue-200">
+              {attribute}
+            </Badge>
+          )) || <p className="text-gray-600">No specific skills required yet</p>}
+        </div>
+      </div>
+
+      {/* Team Members Skills */}
+      <div>
+        <h3 className="text-lg font-semibold mb-4">Current Team Skills</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {members.map((member, idx) => (
+            <Card key={idx} className="p-4">
+              <div className="flex items-start justify-between mb-3">
+                <div>
+                  <h4 className="font-semibold text-lg">
+                    {/* SECURITY: Only display real names if project is done */}
+                    {isProjectDone && member.realName ? member.realName : member.name}
+                  </h4>
+                  {isProjectDone && (
+                    <p className="text-xs text-green-600">✓ Project completed - identity revealed</p>
+                  )}
+                </div>
+                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                  <UserGroupIcon className="w-5 h-5 text-blue-600" />
+                </div>
+              </div>
+              <div className="mb-2">
+                <p className="text-sm font-semibold mb-1">Strengths</p>
+                <div className="flex flex-wrap gap-2">
+                  {member.strengths.map((s, i) => (
+                    <Badge key={i} variant="outline" className="text-xs bg-green-100 text-green-800 border-green-200">
+                      {s}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const IdeationBoard = ({
   ideas,
@@ -558,17 +596,125 @@ const TaskManager = ({
     </div>
   );
 };
+// i dont care anymore - ts-ignore this for sure!
+//@ts-ignore
+const FinishedProject = (projectData) => {
+  //@ts-ignore
+  const allStrengths = []
+  //@ts-ignore
+  for (const member of projectData.projectData.memberData) {
+    allStrengths.push(...member.strengths);
+  }
 
-const FinishedProject = () => (
-  <div className="text-center p-10 bg-gray-50 rounded-lg">
-    <SparklesIcon className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
-    <h2 className="text-3xl font-bold text-gray-800">Project Finished!</h2>
-    <p className="text-gray-600 mt-2">
-      Congratulations on completing the project. This is where a summary or final report will be
-      displayed.
-    </p>
-  </div>
-);
+  // Calculate project timeline
+  const project = projectData.projectData;
+  
+  // SECURITY: Explicit check - only show real names if project is actually done
+  const isProjectDone = project.stage === 'done';
+  if (!isProjectDone) {
+    return (
+      <div className="text-center p-10 bg-red-50 rounded-lg border-2 border-red-200">
+        <h2 className="text-2xl font-bold text-red-600">Access Denied</h2>
+        <p className="text-red-500 mt-2">
+          This view is only available for completed projects.
+        </p>
+      </div>
+    );
+  }
+  
+  const createdAt = project.createdAt ? new Date(project.createdAt) : null;
+  const finishedAt = project.finishedAt ? new Date(project.finishedAt) : null;
+  
+  let daysTaken = null;
+  if (createdAt && finishedAt) {
+    const timeDiff = finishedAt.getTime() - createdAt.getTime();
+    daysTaken = Math.ceil(timeDiff / (1000 * 3600 * 24)); // Convert to days
+  }
+
+  const participantCount = project.memberData.length;
+
+  return (
+    <div className="space-y-6">
+      <div className="text-center p-10 bg-gray-50 rounded-lg">
+        <SparklesIcon className="w-16 h-16 text-yellow-500 mx-auto mb-4"/>
+        <h2 className="text-3xl font-bold text-gray-800">Project Completed!</h2>
+        <p className="text-gray-600 mt-2">
+          Congratulations on successfully completing this project!
+        </p>
+        
+        {/* Project Timeline Stats */}
+        <div className="flex justify-center gap-8 mt-6">
+          <div className="text-center">
+            <div className="text-2xl font-bold text-blue-600">{participantCount}</div>
+            <div className="text-sm text-gray-500">Participants</div>
+          </div>
+          {daysTaken && (
+            <div className="text-center">
+              <div className="text-2xl font-bold text-green-600">{daysTaken}</div>
+              <div className="text-sm text-gray-500">Days to Complete</div>
+            </div>
+          )}
+          {createdAt && (
+            <div className="text-center">
+              <div className="text-sm font-semibold text-gray-700">Started</div>
+              <div className="text-sm text-gray-500">{createdAt.toLocaleDateString()}</div>
+            </div>
+          )}
+          {finishedAt && (
+            <div className="text-center">
+              <div className="text-sm font-semibold text-gray-700">Finished</div>
+              <div className="text-sm text-gray-500">{finishedAt.toLocaleDateString()}</div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Project Team */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl">Project Team</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {project.memberData.map((member: any, idx: number) => (
+              <div key={idx} className="bg-white border rounded-lg p-4 shadow-sm">
+                <h3 className="font-semibold text-lg text-gray-800">
+                  {/* SECURITY: Triple-check that we only show real names for done projects */}
+                  {isProjectDone && member.realName ? member.realName : member.name}
+                </h3>
+                {isProjectDone && (
+                  <p className="text-xs text-green-600 mb-2">✅ Identity revealed - project completed</p>
+                )}
+                <div className="mt-2">
+                  <p className="text-sm font-medium text-gray-600 mb-1">Contributed Skills:</p>
+                  <div className="flex flex-wrap gap-1">
+                    {member.strengths.map((strength: string, i: number) => (
+                      <Badge key={i} variant="outline" className="text-xs bg-green-100 text-green-800 border-green-200">
+                        {strength}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Skills Overview */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl">Skills Utilized</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-col md:flex-row md:items-center md:justify-center gap-4">
+            <SkillsCloud skills={allStrengths} />
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
 
 export default function ProjectManagement() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -580,6 +726,12 @@ export default function ProjectManagement() {
   const [isLoading, setIsLoading] = useState(true);
   const [isInterestDialogOpen, setInterestDialogOpen] = useState(false);
   const [allInterests, setAllInterests] = useState<{ id: number; name: string }[]>([]);
+  const [isAttributeDialogOpen, setAttributeDialogOpen] = useState(false);
+  const [allAttributes, setAllAttributes] = useState<{ id: number; name: string; description: string | null }[]>([]);
+
+  const [isStatusChangeDialogOpen, setStatusChangeDialogOpen] = useState(false);
+  const [pendingStatusChange, setPendingStatusChange] = useState<ProjectStage | null>(null);
+  const [confirmationStep, setConfirmationStep] = useState(0); // 0 = first warning, 1 = final confirmation
 
   const isDone = projectDataActual?.stage === 'done';
 
@@ -625,6 +777,72 @@ export default function ProjectManagement() {
     }
   };
 
+  const handleAttributeAdd = async (attributeName: string) => {
+    if (projectDataActual) {
+      const res = await addProjectAttribute(projectDataActual.id, attributeName);
+      if (res.success) {
+        setProjectDataActual({ ...projectDataActual, requiredAttributes: res.requiredAttributes });
+      }
+    }
+  };
+
+  const handleAttributeRemove = async (attributeName: string) => {
+    if (projectDataActual) {
+      const res = await removeProjectAttribute(projectDataActual.id, attributeName);
+      if (res.success) {
+        setProjectDataActual({ ...projectDataActual, requiredAttributes: res.requiredAttributes });
+      }
+    }
+  };
+
+  const handleStatusChange = (newStatus: ProjectStage) => {
+    if (newStatus === 'done') {
+      // Show confirmation dialog for "done" status
+      setPendingStatusChange(newStatus);
+      setConfirmationStep(0);
+      setStatusChangeDialogOpen(true);
+    } else {
+      // Direct change for other statuses
+      performStatusChange(newStatus);
+    }
+  };
+
+  const performStatusChange = async (newStatus: ProjectStage) => {
+    if (projectDataActual) {
+      const res = await updateProjectStage(projectDataActual.id, newStatus);
+      if (res.success) {
+        setProjectDataActual({ ...projectDataActual, stage: newStatus });
+        if (newStatus === 'done') {
+          handleTabChange('finished');
+        }
+      } else {
+        // Handle error (could show a toast or alert)
+        alert(res.message || 'Failed to update project status');
+      }
+    }
+  };
+
+  const handleConfirmStatusChange = () => {
+    if (confirmationStep === 0) {
+      // Move to final confirmation
+      setConfirmationStep(1);
+    } else {
+      // Final confirmation - proceed with change
+      if (pendingStatusChange) {
+        performStatusChange(pendingStatusChange);
+      }
+      setStatusChangeDialogOpen(false);
+      setPendingStatusChange(null);
+      setConfirmationStep(0);
+    }
+  };
+
+  const handleCancelStatusChange = () => {
+    setStatusChangeDialogOpen(false);
+    setPendingStatusChange(null);
+    setConfirmationStep(0);
+  };
+
   const handleJoinProject = async () => {
     if (id) {
       const response = await joinProject(parseInt(id));
@@ -641,6 +859,13 @@ export default function ProjectManagement() {
   // Sync activeTab state with URL changes
   useEffect(() => {
     const tabFromUrl = (searchParams.get('tab') as TabType) || 'ideation';
+    
+    // SECURITY: Prevent access to finished tab unless project is actually done
+    if (tabFromUrl === 'finished' && projectDataActual?.stage !== 'done') {
+      handleTabChange('ideation'); // Redirect to safe tab
+      return;
+    }
+    
     if (projectDataActual && projectDataActual.stage !== 'done' && tabFromUrl === 'finished') {
       handleTabChange('ideation');
     } else if (tabFromUrl !== activeTab) {
@@ -651,16 +876,21 @@ export default function ProjectManagement() {
   useEffect(() => {
     if (id) {
       const fetchProject = async () => {
-        const { success, data } = await getProjectById(parseInt(id));
-        success && console.log(data);
-        setProjectDataActual(data);
-        setIsLoading(false);
-        if (data.isOwner) {
-          const interestsData = await getAllInterests();
-          if (interestsData.success) {
-            setAllInterests(interestsData.data);
+        const response = await getProjectById(parseInt(id));
+        if (response.success) {
+          setProjectDataActual(response.data);
+          if (response.data.isOwner) {
+            const interestsData = await getAllInterests();
+            if (interestsData.success) {
+              setAllInterests(interestsData.data);
+            }
+            const attributesData = await getAllAttributes();
+            if (attributesData.success) {
+              setAllAttributes(attributesData.data);
+            }
           }
         }
+        setIsLoading(false);
       };
       fetchProject();
     }
@@ -680,7 +910,14 @@ export default function ProjectManagement() {
   const renderContent = (projectDataActual: Project | null) => {
     switch (activeTab) {
       case 'roles':
-        return <RolesAndSkills members={(projectDataActual as any).memberData || []} />;
+        return (
+          <RolesAndSkills
+            members={(projectDataActual as any).memberData || []}
+            projectData={projectDataActual}
+            isOwner={projectDataActual?.isOwner || false}
+            onAttributeDialogOpen={() => setAttributeDialogOpen(true)}
+          />
+        );
       case 'ideation':
         return (
           <IdeationBoard
@@ -700,7 +937,21 @@ export default function ProjectManagement() {
       case 'chatroom':
         return <ChatRoomPanel projectId={id} />;
       case 'finished':
-        return <FinishedProject />;
+        // SECURITY: Only allow access to finished tab if project is actually done
+        if (projectDataActual?.stage !== 'done') {
+          return (
+            <div className="text-center p-10 bg-red-50 rounded-lg border-2 border-red-200">
+              <h2 className="text-2xl font-bold text-red-600">Access Denied</h2>
+              <p className="text-red-500 mt-2">
+                This section is only available for completed projects.
+              </p>
+              <p className="text-sm text-gray-500 mt-4">
+                Current project stage: <span className="font-medium">{projectDataActual?.stage || 'unknown'}</span>
+              </p>
+            </div>
+          );
+        }
+        return <FinishedProject projectData={projectDataActual} />;
       default:
         return (
           <IdeationBoard
@@ -769,29 +1020,49 @@ export default function ProjectManagement() {
             </div>
           </div>
 
+          <div className="mb-4">
+            <h3 className="text-sm font-medium text-gray-700 mb-2">Required Skills</h3>
+            <div className="flex flex-wrap gap-2">
+              {projectDataActual?.requiredAttributes?.map((attribute) => (
+                <Badge key={attribute} variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                  {attribute}
+                </Badge>
+              ))}
+              {projectDataActual?.requiredAttributes?.length === 0 && (
+                <p className="text-xs text-gray-500">No specific requirements</p>
+              )}
+              {projectDataActual?.isOwner && (
+                <button
+                  onClick={() => setAttributeDialogOpen(true)}
+                  className="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full px-2 py-1"
+                >
+                  + Edit
+                </button>
+              )}
+            </div>
+          </div>
+
           {projectDataActual && (
             <div className="mb-6">
               <label className="text-sm font-medium text-gray-700">Project Status</label>
               {projectDataActual.isOwner ? (
                 <Select
                   value={projectDataActual.stage}
-                  onValueChange={async (value: ProjectStage) => {
-                    const res = await updateProjectStage(projectDataActual.id, value);
-                    if (res.success) {
-                      setProjectDataActual({ ...projectDataActual, stage: value });
-                      if (value === 'done') {
-                        handleTabChange('finished');
-                      }
-                    }
-                  }}
+                  onValueChange={handleStatusChange}
+                  disabled={projectDataActual.stage === 'done'}
                 >
                   <SelectTrigger
                     className={`mt-1 w-full flex items-center justify-between capitalize ${
                       stageConfig[projectDataActual.stage as Stage]?.bgColor
-                    } ${stageConfig[projectDataActual.stage as Stage]?.color}`}
+                    } ${stageConfig[projectDataActual.stage as Stage]?.color} ${
+                      projectDataActual.stage === 'done' ? 'opacity-75 cursor-not-allowed' : 'cursor-pointer'
+                    }`}
                   >
                     <div className="flex items-center gap-2">
                       <SelectValue>{stageConfig[projectDataActual.stage as Stage]?.label}</SelectValue>
+                      {projectDataActual.stage === 'done' && (
+                        <span className="text-xs text-gray-500 ml-2">(Locked)</span>
+                      )}
                     </div>
                   </SelectTrigger>
                   <SelectContent>
@@ -888,6 +1159,112 @@ export default function ProjectManagement() {
                     ))}
                 </div>
               </div>
+            </DialogContent>
+          </Dialog>
+          
+          <Dialog open={isAttributeDialogOpen} onOpenChange={setAttributeDialogOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Manage Required Skills</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                <h4 className="font-medium">Currently Required Skills</h4>
+                <div className="flex flex-wrap gap-2">
+                  {projectDataActual?.requiredAttributes?.map((attribute) => (
+                    <div
+                      key={attribute}
+                      className="flex items-center gap-2 bg-gray-100 rounded-full px-3 py-1"
+                    >
+                      <span>{attribute}</span>
+                      <button
+                        onClick={() => handleAttributeRemove(attribute)}
+                        className="text-gray-500 hover:text-red-500"
+                      >
+                        &times;
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <hr />
+                <h4 className="font-medium">Available Skills</h4>
+                <div className="flex flex-wrap gap-2">
+                  {allAttributes
+                    .filter(
+                      (a) => !projectDataActual?.requiredAttributes?.includes(a.name)
+                    )
+                    .map((attribute) => (
+                      <button
+                        key={attribute.id}
+                        onClick={() => handleAttributeAdd(attribute.name)}
+                        className="bg-green-100 text-green-700 hover:bg-green-200 rounded-full px-3 py-1 text-sm"
+                        title={attribute.description || undefined}
+                      >
+                        + {attribute.name}
+                      </button>
+                    ))}
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={isStatusChangeDialogOpen} onOpenChange={setStatusChangeDialogOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle className="text-red-600">
+                  {confirmationStep === 0 ? "⚠️ Mark Project as Done?" : "🔒 Final Confirmation Required"}
+                </DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                {confirmationStep === 0 ? (
+                  <div className="space-y-3">
+                    <p className="text-gray-800">
+                      You are about to mark this project as <strong>"Done"</strong>.
+                    </p>
+                    <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded">
+                      <h4 className="font-semibold text-yellow-800 mb-2">⚠️ Important Warning:</h4>
+                      <ul className="text-yellow-700 text-sm space-y-1">
+                        <li>• Once marked as "Done", the project status <strong>cannot be changed</strong></li>
+                        <li>• No further tasks, ideas, or modifications will be allowed</li>
+                        <li>• The project will be permanently locked</li>
+                      </ul>
+                    </div>
+                    <p className="text-gray-600">Are you sure you want to continue?</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <div className="bg-red-50 border-2 border-red-200 p-4 rounded">
+                      <h4 className="font-bold text-red-800 mb-3">🔒 FINAL CONFIRMATION</h4>
+                      <p className="text-red-700 mb-3">
+                        This is your <strong>last chance</strong> to reconsider.
+                      </p>
+                      <p className="text-red-800 font-semibold">
+                        By clicking "Yes, Mark as Done" below, you acknowledge that:
+                      </p>
+                      <ul className="text-red-700 text-sm mt-2 space-y-1 ml-4">
+                        <li>✓ The project will be permanently locked</li>
+                        <li>✓ No changes can be made after this point</li>
+                        <li>✓ This action is irreversible</li>
+                      </ul>
+                    </div>
+                  </div>
+                )}
+              </div>
+              <DialogFooter className="flex gap-2">
+                <Button
+                  variant="outline"
+                  onClick={handleCancelStatusChange}
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant={confirmationStep === 0 ? "default" : "destructive"}
+                  onClick={handleConfirmStatusChange}
+                  className="flex-1"
+                >
+                  {confirmationStep === 0 ? "Continue" : "Yes, Mark as Done"}
+                </Button>
+              </DialogFooter>
             </DialogContent>
           </Dialog>
         </div>

@@ -235,13 +235,20 @@ export const projects = pgTable('projects', {
     name: text('name').notNull(),
     description: text('description'),
     stage: projectStage('stage').default('brainstorming'),
+    createdAt: timestamp('created_at', {withTimezone: true}).defaultNow(),
     updatedAt: timestamp('updated_at', {withTimezone: true}).defaultNow(),
+    finishedAt: timestamp('finished_at', {withTimezone: true}),
 });
 
 export const projectInterests = pgTable('project_interests', {
     projectId: integer('project_id').notNull().references(() => projects.id, { onDelete: 'cascade' }),
     interestId: integer('interest_id').notNull().references(() => humanInterests.id, { onDelete: 'cascade' }),
 }, t => [primaryKey({ columns: [t.projectId, t.interestId] })]);
+
+export const projectRequiredAttributes = pgTable('project_required_attributes', {
+    projectId: integer('project_id').notNull().references(() => projects.id, { onDelete: 'cascade' }),
+    attributeId: integer('attribute_id').notNull().references(() => humanAttributes.id, { onDelete: 'cascade' }),
+}, t => [primaryKey({ columns: [t.projectId, t.attributeId] })]);
 
 
 export const teamMembers = pgTable('team_members', {

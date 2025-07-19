@@ -1,7 +1,7 @@
 // DISCLAIMER: This file was enhanced or created using Cursor (specifically the gemini 2.5-pro model). Functions within this file were enhanced or generated using Cursor.
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 import { db } from "../index.js";
-import { projects, teamMembers, teams, solutions, projectIdeas, project_tasks, posts, stage_votes, projectInterests, humanInterests } from "../schema.js";
+import { projects, teamMembers, teams, solutions, projectIdeas, project_tasks, posts, stage_votes, projectInterests, humanInterests, projectRequiredAttributes, humanAttributes } from "../schema.js";
 import { and, eq, sql, inArray, count } from "drizzle-orm";
 import { getProjectById } from "../queries/project_queries.js";
 
@@ -109,6 +109,37 @@ export const getAllHumanInterests = async (): Promise<{id: number, name: string}
     return db.select({id: humanInterests.id, name: humanInterests.name}).from(humanInterests);
 }
 
+export const getAllHumanAttributes = async (): Promise<{id: number, name: string, description: string | null}[]> => {
+    return db.select({id: humanAttributes.id, name: humanAttributes.name, description: humanAttributes.description}).from(humanAttributes);
+}
+
+export const getProjectRequiredAttributes = async (projectId: number): Promise<string[]> => {
+    const attributes = await db.select({ name: humanAttributes.name })
+        .from(projectRequiredAttributes)
+        .innerJoin(humanAttributes, eq(projectRequiredAttributes.attributeId, humanAttributes.id))
+        .where(eq(projectRequiredAttributes.projectId, projectId));
+    return attributes.map(a => a.name);
+};
+
+export const addProjectRequiredAttribute = async (projectId: number, attributeName: string): Promise<void> => {
+    const attribute = await db.select().from(humanAttributes).where(eq(humanAttributes.name, attributeName)).limit(1);
+    if (attribute.length === 0) {
+        throw new Error('Attribute not found');
+    }
+    await db.insert(projectRequiredAttributes).values({ projectId, attributeId: attribute[0].id });
+};
+
+export const removeProjectRequiredAttribute = async (projectId: number, attributeName: string): Promise<void> => {
+    const attribute = await db.select().from(humanAttributes).where(eq(humanAttributes.name, attributeName)).limit(1);
+    if (attribute.length === 0) {
+        throw new Error('Attribute not found');
+    }
+    await db.delete(projectRequiredAttributes).where(and(
+        eq(projectRequiredAttributes.projectId, projectId),
+        eq(projectRequiredAttributes.attributeId, attribute[0].id)
+    ));
+};
+
 export const addProjectInterest = async (projectId: number, interestName: string) => {
     const interest = await db.query.humanInterests.findFirst({ where: eq(humanInterests.name, interestName) });
     if (!interest) {
@@ -128,8 +159,18 @@ export const removeProjectInterest = async (projectId: number, interestName: str
 };
 
 export const updateProjectStage = async (projectId: number, stage: 'brainstorming' | 'development' | 'done') => {
+    const updateData: any = { 
+        stage: stage, 
+        updatedAt: new Date() 
+    };
+    
+    // Set finishedAt when project is marked as done
+    if (stage === 'done') {
+        updateData.finishedAt = new Date();
+    }
+    
     const [updatedProject] = await db.update(projects)
-        .set({ stage: stage, updatedAt: new Date() })
+        .set(updateData)
         .where(eq(projects.id, projectId))
         .returning();
     return updatedProject;
