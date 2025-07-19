@@ -18,6 +18,7 @@ import {
     getAttributesHandler,
     addProjectAttributeHandler,
     removeProjectAttributeHandler,
+    leaveProjectHandler,
 } from "../controllers/project_controller.js";
 
 const router = express.Router();
@@ -52,6 +53,7 @@ router.delete("/task/:id", deleteTaskHandler);
 // Parameterized routes (MUST come after specific routes)
 router.get("/:id", getProjectHandler);
 router.patch("/:id/stage", updateProjectStageHandler);
+router.post("/:id/leave", leaveProjectHandler);
 
 
 export default router; 

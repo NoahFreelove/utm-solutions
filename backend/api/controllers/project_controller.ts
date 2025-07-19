@@ -15,6 +15,7 @@ import {
     addProjectRequiredAttribute,
     removeProjectRequiredAttribute,
     getProjectRequiredAttributes as getProjectRequiredAttributesFromDb,
+    leaveProjectTeam,
 } from "../db/actions/project_actions.js";
 import {
     getProjectById, getProjectIdeas, getProjectTasks,
@@ -520,5 +521,28 @@ export const removeProjectAttributeHandler = async (req: Request, res: Response,
         res.status(200).json({ success: true, requiredAttributes });
     } catch (error: any) {
         res.status(400).json({ success: false, message: error.message });
+    }
+};
+
+
+export const leaveProjectHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const params: IdRequestParams| null = tryParse(idRequestParams, req.params, res);
+        if (!params) return;
+        const user = req.user;
+
+        const project = await getProjectById(params.id);
+        if (!project) {
+            return res.status(404).json({ success: false, message: "Project not found" });
+        }
+        
+        const leaveTeamResult = await leaveProjectTeam(params.id, user.userId);
+        if (!leaveTeamResult) {
+            return res.status(400).json({ success: false, message: "Failed to leave project team" });
+        }
+    
+        res.status(200).json({ success: true });
+    } catch (error: any) {
+        next(error);
     }
 };

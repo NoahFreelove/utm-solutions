@@ -257,3 +257,72 @@ export const joinProjectTeam = async (projectId: number, userId: number) => {
     await db.insert(teamMembers).values({ teamId, userId });
     return { success: true, message: "User successfully joined the project team." };
 }; 
+
+/*
+* First checks if the user is a member of the project team.
+* If not, returns false.
+* If so, removes the user from the team and nullifies all tasks created by the user.
+*/
+export const leaveProjectTeam = async (projectId: number, userId: number) => {
+    try {
+        const [ { teamId } ] = await db.select({ teamId: projects.teamId })
+            .from(projects)
+            .where(
+                eq(projects.id, projectId)
+            )
+            .limit(1);
+
+        if (!teamId) {
+            throw new Error("Project or team not found");
+        }
+
+        const existingMember = await db.select()
+            .from(teamMembers)
+            .where(
+                and(
+                    eq(teamMembers.teamId, teamId),
+                    eq(teamMembers.userId, userId)
+                )
+            )
+            .limit(1);
+
+        if (existingMember.length === 0) {
+            return false;
+        }
+
+        await db.delete(teamMembers)
+                .where(
+                    and(
+                        eq(teamMembers.teamId, teamId),
+                        eq(teamMembers.userId, userId)
+                    )
+                );
+
+        const tasks = await db.select()
+            .from(project_tasks)
+            .where(
+                and(
+                    eq(project_tasks.creatorId, userId),
+                    eq(project_tasks.projectId, projectId)
+                )
+            );
+
+        if (tasks.length === 0) return true;
+        
+        await db
+            .update(project_tasks)
+            .set({
+                creatorId: null,
+                updatedAt: new Date()
+            })
+            .where(and(
+                eq(project_tasks.creatorId, userId),
+                eq(project_tasks.projectId, projectId)
+            ));
+        return true;
+    }
+    catch (error: any) {
+        return false;
+    }
+};  
+
