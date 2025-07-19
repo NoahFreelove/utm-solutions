@@ -535,7 +535,21 @@ export const leaveProjectHandler = async (req: Request, res: Response, next: Nex
         if (!project) {
             return res.status(404).json({ success: false, message: "Project not found" });
         }
-        
+        let isOwner = false;
+        if (project.solutionId) {
+            const solution = await getSolutionById(project.solutionId);
+            if (solution) {
+                const post = await getPostById(solution.challengeId);
+                if (post && post.authorId === req.user.userId) {
+                    isOwner = true;
+                }
+            }
+        }
+
+        if (isOwner) {
+            return res.status(400).json({ success: false, message: "You cannot leave a project you own" });
+        }
+    
         const leaveTeamResult = await leaveProjectTeam(params.id, user.userId);
         if (!leaveTeamResult) {
             return res.status(400).json({ success: false, message: "Failed to leave project team" });
