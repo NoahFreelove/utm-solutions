@@ -23,7 +23,7 @@ const __dirname = path.dirname(__filename);
 app.use(express.static(path.join(__dirname, '../../../frontend/my-react-app/dist')));
 
 app.use(cors({
-  origin: 'http://localhost:5173',
+  origin: 'http://localhost:5173', // we need to adjust this later when deploying
   credentials: true
 }));
 
