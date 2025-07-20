@@ -235,7 +235,7 @@ export default function Profile() {
                       document.getElementById('profile-img-upload')?.click();
                     }}
                   >
-                    <p className="text-white text-[12px] pt-[8px] font-inter">
+                    <p className="text-white text-[12px] pt-[8px] font-inter hover:cursor-pointer">
                       Add <br />
                       Image
                     </p>
@@ -249,12 +249,12 @@ export default function Profile() {
                     {user?.email ?? 'No email provided'}
                   </p>
                   <div className="flex flex-col lg:flex-row gap-[20px] lg:gap-[30px]">
-                    <button className="bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700 w-[150px]">
+                    <button className="bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700 hover:cursor-pointer w-[150px]">
                       <Link to="/strengths">Update strengths</Link>
                     </button>
                     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                       <DialogTrigger asChild>
-                        <button className="bg-orange-500 text-white p-2 rounded-md hover:bg-orange-600 w-[150px]">
+                        <button className="bg-orange-500 text-white p-2 rounded-md hover:bg-orange-600 hover:cursor-pointer w-[150px]">
                           Change Email
                         </button>
                       </DialogTrigger>
@@ -299,7 +299,7 @@ export default function Profile() {
               </div>
               <div className="mt-[25px] lg:mt-[35px] flex lg:flex-col gap-[15px] lg:gap-[20px]">
                 <button
-                  className={`font-inter text-[15px] px-[20px] py-[10px] rounded-lg border ${
+                  className={`font-inter text-[15px] px-[20px] py-[10px] rounded-lg border hover:cursor-pointer ${
                     editMode
                       ? 'bg-[#F56C6C] text-white border-[#F56C6C]'
                       : 'bg-blue-600 text-white border-blue-600'
@@ -317,7 +317,7 @@ export default function Profile() {
                 </button>
                 {editMode && (
                   <button
-                    className="bg-green-600 text-white px-[20px] py-[10px] rounded-lg font-inter text-[15px] hover:bg-green-700 disabled:opacity-50"
+                    className="bg-green-600 text-white px-[20px] py-[10px] rounded-lg font-inter text-[15px] hover:bg-green-700 disabled:opacity-50 hover:cursor-pointer"
                     onClick={updateProfileInDB}
                     disabled={saving}
                   >
