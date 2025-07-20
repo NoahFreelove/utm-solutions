@@ -66,6 +66,21 @@ export default function SkeletonTopBar() {
   };
 
   /**
+   * handleClearAllNotifications - Removes all notifications from dropdown and marks them as read
+   */
+  const handleClearAllNotifications = async () => {
+    // Mark all unread notifications as read
+    const unreadNotifications = notifications.filter(n => !n.isRead);
+    for (const notification of unreadNotifications) {
+      await readNotification(notification.id);
+    }
+    
+    // Clear all notifications from the dropdown
+    setNotifications([]);
+    fetchUnreadCount();
+  };
+
+  /**
    * handleSearch - Processes search form submission and navigates to search results
    */
   const handleSearch = (e: React.FormEvent) => {
@@ -185,6 +200,16 @@ export default function SkeletonTopBar() {
                     </div>
                   ))}
                 </div>
+                {notifications.length > 0 && (
+                  <div className="p-3 border-t">
+                    <button
+                      onClick={handleClearAllNotifications}
+                      className="w-full text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-50 py-1 px-3 rounded-md transition hover:cursor-pointer"
+                    >
+                      Clear All
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
