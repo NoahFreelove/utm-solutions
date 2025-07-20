@@ -55,12 +55,12 @@ export default function SkeletonTopBar() {
   }, [showNotifications]);
 
   /**
-   * handleDismissNotification - Marks notification as read and updates UI
+   * handleDismissNotification - Removes notification from dropdown and marks as read
    */
   const handleDismissNotification = async (notificationId: number) => {
     const res = await readNotification(notificationId);
     if (res.success) {
-      setNotifications(prev => prev.map(n => n.id === notificationId ? { ...n, isRead: true } : n));
+      setNotifications(prev => prev.filter(n => n.id !== notificationId));
       fetchUnreadCount();
     }
   };
