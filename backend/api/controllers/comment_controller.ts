@@ -44,10 +44,9 @@ export const fillCommentInfo = async (
 
     let authorDto: UserProfileResponseDto;
     
-    // Determine the effective anonymity state
     let effectiveIsAnonymous = comment.isAnonymous;
-    if (options?.forceAnonymous !== undefined) {
-        effectiveIsAnonymous = options.forceAnonymous;
+    if (options?.forceAnonymous === true) {
+        effectiveIsAnonymous = true;
     }
 
 
@@ -196,7 +195,8 @@ export const createNewComment = async (req: Request, res: Response, next: NextFu
         const newComment = await createComment(
             authorId,
             commentData.bodyMd,
-            isAnonymous, {
+            isAnonymous, 
+            {
                 postId: commentData.postId,
                 projectId: commentData.projectId,
                 parentId: commentData.parentId,

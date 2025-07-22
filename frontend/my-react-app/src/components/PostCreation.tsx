@@ -250,7 +250,6 @@ export default function PostCreation() {
                 className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-md"
               >
                 <SaveAsDraft />
-                Save as draft
               </button>
               <button
                 type="button"

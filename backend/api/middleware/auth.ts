@@ -33,7 +33,9 @@ export const verifyToken = (
     req.path === "/api/auth/register" ||
     req.path === "/" ||
     req.path === "/api/auth/verify" ||
-    req.path === "/api/auth/resend_verification_code"
+    req.path === "/api/auth/resend_verification_code" ||
+    req.path === "/api/project/interests" ||
+    req.path === "/api/project/attributes"
   ) {
     next();
     return;

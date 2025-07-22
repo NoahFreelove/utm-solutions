@@ -87,7 +87,7 @@ export default function Explore() {
   const currentPosts = activeTab === 'ideas' ? ideasPosts : (activeTab === 'interests' ? interestsPosts : challengesPosts);
   const isLoading = activeTab === 'ideas' ? ideasLoading : (activeTab === 'interests' ? interestsLoading : challengesLoading);
   const currentSort = activeTab === 'ideas' ? ideasSort : (activeTab === 'interests' ? interestsSort : challengesSort);
-  const allowOptions = ['New', 'Top'];
+  const allowOptions = ['Recent', 'Top'];
 
   return (
     <Layout>

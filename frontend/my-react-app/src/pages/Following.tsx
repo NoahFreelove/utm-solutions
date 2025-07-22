@@ -39,7 +39,7 @@ export default function Following() {
             <h4>Find posts from people you follow.</h4>
         </div>
         <div className="flex justify-center mb-[20px]">
-            <PostList posts={posts} currentForm={form} onFormChange={(str) => {setForm(str as "recent" | "top");}} allow={["New", "Top"]}/>
+            <PostList posts={posts} currentForm={form} onFormChange={(str) => {setForm(str as "recent" | "top");}} allow={["Recent", "Top"]}/>
         </div>
 
     </Layout>

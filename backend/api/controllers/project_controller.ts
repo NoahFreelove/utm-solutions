@@ -19,12 +19,18 @@ import {
     removeProjectInterest,
     getProjectInterests as getProjectInterestsFromDb,
     getAllHumanInterests,
+    getAllHumanAttributes,
+    addProjectRequiredAttribute,
+    removeProjectRequiredAttribute,
+    getProjectRequiredAttributes as getProjectRequiredAttributesFromDb,
+    leaveProjectTeam,
 } from "../db/actions/project_actions.js";
 import {
     getProjectById, getProjectIdeas, getProjectTasks,
     getProjectCategories, getTeamByProjectId, getIdeaById, getTaskById, getTeamMembers,
     getProjectsBulk,
     getProjectInterests,
+    getProjectRequiredAttributes,
 } from "../db/queries/project_queries.js";
 import { getUserAttributes, getUserById } from "../db/queries/user_queries.js";
 import { UserProfileResponseDto } from "../dto/user.dto.js";
@@ -47,14 +53,17 @@ import {
     UpdateProjectStageDto,
     ManageProjectInterestSchema,
     ManageProjectInterestDto,
+    ManageProjectAttributeSchema,
+    ManageProjectAttributeDto,
 } from "../dto/project.dto.js";
 import { notifyUserProjectIdea, notifyUserTaskUpdate } from "./notifications_controller.js";
 import { getGptResponse } from "../services/openai_service.js";
 import { getSolutionById } from "../db/queries/solution_queries.js";
 import { getPostById } from "../db/queries/post_queries.js";
 
-const formatUserForProject = (user: any, isRevealed: boolean): UserProfileResponseDto => {
-    if (isRevealed) {
+const formatUserForProject = (user: any, isRevealed: boolean, isProjectDone: boolean = false): UserProfileResponseDto => {
+    // If project is done, always reveal names regardless of team settings
+    if (isProjectDone || isRevealed) {
         return {
             id: user.id,
             first_name: user.first_name,
@@ -118,31 +127,33 @@ export const getProjectHandler = async (req: Request, res: Response, next: NextF
     if (!team) return res.status(404).json({ success: false, message: "Team not found for project" });
 
     const isRevealed = team.revealed ?? false;
+    const isProjectDone = project.stage === 'done';
 
     const ideasRaw = await getProjectIdeas((params as any).id);
     const ideas = await Promise.all(ideasRaw.map(async (idea) => {
         const author = await getUserById(idea.ownedBy);
-        return { ...idea, author: formatUserForProject(author, isRevealed) };
+        return { ...idea, author: formatUserForProject(author, isRevealed, isProjectDone) };
     }));
 
     const tasksRaw = await getProjectTasks((params as any).id);
     const tasks = await Promise.all(tasksRaw.map(async (task) => {
         const creator = task.creatorId ? await getUserById(task.creatorId) : null;
-        return { ...task, creator: formatUserForProject(creator, isRevealed) };
+        return { ...task, creator: formatUserForProject(creator, isRevealed, isProjectDone) };
     }));
 
     const categories = await getProjectCategories((params as any).id);
     const interests = await getProjectInterests((params as any).id);
+    const requiredAttributes = await getProjectRequiredAttributes((params as any).id);
     const memberIDs = await getTeamMembers(team.id);
     const teamWithMemberCount = { ...team, member_count: memberIDs.length };
-    let memberData: { name: string; strengths: string[]; weaknesses: string[] }[] = [];
+    let memberData: { name: string; realName?: string; strengths: string[]; weaknesses: string[] }[] = [];
     for (const memberID of memberIDs) {
       const user = await getUserById(memberID);
-      const anonAlias = user?.anonAlias;
       const userAttributes = await getUserAttributes(Number(memberID))
-      if (anonAlias) {
+      if (user) {
         memberData.push({
-          name: anonAlias,
+          name: isProjectDone ? `${user.first_name} ${user.last_name}` : user.anonAlias,
+          realName: isProjectDone ? `${user.first_name} ${user.last_name}` : undefined,
           strengths: userAttributes.strengths,
           weaknesses: userAttributes.weaknesses
         })
@@ -161,10 +172,47 @@ export const getProjectHandler = async (req: Request, res: Response, next: NextF
         }
     }
 
+    // SECURITY: Double-check and sanitize response to ensure no real names leak if project is not done
+    const sanitizedMemberData = memberData.map(member => ({
+        name: isProjectDone ? member.name : member.name, // This will be anonymous alias if not done
+        realName: isProjectDone ? member.realName : undefined, // Force undefined if not done
+        strengths: member.strengths,
+        weaknesses: member.weaknesses
+    }));
+
+    // SECURITY: Sanitize ideas and tasks to ensure no real names in author/creator fields
+    const sanitizedIdeas = ideas.map(idea => ({
+        ...idea,
+        author: {
+            ...idea.author,
+            first_name: isProjectDone ? idea.author.first_name : null,
+            last_name: isProjectDone ? idea.author.last_name : null,
+        }
+    }));
+
+    const sanitizedTasks = tasks.map(task => ({
+        ...task,
+        creator: task.creator ? {
+            ...task.creator,
+            first_name: isProjectDone ? task.creator.first_name : null,
+            last_name: isProjectDone ? task.creator.last_name : null,
+        } : null
+    }));
 
     return res.status(200).json({
         success: true,
-        data: { ...project, team: teamWithMemberCount, ideas, tasks, categories, memberData, isMember, isOwner, interests }
+        data: { 
+            ...project, 
+            team: teamWithMemberCount, 
+            ideas: sanitizedIdeas, 
+            tasks: sanitizedTasks, 
+            categories, 
+            memberData: sanitizedMemberData, 
+            isMember, 
+            isOwner, 
+            interests, 
+            requiredAttributes 
+        }
     });
 };
 
@@ -191,6 +239,14 @@ export const updateProjectStageHandler = async (req: Request, res: Response, nex
     const projectId = (params as IdRequestParams).id;
     const project = await getProjectById(projectId);
     if (!project) return res.status(404).json({ success: false, message: "Project not found" });
+
+    // Check if project is already done - if so, prevent any status changes
+    if (project.stage === 'done') {
+        return res.status(403).json({ 
+            success: false, 
+            message: "Project status cannot be changed once it has been marked as done." 
+        });
+    }
 
     // Authorization check
     let isOwner = false;
@@ -613,6 +669,82 @@ export const getProjectsBulkHandler = async (req: Request, res: Response, next: 
 
         return res.status(200).json({ success: true, data: projectsWithInterests });
     } catch (error) {
+        next(error);
+    }
+};
+
+export const getAttributesHandler = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const attributes = await getAllHumanAttributes();
+        res.status(200).json({ success: true, data: attributes });
+    } catch (error: any) {
+        res.status(500).json({ success: false, message: "Failed to fetch attributes" });
+    }
+};
+
+export const addProjectAttributeHandler = async (req: Request, res: Response, next: NextFunction) => {
+    const params = tryParse(idRequestParams, req.params, res);
+    if (!params) return;
+    const data = enforceSchema<ManageProjectAttributeDto>(ManageProjectAttributeSchema, req.body, res);
+    if (!data) return;
+
+    try {
+        await addProjectRequiredAttribute((params as any).id, data.attributeName);
+        const requiredAttributes = await getProjectRequiredAttributesFromDb((params as any).id);
+        res.status(200).json({ success: true, requiredAttributes });
+    } catch (error: any) {
+        res.status(400).json({ success: false, message: error.message });
+    }
+};
+
+export const removeProjectAttributeHandler = async (req: Request, res: Response, next: NextFunction) => {
+    const params = tryParse(idRequestParams, req.params, res);
+    if (!params) return;
+    const data = enforceSchema<ManageProjectAttributeDto>(ManageProjectAttributeSchema, req.body, res);
+    if (!data) return;
+
+    try {
+        await removeProjectRequiredAttribute((params as any).id, data.attributeName);
+        const requiredAttributes = await getProjectRequiredAttributesFromDb((params as any).id);
+        res.status(200).json({ success: true, requiredAttributes });
+    } catch (error: any) {
+        res.status(400).json({ success: false, message: error.message });
+    }
+};
+
+
+export const leaveProjectHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const params: IdRequestParams| null = tryParse(idRequestParams, req.params, res);
+        if (!params) return;
+        const user = req.user;
+
+        const project = await getProjectById(params.id);
+        if (!project) {
+            return res.status(404).json({ success: false, message: "Project not found" });
+        }
+        let isOwner = false;
+        if (project.solutionId) {
+            const solution = await getSolutionById(project.solutionId);
+            if (solution) {
+                const post = await getPostById(solution.challengeId);
+                if (post && post.authorId === req.user.userId) {
+                    isOwner = true;
+                }
+            }
+        }
+
+        if (isOwner) {
+            return res.status(400).json({ success: false, message: "You cannot leave a project you own" });
+        }
+    
+        const leaveTeamResult = await leaveProjectTeam(params.id, user.userId);
+        if (!leaveTeamResult) {
+            return res.status(400).json({ success: false, message: "Failed to leave project team" });
+        }
+    
+        res.status(200).json({ success: true });
+    } catch (error: any) {
         next(error);
     }
 };

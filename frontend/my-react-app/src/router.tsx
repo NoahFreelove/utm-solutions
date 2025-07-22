@@ -22,6 +22,7 @@ import SearchPage from '@/pages/SearchPage.tsx';
 import ProjectOverview from './pages/ProjectOverview';
 import Verify from './pages/Verify';
 import ProjectManagement from './pages/ProjectManagement';
+import SuperAdminPage from './pages/SuperAdminPage';
 
 
 const router = createBrowserRouter([
@@ -56,6 +57,7 @@ const router = createBrowserRouter([
           { path: 'challenge/:id', element: <ChallengePage /> },
           { path: 'project-overview', element: <ProjectOverview /> },
           { path: 'project/:id', element: <ProjectManagement /> },
+          { path: 'super-admin', element: <SuperAdminPage /> },
         ],
       },
     ],

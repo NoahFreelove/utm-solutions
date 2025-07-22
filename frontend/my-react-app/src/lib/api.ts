@@ -39,7 +39,6 @@ export const register = async (
       email,
       password,
     });
-    console.log(res.data);
     return { success: true, failureReason: '', token: res.data.token };
   } catch (error: any) {
     // get message from error
@@ -834,16 +833,44 @@ export const addProjectInterest = async (projectId: number, interestName: string
 
 export const removeProjectInterest = async (projectId: number, interestName: string) => {
   try {
-    const response = await axiosInstance.delete(`/project/${projectId}/interests`, {
-      data: { interestName },
-    });
+    const response = await axiosInstance.delete(`/project/${projectId}/interests`, { data: { interestName } });
     return response.data;
   } catch (error: any) {
     console.error('Error removing project interest:', error);
+    return { success: false, message: error.response?.data?.message || 'Failed to remove interest' };
+  }
+};
+
+export const getAllAttributes = async () => {
+  try {
+    const response = await axiosInstance.get('/project/attributes');
+    return response.data;
+  } catch (error: any) {
+    console.error('Error fetching attributes:', error);
     return {
       success: false,
-      message: error.response?.data?.message || 'Failed to remove interest',
+      message: error.response?.data?.message || 'Failed to fetch attributes',
     };
+  }
+};
+
+export const addProjectAttribute = async (projectId: number, attributeName: string) => {
+  try {
+    const response = await axiosInstance.post(`/project/${projectId}/attributes`, { attributeName });
+    return response.data;
+  } catch (error: any) {
+    console.error('Error adding project attribute:', error);
+    return { success: false, message: error.response?.data?.message || 'Failed to add attribute' };
+  }
+};
+
+export const removeProjectAttribute = async (projectId: number, attributeName: string) => {
+  try {
+    const response = await axiosInstance.delete(`/project/${projectId}/attributes`, { data: { attributeName } });
+    return response.data;
+  } catch (error: any) {
+    console.error('Error removing project attribute:', error);
+    return { success: false, message: error.response?.data?.message || 'Failed to remove attribute' };
   }
 };
 
@@ -875,9 +902,6 @@ export const askChatbot = async (request: ChatBotRequest): Promise<ChatBotRespon
       }
     );
 
-    console.log('🧾 Full server response:', res.data);
-
-    // Drill down into: data.response (the chatbot block)
     const botResponse = res.data?.data?.response;
 
     if (!botResponse || typeof botResponse.response !== 'string') {
@@ -905,6 +929,18 @@ export const joinProject = async (
     return {
       success: false,
       message: error.response?.data?.message || 'Failed to join project',
+    };
+  }
+};
+
+export const leaveProject = async (projectId: number): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/project/${projectId}/leave`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to leave project',
     };
   }
 };
@@ -1078,4 +1114,3 @@ export const unfollowPost = async (postId: number): Promise<{ success: boolean; 
   }
 };
 
-  
