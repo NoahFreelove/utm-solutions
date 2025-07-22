@@ -200,7 +200,7 @@ export const deleteDraft = async (userId: number): Promise<boolean> => {
     return deletedDrafts.length > 0; // Return true if a draft was deleted
 }
 
-export const followPost = async (userId: number, postId: number): Promise<boolean> => {
+export const followPostDb = async (userId: number, postId: number): Promise<boolean> => {
     const post = await getPostById(postId);
     if (!post) {
         return false;
@@ -221,7 +221,7 @@ export const followPost = async (userId: number, postId: number): Promise<boolea
     return true;
 }
 
-export const unfollowPost = async (userId: number, postId: number): Promise<boolean> => {
+export const unfollowPostDb = async (userId: number, postId: number): Promise<boolean> => {
     const result = await db.delete(postFollows).where(
         and(
             eq(postFollows.userId, userId),
@@ -229,4 +229,15 @@ export const unfollowPost = async (userId: number, postId: number): Promise<bool
         )
     );
     return (result.rowCount ?? 0) > 0;
+}
+
+export const getPostFollow = async (postId: number, userId: number): Promise<boolean> => {
+    const alreadyFollowing = await db.select().from(postFollows).where(
+        and(
+            eq(postFollows.userId, userId),
+            eq(postFollows.postId, postId)
+        )
+    ).limit(1);
+
+    return alreadyFollowing.length > 0;
 }

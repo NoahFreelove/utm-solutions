@@ -141,11 +141,14 @@ export type Project = {
   categories: string[];
   ideas: ProjectIdea[];
   tasks: any[]; // You might want to define a proper type for tasks
-  memberData: any[]; // You might want to define a proper type for memberData
+  memberData: { name: string; realName?: string; strengths: string[]; weaknesses: string[] }[]; // Updated type
   isMember: boolean;
   isOwner: boolean;
   interests?: string[];
+  requiredAttributes?: string[];
   updated_at: string;
+  createdAt?: string; // Added
+  finishedAt?: string; // Added
   task_completion_percentage: number;
   idea_count: number;
 };

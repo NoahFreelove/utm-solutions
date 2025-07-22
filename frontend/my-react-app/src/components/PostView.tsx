@@ -12,14 +12,19 @@ import {
   ArrowDownIcon,
   EllipsisHorizontalIcon,
   HeartIcon,
+  BellIcon,
+  BellAlertIcon,
 } from '@heroicons/react/24/outline';
 import { useNavigate } from 'react-router-dom';
 import type { Post } from './types';
 import {
   deletePostById,
+  followPost,
+  getMyFollowForPost,
   getMyReactionForPost,
   reactToPost,
   removePostReaction,
+  unfollowPost,
   updatePost,
 } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
@@ -66,6 +71,7 @@ export default function PostView({
   const [processing, setProcessing] = useState(false);
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [showReportButton, setShowReportButton] = useState(false);
+  const [isFollowing, setIsFollowing] = useState(false);
   // Disable navigation for anonymous posts so profile is not clickable
   const handleAuthorClick = () => {
     if (!isAnonymous) {
@@ -87,8 +93,26 @@ export default function PostView({
         }
       }
     };
+
+    const fetchFollow = async () => {
+      const res = await getMyFollowForPost(id);
+      if (res.success && res.data) {
+        setIsFollowing(res.data);
+      }
+    };
     fetchReaction();
+    fetchFollow();
   }, [id]);
+
+  const handleFollow = async () => {
+    if (isFollowing) {
+      await unfollowPost(id);
+      setIsFollowing(false);
+    } else {
+      await followPost(id);
+      setIsFollowing(true);
+    }
+  };
 
   const handleUpvote = async () => {
     let newVoteCount = currentVoteCount;
@@ -300,12 +324,25 @@ export default function PostView({
 
       {/* Footer */}
       <div className="mt-6 flex justify-between items-center text-sm text-black">
-        <button className="border border-gray-300 px-4 py-1 rounded-full hover:bg-gray-50">
-          <div className="flex items-center gap-1">
-            <HeartIcon className="w-4 h-4 text-gray-400" />
-            <span className="text-sm">{currentVoteCount}</span>
-          </div>
-        </button>
+        <div className="flex gap-2">
+          <button className="border border-gray-300 px-4 py-1 rounded-full hover:bg-gray-50">
+            <div className="flex items-center gap-1">
+              <HeartIcon className="w-4 h-4 text-gray-400" />
+              <span className="text-sm">{currentVoteCount}</span>
+            </div>
+          </button>
+          <button
+            onClick={handleFollow}
+            className={`border px-4 py-1 rounded-full flex items-center gap-1 transition ${
+              isFollowing
+                ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700'
+                : 'border-gray-300 hover:bg-gray-50'
+            }`}
+          >
+            {isFollowing ? <BellAlertIcon className="w-4 h-4" /> : <BellIcon className="w-4 h-4" />}
+            <span className="text-sm">{isFollowing ? 'Following' : 'Follow'}</span>
+          </button>
+        </div>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             <button

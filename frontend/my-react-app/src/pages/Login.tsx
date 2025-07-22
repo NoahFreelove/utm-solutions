@@ -86,7 +86,6 @@ export default function LoginPage() {
       setLoggingIn(true);
       const result = await register(first_name, last_name, email, password);
       if (result.success) {
-        console.log(result.token);
         navigate(`/verify?token=${result.token}`);
         // Clear fields after registration
         set_first_name('');

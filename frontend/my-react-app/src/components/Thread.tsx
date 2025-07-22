@@ -145,7 +145,7 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
 
   return (
     <div className="my-2 w-full">
-      <div className="flex flex-row w-[500px] bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+      <div className="flex flex-row w-[500px] bg-white p-4 rounded-lg shadow-sm border border-gray-200 min-w-fit">
         <div className="w-1.5 bg-orange-400 rounded-full mr-4"></div>
         <div className={`flex-shrink-0 mr-4 ${comment.isAnonymous ? "" : "cursor-pointer"}`} onClick={handleAuthorClick}>
           <img

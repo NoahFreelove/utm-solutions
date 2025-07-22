@@ -217,7 +217,9 @@ CREATE TABLE projects
     name        TEXT       NOT NULL,
     description TEXT,
     stage       project_stage DEFAULT 'brainstorming',
-    updated_at  TIMESTAMPTZ   DEFAULT now()
+    created_at  TIMESTAMPTZ   DEFAULT now(),
+    updated_at  TIMESTAMPTZ   DEFAULT now(),
+    finished_at TIMESTAMPTZ   NULL
 );
 
 -- add project_id foreign key to teams after projects table is created
@@ -348,3 +350,17 @@ CREATE INDEX idx_tasks_project_order ON project_tasks (project_id, order_index);
 CREATE INDEX idx_tasks_project_status ON project_tasks (project_id);
 CREATE INDEX idx_reports_reporter ON reports (reporter_id);
 CREATE INDEX idx_reports_content ON reports (post_id, comment_id);
+
+CREATE TABLE project_interests
+(
+    project_id  INT NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+    interest_id INT NOT NULL REFERENCES human_interests (id) ON DELETE CASCADE,
+    PRIMARY KEY (project_id, interest_id)
+);
+
+CREATE TABLE project_required_attributes
+(
+    project_id   INT NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+    attribute_id INT NOT NULL REFERENCES human_attributes (id) ON DELETE CASCADE,
+    PRIMARY KEY (project_id, attribute_id)
+);

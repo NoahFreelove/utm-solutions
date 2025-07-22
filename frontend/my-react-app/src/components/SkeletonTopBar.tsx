@@ -55,14 +55,29 @@ export default function SkeletonTopBar() {
   }, [showNotifications]);
 
   /**
-   * handleDismissNotification - Marks notification as read and updates UI
+   * handleDismissNotification - Removes notification from dropdown and marks as read
    */
   const handleDismissNotification = async (notificationId: number) => {
     const res = await readNotification(notificationId);
     if (res.success) {
-      setNotifications(prev => prev.map(n => n.id === notificationId ? { ...n, isRead: true } : n));
+      setNotifications(prev => prev.filter(n => n.id !== notificationId));
       fetchUnreadCount();
     }
+  };
+
+  /**
+   * handleClearAllNotifications - Removes all notifications from dropdown and marks them as read
+   */
+  const handleClearAllNotifications = async () => {
+    // Mark all unread notifications as read
+    const unreadNotifications = notifications.filter(n => !n.isRead);
+    for (const notification of unreadNotifications) {
+      await readNotification(notification.id);
+    }
+    
+    // Clear all notifications from the dropdown
+    setNotifications([]);
+    fetchUnreadCount();
   };
 
   /**
@@ -185,6 +200,16 @@ export default function SkeletonTopBar() {
                     </div>
                   ))}
                 </div>
+                {notifications.length > 0 && (
+                  <div className="p-3 border-t">
+                    <button
+                      onClick={handleClearAllNotifications}
+                      className="w-full text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-50 py-1 px-3 rounded-md transition hover:cursor-pointer"
+                    >
+                      Clear All
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>

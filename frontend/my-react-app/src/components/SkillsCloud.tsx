@@ -33,7 +33,6 @@ export default function SkillsCloud({ skills }: SkillCloudProps) {
     text: key,
     value: val,
   }));
-  console.log(words);
 
   // const words = [
   //   {

@@ -15,13 +15,14 @@ interface ProjectListProps {
   projects: Project[];
   onStageFilter: (stage: string) => void;
   allowFilters: string[] | undefined;
+  loading?: boolean; // Add loading prop
 }
 
 /**
  * ProjectList Component
  * Renders paginated project list with filter controls (4 projects per page).
  */
-export default function ProjectList({ projects, onStageFilter, allowFilters }: ProjectListProps) {
+export default function ProjectList({ projects, onStageFilter, allowFilters, loading = false }: ProjectListProps) {
   const [pageNum, setPageNum] = useState<number>(0);
 
   return (
@@ -29,27 +30,37 @@ export default function ProjectList({ projects, onStageFilter, allowFilters }: P
       <div className="mb-10">
         <ProjectFilterCategories onStageFilter={onStageFilter} allowFilters={allowFilters} />
       </div>
-      {(projects?.length === 0) && (
-        <div className="text-center text-black">
-          No projects available...
+      
+      {/* Show loading state during filter changes */}
+      {loading ? (
+        <div className="text-center text-gray-500 py-8">
+          <p>Filtering projects...</p>
         </div>
-      )}
-      <div className="space-y-4">
-        {projects
-          .map((project, key) => (
-            <div key={key}>
-              <ProjectCard {...project} />
+      ) : (
+        <>
+          {(projects?.length === 0) && (
+            <div className="text-center text-black">
+              No projects available...
             </div>
-          ))
-          .slice(pageNum * 4, pageNum * 4 + 4)}
-      </div>
-      <div className="mt-10 flex justify-center">
-        <PageController
-          pages={Math.ceil(projects.length / 4)}
-          currPage={pageNum}
-          setPages={setPageNum}
-        />
-      </div>
+          )}
+          <div className="space-y-4">
+            {projects
+              .map((project, key) => (
+                <div key={key}>
+                  <ProjectCard {...project} />
+                </div>
+              ))
+              .slice(pageNum * 4, pageNum * 4 + 4)}
+          </div>
+          <div className="mt-10 flex justify-center">
+            <PageController
+              pages={Math.ceil(projects.length / 4)}
+              currPage={pageNum}
+              setPages={setPageNum}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -75,7 +86,6 @@ function ProjectFilterCategories({ onStageFilter, allowFilters }: { onStageFilte
     { key: 'development', label: 'Development' },
     { key: 'done', label: 'Completed' },
     { key: 'recent', label: 'Recent' },
-    { key: 'top', label: 'Most Active' }
   ];
 
   const availableFilters = allowFilters 

@@ -26,7 +26,6 @@ export default function PostList({ posts, onFormChange, allow, currentForm }: Po
   const [pageNum, setPageNum] = useState<number>(0);
 
 
-
   return (
     <div>
       <div className="mb-10">
