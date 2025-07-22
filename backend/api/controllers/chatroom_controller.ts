@@ -1,3 +1,11 @@
+/**
+ * @file chatroom_controller.ts
+ * @description Controller for handling chatroom-related operations including creating chatrooms,
+ * retrieving chatrooms for projects, getting messages for a chatroom, and creating new messages.
+ * This controller interacts with the database through various query and action functions to manage
+ * chatroom functionality within projects.
+ */
+
 import { Request, Response, NextFunction } from "express";
 import { enforceSchema, IdRequestParams, idRequestParams, tryParse } from "../dto/common.dto.js";
 import { checkProjectMembership } from "../db/actions/project_actions.js";
@@ -8,6 +16,17 @@ import { createComment } from "../db/actions/comment_actions.js";
 import { fillCommentInfo } from "./comment_controller.js";
 import { ChatroomCreateDto, ChatroomCreateSchema, ChatroomMessageCreateDto, ChatroomMessageCreateSchema, ChatroomMessagesQuerySchema, ChatroomMessagesQueryDto } from "../dto/chatroom.dto.js";
 
+/**
+ * @route GET /api/chatroom/by_project/:id
+ * @access Private
+ * @description Retrieves all chatrooms associated with a specific project.
+ * Verifies that the requesting user is a member of the project before returning data.
+ * 
+ * @param {Request} req - Express request object containing project ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function
+ * @returns {Promise<any>} JSON response with status code, success flag, and chatrooms data
+ */
 export const getChatroomsForProject = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -26,6 +45,18 @@ export const getChatroomsForProject = async (req: Request, res: Response, next: 
     }
 };
 
+/**
+ * @route POST /api/chatroom/create
+ * @access Private
+ * @description Creates a new chatroom for a project.
+ * Verifies that the requesting user is a member of the project before creating the chatroom.
+ * 
+ * @param {Request} req - Express request object containing chatroom creation data in the body
+ *                       (projectId, title)
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function
+ * @returns {Promise<any>} JSON response with status code, success flag, and created chatroom data
+ */
 export const createChatroomHandler = async (req: Request, res: Response, next: NextFunction) => {
     const data = enforceSchema<ChatroomCreateDto>(ChatroomCreateSchema, req.body, res);
     if (!data) return;
@@ -43,6 +74,18 @@ export const createChatroomHandler = async (req: Request, res: Response, next: N
     }
 };
 
+/**
+ * @route GET /api/chatroom/messages/:id
+ * @access Private
+ * @description Retrieves messages (comments) for a specific chatroom with pagination support.
+ * Verifies that the requesting user is a member of the associated project before returning data.
+ * Handles anonymity based on project reveal status.
+ * 
+ * @param {Request} req - Express request object containing chatroom ID in params and pagination params in query
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function
+ * @returns {Promise<any>} JSON response with status code, success flag, and messages data
+ */
 export const getMessagesForChatroom = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -73,6 +116,19 @@ export const getMessagesForChatroom = async (req: Request, res: Response, next: 
     }
 };
 
+/**
+ * @route POST /api/chatroom/message
+ * @access Private
+ * @description Creates a new message (comment) in a chatroom.
+ * Verifies that the requesting user is a member of the associated project before creating the message.
+ * Handles anonymity based on project reveal status.
+ * 
+ * @param {Request} req - Express request object containing message creation data in the body
+ *                       (chatroomId, bodyMd, isAnonymous, parentId)
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function
+ * @returns {Promise<any>} JSON response with status code, success flag, and created message data
+ */
 export const createMessageHandler = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const data = enforceSchema<ChatroomMessageCreateDto>(ChatroomMessageCreateSchema, req.body, res);

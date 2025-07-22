@@ -1,3 +1,11 @@
+/**
+ * @file comment_controller.ts
+ * @description Controller for handling comment related operations including creating, updating, deleting,
+ * and retrieving comments. This controller also handles comment reactions, following comments, and
+ * manages comment anonymity based on project settings. This controller interacts with the database through
+ * various query and action functions to manage comment functionality.
+ */
+
 import {NextFunction, Request, Response} from "express";
 import {
     CreateCommentDto,
@@ -21,6 +29,13 @@ import { notifyUserComment, notifyUserPost, removeNotificationComment, removeNot
 
 type Comment = typeof comments.$inferSelect;
 
+/**
+ * @description Builds a hierarchical tree structure from a flat list of comments.
+ * Organizes comments into parent-child relationships based on parentId.
+ * 
+ * @param {FlatCommentResponseDto[]} comments - Flat array of comment objects
+ * @returns {CommentResponseDto[]} Hierarchical tree of comments with children nested
+ */
 const buildCommentTree = (comments: FlatCommentResponseDto[]): CommentResponseDto[] => {
     const commentMap: Map<number, CommentResponseDto> = new Map(comments.map(c => [c.id, {...c, children: []}]));
     const tree: CommentResponseDto[] = [];
@@ -36,6 +51,16 @@ const buildCommentTree = (comments: FlatCommentResponseDto[]): CommentResponseDt
     return tree;
 }
 
+/**
+ * @description Enriches a comment with additional information including author details,
+ * handling anonymity settings, and adding user-specific data like follow status.
+ * 
+ * @param {Comment} comment - Raw comment object from the database
+ * @param {Object} options - Configuration options
+ * @param {boolean} options.forceAnonymous - Whether to force the comment to be anonymous
+ * @param {number} [options.userId] - Optional user ID to check for user-specific data like follow status
+ * @returns {Promise<FlatCommentResponseDto | null>} Enriched comment object or null if processing failed
+ */
 export const fillCommentInfo = async (
     comment: Comment,
     options?: { forceAnonymous: boolean, userId?: number }
@@ -103,6 +128,16 @@ export const fillCommentInfo = async (
     };
 }
 
+/**
+ * @route GET /api/comment/post/by_post/:id
+ * @access Public
+ * @description Retrieves all comments for a specific post and organizes them into a hierarchical tree.
+ * 
+ * @param {Request} req - Express request object containing post ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function
+ * @returns {Promise<any>} JSON response with status code, success flag, and comments tree data
+ */
 export const getCommentsByPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -126,6 +161,18 @@ export const getCommentsByPost = async (req: Request, res: Response, next: NextF
     }
 }
 
+/**
+ * @route GET /api/comment/post/by_project/:id
+ * @access Private
+ * @description Retrieves all comments for a specific project and organizes them into a hierarchical tree.
+ * Verifies that the requesting user is a member of the project before returning data.
+ * Handles anonymity based on project reveal status.
+ * 
+ * @param {Request} req - Express request object containing project ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function
+ * @returns {Promise<any>} JSON response with status code, success flag, and comments tree data
+ */
 export const getCommentsByProject = async (req: Request, res: Response, next: NextFunction): Promise < any > => {
     try {
         const reqParams: IdRequestParams | null = tryParse < IdRequestParams > (idRequestParams, req.params, res);
@@ -165,6 +212,18 @@ export const getCommentsByProject = async (req: Request, res: Response, next: Ne
     }
 };
 
+/**
+ * @route POST /api/comment/post/create
+ * @access Private
+ * @description Creates a new comment on a post or project.
+ * For project comments, verifies membership and handles anonymity based on project reveal status.
+ * Sends notifications to relevant users after comment creation.
+ * 
+ * @param {Request} req - Express request object containing comment creation data in the body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function
+ * @returns {Promise<any>} JSON response with status code, success flag, message, and created comment data
+ */
 export const createNewComment = async (req: Request, res: Response, next: NextFunction): Promise < any > => {
     try {
         const commentData: CreateCommentDto | null = enforceSchema(CreateCommentSchema, req.body, res);
@@ -228,6 +287,18 @@ export const createNewComment = async (req: Request, res: Response, next: NextFu
     }
 }
 
+/**
+ * @route PATCH /api/comment/post/by_id/:id
+ * @access Private
+ * @description Updates an existing comment.
+ * Verifies that the requesting user is the author of the comment or an admin.
+ * Checks if the comment is locked before allowing updates.
+ * 
+ * @param {Request} req - Express request object containing comment ID in params and update data in body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function
+ * @returns {Promise<any>} JSON response with status code, success flag, message, and updated comment data
+ */
 export const updateExistingComment = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -258,6 +329,17 @@ export const updateExistingComment = async (req: Request, res: Response, next: N
     }
 }
 
+/**
+ * @route DELETE /api/comment/post/by_id/:id
+ * @access Private
+ * @description Deletes an existing comment.
+ * Verifies that the requesting user is the author of the comment or an admin.
+ * 
+ * @param {Request} req - Express request object containing comment ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function
+ * @returns {Promise<any>} JSON response with status code, success flag, and message
+ */
 export const deleteExistingComment = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -283,6 +365,17 @@ export const deleteExistingComment = async (req: Request, res: Response, next: N
     }
 }
 
+/**
+ * @route POST /api/comment/post/react/:id
+ * @access Private
+ * @description Adds a reaction (upvote or downvote) to a comment.
+ * Sends a notification to the comment author about the reaction.
+ * 
+ * @param {Request} req - Express request object containing comment ID in params and reaction type in body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function
+ * @returns {Promise<any>} JSON response with status code, success flag, and message
+ */
 export const reactToExistingComment = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -306,6 +399,17 @@ export const reactToExistingComment = async (req: Request, res: Response, next: 
     }
 }
 
+/**
+ * @route DELETE /api/comment/post/react/:id
+ * @access Private
+ * @description Removes a user's reaction from a comment.
+ * Removes the corresponding notification.
+ * 
+ * @param {Request} req - Express request object containing comment ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function
+ * @returns {Promise<any>} JSON response with status code, success flag, and message
+ */
 export const unreactToExistingComment = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -324,6 +428,16 @@ export const unreactToExistingComment = async (req: Request, res: Response, next
     }
 }
 
+/**
+ * @route GET /api/comment/reaction/:id
+ * @access Private
+ * @description Retrieves the current user's reaction to a specific comment.
+ * 
+ * @param {Request} req - Express request object containing comment ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function
+ * @returns {Promise<any>} JSON response with status code, success flag, message, and reaction data
+ */
 export const getMyReactionForComment = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -349,6 +463,16 @@ export const getMyReactionForComment = async (req: Request, res: Response, next:
     }
 }
 
+/**
+ * @route POST /api/comment/follow/:id
+ * @access Private
+ * @description Allows a user to follow a comment to receive notifications about replies.
+ * 
+ * @param {Request} req - Express request object containing comment ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function
+ * @returns {Promise<any>} JSON response with status code, success flag, and message
+ */
 export const followCommentHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -366,6 +490,16 @@ export const followCommentHandler = async (req: Request, res: Response, next: Ne
     }
 }
 
+/**
+ * @route DELETE /api/comment/follow/:id
+ * @access Private
+ * @description Allows a user to unfollow a comment to stop receiving notifications about replies.
+ * 
+ * @param {Request} req - Express request object containing comment ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function
+ * @returns {Promise<any>} JSON response with status code, success flag, and message
+ */
 export const unfollowCommentHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -383,6 +517,18 @@ export const unfollowCommentHandler = async (req: Request, res: Response, next: 
     }
 }
 
+/**
+ * @route GET /api/comment/post/by_id/:id
+ * @access Private
+ * @description Retrieves a specific comment by its ID.
+ * For project comments, verifies that the requesting user is a member of the project.
+ * Handles anonymity based on project reveal status.
+ * 
+ * @param {Request} req - Express request object containing comment ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function
+ * @returns {Promise<any>} JSON response with status code, success flag, and comment data
+ */
 export const getCommentByIdHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);

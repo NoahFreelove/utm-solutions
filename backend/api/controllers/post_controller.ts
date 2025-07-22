@@ -1,3 +1,11 @@
+/**
+ * @file post_controller.ts
+ * @description Controller for handling post related operations including creating, updating, deleting,
+ * retrieving, and interacting with posts. This controller manages both regular posts (ideas) and challenges,
+ * handles post reactions (upvotes/downvotes), follows, views, and provides AI-enhanced accessibility features.
+ * It interacts with the database through various query and action functions to manage post functionality.
+ */
+
 import {NextFunction, Request, Response} from "express";
 import {
     CreatePostDto, CreatePostSchema, DraftCreateDto, DraftCreateSchema,
@@ -54,10 +62,15 @@ type Challenge = typeof challenges.$inferSelect;
 type PostInsert = typeof posts.$inferInsert;
 type ChallengeInsert = typeof challenges.$inferInsert;
 /**
+ * Helper function to fill post information based on the type of post (idea or challenge).
  * Posts are complex, they can be ideas or challenges.
  * Ideas are simple posts with a title and body.
  * Challenges require data from a whole other table and a different response type.
- * This function fills the post information based on the type of post.
+ * This function handles author anonymity, retrieves categories, comment counts,
+ * and for challenges, also retrieves associated solutions.
+ * 
+ * @param post - The post object to fill with additional information
+ * @returns A filled PostResponseDto or PostChallengeResponseDto object, or null if the post cannot be filled
  */
 const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallengeResponseDto | null> => {
 
@@ -150,6 +163,18 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
 }
 
 
+/**
+ * @route GET /api/post/by_id/:id
+ * @access Private
+ * @description Retrieves a single post by its ID. Handles both regular posts and challenges,
+ * filling in all necessary information including author details, categories, and comment counts.
+ * For challenges, also includes associated solutions.
+ * 
+ * @param req - Express request object with post ID in params
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Post data or error message
+ */
 export const getPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -183,6 +208,17 @@ export const getPost = async (req: Request, res: Response, next: NextFunction): 
 }
 
 
+/**
+ * @route GET /api/post/bulk/
+ * @access Private
+ * @description Retrieves multiple posts based on query parameters. Can return posts sorted by
+ * recency, popularity (top), or user interests. Supports pagination with limit and skip parameters.
+ * 
+ * @param req - Express request object with query parameters for filtering and pagination
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Array of post data or error message
+ */
 export const getBulkPosts = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         // use bulk params
@@ -216,7 +252,17 @@ export const getBulkPosts = async (req: Request, res: Response, next: NextFuncti
     }
 }
 
-// getFollowedPeoplePosts get posts from users that the current user follows sort by recent
+/**
+ * @route GET /api/post/following
+ * @access Private
+ * @description Retrieves posts from users that the current user follows, sorted by recency or popularity.
+ * Supports pagination with limit and skip parameters.
+ * 
+ * @param req - Express request object with query parameters for filtering and pagination
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Array of post data from followed users or error message
+ */
 export const getFollowedPeoplePosts = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const userId = req.user.userId;
@@ -247,6 +293,16 @@ export const getFollowedPeoplePosts = async (req: Request, res: Response, next: 
 }
 
 
+/**
+ * @route DELETE /api/post/by_id/:id
+ * @access Private
+ * @description Deletes a post by its ID. Only the post author or an admin can delete a post.
+ * 
+ * @param req - Express request object with post ID in params
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Success message or error message
+ */
 export const deletePost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -295,6 +351,17 @@ export const deletePost = async (req: Request, res: Response, next: NextFunction
     }
 }
 
+/**
+ * @route POST /api/post/create
+ * @access Private
+ * @description Creates a new post (idea or challenge) with the provided data.
+ * Handles category assignments and creates associated challenge record if the post type is 'challenge'.
+ * 
+ * @param req - Express request object with post data in body
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Created post data or error message
+ */
 export const createPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const authorId = req.user.userId;
@@ -355,6 +422,17 @@ export const createPost = async (req: Request, res: Response, next: NextFunction
     }
 };
 
+/**
+ * @route PATCH /api/post/update/:id
+ * @access Private
+ * @description Updates an existing post with the provided data. Only the post author or an admin can update a post.
+ * Handles both regular posts and challenges, updating categories and challenge-specific fields as needed.
+ * 
+ * @param req - Express request object with post ID in params and update data in body
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Updated post data or error message
+ */
 export const updatePost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -470,6 +548,16 @@ export const updatePost = async (req: Request, res: Response, next: NextFunction
 }
 
 
+/**
+ * @route GET /api/post/reaction/:id
+ * @access Private
+ * @description Retrieves the current user's reaction (upvote/downvote) for a specific post.
+ * 
+ * @param req - Express request object with post ID in params
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Reaction data or error message
+ */
 export const getMyReactionForPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -495,6 +583,17 @@ export const getMyReactionForPost = async (req: Request, res: Response, next: Ne
     }
 }
 
+/**
+ * @route POST /api/post/react/:id
+ * @access Private
+ * @description Adds a reaction (upvote/downvote) from the current user to a specific post.
+ * Also creates a notification for the post author.
+ * 
+ * @param req - Express request object with post ID in params and reaction type in body
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Success message or error message
+ */
 export const reactPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         // get id
@@ -532,6 +631,17 @@ export const reactPost = async (req: Request, res: Response, next: NextFunction)
     }
 }
 
+/**
+ * @route DELETE /api/post/react/:id
+ * @access Private
+ * @description Removes the current user's reaction from a specific post.
+ * Also removes the associated notification.
+ * 
+ * @param req - Express request object with post ID in params
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Success message or error message
+ */
 export const unreactPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         // get id
@@ -563,6 +673,16 @@ export const unreactPost = async (req: Request, res: Response, next: NextFunctio
     }
 }
 
+/**
+ * @route GET /api/post/follow/:id
+ * @access Private
+ * @description Checks if the current user is following a specific post.
+ * 
+ * @param req - Express request object with post ID in params
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Boolean indicating follow status and success message
+ */
 export const getMyFollowForPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -592,6 +712,16 @@ export const getMyFollowForPost = async (req: Request, res: Response, next: Next
     }
 }
 
+/**
+ * @route POST /api/post/follow/:id
+ * @access Private
+ * @description Adds the current user as a follower to a specific post.
+ * 
+ * @param req - Express request object with post ID in params
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Success message or error message
+ */
 export const followPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -619,6 +749,16 @@ export const followPost = async (req: Request, res: Response, next: NextFunction
     }
 }
 
+/**
+ * @route DELETE /api/post/follow/:id
+ * @access Private
+ * @description Removes the current user as a follower from a specific post.
+ * 
+ * @param req - Express request object with post ID in params
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Success message or error message
+ */
 export const unfollowPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -646,6 +786,16 @@ export const unfollowPost = async (req: Request, res: Response, next: NextFuncti
     }
 }
 
+/**
+ * @route POST /api/post/draft
+ * @access Private
+ * @description Creates a draft post for the current user. Each user can have only one draft at a time.
+ * 
+ * @param req - Express request object with draft data in body
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Success message or error message
+ */
 export const createDraftPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const draftData: DraftCreateDto | null = enforceSchema<DraftCreateDto>(DraftCreateSchema, req.body, res);
@@ -677,6 +827,16 @@ export const createDraftPost = async (req: Request, res: Response, next: NextFun
     }
 }
 
+/**
+ * @route GET /api/post/draft
+ * @access Private
+ * @description Retrieves the current user's draft post if one exists.
+ * 
+ * @param req - Express request object
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Draft post data or error message
+ */
 export const getDraftPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const userId = req.user.userId;
@@ -703,6 +863,16 @@ export const getDraftPost = async (req: Request, res: Response, next: NextFuncti
     }
 }
 
+/**
+ * @route DELETE /api/post/draft
+ * @access Private
+ * @description Deletes the current user's draft post if one exists.
+ * 
+ * @param req - Express request object
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Success message or error message
+ */
 export const deleteDraftPost = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const userId = req.user.userId;
@@ -728,6 +898,16 @@ export const deleteDraftPost = async (req: Request, res: Response, next: NextFun
     }
 }
 
+/**
+ * @route POST /api/post/recommendPosts
+ * @access Private
+ * @description Generates personalized post recommendations for the current user based on their interests and activity.
+ * Excludes posts that the user has already seen.
+ * 
+ * @param req - Express request object with count in query and seenPostIds in body
+ * @param res - Express response object
+ * @returns Array of recommended posts or error message
+ */
 export const recommendPosts = async (req: Request, res: Response): Promise<any> => {
     const userId = req.user.userId;
     const { count = 10 } = req.query;
@@ -767,6 +947,15 @@ export const recommendPosts = async (req: Request, res: Response): Promise<any> 
     }
 };
 
+/**
+ * @route GET /api/post/challenges/featured
+ * @access Public
+ * @description Retrieves the currently featured challenge post with all its details.
+ * 
+ * @param req - Express request object
+ * @param res - Express response object
+ * @returns Featured challenge data or error message
+ */
 export const getFeaturedChallengeRoute = async (req: Request, res: Response): Promise<any> => {
     try {
         const challenge = await getFeaturedChallenge();
@@ -799,6 +988,17 @@ export const getFeaturedChallengeRoute = async (req: Request, res: Response): Pr
     }
 };
 
+/**
+ * @route POST /api/post/view/:id
+ * @access Private
+ * @description Logs that the current user has viewed a specific post, incrementing the post's view count.
+ * Each user can only increment a post's view count once.
+ * 
+ * @param req - Express request object with post ID in params
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Success message or error message
+ */
 export const logPostView = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -834,6 +1034,15 @@ export const logPostView = async (req: Request, res: Response, next: NextFunctio
     }
 }
 
+/**
+ * Helper function to create a prompt for the OpenAI service to enhance post accessibility.
+ * The prompt instructs the AI to rewrite the post in plain, simple English while preserving
+ * the original meaning and maintaining proper Markdown formatting.
+ * 
+ * @param title - The original post title
+ * @param bodyMd - The original post body in Markdown format
+ * @returns A formatted prompt string for the OpenAI service
+ */
 const createPrompt = (title: string, bodyMd: string): string => {
     return `
         You are a helpful assistant that rewrites user-generated posts to make them more accessible and inclusive.
@@ -871,6 +1080,17 @@ const createPrompt = (title: string, bodyMd: string): string => {
             `.trim();
 };
 
+/**
+ * @route POST /api/post/enhance_accessibility
+ * @access Private
+ * @description Uses AI to enhance the accessibility of a post by rewriting it in plain, simple English
+ * while preserving the original meaning and maintaining proper Markdown formatting.
+ * 
+ * @param req - Express request object with title and bodyMd in body
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Enhanced post title and body or error message
+ */
 export const enhanceWithAI = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqBody: EnhanceAccessibilityRequestDTO | null = enforceSchema<EnhanceAccessibilityRequestDTO>(EnhanceAccessibilitySchema, req.body, res);
