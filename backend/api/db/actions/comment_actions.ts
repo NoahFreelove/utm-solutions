@@ -67,6 +67,7 @@ export const deleteComment = async (commentId: number): Promise<boolean> => {
             bodyMd: '[deleted]',
             authorId: null,
             isAnonymous: true,
+            deletedAt: new Date(),
         })
         .where(eq(comments.id, commentId));
     return (result.rowCount ?? 0) > 0;

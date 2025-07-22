@@ -213,6 +213,7 @@ export const comments = pgTable('comments', {
     previousBodyMd: text('previous_body_md'),
     score: integer('score').default(0).notNull(),
     locked: boolean('locked').default(false),
+    deletedAt: timestamp('deleted_at', {withTimezone: true}),
 }, t => [index('idx_comments_context_time')
         .on(t.postId, t.solutionId, t.createdAt)]);
 

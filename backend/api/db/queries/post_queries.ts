@@ -16,8 +16,9 @@ import {
     reactions,
     comments, userInterests
 } from "../schema.js";
-import {and, eq, exists, notExists, count, sql, notInArray, inArray, desc, ilike, asc} from "drizzle-orm";
+import {and, eq, exists, notExists, count, sql, notInArray, inArray, desc, ilike, asc, isNull} from "drizzle-orm";
 import { alias } from 'drizzle-orm/pg-core';
+
 
 export type PostWithAuthorAndVotes = {
     id: number;
@@ -324,6 +325,7 @@ export const getPostsByAuthorId = async (authorId: number): Promise<PostWithAuth
             commentCount: count(comments.id).as('commentCount')
         })
         .from(comments)
+        .where(isNull(comments.deletedAt))
         .groupBy(comments.postId)
     );
     
