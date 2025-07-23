@@ -681,13 +681,10 @@ const FinishedProject = (projectData) => {
             {project.memberData.map((member: any, idx: number) => (
               <div key={idx} className="bg-white border rounded-lg p-4 shadow-sm">
                 <h3 className="font-semibold text-lg text-gray-800">
-                  {/* SECURITY: Triple-check that we only show real names for done projects */}
                   {isProjectDone && member.realName ? member.realName : member.name}
                 </h3>
-                {isProjectDone && (
-                  <p className="text-xs text-green-600 mb-2">✅ Identity revealed - project completed</p>
-                )}
-                <div className="mt-2">
+
+               {/* <div className="mt-2">
                   <p className="text-sm font-medium text-gray-600 mb-1">Contributed Skills:</p>
                   <div className="flex flex-wrap gap-1">
                     {member.strengths.map((strength: string, i: number) => (
@@ -696,7 +693,7 @@ const FinishedProject = (projectData) => {
                       </Badge>
                     ))}
                   </div>
-                </div>
+                </div>*/}
               </div>
             ))}
           </div>
