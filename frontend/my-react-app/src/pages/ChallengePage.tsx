@@ -201,7 +201,17 @@ const ChallengePage = () => {
         <PostView post={challenge} />
 
         <div className="mt-8">
-          <h2 className="text-2xl font-bold mb-4">Solutions</h2>
+          <div className="flex justify-between w-full">
+            <h2 className="text-2xl font-bold mb-4">Solutions</h2>
+            <Dialog>
+              <DialogTrigger className="px-4 h-[38px] border rounded-lg text-sm shadow hover:bg-blue-600 hover:text-white">
+                Add Solution
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader className="font-semibold text-xl">Propose a Solution</DialogHeader>
+              </DialogContent>
+            </Dialog>
+          </div>
           {solutions.length > 0 ? (
             <div className="space-y-4">
               {solutions.map((solution) => {
