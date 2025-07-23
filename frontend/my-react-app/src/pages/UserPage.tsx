@@ -186,12 +186,23 @@ export default function UserPage() {
                             {activeTab === 'projects' && (
                                 <div>
                                     {projects.length > 0 ? (
-                                        <div className="flex flex-col gap-2">
-                                            {projects.map(p => <div key={p.id} className="p-2 border rounded-md">
-                                                <h3 className="font-bold">{p.name}</h3>
-                                                <p>{p.description}</p>
-                                                <span className="text-sm bg-gray-200 rounded px-2 py-1">{p.stage}</span>
-                                            </div>)}
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                            {projects.map(p => (
+                                                <Link 
+                                                    to={`/project/${p.id}`} 
+                                                    key={p.id} 
+                                                    className="block transition-all hover:shadow-lg hover:bg-gray-50 transform duration-200"
+                                                >
+                                                    <div className="bg-white p-5 border border-gray-300 rounded-md shadow-sm h-full flex flex-col">
+                                                        <h3 className="text-xl font-bold text-black mb-3 truncate">{p.name}</h3>
+                                                        <p className="text-gray-700 mb-4 flex-grow line-clamp-3">{p.description}</p>
+                                                        <div className="flex items-center justify-between">
+                                                            <span className="text-sm bg-gray-200 text-gray-800 font-medium rounded-full px-3 py-1">{p.stage}</span>
+                                                            <span className="text-black font-medium text-sm">View Project →</span>
+                                                        </div>
+                                                    </div>
+                                                </Link>
+                                            ))}
                                         </div>
                                     ) : (
                                         <p>Not part of any projects yet.</p>
