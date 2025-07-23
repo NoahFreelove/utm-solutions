@@ -274,7 +274,7 @@ export default function PostView({
             {/* Footer */}
             <div className="mt-6 flex justify-between items-center text-sm text-black">
                 <div className="flex gap-2">
-                    <button className="border border-gray-300 px-4 py-1 rounded-full hover:bg-gray-50">
+                    <button className=" border-gray-300 px-4 py-1">
                         <div className="flex items-center gap-1">
                             <HeartIcon className="w-4 h-4 text-gray-400"/>
                             <span className="text-sm">{currentVoteCount}</span>
