@@ -79,9 +79,11 @@ export default function ProjectCard({
     task_completion_percentage,
     idea_count,
     interests,
+    requiredAttributes, 
+    
 }: Project) {
     const navigate = useNavigate();
-    
+
     return (
         <div
             className="bg-white hover:bg-gray-50 cursor-pointer rounded-xl p-5 shadow-md border md:max-w-2xl max-w-lg w-full min-w-[500px] relative"
@@ -124,8 +126,10 @@ export default function ProjectCard({
                 )}
             </div>
 
+            {/* Interest Tags */}
             {interests && interests.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-2">
+                    <span className=" py-1 text-xs text-gray-600">Interests:</span>
                     {interests.map((interest, index) => (
                         <span key={index} className="px-2 py-1 bg-gray-200 text-gray-800 rounded-full text-xs font-medium">
                             {interest}
@@ -133,6 +137,19 @@ export default function ProjectCard({
                     ))}
                 </div>
             )}
+
+            {/* Skill Tags */}
+            {requiredAttributes && requiredAttributes.length > 0 &&(
+                <div className="mt-3 flex flex-wrap gap-2">
+                        <span className="py-1 text-xs text-gray-600">Required Skills:</span>
+                        {requiredAttributes.map((attribute) => (
+                        <span className="px-2 py-1 bg-gray-200 text-gray-800 rounded-full text-xs font-medium">
+                            {attribute}
+                        </span>
+                    ))}
+                </div>
+            )
+            }
 
             {/* Progress Bar for Tasks */}
             {stage !== 'brainstorming' && (
@@ -170,4 +187,4 @@ export default function ProjectCard({
             </div>
         </div>
     );
-} 
+}
