@@ -5,9 +5,9 @@
  * Page for viewing individual challenges with solutions and discussion.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import { getPostById, logPostView } from '@/lib/api';
+import { getPostById, logPostView, createSolution } from '@/lib/api';
 import type { Post, Solution } from '@/components/types';
 import PostView from '@/components/PostView';
 import Layout from '@/components/Layout';
@@ -23,7 +23,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-
+import { Switch } from '@/components/ui/switch';
 /**
  * ChallengePage Component
  * Displays individual challenge with solutions and discussion thread.
@@ -45,6 +45,10 @@ const ChallengePage = () => {
   const [showFeedback, setShowFeedback] = useState<Record<number, boolean>>({});
   const [currSol, setCurrSol] = useState<number | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<boolean>(false);
+  const [anon, setAnon] = useState<boolean>(false);
+  const [solutionText, setSolutionText] = useState<string>('');
+  const [solutionErr, setSolutionErr] = useState<boolean>(false);
+  const [openSolutionDialog, setOpenSolutionDialog] = useState<boolean>(false);
 
   const temp_pro_con = [
     {
@@ -121,51 +125,67 @@ const ChallengePage = () => {
     return;
   }
 
-  /**
-   * Fetches challenge data, validates it's a challenge type, and logs view.
-   */
-  useEffect(() => {
-    if (id) {
-      const fetchChallengeData = async () => {
-        setLoading(true);
-        setError(null);
-        try {
-          const challengeRes = await getPostById(id);
-          if (challengeRes.success) {
-            if (challengeRes.data.type !== 'challenge') {
-              setError('This is not a challenge post.');
-            } else {
-              setChallenge(challengeRes.data);
-              await logPostView(id);
+  const fetchChallengeData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const challengeRes = await getPostById(id);
+      if (challengeRes.success) {
+        if (challengeRes.data.type !== 'challenge') {
+          setError('This is not a challenge post.');
+        } else {
+          setChallenge(challengeRes.data);
+          await logPostView(id);
 
-              // Record viewed post id locally
-              try {
-                const viewedRaw = localStorage.getItem('viewedPostIds');
-                const viewed: number[] = viewedRaw ? JSON.parse(viewedRaw) : [];
-                const postIdNum = Number(id);
-                if (!isNaN(postIdNum) && !viewed.includes(postIdNum)) {
-                  viewed.push(postIdNum);
-                  localStorage.setItem('viewedPostIds', JSON.stringify(viewed));
-                }
-              } catch (e) {
-                console.error('Failed to record viewed challenge locally', e);
-              }
-              setSolutions(challengeRes.data.solutions);
-              console.log(challengeRes.data.solutions);
+          // Record viewed post id locally
+          try {
+            const viewedRaw = localStorage.getItem('viewedPostIds');
+            const viewed: number[] = viewedRaw ? JSON.parse(viewedRaw) : [];
+            const postIdNum = Number(id);
+            if (!isNaN(postIdNum) && !viewed.includes(postIdNum)) {
+              viewed.push(postIdNum);
+              localStorage.setItem('viewedPostIds', JSON.stringify(viewed));
             }
-          } else {
-            setError(challengeRes.message);
+          } catch (e) {
+            console.error('Failed to record viewed challenge locally', e);
           }
-        } catch (e) {
-          setError('An unexpected error occurred.');
-          throw e;
-        } finally {
-          setLoading(false);
+          setSolutions(challengeRes.data.solutions);
+          console.log(challengeRes.data.solutions);
         }
-      };
-      fetchChallengeData();
+      } else {
+        setError(challengeRes.message);
+      }
+    } catch (e) {
+      setError('An unexpected error occurred.');
+      throw e;
+    } finally {
+      setLoading(false);
     }
   }, [id]);
+
+  useEffect(() => {
+    if (id) {
+      fetchChallengeData();
+    }
+  }, [id, fetchChallengeData]);
+
+  const handleSolutionSubmit = async () => {
+    if (!solutionText) {
+      setSolutionErr(true);
+      return;
+    }
+    const submitSolution = await createSolution(Number(id), solutionText, anon);
+    if (submitSolution.success) {
+      setOpenSolutionDialog(false);
+      setSolutionText('');
+      setAnon(false);
+      fetchChallengeData();
+      console.log('solution submitted');
+    } else {
+      console.log('failed to submit solution');
+    }
+    return;
+  };
 
   if (loading) {
     return (
@@ -203,12 +223,43 @@ const ChallengePage = () => {
         <div className="mt-8">
           <div className="flex justify-between w-full">
             <h2 className="text-2xl font-bold mb-4">Solutions</h2>
-            <Dialog>
-              <DialogTrigger className="px-4 h-[38px] border rounded-lg text-sm shadow hover:bg-blue-600 hover:text-white">
+            <Dialog
+              open={openSolutionDialog}
+              onOpenChange={(isOpen) => setOpenSolutionDialog(isOpen)}
+            >
+              <DialogTrigger
+                onClick={() => setSolutionErr(false)}
+                className="px-4 h-[38px] border rounded-lg text-sm shadow hover:bg-blue-600 hover:text-white"
+              >
                 Add Solution
               </DialogTrigger>
               <DialogContent>
-                <DialogHeader className="font-semibold text-xl">Propose a Solution</DialogHeader>
+                <DialogHeader className="font-semibold text-xl">
+                  <DialogTitle>Propose a Solution</DialogTitle>
+                  <DialogDescription>
+                    Submit your thoughts to help solve this challenge.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="flex items-center space-x-2">
+                  <p className="text-sm">Anonymous</p>
+                  <Switch className="mt-[1px]" checked={anon} onCheckedChange={setAnon} />
+                </div>
+                <textarea
+                  className="border p-2 rounded-lg w-full min-h-[42px] max-h-[350px]"
+                  placeholder="Enter thoughts and feedback"
+                  onChange={(e) => setSolutionText(e.target.value)}
+                />
+                <div className="flex">
+                  {solutionErr && (
+                    <p className="text-red-500 text-sm">Cannot submit empty solution</p>
+                  )}
+                  <button
+                    className="ml-auto mr-3 bg-gray-100 shadow-sm hover:bg-blue-600 hover:text-white px-6 py-[3px] rounded-lg"
+                    onClick={() => handleSolutionSubmit()}
+                  >
+                    Send
+                  </button>
+                </div>
               </DialogContent>
             </Dialog>
           </div>

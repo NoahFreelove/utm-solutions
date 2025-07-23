@@ -177,6 +177,24 @@ export const getSolutionsByChallengeId = async (
   }
 };
 
+export const createSolution = async (
+  challengeId: number,
+  bodyMd: string,
+  isAnonymous: boolean
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const response = await axiosInstance.post(`/solution/`, {
+      challengeId,
+      bodyMd,
+      isAnonymous,
+    });
+    return { success: true, message: bodyMd };
+  } catch (err) {
+    console.error('Error:', err);
+    return { success: false, message: 'Failed to create solution' };
+  }
+};
+
 export const reactToPost = async (
   postId: number,
   reaction: 'upvote' | 'downvote'
@@ -833,11 +851,16 @@ export const addProjectInterest = async (projectId: number, interestName: string
 
 export const removeProjectInterest = async (projectId: number, interestName: string) => {
   try {
-    const response = await axiosInstance.delete(`/project/${projectId}/interests`, { data: { interestName } });
+    const response = await axiosInstance.delete(`/project/${projectId}/interests`, {
+      data: { interestName },
+    });
     return response.data;
   } catch (error: any) {
     console.error('Error removing project interest:', error);
-    return { success: false, message: error.response?.data?.message || 'Failed to remove interest' };
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to remove interest',
+    };
   }
 };
 
@@ -856,7 +879,9 @@ export const getAllAttributes = async () => {
 
 export const addProjectAttribute = async (projectId: number, attributeName: string) => {
   try {
-    const response = await axiosInstance.post(`/project/${projectId}/attributes`, { attributeName });
+    const response = await axiosInstance.post(`/project/${projectId}/attributes`, {
+      attributeName,
+    });
     return response.data;
   } catch (error: any) {
     console.error('Error adding project attribute:', error);
@@ -866,11 +891,16 @@ export const addProjectAttribute = async (projectId: number, attributeName: stri
 
 export const removeProjectAttribute = async (projectId: number, attributeName: string) => {
   try {
-    const response = await axiosInstance.delete(`/project/${projectId}/attributes`, { data: { attributeName } });
+    const response = await axiosInstance.delete(`/project/${projectId}/attributes`, {
+      data: { attributeName },
+    });
     return response.data;
   } catch (error: any) {
     console.error('Error removing project attribute:', error);
-    return { success: false, message: error.response?.data?.message || 'Failed to remove attribute' };
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to remove attribute',
+    };
   }
 };
 
@@ -933,7 +963,9 @@ export const joinProject = async (
   }
 };
 
-export const leaveProject = async (projectId: number): Promise<{ success: boolean; message: string }> => {
+export const leaveProject = async (
+  projectId: number
+): Promise<{ success: boolean; message: string }> => {
   try {
     const res = await axiosInstance.post(`/project/${projectId}/leave`);
     return { success: true, message: res.data.message };
@@ -1084,7 +1116,9 @@ export const deleteProjectTaskApi = async (
 
 // ---------------- Post Follow ----------------
 
-export const getMyFollowForPost = async (postId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+export const getMyFollowForPost = async (
+  postId: number
+): Promise<{ success: boolean; data?: any; message: string }> => {
   try {
     const res = await axiosInstance.get(`/post/follow/${postId}`);
     return { success: true, data: res.data.data, message: res.data.message } as any;
@@ -1096,7 +1130,9 @@ export const getMyFollowForPost = async (postId: number): Promise<{ success: boo
   }
 };
 
-export const followPost = async (postId: number): Promise<{ success: boolean; message: string }> => {
+export const followPost = async (
+  postId: number
+): Promise<{ success: boolean; message: string }> => {
   try {
     const res = await axiosInstance.post(`/post/follow/${postId}`);
     return { success: true, message: res.data.message };
@@ -1105,7 +1141,9 @@ export const followPost = async (postId: number): Promise<{ success: boolean; me
   }
 };
 
-export const unfollowPost = async (postId: number): Promise<{ success: boolean; message: string }> => {
+export const unfollowPost = async (
+  postId: number
+): Promise<{ success: boolean; message: string }> => {
   try {
     const res = await axiosInstance.delete(`/post/follow/${postId}`);
     return { success: true, message: res.data.message };
@@ -1113,4 +1151,3 @@ export const unfollowPost = async (postId: number): Promise<{ success: boolean; 
     return { success: false, message: error.response?.data?.message || 'Failed to unfollow post' };
   }
 };
-
