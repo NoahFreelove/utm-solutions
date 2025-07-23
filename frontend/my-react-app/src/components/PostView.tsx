@@ -156,7 +156,8 @@ export default function PostView({
         const res = await deletePostById(id);
         if (res.success) {
             onDelete?.();  // Call onDelete if provided
-            window.location.reload();
+            alert('Post successfully deleted!');
+            navigate('/explore'); // redirect to /explore
         } else {
             alert(res.message);
         }

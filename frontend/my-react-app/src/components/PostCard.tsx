@@ -75,6 +75,24 @@ export default function PostCard({
     if (!categories) {
         categories = [];
     }
+
+    function handleDeleteClick(id: number) {
+    return async (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.stopPropagation();
+        const confirmed = window.confirm('Delete this post?');
+        if (!confirmed){
+            return;
+        }
+        const res = await deletePostById(id);
+        if (res.success) {
+            window.location.reload(); // redirect to /explore
+        } else {
+            alert(res.message);
+        }
+    };
+    }
+
+
     return (
         <div
                 className="bg-white hover:bg-gray-50 cursor-pointer rounded-xl p-5 shadow-md border md:max-w-2xl max-w-lg w-full min-w-[500px] relative"
@@ -120,7 +138,7 @@ export default function PostCard({
                             {menuOpen && (
                                 <div className="absolute right-0 mt-1 w-28 bg-white border rounded shadow-md z-20">
                                     <button onClick={(e)=>{e.stopPropagation(); navigate(type==='idea'?`/post/${id}`:`/challenge/${id}`);}} className="block w-full text-left px-3 py-2 hover:bg-gray-100">Edit</button>
-                                    <button onClick={async (e)=>{ e.stopPropagation(); if(!window.confirm('Delete this post?')) return; const res = await deletePostById(id); if(res.success){ window.location.reload();} else {alert(res.message);} }} className="block w-full text-left px-3 py-2 hover:bg-gray-100 text-red-600">Delete</button>
+                                    <button onClick={handleDeleteClick(id)} className="block w-full text-left px-3 py-2 hover:bg-gray-100 text-red-600">Delete</button>
                                     <button onClick={async (e) => {
                                         e.stopPropagation();
                                         const reason = window.prompt("Reason for report:");
