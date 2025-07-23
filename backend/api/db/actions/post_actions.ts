@@ -1,7 +1,7 @@
 // DISCLAIMER: Select parts of this file were enhanced using Cursor with the gemini 2.5-pro model to make code more concise and clean it up.
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 import {db} from "../index.js";
-import {posts, postViews, reactions, postCategories, humanInterests, postDrafts, postFollows} from "../schema.js";
+import {posts, postViews, reactions, postCategories, humanInterests, postDrafts, postFollows, challenges} from "../schema.js";
 import {and, eq, inArray} from "drizzle-orm";
 import {getPostById} from "../queries/post_queries.js";
 
@@ -241,3 +241,31 @@ export const getPostFollow = async (postId: number, userId: number): Promise<boo
 
     return alreadyFollowing.length > 0;
 }
+
+export const makeChallengeFeatured = async (
+  postId: number,
+): Promise<boolean> => {
+  const post = await getPostById(postId);
+  if (!post || post.type !== PostType.CHALLENGE) {
+    return false;
+  }
+
+  try {
+    await db.transaction(async (tx) => {
+      // Unfeature the current featured challenge
+      await tx.update(challenges)
+        .set({ featured: false })
+        .where(eq(challenges.featured, true));
+
+      // Feature the selected challenge
+      await tx.update(challenges)
+        .set({ featured: true })
+        .where(eq(challenges.postId, postId));
+    });
+
+    return true;
+  } catch (error) {
+    console.error("Failed to promote challenge to featured:", error);
+    return false;
+  }
+};

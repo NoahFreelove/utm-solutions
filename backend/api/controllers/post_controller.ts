@@ -51,7 +51,8 @@ import {
     viewPost,
     followPostDb,
     unfollowPostDb,
-    getPostFollow
+    getPostFollow,
+    makeChallengeFeatured
 } from "../db/actions/post_actions.js";
 import { notifyUserPost, removeNotificationPost } from "./notifications_controller.js";
 import { EnhanceAccessibilityRequestDTO, EnhanceAccessibilitySchema, EnhanceAccessibilityResponseDTO } from "../dto/post.dto.js";
@@ -987,6 +988,53 @@ export const getFeaturedChallengeRoute = async (req: Request, res: Response): Pr
         });
     }
 };
+
+/*
+ * @route POST /api/post/promote_challenge_to_featured/:id
+ * @access Private
+ * @description Promotes a challenge to featured status.
+ * 
+ * @param req - Express request object with post ID in params
+ * @param res - Express response object
+ * @param next - Express next function
+ * @returns Success message or error message
+ */
+export const promoteChallengeToFeaturedRoute = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+
+        const user = req.user;
+        if(user.adminLevel === 0) {
+            return res.status(401).json({
+                success: false,
+                message: 'Unauthorized, you do not have permission to promote a challenge to featured',
+            });
+        }
+
+        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (reqParams === null) {
+            return;
+        }
+        const postId = reqParams.id;
+
+        const result: boolean = await makeChallengeFeatured(postId);
+
+        if (!result) {
+            return res.status(500).json({
+                success: false,
+                data: false,
+                message: 'Error promoting challenge to featured',
+            });
+        }
+         
+        res.status(200).json({
+            success: true,
+            data: true,
+            message: 'Challenge featured successfully',
+        });
+    } catch (error) {
+        next(error);
+    }
+}
 
 /**
  * @route POST /api/post/view/:id

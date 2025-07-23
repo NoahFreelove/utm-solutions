@@ -17,7 +17,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { useNavigate } from 'react-router-dom';
 import type { Post } from './types';
-import { deletePostById, followPost, getMyFollowForPost, getMyReactionForPost, reactToPost, removePostReaction, unfollowPost, updatePost } from '@/lib/api';
+import { deletePostById, followPost, getMyFollowForPost, getMyReactionForPost, makePostFeatured, reactToPost, removePostReaction, unfollowPost, updatePost } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import Editor from '@/components/Editor';
 import MarkdownRenderer from '@/components/MarkdownRenderer';
@@ -163,6 +163,17 @@ export default function PostView({
         }
     };
 
+    const handleMakeFeatured = async () => {
+        if (!window.confirm('Make this post featured?')) return;
+        const res = await makePostFeatured(id);
+        if (res.success) {
+            alert('Post successfully featured!');
+            navigate('/explore'); // redirect to /explore
+        } else {
+            alert(res.message);
+        }
+    };
+
     return (
         <div className={`mx-auto p-6 bg-white rounded-xl border border-gray-200 shadow-sm ${minWidth ?? ''}`}>
             {/* Header */}
@@ -182,18 +193,56 @@ export default function PostView({
                     </div>
                 </div>
                 <div className="relative">
-                    <button onClick={(e)=>{e.stopPropagation();setMenuOpen(v=>!v);}} className="text-gray-400 hover:text-gray-600">
+                    <button onClick={(e)=>{e.stopPropagation();setMenuOpen(v=>!v);}} className="text-gray-400 hover:text-gray-600 cursor-pointer">
                         <EllipsisHorizontalIcon className="w-5 h-5"/>
                     </button>
                     {menuOpen && (
-                        <div className="absolute right-0 mt-2 w-32 bg-white border rounded shadow-md z-20">
+                        <div className="absolute right-0 top-6 mt-2 w-56 bg-white border border-gray-200 rounded-md shadow-lg z-50 py-1">
+                            {isAdmin && post.type === 'challenge' && (
+                                <button 
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleMakeFeatured();
+                                        setMenuOpen(false);
+                                    }} 
+                                    className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer"
+                                >
+                                    Promote to Featured Challenge
+                                </button>
+                            )}
                             {canModify && (
                                 <>
-                                    <button onClick={()=>{setIsEditing(true); setMenuOpen(false);}} className="block w-full text-left px-4 py-2 hover:bg-gray-100">Edit</button>
-                                    <button onClick={handleDelete} className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-red-600">Delete</button>
+                                    <button 
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setIsEditing(true); 
+                                            setMenuOpen(false);
+                                        }} 
+                                        className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer"
+                                    >
+                                        Edit
+                                    </button>
+                                    <button 
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleDelete();
+                                        }} 
+                                        className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 text-red-600 cursor-pointer"
+                                    >
+                                        Delete
+                                    </button>
                                 </>
                             )}
-                            <button onClick={() => setIsReportOpen(true)} className="block w-full text-left px-4 py-2 hover:bg-gray-100">Report</button>
+                            <button 
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setIsReportOpen(true);
+                                    setMenuOpen(false);
+                                }} 
+                                className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer"
+                            >
+                                Report
+                            </button>
                         </div>
                     )}
                 </div>
@@ -283,7 +332,7 @@ export default function PostView({
                     </button>
                     <button 
                         onClick={handleFollow}
-                        className={`border px-4 py-1 rounded-full flex items-center gap-1 transition ${isFollowing 
+                        className={`border px-4 py-1 rounded-full flex items-center gap-1 transition cursor-pointer ${isFollowing 
                             ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700' 
                             : 'border-gray-300 hover:bg-gray-50'}`}
                     >
@@ -298,7 +347,7 @@ export default function PostView({
                     <div className="flex items-center gap-2">
                         <button
                             onClick={handleUpvote}
-                            className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
+                            className={`flex items-center gap-1 px-3 py-1 rounded-full transition cursor-pointer ${
                                 userVote === 'up'
                                     ? 'bg-blue-600 text-white'
                                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -310,7 +359,7 @@ export default function PostView({
 
                         <button
                             onClick={handleDownvote}
-                            className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
+                            className={`flex items-center gap-1 px-3 py-1 rounded-full transition cursor-pointer ${
                                 userVote === 'down'
                                     ? 'bg-red-500 text-white'
                                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
