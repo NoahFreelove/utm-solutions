@@ -667,7 +667,15 @@ export const getProjectsBulkHandler = async (req: Request, res: Response, next: 
             return { ...p, interests };
         }));
 
-        return res.status(200).json({ success: true, data: projectsWithInterests });
+        const projectsWithExtras = await Promise.all(
+            projects.map(async (p) => {
+                const interests = await getProjectInterests(p.id);
+                const requiredAttributes = await getProjectRequiredAttributes(p.id);
+                return { ...p, interests, requiredAttributes};
+            })
+        );
+
+        return res.status(200).json({ success: true, data: projectsWithExtras});
     } catch (error) {
         next(error);
     }
