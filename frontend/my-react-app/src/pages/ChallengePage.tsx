@@ -24,6 +24,12 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
+
+type proCon = {
+  title: string;
+  body: string;
+};
+
 /**
  * ChallengePage Component
  * Displays individual challenge with solutions and discussion thread.
@@ -37,7 +43,6 @@ const ChallengePage = () => {
   const [prosConsView, setProsConsView] = useState<Record<number, boolean>>({});
   const [userVote, setUserVote] = useState<Record<number, 'up' | 'down' | null>>({});
   const [openFeedbackDialog, setOpenFeedbackDialog] = useState<number | null>(null);
-  // const [feedbackType, setFeedbackType] = useState<'positive' | 'constructive' | ''>('');
   const [feedback, setFeedback] = useState<string>('');
   const [feedbackErr, setFeedbackErr] = useState<'response' | 'sentiment' | ''>('');
   type solFeedback = { name: string | undefined; response: string; type: 'up' | 'down' | null };
@@ -49,6 +54,8 @@ const ChallengePage = () => {
   const [solutionText, setSolutionText] = useState<string>('');
   const [solutionErr, setSolutionErr] = useState<boolean>(false);
   const [openSolutionDialog, setOpenSolutionDialog] = useState<boolean>(false);
+  const [pros, setPros] = useState<proCon[]>([]);
+  const [proConErr, setProConErr] = useState<'pro' | 'con' | 'procon' | null>(null);
 
   const temp_pro_con = [
     {
@@ -135,7 +142,9 @@ const ChallengePage = () => {
           setError('This is not a challenge post.');
         } else {
           setChallenge(challengeRes.data);
-          await logPostView(id);
+          if (id) {
+            await logPostView(id);
+          }
 
           // Record viewed post id locally
           try {
@@ -174,6 +183,11 @@ const ChallengePage = () => {
       setSolutionErr(true);
       return;
     }
+    const incompleteProFields = pros.some((pro) => !pro.title.trim() || !pro.body.trim());
+    if (incompleteProFields) {
+      setProConErr('pro');
+      return;
+    }
     const submitSolution = await createSolution(Number(id), solutionText, anon);
     if (submitSolution.success) {
       setOpenSolutionDialog(false);
@@ -186,6 +200,14 @@ const ChallengePage = () => {
     }
     return;
   };
+
+  useEffect(() => {
+    if (openSolutionDialog === false) {
+      setPros([]);
+      setSolutionErr(false);
+      setProConErr(null);
+    }
+  }, [openSolutionDialog]);
 
   if (loading) {
     return (
@@ -227,15 +249,12 @@ const ChallengePage = () => {
               open={openSolutionDialog}
               onOpenChange={(isOpen) => setOpenSolutionDialog(isOpen)}
             >
-              <DialogTrigger
-                onClick={() => setSolutionErr(false)}
-                className="px-4 h-[38px] border rounded-lg text-sm shadow hover:bg-blue-600 hover:text-white"
-              >
+              <DialogTrigger className="px-4 h-[38px] border rounded-lg text-sm shadow hover:bg-blue-600 hover:text-white">
                 Add Solution
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader className="font-semibold text-xl">
-                  <DialogTitle>Propose a Solution</DialogTitle>
+                  <DialogTitle className="text-xl">Propose a Solution</DialogTitle>
                   <DialogDescription>
                     Submit your thoughts to help solve this challenge.
                   </DialogDescription>
@@ -260,6 +279,73 @@ const ChallengePage = () => {
                     Send
                   </button>
                 </div>
+                <div className="flex space-x-5">
+                  <p className="font-semibold text-lg">Pros:</p>
+                  <button
+                    className="bg-gray-100 hover:bg-blue-600 hover:text-white shadow rounded-lg text-sm p-[1px] w-fit px-3"
+                    onClick={() =>
+                      setPros((prev) => [
+                        ...prev,
+                        {
+                          title: '',
+                          body: '',
+                        },
+                      ])
+                    }
+                  >
+                    + Add
+                  </button>
+                </div>
+                {pros.map((pro, key) => {
+                  return (
+                    <div key={key}>
+                      <div className="flex justify-between items-center">
+                        <div className="w-full mr-5">
+                          <p className="text-sm">Title:</p>
+                          <input
+                            placeholder="Enter title"
+                            value={pro.title}
+                            onChange={(e) => {
+                              const updatedPros = [...pros];
+                              updatedPros[key] = { ...updatedPros[key], title: e.target.value };
+                              setPros(updatedPros);
+                            }}
+                            className="border px-2 py-1 w-[50%] mr-5 rounded-md mb-3 text-[14px] shadow-xs"
+                          />
+                          <p className="text-sm">Description:</p>
+                          <input
+                            placeholder="Enter pro"
+                            value={pro.body}
+                            className="border px-2 py-1 w-full mr-5 rounded-md text-[14px] shadow-xs"
+                            onChange={(e) => {
+                              const updatedPros = [...pros];
+                              updatedPros[key] = { ...updatedPros[key], body: e.target.value };
+                              setPros(updatedPros);
+                            }}
+                          />
+                        </div>
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 15 15"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="fill-red-600 hover:fill-white hover:bg-red-600 border-red-700 border rounded p-[3px] h-[28px] w-[28px]"
+                          onClick={() => setPros(pros.filter((_, idx) => key !== idx))}
+                        >
+                          <path
+                            d="M5.5 1C5.22386 1 5 1.22386 5 1.5C5 1.77614 5.22386 2 5.5 2H9.5C9.77614 2 10 1.77614 10 1.5C10 1.22386 9.77614 1 9.5 1H5.5ZM3 3.5C3 3.22386 3.22386 3 3.5 3H5H10H11.5C11.7761 3 12 3.22386 12 3.5C12 3.77614 11.7761 4 11.5 4H11V12C11 12.5523 10.5523 13 10 13H5C4.44772 13 4 12.5523 4 12V4L3.5 4C3.22386 4 3 3.77614 3 3.5ZM5 4H10V12H5V4Z"
+                            fill-rule="evenodd"
+                            clip-rule="evenodd"
+                          ></path>
+                        </svg>
+                      </div>
+                      {proConErr === 'pro' && (!pros[key].title || !pros[key].body) && (
+                        <p className="text-sm text-red-600 mt-2">Must fill out all fields</p>
+                      )}
+                    </div>
+                  );
+                })}
               </DialogContent>
             </Dialog>
           </div>
@@ -348,7 +434,7 @@ const ChallengePage = () => {
                                 showFeedback[solution.id] ? 'text-blue-500' : 'text-black'
                               }`}
                             >
-                              {Object.keys(solutionFeedback).length}
+                              {solutionFeedback[solution.id]?.length}
                             </p>
                             <Dialog
                               open={openFeedbackDialog === solution.id}
