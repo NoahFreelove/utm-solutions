@@ -7,11 +7,11 @@
  */
 
 import ReactMarkdown from 'react-markdown';
-import {ArrowUpIcon, EyeIcon, ChatBubbleOvalLeftIcon} from '@heroicons/react/24/outline';
+import {ArrowUpIcon, EyeIcon, ChatBubbleOvalLeftIcon, EllipsisHorizontalIcon} from '@heroicons/react/24/outline';
 import {type Post, type User} from "@/components/types.ts";
 import {useNavigate} from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { deletePostById, createReport } from "@/lib/api";
+import { deletePostById, createReport, makePostFeatured } from "@/lib/api";
 import { useState } from "react";
 
 /**
@@ -77,20 +77,32 @@ export default function PostCard({
     }
 
     function handleDeleteClick(id: number) {
-    return async (e: React.MouseEvent<HTMLButtonElement>) => {
-        e.stopPropagation();
-        const confirmed = window.confirm('Delete this post?');
-        if (!confirmed){
-            return;
-        }
-        const res = await deletePostById(id);
-        if (res.success) {
-            window.location.reload(); // redirect to /explore
-        } else {
-            alert(res.message);
-        }
-    };
+        return async (e: React.MouseEvent<HTMLButtonElement>) => {
+            e.stopPropagation();
+            const confirmed = window.confirm('Delete this post?');
+            if (!confirmed){
+                return;
+            }
+            const res = await deletePostById(id);
+            if (res.success) {
+                window.location.reload(); // redirect to /explore
+            } else {
+                alert(res.message);
+            }
+        };
     }
+
+    const handleMakeFeatured = async () => {
+      if (!window.confirm('Make this post featured?')) return;
+      const res = await makePostFeatured(id);
+      if (res.success) {
+        alert('Post successfully featured!');
+        navigate('/explore'); // redirect to /explore
+      } else {
+        alert(res.message);
+      }
+    };
+    
 
 
     return (
@@ -134,9 +146,24 @@ export default function PostCard({
                     {/* Menu Icon */}
                     {canModify && (
                         <div className="relative">
-                            <button onClick={(e)=>{e.stopPropagation();setMenuOpen(v=>!v);}} className="text-gray-400 hover:text-gray-600 text-xl">⋮</button>
-                            {menuOpen && (
-                                <div className="absolute right-0 mt-1 w-28 bg-white border rounded shadow-md z-20">
+                        <button onClick={(e)=>{e.stopPropagation();setMenuOpen(v=>!v);}} className="text-gray-400 hover:text-gray-600 cursor-pointer">
+                            <EllipsisHorizontalIcon className="w-5 h-5"/>
+                            </button>           
+                        {menuOpen && (
+                            <div className="absolute right-0 top-6 mt-2 w-56 bg-white border border-gray-200 rounded-md shadow-lg z-50 py-1">
+                                    
+                                    {isAdmin && type === 'challenge' && (
+                                        <button 
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleMakeFeatured();
+                                                setMenuOpen(false);
+                                            }} 
+                                            className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer"
+                                        >
+                                            Promote to Featured Challenge
+                                        </button>
+                                    )}
                                     <button onClick={(e)=>{e.stopPropagation(); navigate(type==='idea'?`/post/${id}`:`/challenge/${id}`);}} className="block w-full text-left px-3 py-2 hover:bg-gray-100">Edit</button>
                                     <button onClick={handleDeleteClick(id)} className="block w-full text-left px-3 py-2 hover:bg-gray-100 text-red-600">Delete</button>
                                     <button onClick={async (e) => {
