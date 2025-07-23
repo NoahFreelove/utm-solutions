@@ -12,34 +12,38 @@ interface PostFilterCategoriesProps {
 }
 
 
-export default function PostFilterCategories({ onFormChange, allowCategories }: PostFilterCategoriesProps) {
+export default function PostFilterCategories({ onFormChange, allowCategories, currentForm }: PostFilterCategoriesProps) {
   const handleFilterChange = (form: string) => {
     onFormChange(form);
   };
+
+  const getButtonClass = (form: string) => 
+    `${buttonStyle} ${currentForm === form ? 'transition-colors bg-blue-600 text-white' : 'bg-gray-100 text-black hover:bg-gray-200'}`;
+
 
   const buttonStyle = 'flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium';
 
   return (
     <div className="flex gap-3 flex-wrap">
-      {allowCategories && allowCategories.length > 0 && !allowCategories.includes('Recent') ? null : (
+      {(!allowCategories || allowCategories.includes('Recent')) && (
         <button
-          className={`${buttonStyle} bg-gray-200 text-black`}
+          className={getButtonClass('recent')}
           onClick={() => handleFilterChange('recent')}
         >
           Recent
         </button>
       )}
-      {allowCategories && allowCategories.length > 0 && !allowCategories.includes('Top') ? null : (
+      {(!allowCategories || allowCategories.includes('Top')) && (
         <button
-          className={`${buttonStyle} bg-gray-200 text-black`}
+          className={getButtonClass('top')}
           onClick={() => handleFilterChange('top')}
         >
           Top
         </button>
       )}
-      {allowCategories && allowCategories.length > 0 && !allowCategories.includes('Closed') ? null : (
+      {(!allowCategories || allowCategories.includes('Closed')) && (
         <button
-          className={`${buttonStyle} bg-gray-200 text-black`}
+          className={getButtonClass('closed')}
           onClick={() => handleFilterChange('closed')}
         >
           Closed

@@ -139,11 +139,11 @@ export default function ProjectCard({
             )}
 
             {/* Skill Tags */}
-            {requiredAttributes && requiredAttributes.length > 0 &&(
+            {requiredAttributes  && requiredAttributes.length > 0 &&(
                 <div className="mt-3 flex flex-wrap gap-2">
                         <span className="py-1 text-xs text-gray-600">Required Skills:</span>
-                        {requiredAttributes.map((attribute) => (
-                        <span className="px-2 py-1 bg-gray-200 text-gray-800 rounded-full text-xs font-medium">
+                        {requiredAttributes.map((attribute, index) => (
+                        <span key={index} className="px-2 py-1 bg-gray-200 text-gray-800 rounded-full text-xs font-medium">
                             {attribute}
                         </span>
                     ))}
