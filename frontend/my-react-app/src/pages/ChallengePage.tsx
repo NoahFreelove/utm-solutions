@@ -7,7 +7,14 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import { getPostById, logPostView, createSolution, createProCon, createComment } from '@/lib/api';
+import {
+  getPostById,
+  getCommentsBySolutionId,
+  logPostView,
+  createSolution,
+  createProCon,
+  createComment,
+} from '@/lib/api';
 import type { Post, Solution, proConsType } from '@/components/types';
 import PostView from '@/components/PostView';
 import Layout from '@/components/Layout';
@@ -164,6 +171,15 @@ const ChallengePage = () => {
                   })),
                 }));
               }
+              const comments = await getCommentsBySolutionId(solution.id);
+              setSolutionFeedback((prev) => ({
+                ...prev,
+                [solution.id]: comments.data.map((comment) => ({
+                  name: comment.author?.username || 'Anonymous',
+                  response: comment.bodyMd,
+                  type: null,
+                })),
+              }));
             }
           }
         } else {

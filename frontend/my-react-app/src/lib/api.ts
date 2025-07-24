@@ -161,6 +161,19 @@ export const getCommentsByProjectId = async (
   }
 };
 
+export const getCommentsBySolutionId = async (
+  solutionId: number
+): Promise<{ success: boolean; data: any[] }> => {
+  try {
+    const res = await axiosInstance.get(`/comment/post/by_solution/${solutionId}`);
+    console.log('chats responses:');
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch comments for solution', error);
+    return { success: false, data: [] };
+  }
+};
+
 export const getSolutionsByChallengeId = async (
   challengeId: number
 ): Promise<{
