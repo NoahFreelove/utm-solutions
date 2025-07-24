@@ -7,7 +7,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import { getPostById, logPostView, createSolution } from '@/lib/api';
+import { getPostById, logPostView, createSolution, createProCon } from '@/lib/api';
 import type { Post, Solution } from '@/components/types';
 import PostView from '@/components/PostView';
 import Layout from '@/components/Layout';
@@ -136,33 +136,35 @@ const ChallengePage = () => {
     setLoading(true);
     setError(null);
     try {
-      const challengeRes = await getPostById(id);
-      if (challengeRes.success) {
-        if (challengeRes.data.type !== 'challenge') {
-          setError('This is not a challenge post.');
-        } else {
-          setChallenge(challengeRes.data);
-          if (id) {
-            await logPostView(id);
-          }
-
-          // Record viewed post id locally
-          try {
-            const viewedRaw = localStorage.getItem('viewedPostIds');
-            const viewed: number[] = viewedRaw ? JSON.parse(viewedRaw) : [];
-            const postIdNum = Number(id);
-            if (!isNaN(postIdNum) && !viewed.includes(postIdNum)) {
-              viewed.push(postIdNum);
-              localStorage.setItem('viewedPostIds', JSON.stringify(viewed));
+      if (id) {
+        const challengeRes = await getPostById(id);
+        if (challengeRes.success) {
+          if (challengeRes.data.type !== 'challenge') {
+            setError('This is not a challenge post.');
+          } else {
+            setChallenge(challengeRes.data);
+            if (id) {
+              await logPostView(id);
             }
-          } catch (e) {
-            console.error('Failed to record viewed challenge locally', e);
+
+            // Record viewed post id locally
+            try {
+              const viewedRaw = localStorage.getItem('viewedPostIds');
+              const viewed: number[] = viewedRaw ? JSON.parse(viewedRaw) : [];
+              const postIdNum = Number(id);
+              if (!isNaN(postIdNum) && !viewed.includes(postIdNum)) {
+                viewed.push(postIdNum);
+                localStorage.setItem('viewedPostIds', JSON.stringify(viewed));
+              }
+            } catch (e) {
+              console.error('Failed to record viewed challenge locally', e);
+            }
+            setSolutions(challengeRes.data.solutions);
+            console.log(challengeRes.data.solutions);
           }
-          setSolutions(challengeRes.data.solutions);
-          console.log(challengeRes.data.solutions);
+        } else {
+          setError(challengeRes.message);
         }
-      } else {
-        setError(challengeRes.message);
       }
     } catch (e) {
       setError('An unexpected error occurred.');
@@ -189,12 +191,17 @@ const ChallengePage = () => {
       return;
     }
     const submitSolution = await createSolution(Number(id), solutionText, anon);
+    for (const pro of pros) {
+      if (pro.title && pro.body) {
+        await createProCon(Number(submitSolution.id), pro.title, pro.body, 'pro', anon);
+      }
+    }
     if (submitSolution.success) {
       setOpenSolutionDialog(false);
       setSolutionText('');
       setAnon(false);
       fetchChallengeData();
-      console.log('solution submitted');
+      console.log('solution submitted', submitSolution);
     } else {
       console.log('failed to submit solution');
     }
@@ -206,6 +213,7 @@ const ChallengePage = () => {
       setPros([]);
       setSolutionErr(false);
       setProConErr(null);
+      setAnon(false);
     }
   }, [openSolutionDialog]);
 
@@ -314,7 +322,7 @@ const ChallengePage = () => {
                           />
                           <p className="text-sm">Description:</p>
                           <input
-                            placeholder="Enter pro"
+                            placeholder="Enter pro description"
                             value={pro.body}
                             className="border px-2 py-1 w-full mr-5 rounded-md text-[14px] shadow-xs"
                             onChange={(e) => {
@@ -335,8 +343,8 @@ const ChallengePage = () => {
                         >
                           <path
                             d="M5.5 1C5.22386 1 5 1.22386 5 1.5C5 1.77614 5.22386 2 5.5 2H9.5C9.77614 2 10 1.77614 10 1.5C10 1.22386 9.77614 1 9.5 1H5.5ZM3 3.5C3 3.22386 3.22386 3 3.5 3H5H10H11.5C11.7761 3 12 3.22386 12 3.5C12 3.77614 11.7761 4 11.5 4H11V12C11 12.5523 10.5523 13 10 13H5C4.44772 13 4 12.5523 4 12V4L3.5 4C3.22386 4 3 3.77614 3 3.5ZM5 4H10V12H5V4Z"
-                            fill-rule="evenodd"
-                            clip-rule="evenodd"
+                            fillRule="evenodd"
+                            clipRule="evenodd"
                           ></path>
                         </svg>
                       </div>

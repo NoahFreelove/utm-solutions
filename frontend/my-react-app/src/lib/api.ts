@@ -181,17 +181,41 @@ export const createSolution = async (
   challengeId: number,
   bodyMd: string,
   isAnonymous: boolean
-): Promise<{ success: boolean; message: string }> => {
+): Promise<{ success: boolean; message: string; id: number }> => {
   try {
     const response = await axiosInstance.post(`/solution/`, {
       challengeId,
       bodyMd,
       isAnonymous,
     });
-    return { success: true, message: bodyMd };
+    console.log('RESONSE:', response.data);
+    return { success: true, message: response.data, id: response.data.id };
   } catch (err) {
     console.error('Error:', err);
     return { success: false, message: 'Failed to create solution' };
+  }
+};
+
+export const createProCon = async (
+  id: number,
+  title: string,
+  bodyMd: string,
+  type: 'pro' | 'con',
+  isAnonymous: boolean | undefined
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    console.log('pro data:', { id, title, bodyMd, type, isAnonymous });
+    const response = await axiosInstance.post(`/solution/${id}/procon`, {
+      title: title,
+      bodyMd: bodyMd,
+      type: type,
+      isAnonymous: isAnonymous,
+    });
+    console.log('pro result', response.data);
+    return { success: true, message: response.data };
+  } catch (err) {
+    console.error('Error', err);
+    return { success: false, message: 'Failed to create pro cons' };
   }
 };
 
