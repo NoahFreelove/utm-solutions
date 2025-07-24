@@ -98,6 +98,7 @@ const ChallengePage = () => {
         }
         setSubmitSuccess(false);
         setCurrSol(null);
+        setAnon(false);
       }
     };
     resetState();
@@ -451,20 +452,30 @@ const ChallengePage = () => {
                                       Cannot submit empty {feedbackErr}
                                     </p>
                                   )}
-                                  <button
-                                    className="ml-auto mr-3 bg-gray-100 shadow-sm hover:bg-blue-600 hover:text-white px-6 py-[3px] rounded-lg"
-                                    onClick={() =>
-                                      handleFeedbackSubmit(
-                                        solution.id,
-                                        solution.isAnonymous
-                                          ? solution.author.anonAlias
-                                          : `${solution.author.first_name} ${solution.author.last_name}`,
-                                        userVote[solution.id]
-                                      )
-                                    }
-                                  >
-                                    Send
-                                  </button>
+                                  <div className="flex justify-between w-full items-center">
+                                    <div className="flex space-x-2">
+                                      <p className="text-sm">Anonymous</p>
+                                      <Switch
+                                        className="mt-[2px]"
+                                        checked={anon}
+                                        onCheckedChange={setAnon}
+                                      />
+                                    </div>
+                                    <button
+                                      className="ml-auto mr-3 bg-gray-100 shadow-sm hover:bg-blue-600 hover:text-white px-6 py-[3px] rounded-lg"
+                                      onClick={() =>
+                                        handleFeedbackSubmit(
+                                          solution.id,
+                                          anon
+                                            ? solution.author.anonAlias
+                                            : `${solution.author.first_name} ${solution.author.last_name}`,
+                                          userVote[solution.id]
+                                        )
+                                      }
+                                    >
+                                      Send
+                                    </button>
+                                  </div>
                                 </div>
                               </DialogContent>
                             </Dialog>
