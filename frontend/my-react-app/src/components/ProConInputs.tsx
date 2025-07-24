@@ -20,7 +20,7 @@ export default function ProConInputs({ lst, setLst, err, PorC }: ProConInputsPro
               {
                 title: '',
                 body: '',
-                type: 'pro',
+                type: PorC === 'Pro' ? 'pro' : 'con',
               },
             ])
           }
@@ -46,7 +46,7 @@ export default function ProConInputs({ lst, setLst, err, PorC }: ProConInputsPro
                 />
                 <p className="text-sm">Description:</p>
                 <input
-                  placeholder="Enter pro description"
+                  placeholder={`Enter ${PorC === 'Pro' ? 'pro' : 'con'} description`}
                   value={type.body}
                   className="border px-2 py-1 w-full mr-5 rounded-md text-[14px] shadow-xs"
                   onChange={(e) => {

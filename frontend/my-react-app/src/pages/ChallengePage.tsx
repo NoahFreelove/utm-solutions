@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
 import ProConInputs from '@/components/ProConInputs';
+import PCList from '@/components/PCList';
 
 export type proCon = {
   title: string;
@@ -186,10 +187,16 @@ const ChallengePage = () => {
       setProConErr('pro');
       return;
     }
+    const incompleteConFields = cons.some((con) => !con.title.trim() || !con.body.trim());
+    if (incompleteConFields) {
+      setProConErr('con');
+      return;
+    }
     const submitSolution = await createSolution(Number(id), solutionText, anon);
-    for (const pro of pros) {
-      if (pro.title && pro.body) {
-        await createProCon(Number(submitSolution.id), pro.title, pro.body, 'pro', anon);
+    const mergedProCon = pros.concat(cons);
+    for (const procon of mergedProCon) {
+      if (procon.title && procon.body) {
+        await createProCon(Number(submitSolution.id), procon.title, procon.body, procon.type, anon);
       }
     }
     if (submitSolution.success) {
@@ -207,6 +214,7 @@ const ChallengePage = () => {
   useEffect(() => {
     if (openSolutionDialog === false) {
       setPros([]);
+      setCons([]);
       setSolutionErr(false);
       setProConErr(null);
       setAnon(false);
@@ -284,6 +292,7 @@ const ChallengePage = () => {
                   </button>
                 </div>
                 <ProConInputs lst={pros} setLst={setPros} err={proConErr} PorC={'Pro'} />
+                <div className="h-2" />
                 <ProConInputs lst={cons} setLst={setCons} err={proConErr} PorC={'Con'} />
               </DialogContent>
             </Dialog>
@@ -461,48 +470,10 @@ const ChallengePage = () => {
                       {prosConsView[solution.id] && (
                         <div className="flex w-full border rounded-b-lg p-2">
                           <div className="w-[50%] pl-2">
-                            <h2 className="font-bold mb-3 bg-gradient-to-r from-green-500 to-green-700 bg-clip-text text-transparent w-fit">
-                              Pros
-                            </h2>
-                            {/* {solution.prosCons.map((point, idx) => {
-                          return (
-                            <div key={idx}>{point.type === 'pro' && <p>{point.bodyMd}</p>}</div>
-                          );
-                        })} */}
-                            {proConList[solution.id].map((point, idx) => {
-                              return (
-                                <div key={idx} className="text-green-800">
-                                  {point.type === 'pro' && (
-                                    <>
-                                      <p className="font-medium text-[14px]">{point.title}</p>
-                                      <p className="text-[13px]">- {point.body}</p>
-                                    </>
-                                  )}
-                                </div>
-                              );
-                            })}
+                            <PCList lst={proConList[solution.id]} type={'pro'} />
                           </div>
                           <div className="w-[50%]">
-                            <h2 className="font-bold mb-3 bg-gradient-to-r from-red-700 to-red-500 bg-clip-text text-transparent w-fit">
-                              Cons
-                            </h2>
-                            {/* {solution.prosCons.map((point, idx) => {
-                          return (
-                            <div key={idx}>{point.type === 'pro' && <p>{point.bodyMd}</p>}</div>
-                          );
-                        })} */}
-                            {proConList[solution.id].map((point, idx) => {
-                              return (
-                                <div key={idx} className="text-red-800">
-                                  {point.type === 'con' && (
-                                    <>
-                                      <p className="font-medium text-[14px]">{point.title}</p>
-                                      <p className="text-[13px]">- {point.body}</p>
-                                    </>
-                                  )}
-                                </div>
-                              );
-                            })}
+                            <PCList lst={proConList[solution.id]} type={'con'} />
                           </div>
                         </div>
                       )}
