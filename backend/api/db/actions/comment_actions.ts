@@ -17,13 +17,14 @@ export const createComment = async (
     authorId: number,
     bodyMd: string,
     isAnonymous: boolean = false,
-    options: { postId?: number; projectId?: number; chatroomId?: number; parentId?: number },
+    options: { postId?: number; projectId?: number; chatroomId?: number; parentId?: number; solutionId?: number },
 ): Promise<Comment> => {
-    const { postId, projectId, chatroomId, parentId } = options;
+    const { postId, projectId, chatroomId, parentId, solutionId } = options;
     const [newComment] = await db.insert(comments).values({
         postId: postId ?? null,
         projectId: projectId ?? null,
         chatroomId: chatroomId ?? null,
+        solutionId: solutionId ?? null,
         authorId,
         bodyMd,
         parentComment: parentId,

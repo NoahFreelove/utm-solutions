@@ -99,6 +99,7 @@ export const fillCommentInfo = async (
         projectId: (comment as any).projectId,
         parentId: (comment as any).parentComment,
         chatroomId: (comment as any).chatroomId,
+        solutionId: (comment as any).solutionId,
         isFollowing,
     };
 }
@@ -200,6 +201,7 @@ export const createNewComment = async (req: Request, res: Response, next: NextFu
                 postId: commentData.postId,
                 projectId: commentData.projectId,
                 parentId: commentData.parentId,
+                solutionId: commentData.solutionId
             }
         );
 

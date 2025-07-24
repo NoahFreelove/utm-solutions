@@ -7,7 +7,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import { getPostById, logPostView, createSolution, createProCon } from '@/lib/api';
+import { getPostById, logPostView, createSolution, createProCon, createComment } from '@/lib/api';
 import type { Post, Solution, proConsType } from '@/components/types';
 import PostView from '@/components/PostView';
 import Layout from '@/components/Layout';
@@ -62,11 +62,11 @@ const ChallengePage = () => {
   const [proConErr, setProConErr] = useState<'pro' | 'con' | 'procon' | null>(null);
   const [proConList, setProConList] = useState<Record<number, proCon[]>>({});
 
-  function handleFeedbackSubmit(
+  const handleFeedbackSubmit = async (
     num: number,
     person: string | undefined,
     sentiment: 'up' | 'down' | null
-  ) {
+  ) => {
     if (feedback.trim() === '') {
       setFeedbackErr('response');
     } else if (userVote === '') {
@@ -77,9 +77,15 @@ const ChallengePage = () => {
         ...prev,
         [num]: [...(prev[num] || []), { name: person, response: feedback, type: sentiment }],
       }));
+      const res = await createComment({
+        bodyMd: feedback.trim(),
+        solutionId: num,
+        isAnonymous: anon,
+      });
+      console.log(res.data);
       setSubmitSuccess(true);
     }
-  }
+  };
 
   useEffect(() => {
     const resetState = () => {

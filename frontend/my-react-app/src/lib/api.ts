@@ -282,6 +282,7 @@ export const createComment = async (commentData: {
   postId?: number;
   projectId?: number;
   parentId?: number;
+  solutionId?: number;
   isAnonymous?: boolean;
 }): Promise<{ success: boolean; data?: any; message: string }> => {
   try {
