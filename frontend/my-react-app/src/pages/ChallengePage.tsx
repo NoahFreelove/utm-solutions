@@ -7,8 +7,8 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import { getPostById, logPostView, createSolution, createProCon } from '@/lib/api';
-import type { Post, Solution } from '@/components/types';
+import { getPostById, logPostView, createSolution, createProCon, getProsCons } from '@/lib/api';
+import type { Post, Solution, proConsType } from '@/components/types';
 import PostView from '@/components/PostView';
 import Layout from '@/components/Layout';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -28,6 +28,7 @@ import { Switch } from '@/components/ui/switch';
 type proCon = {
   title: string;
   body: string;
+  type: 'pro' | 'con';
 };
 
 /**
@@ -56,25 +57,26 @@ const ChallengePage = () => {
   const [openSolutionDialog, setOpenSolutionDialog] = useState<boolean>(false);
   const [pros, setPros] = useState<proCon[]>([]);
   const [proConErr, setProConErr] = useState<'pro' | 'con' | 'procon' | null>(null);
+  const [proConList, setProConList] = useState<Record<number, proCon[]>>({});
 
-  const temp_pro_con = [
-    {
-      id: 1,
-      title: 'Feasability',
-      bodyMd:
-        'This solution is very doable, just requires some govermental attention and a weeks worth of work',
-      type: 'pro',
-      isAnonymous: true,
-    },
-    {
-      id: 2,
-      title: 'Too Brief',
-      bodyMd:
-        'This solution scratches the surface and does not provide a clear strategy for solving the problem',
-      type: 'con',
-      isAnonymous: true,
-    },
-  ];
+  // const temp_pro_con = [
+  //   {
+  //     id: 1,
+  //     title: 'Feasability',
+  //     bodyMd:
+  //       'This solution is very doable, just requires some govermental attention and a weeks worth of work',
+  //     type: 'pro',
+  //     isAnonymous: true,
+  //   },
+  //   {
+  //     id: 2,
+  //     title: 'Too Brief',
+  //     bodyMd:
+  //       'This solution scratches the surface and does not provide a clear strategy for solving the problem',
+  //     type: 'con',
+  //     isAnonymous: true,
+  //   },
+  // ];
 
   function handleFeedbackSubmit(
     num: number,
@@ -161,6 +163,18 @@ const ChallengePage = () => {
             }
             setSolutions(challengeRes.data.solutions);
             console.log(challengeRes.data.solutions);
+            for (const solution of challengeRes.data.solutions) {
+              if (Array.isArray(solution.prosCons)) {
+                setProConList((prev) => ({
+                  ...prev,
+                  [solution.id]: solution.prosCons.map((item: proConsType) => ({
+                    title: item.title,
+                    body: item.bodyMd,
+                    type: item.type,
+                  })),
+                }));
+              }
+            }
           }
         } else {
           setError(challengeRes.message);
@@ -297,6 +311,7 @@ const ChallengePage = () => {
                         {
                           title: '',
                           body: '',
+                          type: 'pro',
                         },
                       ])
                     }
@@ -538,13 +553,13 @@ const ChallengePage = () => {
                             <div key={idx}>{point.type === 'pro' && <p>{point.bodyMd}</p>}</div>
                           );
                         })} */}
-                            {temp_pro_con.map((point, idx) => {
+                            {proConList[solution.id].map((point, idx) => {
                               return (
                                 <div key={idx} className="text-green-800">
                                   {point.type === 'pro' && (
                                     <>
                                       <p className="font-medium text-[14px]">{point.title}</p>
-                                      <p className="text-[13px]">- {point.bodyMd}</p>
+                                      <p className="text-[13px]">- {point.body}</p>
                                     </>
                                   )}
                                 </div>
@@ -560,13 +575,13 @@ const ChallengePage = () => {
                             <div key={idx}>{point.type === 'pro' && <p>{point.bodyMd}</p>}</div>
                           );
                         })} */}
-                            {temp_pro_con.map((point, idx) => {
+                            {proConList[solution.id].map((point, idx) => {
                               return (
                                 <div key={idx} className="text-red-800">
                                   {point.type === 'con' && (
                                     <>
                                       <p className="font-medium text-[14px]">{point.title}</p>
-                                      <p className="text-[13px]">- {point.bodyMd}</p>
+                                      <p className="text-[13px]">- {point.body}</p>
                                     </>
                                   )}
                                 </div>

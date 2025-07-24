@@ -70,7 +70,7 @@ export default function PostView({
   const [editBody, setEditBody] = useState(bodyMd);
   const [processing, setProcessing] = useState(false);
   const [isReportOpen, setIsReportOpen] = useState(false);
-  const [showReportButton, setShowReportButton] = useState(false);
+  // const [showReportButton, setShowReportButton] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
   // Disable navigation for anonymous posts so profile is not clickable
   const handleAuthorClick = () => {

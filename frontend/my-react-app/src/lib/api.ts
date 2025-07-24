@@ -1,4 +1,4 @@
-import type { ProjectIdea } from '@/components/types';
+import type { ProjectIdea, proConsType } from '@/components/types';
 import axiosInstance from './axios';
 
 // post api/auth/login
@@ -192,7 +192,7 @@ export const createSolution = async (
     return { success: true, message: response.data, id: response.data.id };
   } catch (err) {
     console.error('Error:', err);
-    return { success: false, message: 'Failed to create solution' };
+    return { success: false, message: 'Failed to create solution', id: challengeId };
   }
 };
 
@@ -216,6 +216,17 @@ export const createProCon = async (
   } catch (err) {
     console.error('Error', err);
     return { success: false, message: 'Failed to create pro cons' };
+  }
+};
+
+export const getProsCons = async (
+  id: number
+): Promise<{ success: true; message: proConsType[] } | { success: false; error: string }> => {
+  try {
+    const response = await axiosInstance.get(`/solution/${id}`);
+    return { success: true, message: response.data };
+  } catch (err) {
+    return { success: false, error: 'Failed to fetch pros and cons' };
   }
 };
 
