@@ -14,6 +14,8 @@ import {
   createSolution,
   createProCon,
   createComment,
+  reactToComment,
+  getMyReactionForComment,
 } from '@/lib/api';
 import type { Post, Solution, proConsType } from '@/components/types';
 import PostView from '@/components/PostView';
@@ -89,7 +91,13 @@ const ChallengePage = () => {
         solutionId: num,
         isAnonymous: anon,
       });
-      console.log(res.data);
+      if (sentiment) {
+        const response = await reactToComment(
+          res.data.id,
+          sentiment === 'up' ? 'upvote' : 'downvote'
+        );
+        console.log('Voted', response.message);
+      }
       setSubmitSuccess(true);
     }
   };
@@ -172,13 +180,25 @@ const ChallengePage = () => {
                 }));
               }
               const comments = await getCommentsBySolutionId(solution.id);
+
+              const feedback: solFeedback[] = await Promise.all(
+                comments.data.map(async (comment) => {
+                  const type = await getMyReactionForComment(comment.id);
+                  return {
+                    name: comment.author?.username || 'Anonymous',
+                    response: comment.bodyMd,
+                    type:
+                      type.data?.kind === 'upvote'
+                        ? 'up'
+                        : type.data?.kind === 'downvote'
+                        ? 'down'
+                        : null,
+                  };
+                })
+              );
               setSolutionFeedback((prev) => ({
                 ...prev,
-                [solution.id]: comments.data.map((comment) => ({
-                  name: comment.author?.username || 'Anonymous',
-                  response: comment.bodyMd,
-                  type: null,
-                })),
+                [solution.id]: feedback,
               }));
             }
           }
