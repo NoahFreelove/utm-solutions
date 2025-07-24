@@ -86,6 +86,7 @@ const ChallengePage = () => {
         ...prev,
         [num]: [...(prev[num] || []), { name: person, response: feedback, type: sentiment }],
       }));
+      console.log('ANON Status:', anon);
       const res = await createComment({
         bodyMd: feedback.trim(),
         solutionId: num,
@@ -185,7 +186,12 @@ const ChallengePage = () => {
                 comments.data.map(async (comment) => {
                   const type = await getMyReactionForComment(comment.id);
                   return {
-                    name: comment.author?.username || 'Anonymous',
+                    name:
+                      comment.author?.first_name || comment.author?.last_name
+                        ? `${comment.author.first_name || ''} ${
+                            comment.author.last_name || ''
+                          }`.trim()
+                        : 'Anonymous',
                     response: comment.bodyMd,
                     type:
                       type.data?.kind === 'upvote'

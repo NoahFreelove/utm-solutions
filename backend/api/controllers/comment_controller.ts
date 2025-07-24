@@ -78,8 +78,7 @@ export const fillCommentInfo = async (
         }
     }
     
-    if (comment.createdAt === null || (comment.postId === null && (comment as any).projectId === null)) return null;
-
+    if (comment.createdAt === null || (comment.postId === null && (comment as any)?.projectId === null && comment.solutionId === null)) return null;
     let isFollowing = false;
     if (options?.userId) {
         isFollowing = await isFollowingComment(options.userId, comment.id);
