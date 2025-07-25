@@ -99,14 +99,14 @@ export default function ChatRoomPanel({ projectId }: { projectId: string | undef
   const [loading, setLoading] = useState(false);
   const observer = useRef<IntersectionObserver>();
 
-  const fetchMessages = async (roomId: number, offset: number) => {
+  const fetchMessages = async (roomId: number, offset: number, replace = false) => { // 🔄 updated
     if (loading) return;
     setLoading(true);
     const { success, data } = await getChatroomMessages(roomId, 50, offset);
     if (success) {
-      // Append the new page of messages to the existing ones.
-      // Note: backend returns newest first, so we are creating a newest -> oldest list.
-      setMessages(prev => [...prev, ...data]);
+      setMessages(prev =>
+        replace ? data : [...prev, ...data]
+      );
       if (data.length < 50) {
         setHasMore(false);
       }
@@ -138,8 +138,23 @@ export default function ChatRoomPanel({ projectId }: { projectId: string | undef
     if (selectedRoom) {
         setMessages([]);
         setHasMore(true);
-        fetchMessages(selectedRoom.id, 0);
+        fetchMessages(selectedRoom.id, 0, true);
     }
+  }, [selectedRoom]);
+
+  useEffect(() => {
+    if (!selectedRoom) return;
+    const interval = setInterval(async () => {
+      const { success, data } = await getChatroomMessages(selectedRoom.id, 50, 0);
+      if (success && data.length > 0) {
+        setMessages(prev => {
+          const existingIds = new Set(prev.map(m => m.id));
+          const newOnes = data.filter((m: { id: number; }) => !existingIds.has(m.id));
+          return [...newOnes, ...prev];
+        });
+      }
+    }, 5000);
+    return () => clearInterval(interval);
   }, [selectedRoom]);
 
   const handleCreateRoom = async () => {
