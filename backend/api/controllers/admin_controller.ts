@@ -1,0 +1,11 @@
+// Functions the frontend needs:
+- getAllUsers() 
+- getAllAdmins()
+- promoteUserToAdmin()
+- demoteAdminToUser()
+- banUser() / unbanUser()
+- deleteUser()
+- updateAdminRole()
+- getAllReports()
+- resolveReport()
+- deleteReport()
