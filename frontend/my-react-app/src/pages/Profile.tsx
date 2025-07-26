@@ -139,7 +139,7 @@ export default function Profile() {
     };
     tmp();
   }, []);
-  
+
   /**
    * Validates email format using regex.
    */
@@ -245,9 +245,7 @@ export default function Profile() {
                   <h2 className="text-[30px] font-bold">
                     {user?.first_name ?? 'Unknown'} {user?.last_name ?? ''}
                   </h2>
-                  <p className="font-inter text-black">
-                    {user?.email ?? 'No email provided'}
-                  </p>
+                  <p className="font-inter text-black">{user?.email ?? 'No email provided'}</p>
                   <div className="flex flex-col lg:flex-row gap-[20px] lg:gap-[30px]">
                     <button className="bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700 hover:cursor-pointer w-[150px]">
                       <Link to="/strengths">Update strengths</Link>
@@ -274,9 +272,7 @@ export default function Profile() {
                             />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium mb-1">
-                              Confirm Email
-                            </label>
+                            <label className="block text-sm font-medium mb-1">Confirm Email</label>
                             <input
                               type="email"
                               value={confirmEmail}
@@ -364,9 +360,7 @@ export default function Profile() {
                             checked={user?.language === 'English'}
                             onChange={(e) => {
                               setUser({ ...user, language: e.target.value });
-                              setChangesMap(
-                                new Map(changesMap).set('language', e.target.value)
-                              );
+                              setChangesMap(new Map(changesMap).set('language', e.target.value));
                             }}
                             className="mr-2"
                           />
@@ -380,9 +374,7 @@ export default function Profile() {
                             checked={user?.language === 'French'}
                             onChange={(e) => {
                               setUser({ ...user, language: e.target.value });
-                              setChangesMap(
-                                new Map(changesMap).set('language', e.target.value)
-                              );
+                              setChangesMap(new Map(changesMap).set('language', e.target.value));
                             }}
                             className="mr-2"
                           />
@@ -405,7 +397,7 @@ export default function Profile() {
                           onClick={() => {
                             const currentInterests = user?.interests || [];
                             const newInterests = currentInterests.includes(interest)
-                              ? currentInterests.filter((i) => i !== interest)
+                              ? currentInterests.filter((i: string) => i !== interest)
                               : [...currentInterests, interest];
                             setUser({ ...user, interests: newInterests });
                             setChangesMap(new Map(changesMap).set('interests', newInterests));
@@ -424,7 +416,7 @@ export default function Profile() {
                   ) : (
                     <div className="flex flex-wrap gap-2">
                       {user?.interests && user.interests.length > 0 ? (
-                        user.interests.map((interest, index) => (
+                        user.interests.map((interest: string, index: number) => (
                           <span
                             key={index}
                             className="px-3 py-1 bg-blue-100 text-blue-800 text-sm rounded-full"

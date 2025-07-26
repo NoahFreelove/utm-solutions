@@ -35,6 +35,12 @@ export const getCommentsByChatroomId = async (chatroomId: number, limit: number 
     });
 }
 
+export const getCommentsBySolutionId = async (solutionId: number): Promise<Comment[]> => {
+    return await db.query.comments.findMany({
+        where: eq((comments as any).solutionId, solutionId)
+    });
+}
+
 export const getCommentCountByPostId = async (postId: number): Promise<number> => {
     const result = await db.select({
         count: count(comments.id)

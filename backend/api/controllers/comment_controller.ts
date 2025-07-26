@@ -18,7 +18,7 @@ import {
 } from "../dto/comment.dto.js";
 import {enforceSchema, idRequestParams, IdRequestParams, tryParse} from "../dto/common.dto.js";
 import {createComment, deleteComment, followComment, unfollowComment, updateComment} from "../db/actions/comment_actions.js";
-import {getCommentsByPostId, getCommentById, getCommentsByProjectId, getReactionForComment, isFollowingComment} from "../db/queries/comment_queries.js";
+import {getCommentsByPostId, getCommentById, getCommentsByProjectId, getCommentsBySolutionId, getReactionForComment, isFollowingComment} from "../db/queries/comment_queries.js";
 import {getUserById} from "../db/queries/user_queries.js";
 import {UserProfileResponseDto} from "../dto/user.dto.js";
 import {ReactionType} from "../db/actions/post_actions.js";
@@ -103,8 +103,7 @@ export const fillCommentInfo = async (
         }
     }
     
-    if (comment.createdAt === null || (comment.postId === null && (comment as any).projectId === null)) return null;
-
+    if (comment.createdAt === null || (comment.postId === null && (comment as any)?.projectId === null && comment.solutionId === null)) return null;
     let isFollowing = false;
     if (options?.userId) {
         isFollowing = await isFollowingComment(options.userId, comment.id);
@@ -124,6 +123,7 @@ export const fillCommentInfo = async (
         projectId: (comment as any).projectId,
         parentId: (comment as any).parentComment,
         chatroomId: (comment as any).chatroomId,
+        solutionId: (comment as any).solutionId,
         isFollowing,
     };
 }
@@ -212,6 +212,28 @@ export const getCommentsByProject = async (req: Request, res: Response, next: Ne
     }
 };
 
+
+export const getCommentsBySolution = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams: IdRequestParams | null = tryParse < IdRequestParams > (idRequestParams, req.params, res);
+        if (reqParams === null) return;
+
+        const allComments = await getCommentsBySolutionId(reqParams.id);
+        const filledComments: FlatCommentResponseDto[] = [];
+        for(const comment of allComments) {
+            const filled = await fillCommentInfo(comment, { userId: req.user.userId, forceAnonymous: false });
+            if(filled) filledComments.push(filled);
+        }
+        
+        return res.status(200).json({
+            success: true,
+            data: filledComments,
+        });
+    } catch (error: any) {
+        next(error);
+    }
+}
+
 /**
  * @route POST /api/comment/post/create
  * @access Private
@@ -224,7 +246,7 @@ export const getCommentsByProject = async (req: Request, res: Response, next: Ne
  * @param {NextFunction} next - Express next middleware function
  * @returns {Promise<any>} JSON response with status code, success flag, message, and created comment data
  */
-export const createNewComment = async (req: Request, res: Response, next: NextFunction): Promise < any > => {
+export const createNewComment = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const commentData: CreateCommentDto | null = enforceSchema(CreateCommentSchema, req.body, res);
         if (!commentData) return;
@@ -259,6 +281,7 @@ export const createNewComment = async (req: Request, res: Response, next: NextFu
                 postId: commentData.postId,
                 projectId: commentData.projectId,
                 parentId: commentData.parentId,
+                solutionId: commentData.solutionId
             }
         );
 
