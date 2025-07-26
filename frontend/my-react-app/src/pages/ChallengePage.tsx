@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useState, useCallback } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
 import { useParams } from 'react-router-dom';
 import {
   getPostById,
@@ -16,6 +17,7 @@ import {
   createComment,
   reactToComment,
   getMyReactionForComment,
+  deleteSolution,
 } from '@/lib/api';
 import type { Post, Solution, proConsType } from '@/components/types';
 import PostView from '@/components/PostView';
@@ -48,6 +50,7 @@ export type proCon = {
  */
 const ChallengePage = () => {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
   const [challenge, setChallenge] = useState<Post | null>(null);
   const [solutions, setSolutions] = useState<Solution[]>([]);
   const [loading, setLoading] = useState(true);
@@ -270,6 +273,16 @@ const ChallengePage = () => {
     }
   }, [openSolutionDialog]);
 
+  const handleDeleteSolution = async (id: number) => {
+    try {
+      const res = await deleteSolution(id);
+      if (res.success) console.log('deleted solution');
+      fetchChallengeData();
+    } catch (error) {
+      console.error('failed to delete solution', error);
+    }
+  };
+
   if (loading) {
     return (
       <Layout>
@@ -356,7 +369,29 @@ const ChallengePage = () => {
                         prosConsView[solution.id] ? 'rounded-t-lg' : 'rounded-lg'
                       }`}
                     >
-                      <MarkdownRenderer content={solution.bodyMd} />
+                      <div className="flex justify-between">
+                        <MarkdownRenderer content={solution.bodyMd} />
+                        {solution.author.id === user?.id && (
+                          <div
+                            className="mx-3 hover:bg-red-700 rounded-md min-h-7 max-h-7 min-w-7 max-w-7 flex items-center justify-center hover:fill-white"
+                            onClick={() => handleDeleteSolution(solution.id)}
+                          >
+                            <svg
+                              width="22"
+                              height="22"
+                              viewBox="0 0 15 15"
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="fill-red-700 hover:fill-white w-full h-full p-1"
+                            >
+                              <path
+                                d="M5.5 1C5.22386 1 5 1.22386 5 1.5C5 1.77614 5.22386 2 5.5 2H9.5C9.77614 2 10 1.77614 10 1.5C10 1.22386 9.77614 1 9.5 1H5.5ZM3 3.5C3 3.22386 3.22386 3 3.5 3H5H10H11.5C11.7761 3 12 3.22386 12 3.5C12 3.77614 11.7761 4 11.5 4H11V12C11 12.5523 10.5523 13 10 13H5C4.44772 13 4 12.5523 4 12V4L3.5 4C3.22386 4 3 3.77614 3 3.5ZM5 4H10V12H5V4Z"
+                                fillRule="evenodd"
+                                clipRule="evenodd"
+                              ></path>
+                            </svg>
+                          </div>
+                        )}
+                      </div>
                       <div className="flex justify-between mt-2 mr-4">
                         <div className="flex space-x-6">
                           <p className="text-sm text-gray-500">

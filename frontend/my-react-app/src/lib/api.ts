@@ -209,6 +209,19 @@ export const createSolution = async (
   }
 };
 
+export const deleteSolution = async (
+  solutionId: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const response = await axiosInstance.delete(`/solution/${solutionId}`);
+    console.log(response.data);
+    return { success: true, message: 'Solution deleted successfuly' };
+  } catch (err) {
+    console.error('Error', err);
+    return { success: false, message: 'Failed to delete solution' };
+  }
+};
+
 export const createProCon = async (
   id: number,
   title: string,
