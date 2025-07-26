@@ -3,62 +3,312 @@
 
 /**
  * FeaturedChallenge.tsx
- * Page displaying the currently featured challenge with discussion thread.
+ * Page displaying the currently featured challenge with solutions and discussion thread.
  */
 
 import Layout from '@/components/Layout';
 import PostView from '@/components/PostView';
-import { useEffect, useState } from 'react';
-import { getFeaturedChallenge } from '@/lib/api.ts';
-import { type Challenge } from '@/components/types';
-import ThreadView from "@/components/ThreadView.tsx";
+import { useEffect, useState, useCallback } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import {
+  getFeaturedChallenge,
+  createSolution,
+  createProCon,
+  deleteSolution,
+  promoteSolutionToProject,
+} from '@/lib/api';
+import { type Challenge, type Solution, type proConsType } from '@/components/types';
+import ThreadView from '@/components/ThreadView';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Switch } from '@/components/ui/switch';
+import ProConInputs from '@/components/ProConInputs';
+import SolutionCard from '@/components/SolutionCard';
+
+export type proCon = {
+  title: string;
+  body: string;
+  type: 'pro' | 'con';
+};
 
 /**
  * FeaturedChallenge Component
- * Displays featured challenge with discussion thread and loading states.
+ * Displays featured challenge with solutions, submission, and discussion thread.
  */
 export default function FeaturedChallenge() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [featuredPost, setFeaturedPost] = useState<Challenge | null>(null);
+  const [solutions, setSolutions] = useState<Solution[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [promotionError, setPromotionError] = useState<string | null>(null);
+  
+  // Solution submission state
+  const [solutionText, setSolutionText] = useState<string>('');
+  const [solutionErr, setSolutionErr] = useState<boolean>(false);
+  const [openSolutionDialog, setOpenSolutionDialog] = useState<boolean>(false);
+  const [pros, setPros] = useState<proCon[]>([]);
+  const [cons, setCons] = useState<proCon[]>([]);
+  const [proConErr, setProConErr] = useState<'pro' | 'con' | 'procon' | null>(null);
+  const [proConList, setProConList] = useState<Record<number, proCon[]>>({});
+  const [anon, setAnon] = useState<boolean>(false);
 
   /**
-   * Fetches the featured challenge data on component mount.
+   * Fetches the featured challenge data and solutions on component mount.
    */
-  useEffect(() => {
-    getFeaturedChallenge().then((res) => {
+  const fetchFeaturedChallengeData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await getFeaturedChallenge();
       if (res.success && res.data) {
         setFeaturedPost(res.data);
+        setSolutions(res.data.solutions || []);
+        
+        // Process pros/cons for each solution
+        for (const solution of res.data.solutions || []) {
+          if (Array.isArray(solution.prosCons)) {
+            setProConList((prev) => ({
+              ...prev,
+              [solution.id]: solution.prosCons.map((item: proConsType) => ({
+                title: item.title,
+                body: item.bodyMd,
+                type: item.type,
+              })),
+            }));
+          }
+        }
+      } else {
+        setError('Failed to load featured challenge');
       }
+    } catch (e) {
+      setError('An unexpected error occurred.');
+      console.error('Error fetching featured challenge:', e);
+    } finally {
       setLoading(false);
-    });
+    }
   }, []);
 
-  return (
-    <Layout>
-      <div className="flex justify-center mt-[50px] mb-[20px]">
-        <h1 className="text-5xl font-bold">Featured Challenge</h1>
-      </div>
+  useEffect(() => {
+    fetchFeaturedChallengeData();
+  }, [fetchFeaturedChallengeData]);
 
-      {loading ? (
-        <div className="flex justify-center mb-[20px]">Loading...</div>
-      ) : !featuredPost ? (
+  const handleSolutionSubmit = async () => {
+    if (!featuredPost) return;
+    
+    if (!solutionText) {
+      setSolutionErr(true);
+      return;
+    }
+    const incompleteProFields = pros.some((pro) => !pro.title.trim() || !pro.body.trim());
+    if (incompleteProFields) {
+      setProConErr('pro');
+      return;
+    }
+    const incompleteConFields = cons.some((con) => !con.title.trim() || !con.body.trim());
+    if (incompleteConFields) {
+      setProConErr('con');
+      return;
+    }
+    
+    try {
+      const submitSolution = await createSolution(featuredPost.id, solutionText, anon);
+      const mergedProCon = pros.concat(cons);
+      for (const procon of mergedProCon) {
+        if (procon.title && procon.body) {
+          await createProCon(Number(submitSolution.id), procon.title, procon.body, procon.type, anon);
+        }
+      }
+      if (submitSolution.success) {
+        setOpenSolutionDialog(false);
+        setSolutionText('');
+        setAnon(false);
+        fetchFeaturedChallengeData();
+        console.log('solution submitted', submitSolution);
+      } else {
+        console.log('failed to submit solution');
+      }
+    } catch (error) {
+      console.error('Error submitting solution:', error);
+    }
+  };
+
+  useEffect(() => {
+    if (openSolutionDialog === false) {
+      setPros([]);
+      setCons([]);
+      setSolutionErr(false);
+      setProConErr(null);
+      setAnon(false);
+    }
+  }, [openSolutionDialog]);
+
+  const handleDeleteSolution = async (id: number) => {
+    try {
+      await deleteSolution(id);
+      setSolutions((prev) => prev.filter((solution) => solution.id !== id));
+    } catch (error) {
+      console.error('Error deleting solution:', error);
+    }
+  };
+
+  const handlePromoteToProject = async (projectData: { title: string; description: string; solutionId: number }) => {
+    try {
+      setPromotionError(null); // Clear any previous promotion errors
+      const result = await promoteSolutionToProject(projectData.solutionId, projectData.title, projectData.description);
+      if (result.success) {
+        navigate(`/project/${result.data?.id}`);
+      } else {
+        setPromotionError(`Failed to promote solution to project: ${result.message}`);
+      }
+    } catch (error) {
+      console.error('Error promoting solution to project:', error);
+      setPromotionError('An unexpected error occurred while promoting the solution to a project.');
+    }
+  };
+
+  if (loading) {
+    return (
+      <Layout>
+        <div className="p-4 max-w-4xl mx-auto">
+          <div className="flex justify-center mt-[50px] mb-[20px]">
+            <h1 className="text-5xl font-bold">Featured Challenge</h1>
+          </div>
+          <Skeleton className="h-8 w-1/2 mb-4 mx-auto" />
+          <Skeleton className="h-4 w-1/4 mb-4 mx-auto" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      </Layout>
+    );
+  }
+
+  if (error) {
+    return (
+      <Layout>
+        <div className="text-center p-8 text-red-500">{error}</div>
+      </Layout>
+    );
+  }
+
+  if (!featuredPost) {
+    return (
+      <Layout>
+        <div className="flex justify-center mt-[50px] mb-[20px]">
+          <h1 className="text-5xl font-bold">Featured Challenge</h1>
+        </div>
         <div className="flex justify-center mb-[20px]">
           There is no featured challenge at the moment. Please check back later.
         </div>
-      ) : (
-        <>
-          <div className="flex justify-center items-center p-10 ">
-            <PostView post={featuredPost} minWidth={"min-w-[500px]"}/>
-          </div>
-          {featuredPost &&           <div className="flex justify-center items-center p-10 ">
+      </Layout>
+    );
+  }
 
-          <div className="mt-8">
-              <h2 className="text-2xl font-bold mb-4">Discussion</h2>
-              <ThreadView id={featuredPost.id} type="post" />
+  return (
+    <Layout>
+      <div className="max-w-4xl mx-auto p-4">
+        <div className="flex justify-center mt-[50px] mb-[20px]">
+          <h1 className="text-5xl font-bold">Featured Challenge</h1>
+        </div>
+        
+        <div className="flex justify-center items-center p-10">
+          <PostView post={featuredPost} minWidth={"min-w-[500px]"} />
+        </div>
+        
+        {/* Promotion Error Display */}
+        {promotionError && (
+          <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div className="flex items-center">
+              <svg className="w-5 h-5 text-red-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+              </svg>
+              <p className="text-red-700 font-medium">Promotion Error</p>
             </div>
-          </div>}
-        </>
-      )}
+            <p className="text-red-600 mt-1">{promotionError}</p>
+            <button 
+              onClick={() => setPromotionError(null)}
+              className="mt-2 text-sm text-red-600 hover:text-red-800 underline"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        <div className="mt-8">
+          <div className="flex justify-between w-full">
+            <h2 className="text-2xl font-bold mb-4">Solutions</h2>
+            <Dialog
+              open={openSolutionDialog}
+              onOpenChange={(isOpen) => setOpenSolutionDialog(isOpen)}
+            >
+              <DialogTrigger className="px-4 h-[38px] border rounded-lg text-sm shadow hover:bg-blue-600 hover:text-white">
+                Add Solution
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader className="font-semibold text-xl">
+                  <DialogTitle className="text-xl">Propose a Solution</DialogTitle>
+                  <DialogDescription>
+                    Submit your thoughts to help solve this challenge.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="flex items-center space-x-2">
+                  <p className="text-sm">Anonymous</p>
+                  <Switch className="mt-[1px]" checked={anon} onCheckedChange={setAnon} />
+                </div>
+                <textarea
+                  className="border p-2 rounded-lg w-full min-h-[42px] max-h-[350px]"
+                  placeholder="Enter thoughts and feedback"
+                  onChange={(e) => setSolutionText(e.target.value)}
+                />
+                <div className="flex">
+                  {solutionErr && (
+                    <p className="text-red-500 text-sm">Cannot submit empty solution</p>
+                  )}
+                  <button
+                    className="ml-auto mr-3 bg-gray-100 shadow-sm hover:bg-blue-600 hover:text-white px-6 py-[3px] rounded-lg"
+                    onClick={() => handleSolutionSubmit()}
+                  >
+                    Send
+                  </button>
+                </div>
+                <ProConInputs lst={pros} setLst={setPros} err={proConErr} PorC={'Pro'} />
+                <div className="h-2" />
+                <ProConInputs lst={cons} setLst={setCons} err={proConErr} PorC={'Con'} />
+              </DialogContent>
+            </Dialog>
+          </div>
+          {solutions.length > 0 ? (
+            <div className="space-y-6">
+              {solutions.map((solution) => (
+                <SolutionCard
+                  key={solution.id}
+                  challengeId={featuredPost.id}
+                  solution={solution}
+                  user={user}
+                  initialProConList={proConList[solution.id] || []}
+                  onPromoteToProject={handlePromoteToProject}
+                  onSolutionDeleted={handleDeleteSolution}
+                />
+              ))}
+            </div>
+          ) : (
+            <p>No solutions have been submitted yet.</p>
+          )}
+        </div>
+
+        <div className="mt-8">
+          <h2 className="text-2xl font-bold mb-4">Discussion</h2>
+          <ThreadView id={featuredPost.id} type="post" />
+        </div>
+      </div>
     </Layout>
   );
 }

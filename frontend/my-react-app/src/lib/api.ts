@@ -1226,3 +1226,21 @@ export const makePostFeatured = async (postId: number): Promise<{ success: boole
     return { success: false, message: error.response?.data?.message || 'Failed to make post featured' };
   }
 };
+
+export const checkIfAuthor = async (postId: number): Promise<{ success: boolean; data: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/post/am_i_author/${postId}`);
+    return { success: true, data: res.data.data, message: res.data.message };
+  } catch (error: any) {
+    return { success: false, data: false, message: error.response?.data?.message || 'Failed to check if user is author' };
+  }
+};
+
+export const promoteSolutionToProject = async (solutionId: number, name: string, description: string): Promise<{ success: boolean; message: string; data?: any }> => {
+  try {
+    const res = await axiosInstance.post(`/project/promote`, { solutionId, name, description });
+    return { success: true, message: res.data.message, data: res.data.data };
+  } catch (error: any) {
+    return { success: false, message: error.response?.data?.message || 'Failed to promote solution to project' };
+  }
+};

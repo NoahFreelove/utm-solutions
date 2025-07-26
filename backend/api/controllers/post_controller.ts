@@ -36,7 +36,7 @@ import {
     getFeaturedChallenge,
     getReactionForPost
 } from "../db/queries/post_queries.js";
-import { getSolutionsForChallenge } from "../db/queries/solution_queries.js";
+import { getChallengeById, getSolutionsForChallenge } from "../db/queries/solution_queries.js";
 import { getCommentCountByPostId } from "../db/queries/comment_queries.js";
 import {posts, challenges, postCategories, NotificationType} from "../db/schema.js";
 import {getUserById} from "../db/queries/user_queries.js";
@@ -1193,6 +1193,51 @@ export const enhanceWithAI = async (req: Request, res: Response, next: NextFunct
         return res.status(200).json({
             success: false,
             message: 'Post enhanced with AI failed',
+        });
+    }
+}
+
+export const amIAuthorChallenge = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try{
+        const reqParams: IdRequestParams | null = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (reqParams === null) {
+            return res.status(401).json({
+                success: false,
+                message: 'Invalid post ID',
+            });
+        }
+        const postId = reqParams.id;
+        const userId = req.user.userId;
+        if (!userId) {
+            return res.status(401).json({
+                success: false,
+                message: 'Unauthorized',
+            });
+        }
+        const challenge: Challenge | undefined = await getChallengeById(postId);
+        if (challenge === undefined) {
+            return res.status(401).json({
+                success: false,
+                message: 'Challenge not found',
+            });
+        }
+        const post = await getPostById(postId);
+        if (post === null) {
+            return res.status(401).json({
+                success: false,
+                message: 'Post not found',
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            message: 'Post found',
+            data: post.authorId === userId,
+        });
+    }
+    catch (error) {
+        return res.status(400).json({
+            success: false,
+            message: 'Error checking if user is author',
         });
     }
 }

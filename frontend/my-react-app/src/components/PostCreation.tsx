@@ -83,7 +83,7 @@ export default function PostCreation() {
     if (result.success) {
       setSuccess("Post created successfully!");
       await deleteDraft(); // Clear draft after successful post
-      setTimeout(() => navigate(`/post/${result.data.id}`), 1000);
+      setTimeout(() => navigate(`/${postData.type === 'idea' ? 'post' : 'challenge'}/${result.data.id}`), 1000);
     } else {
       setError(result.message);
     }
