@@ -5,7 +5,8 @@ import {
     logPostView,
     getMyReactionForPost, getMyFollowForPost, followPost, unfollowPost, 
     enhanceWithAI,
-    promoteChallengeToFeaturedRoute
+    promoteChallengeToFeaturedRoute,
+    amIAuthorChallenge
 } from "../controllers/post_controller.js";
 
 import express from "express";
@@ -21,6 +22,7 @@ router.post("/create", createPost)
 router.patch("/update/:id", updatePost);
 router.get("/challenges/featured", getFeaturedChallengeRoute);
 router.post("/promote_challenge_to_featured/:id", promoteChallengeToFeaturedRoute);
+router.post("/am_i_author/:id", amIAuthorChallenge);
 
 router.post("/react/:id", reactPost)
 router.delete("/react/:id", unreactPost);

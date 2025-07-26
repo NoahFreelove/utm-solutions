@@ -115,7 +115,7 @@ export default function PostCard({
       const res = await makePostFeatured(id);
       if (res.success) {
         alert('Post successfully featured!');
-        navigate('/explore');
+        navigate('/featured');
       } else {
         alert(res.message);
       }
