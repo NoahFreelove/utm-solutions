@@ -392,7 +392,7 @@ const ChallengePage = () => {
                           </div>
                         )}
                       </div>
-                      <div className="flex justify-between mt-2 mr-4">
+                      <div className="flex max-lg:flex-col max-lg:space-y-2 justify-between mt-2 mr-4">
                         <div className="flex space-x-6">
                           <p className="text-sm text-gray-500">
                             Submitted by:{' '}
