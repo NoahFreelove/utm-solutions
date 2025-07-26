@@ -2,14 +2,15 @@ import {jest} from '@jest/globals'
 import request from 'supertest';
 import app from '../app.js';
 import jwt from 'jsonwebtoken';
+import {verifyEmail, sendVerificationEmail} from "./auth_controller.js";
 
 describe('POST /api/auth/register', () => {
   it('should return 409 and recognize that the email is already in use', async () => {
     const res = await request(app)
       .post('/api/auth/register')
       .send({
-        email: 'thisisacompletelynewuser@example.com',
-        password: 'securePassword123',
+        email: 'testingalogin@gmail.com',
+        password: 'p4ssw0rd',
         first_name: 'test',
         last_name: 'user'
       });
@@ -50,7 +51,7 @@ it('should return 400 if required fields are missing in register', async () => {
   });
 
 describe('POST /api/auth/login', () => {
-  const testEmail = `testlogin${Date.now()}@example.com`;
+  const testEmail = `newuser${Date.now()}@example.com`;
   const testPassword = 'Password123!';
   
   beforeAll(async () => {
@@ -103,8 +104,7 @@ describe('POST /api/auth/login', () => {
 
 describe('POST /api/auth/logout', () => {
   it('should clear the access token cookie and return 200', async () => {
-    // Register and login to get a valid accessToken cookie
-    const email = `logouttest${Date.now()}@example.com`;
+    const email = `newuser${Date.now()}@example.com`;
     const password = 'Test123!';
 
     await request(app)
@@ -122,7 +122,6 @@ describe('POST /api/auth/logout', () => {
 
     const cookie = loginRes.headers['set-cookie'][0];
 
-    // Now logout using the cookie
     const res = await request(app)
       .post('/api/auth/logout')
       .set('Cookie', cookie);
@@ -130,19 +129,18 @@ describe('POST /api/auth/logout', () => {
     expect(res.status).toBe(200);
     expect(res.body.message).toBe('Logout successful');
 
-    // Check that accessToken is being cleared
     const setCookie = res.headers['set-cookie']?.find((header: string) =>
       header.startsWith('accessToken='));
 
     expect(setCookie).toBeDefined();
-    expect(setCookie).toContain('accessToken='); // should set it to empty
-    expect(setCookie).toContain('Expires=');     // or Max-Age=0 depending on your config
+    expect(setCookie).toContain('accessToken=');
+    expect(setCookie).toContain('Expires=');
   });
 });
 
 
 describe('GET /api/auth/me', () => {
-  const email = `meuser${Date.now()}@example.com`;
+  const email = `newuser${Date.now()}@example.com`;
   const password = 'StrongPassword123!';
   let cookie: string;
 
@@ -155,7 +153,7 @@ describe('GET /api/auth/me', () => {
     });
 
     const res = await request(app).post('/api/auth/login').send({ email, password });
-    cookie = res.headers['set-cookie'][0]; // Get JWT cookie
+    cookie = res.headers['set-cookie'][0];
   });
 
   it('should return user profile if authenticated', async () => {
@@ -206,3 +204,31 @@ it('should return 404 if user not found in DB', async () => {
   expect(res.status).toBe(404);
   expect(res.body.success).toBeFalsy();
 });
+
+it('should respond with status 200 and success message', async () => {
+    const req = {
+      body: { email: 'test@example.com' }
+    } as any;
+
+    const resData: any = {};
+
+    const res = {
+      status(code: number) {
+        resData.status = code;
+        return this;
+      },
+      json(payload: object) {
+        resData.body = payload;
+      }
+    };
+
+    const next = (err?: any) => {
+      resData.error = err;
+    };
+
+    await sendVerificationEmail(req, res as any, next);
+
+    expect(resData.status).toBe(200);
+    expect(resData.body).toEqual({ message: 'Verification email sent.' });
+    expect(resData.error).toBeUndefined();
+  });

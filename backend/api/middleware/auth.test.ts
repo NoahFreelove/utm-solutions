@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import { Request, Response, NextFunction } from 'express';
 import dotenv from 'dotenv';
 
-dotenv.config(); // load your .env file with JWT_SECRET
+dotenv.config();
 
 const mockResponse = () => {
   const res: Partial<Response> = {};

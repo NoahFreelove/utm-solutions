@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">33.33% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>6/18</span>
+                <span class='fraction'>18/18</span>
             </div>
         
             
@@ -37,16 +37,16 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/6</span>
+                <span class='fraction'>6/6</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">33.33% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>6/18</span>
+                <span class='fraction'>18/18</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -112,41 +112,41 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">// DISCLAIMER: This file was enhanced or created using Cursor (specifically the gemini 2.5-pro model). Functions within this file were enhanced or generated using Cursor.
 // This file was edited, verified, and commented after AI usage to align with project requirements.
 import {db} from "../index.js";
@@ -154,41 +154,41 @@ import {and, eq} from "drizzle-orm";
 import {solutions, solutionsProsCons, solutionVotes} from "../schema.js";
 &nbsp;
 type NewSolution = typeof solutions.$inferInsert;
-export const createSolution = <span class="fstat-no" title="function not covered" >async </span>(solution: NewSolution) =&gt; {
-    const newSolutions = <span class="cstat-no" title="statement not covered" >await db.insert(solutions).values(solution).returning();</span>
-<span class="cstat-no" title="statement not covered" >    return newSolutions[0];</span>
+export const createSolution = async (solution: NewSolution) =&gt; {
+    const newSolutions = await db.insert(solutions).values(solution).returning();
+    return newSolutions[0];
 }
 &nbsp;
-export const deleteSolution = <span class="fstat-no" title="function not covered" >async </span>(solutionId: number) =&gt; {
-    const deletedSolutions = <span class="cstat-no" title="statement not covered" >await db.delete(solutions).where(eq(solutions.id, solutionId)).returning();</span>
-<span class="cstat-no" title="statement not covered" >    return deletedSolutions.length &gt; 0;</span>
+export const deleteSolution = async (solutionId: number) =&gt; {
+    const deletedSolutions = await db.delete(solutions).where(eq(solutions.id, solutionId)).returning();
+    return deletedSolutions.length &gt; 0;
 }
 &nbsp;
 type NewProCon = typeof solutionsProsCons.$inferInsert;
-export const createProCon = <span class="fstat-no" title="function not covered" >async </span>(proCon: NewProCon) =&gt; {
-    const newProsCons = <span class="cstat-no" title="statement not covered" >await db.insert(solutionsProsCons).values(proCon).returning();</span>
-<span class="cstat-no" title="statement not covered" >    return newProsCons[0];</span>
+export const createProCon = async (proCon: NewProCon) =&gt; {
+    const newProsCons = await db.insert(solutionsProsCons).values(proCon).returning();
+    return newProsCons[0];
 }
 &nbsp;
-export const deleteProCon = <span class="fstat-no" title="function not covered" >async </span>(proConId: number) =&gt; {
-    const deletedProsCons = <span class="cstat-no" title="statement not covered" >await db.delete(solutionsProsCons).where(eq(solutionsProsCons.id, proConId)).returning();</span>
-<span class="cstat-no" title="statement not covered" >    return deletedProsCons.length &gt; 0;</span>
+export const deleteProCon = async (proConId: number) =&gt; {
+    const deletedProsCons = await db.delete(solutionsProsCons).where(eq(solutionsProsCons.id, proConId)).returning();
+    return deletedProsCons.length &gt; 0;
 }
 &nbsp;
 type NewVote = typeof solutionVotes.$inferInsert;
-export const voteOnSolution = <span class="fstat-no" title="function not covered" >async </span>(vote: NewVote) =&gt; {
-<span class="cstat-no" title="statement not covered" >    await db.insert(solutionVotes).values(vote);</span>
-<span class="cstat-no" title="statement not covered" >    return true;</span>
+export const voteOnSolution = async (vote: NewVote) =&gt; {
+    await db.insert(solutionVotes).values(vote);
+    return true;
 }
 &nbsp;
-export const removeVoteOnSolution = <span class="fstat-no" title="function not covered" >async </span>(solutionId: number, userId: number) =&gt; {
-    const deletedVotes = <span class="cstat-no" title="statement not covered" >await db.delete(solutionVotes).where(</span>
+export const removeVoteOnSolution = async (solutionId: number, userId: number) =&gt; {
+    const deletedVotes = await db.delete(solutionVotes).where(
         and(
             eq(solutionVotes.solutionId, solutionId),
             eq(solutionVotes.voterId, userId)
         )
     ).returning();
-<span class="cstat-no" title="statement not covered" >    return deletedVotes.length &gt; 0;</span>
+    return deletedVotes.length &gt; 0;
 } </pre></td></tr></table></pre>
 
                 <div class='push'></div><!-- for sticky footer -->
@@ -196,7 +196,7 @@ export const removeVoteOnSolution = <span class="fstat-no" title="function not c
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2025-07-19T20:38:59.172Z
+                at 2025-07-26T19:56:14.146Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
