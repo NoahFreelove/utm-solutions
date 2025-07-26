@@ -1119,8 +1119,10 @@ export const unfollowPost = async (postId: number): Promise<{ success: boolean; 
 export const makePostFeatured = async (postId: number): Promise<{ success: boolean; message: string }> => {
   try {
     const res = await axiosInstance.post(`/post/promote_challenge_to_featured/${postId}`);
+    console.log(res);
     return { success: true, message: res.data.message };
   } catch (error: any) {
+    console.log(error);
     return { success: false, message: error.response?.data?.message || 'Failed to make post featured' };
   }
 };
