@@ -14,14 +14,16 @@ import {
     HeartIcon,
     BellIcon,
     BellAlertIcon,
+    SparklesIcon
 } from '@heroicons/react/24/outline';
 import { useNavigate } from 'react-router-dom';
 import type { Post } from './types';
-import { deletePostById, followPost, getMyFollowForPost, getMyReactionForPost, reactToPost, removePostReaction, unfollowPost, updatePost } from '@/lib/api';
+import { deletePostById, followPost, getFeaturedChallenge, getMyFollowForPost, getMyReactionForPost, makePostFeatured, reactToPost, removePostReaction, unfollowPost, updatePost } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import Editor from '@/components/Editor';
 import MarkdownRenderer from '@/components/MarkdownRenderer';
 import ReportDialog from '@/components/ReportDialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 
 interface PostViewProps {
     post: Post;
@@ -30,6 +32,21 @@ interface PostViewProps {
     onDelete?: () => void;
     minWidth?: string;
 }
+
+// Mock data for current featured challenge
+const mockFeaturedChallenge = {
+    id: 999,
+    title: "Current Featured Challenge",
+    author: {
+        first_name: "John",
+        last_name: "Doe",
+        id: "user-123"
+    },
+    bodyMd: "This is the current featured challenge that will be replaced if you promote a new challenge.",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    categories: ["Featured Challenge", "Programming"]
+};
 
 export default function PostView({
     post,
@@ -64,7 +81,10 @@ export default function PostView({
     const [processing, setProcessing] = useState(false);
     const [isReportOpen, setIsReportOpen] = useState(false);
     const [showReportButton, setShowReportButton] = useState(false);
+    const [showPromoteDialog, setShowPromoteDialog] = useState(false);
     const [isFollowing, setIsFollowing] = useState(false);
+    const [featuredChallenge, setFeaturedChallenge] = useState<Post | null>(null);
+    const [isLoadingFeatured, setIsLoadingFeatured] = useState(false);
     // Disable navigation for anonymous posts so profile is not clickable
     const handleAuthorClick = () => {
         if (!isAnonymous) {
@@ -163,7 +183,35 @@ export default function PostView({
         }
     };
 
+    const handleMakeFeatured = async () => {
+        const res = await makePostFeatured(id);
+        if (res.success) {
+            alert('Post successfully featured!');
+            navigate('/explore'); // redirect to /explore
+        } else {
+            alert(res.message);
+        }
+    };
+
+    const handlePromoteClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.stopPropagation();
+        setShowPromoteDialog(true);
+        setIsLoadingFeatured(true);
+        
+        try {
+            const res = await getFeaturedChallenge();
+            if(res.success){
+                setFeaturedChallenge(res.data);
+            }
+        } catch (error) {
+            console.error("Error fetching featured challenge:", error);
+        } finally {
+            setIsLoadingFeatured(false);
+        }
+    };
+
     return (
+        <>
         <div className={`mx-auto p-6 bg-white rounded-xl border border-gray-200 shadow-sm ${minWidth ?? ''}`}>
             {/* Header */}
             <div className="flex justify-between items-start">
@@ -182,18 +230,52 @@ export default function PostView({
                     </div>
                 </div>
                 <div className="relative">
-                    <button onClick={(e)=>{e.stopPropagation();setMenuOpen(v=>!v);}} className="text-gray-400 hover:text-gray-600">
+                    <button onClick={(e)=>{e.stopPropagation();setMenuOpen(v=>!v);}} className="text-gray-400 hover:text-gray-600 cursor-pointer">
                         <EllipsisHorizontalIcon className="w-5 h-5"/>
                     </button>
                     {menuOpen && (
-                        <div className="absolute right-0 mt-2 w-32 bg-white border rounded shadow-md z-20">
+                        <div className="absolute right-0 top-6 mt-2 w-56 bg-white border border-gray-200 rounded-md shadow-lg z-50 py-1">
+                            {isAdmin && post.type === 'challenge' && (
+                                <button 
+                                    onClick={handlePromoteClick} 
+                                    className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer"
+                                >
+                                    Promote to Featured Challenge
+                                </button>
+                            )}
                             {canModify && (
                                 <>
-                                    <button onClick={()=>{setIsEditing(true); setMenuOpen(false);}} className="block w-full text-left px-4 py-2 hover:bg-gray-100">Edit</button>
-                                    <button onClick={handleDelete} className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-red-600">Delete</button>
+                                    <button 
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setIsEditing(true); 
+                                            setMenuOpen(false);
+                                        }} 
+                                        className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer"
+                                    >
+                                        Edit
+                                    </button>
+                                    <button 
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleDelete();
+                                        }} 
+                                        className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 text-red-600 cursor-pointer"
+                                    >
+                                        Delete
+                                    </button>
                                 </>
                             )}
-                            <button onClick={() => setIsReportOpen(true)} className="block w-full text-left px-4 py-2 hover:bg-gray-100">Report</button>
+                            <button 
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setIsReportOpen(true);
+                                    setMenuOpen(false);
+                                }} 
+                                className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer"
+                            >
+                                Report
+                            </button>
                         </div>
                     )}
                 </div>
@@ -283,7 +365,7 @@ export default function PostView({
                     </button>
                     <button 
                         onClick={handleFollow}
-                        className={`border px-4 py-1 rounded-full flex items-center gap-1 transition ${isFollowing 
+                        className={`border px-4 py-1 rounded-full flex items-center gap-1 transition cursor-pointer ${isFollowing 
                             ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700' 
                             : 'border-gray-300 hover:bg-gray-50'}`}
                     >
@@ -298,7 +380,7 @@ export default function PostView({
                     <div className="flex items-center gap-2">
                         <button
                             onClick={handleUpvote}
-                            className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
+                            className={`flex items-center gap-1 px-3 py-1 rounded-full transition cursor-pointer ${
                                 userVote === 'up'
                                     ? 'bg-blue-600 text-white'
                                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -310,7 +392,7 @@ export default function PostView({
 
                         <button
                             onClick={handleDownvote}
-                            className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
+                            className={`flex items-center gap-1 px-3 py-1 rounded-full transition cursor-pointer ${
                                 userVote === 'down'
                                     ? 'bg-red-500 text-white'
                                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -323,5 +405,74 @@ export default function PostView({
                 </div>
             </div>
         </div>
+
+        {/* Promote to Featured Challenge Dialog */}
+        <Dialog open={showPromoteDialog} onOpenChange={setShowPromoteDialog}>
+            <DialogContent className="sm:max-w-xl w-full">
+                <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2">
+                        <SparklesIcon className="h-5 w-5 text-yellow-500" />
+                        Promote to Featured Challenge
+                    </DialogTitle>
+                </DialogHeader>
+                
+                <div className="space-y-4 py-4">
+                    <p className="text-sm text-gray-600">
+                        Are you sure you want to promote <span className="font-semibold">"{title}"</span> to be the featured challenge and override the current featured challenge?
+                    </p>
+                    
+                    <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        <h3 className="text-sm font-medium mb-2">Current Featured Challenge:</h3>
+                        {isLoadingFeatured ? (
+                            <div className="py-4 flex justify-center items-center">
+                                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+                                <span className="ml-2 text-sm text-gray-600">Loading featured challenge...</span>
+                            </div>
+                        ) : featuredChallenge ? (
+                            <div className="space-y-1">
+                                <p className="text-sm font-semibold">{featuredChallenge.title}</p>
+                                <p className="text-xs text-gray-500">By {featuredChallenge.author.first_name} {featuredChallenge.author.last_name}</p>
+                                <p className="text-xs text-gray-600 line-clamp-2">{featuredChallenge.bodyMd}</p>
+                            </div>
+                        ) : (
+                            <p className="text-sm text-gray-500 italic">No featured challenge currently set</p>
+                        )}
+                    </div>
+                    
+                    <p className="text-sm text-amber-600">
+                        This action will replace the current featured challenge.
+                    </p>
+                </div>
+                
+                <DialogFooter className="sm:justify-between">
+                    <button 
+                        onClick={() => setShowPromoteDialog(false)}
+                        className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md cursor-pointer"
+                    >
+                        Cancel
+                    </button>
+                    <button 
+                        onClick={() => {
+                            handleMakeFeatured();
+                            setShowPromoteDialog(false);
+                        }}
+                        className="px-4 py-2 text-sm bg-blue-600 text-white hover:bg-blue-700 rounded-md flex items-center gap-1 cursor-pointer"
+                        disabled={isLoadingFeatured}
+                    >
+                        {isLoadingFeatured ? (
+                            <>
+                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                                <span>Loading...</span>
+                            </>
+                        ) : (
+                            <>
+                                <span>Promote Challenge</span>
+                            </>
+                        )}
+                    </button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+        </>
     );
 }
