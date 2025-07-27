@@ -273,6 +273,7 @@ export const createNewComment = async (req: Request, res: Response, next: NextFu
             isAnonymous = commentData.isAnonymous ?? false;
         }
 
+
         const newComment = await createComment(
             authorId,
             commentData.bodyMd,
