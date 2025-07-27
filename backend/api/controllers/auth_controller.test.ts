@@ -2,14 +2,15 @@ import {jest} from '@jest/globals'
 import request from 'supertest';
 import app from '../app.js';
 import jwt from 'jsonwebtoken';
+import {verifyEmail, sendVerificationEmail} from "./auth_controller.js";
 
 describe('POST /api/auth/register', () => {
   it('should return 409 and recognize that the email is already in use', async () => {
     const res = await request(app)
       .post('/api/auth/register')
       .send({
-        email: 'thisisacompletelynewuser@example.com',
-        password: 'securePassword123',
+        email: 'testingalogin@gmail.com',
+        password: 'p4ssw0rd',
         first_name: 'test',
         last_name: 'user'
       });
@@ -50,7 +51,7 @@ it('should return 400 if required fields are missing in register', async () => {
   });
 
 describe('POST /api/auth/login', () => {
-  const testEmail = `testlogin${Date.now()}@example.com`;
+  const testEmail = `newuser${Date.now()}@example.com`;
   const testPassword = 'Password123!';
   
   beforeAll(async () => {
@@ -103,7 +104,7 @@ describe('POST /api/auth/login', () => {
 
 describe('POST /api/auth/logout', () => {
   it('should clear the access token cookie and return 200', async () => {
-    const email = `logouttest${Date.now()}@example.com`;
+    const email = `newuser${Date.now()}@example.com`;
     const password = 'Test123!';
 
     await request(app)
@@ -139,7 +140,7 @@ describe('POST /api/auth/logout', () => {
 
 
 describe('GET /api/auth/me', () => {
-  const email = `meuser${Date.now()}@example.com`;
+  const email = `newuser${Date.now()}@example.com`;
   const password = 'StrongPassword123!';
   let cookie: string;
 
@@ -203,3 +204,31 @@ it('should return 404 if user not found in DB', async () => {
   expect(res.status).toBe(404);
   expect(res.body.success).toBeFalsy();
 });
+
+it('should respond with status 200 and success message', async () => {
+    const req = {
+      body: { email: 'test@example.com' }
+    } as any;
+
+    const resData: any = {};
+
+    const res = {
+      status(code: number) {
+        resData.status = code;
+        return this;
+      },
+      json(payload: object) {
+        resData.body = payload;
+      }
+    };
+
+    const next = (err?: any) => {
+      resData.error = err;
+    };
+
+    await sendVerificationEmail(req, res as any, next);
+
+    expect(resData.status).toBe(200);
+    expect(resData.body).toEqual({ message: 'Verification email sent.' });
+    expect(resData.error).toBeUndefined();
+  });
