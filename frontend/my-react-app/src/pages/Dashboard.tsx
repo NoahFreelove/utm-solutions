@@ -27,33 +27,7 @@ const steps = [
   {
     selector: '[data-tour="sidebar"]',
     content:
-      "Here's your main navigation sidebar! Use these sections to explore different parts of the platform.",
-  },
-  {
-    selector: '[data-tour="sidebar-featured"]',
-    content:
-      'Featured Challenge - Participate in the featured challenge that members are currently working to find a solution for.',
-  },
-  {
-    selector: '[data-tour="sidebar-explore"]',
-    content: 'Explore - Discover new threads, challenges, and connect with the community.',
-  },
-  {
-    selector: '[data-tour="sidebar-projects"]',
-    content:
-      'Projects - Join existing projects or see solutions that have become real collaborative projects.',
-  },
-  {
-    selector: '[data-tour="sidebar-following"]',
-    content: 'Following - Explore ideas or challenges from people you are following.',
-  },
-  {
-    selector: '[data-tour="sidebar-create"]',
-    content: 'Create a New Post - Share your own ideas or challenges with the community.',
-  },
-  {
-    selector: '[data-tour="sidebar-me"]',
-    content: 'Me - View your profile and manage your account settings.',
+      "Here's your navigation sidebar! Explore challenges, connect with the community, and share your ideas using these main sections.",
   },
   {
     selector: '[data-tour="featured-challenge"]',
@@ -166,6 +140,7 @@ export default function Dashboard() {
     return (
         <TourProvider 
             steps={steps}
+            showCloseButton={false}
             onClickClose={({ setIsOpen }) => {
                 setIsOpen(false);
                 dismissTutorial();
@@ -175,9 +150,27 @@ export default function Dashboard() {
                     ...base,
                     '--reactour-accent': '#3b82f6',
                     borderRadius: 10,
+                    maxWidth: '400px',
+                    minWidth: '350px',
+                    padding: '20px',
+                    fontSize: '16px',
+                    lineHeight: '1.5',
                 }),
                 maskArea: (base) => ({ ...base, rx: 10 }),
                 badge: (base) => ({ ...base, left: 'auto', right: '-0.8125em' }),
+                controls: (base) => ({
+                    ...base,
+                    marginTop: '24px',
+                }),
+                button: (base) => ({
+                    ...base,
+                    padding: '16px 28px',
+                    fontSize: '18px',
+                    fontWeight: '600',
+                    borderRadius: '10px',
+                    minHeight: '52px',
+                    minWidth: '120px',
+                }),
             }}
         >
             <DashboardContent />
