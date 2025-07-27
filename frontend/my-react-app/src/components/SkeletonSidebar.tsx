@@ -49,13 +49,28 @@ export default function SkeletonSidebar() {
 
   return (
     // Renders fixed sidebar with responsive navigation menu items
-    <aside className="fixed overflow-y-auto top-0 left-0 h-full w-20 md:w-64 bg-white border-r border-gray-200 transition-all duration-300 z-40 pt-28">
+    <aside data-tour="sidebar" className="fixed overflow-y-auto top-0 left-0 h-full w-20 md:w-64 bg-white border-r border-gray-200 transition-all duration-300 z-40 pt-28">
         <div className="p-3 md:p-6 pt-6">
         <nav className="space-y-4">
-          {menuItems.map((item) => (
+          {menuItems.map((item) => {
+            // Add tour attributes for key navigation items
+            const getTourAttribute = (id: number) => {
+              switch(id) {
+                case 1: return 'sidebar-featured';
+                case 2: return 'sidebar-explore';
+                case 3: return 'sidebar-projects';
+                case 4: return 'sidebar-following';
+                case 5: return 'sidebar-create';
+                case 6: return 'sidebar-me';
+                default: return undefined;
+              }
+            };
+            
+            return (
             <Link
               key={item.id}
               to={item.link}
+              data-tour={getTourAttribute(item.id)}
               className={`flex items-center md:items-start space-x-0 md:space-x-4 p-2 md:p-3 rounded-lg hover:bg-gray-100 transition-colors group border-2 border-black ${
                 isActive(item.link) ? 'bg-gray-200' : ''
               }`}
@@ -76,7 +91,8 @@ export default function SkeletonSidebar() {
                 <p className="text-sm text-black mt-1 leading-relaxed">{item.subtitle}</p>
               </div>
             </Link>
-          ))}
+            );
+          })}
         </nav>
       </div>
     </aside>

@@ -215,7 +215,7 @@ export default function SkeletonTopBar() {
           </div>
 
           {/* Profile */}
-          <div className="relative">
+          <div data-tour="profile-dropdown" className="relative">
             <button
               onClick={() => setShowProfile(!showProfile)}
               className="flex items-center space-x-2 text-sm hover:bg-gray-100 rounded-md p-2 transition hover:cursor-pointer "
