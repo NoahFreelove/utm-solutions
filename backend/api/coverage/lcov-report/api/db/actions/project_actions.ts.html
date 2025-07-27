@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">60.31% </span>
+                <span class="strong">65.07% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>38/63</span>
+                <span class='fraction'>41/63</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">35.48% </span>
+                <span class="strong">38.7% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>11/31</span>
+                <span class='fraction'>12/31</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">53.84% </span>
+                <span class="strong">61.53% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>7/13</span>
+                <span class='fraction'>8/13</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">61.66% </span>
+                <span class="strong">66.66% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>37/60</span>
+                <span class='fraction'>40/60</span>
             </div>
         
             
@@ -269,26 +269,26 @@
 <span class="cline-any cline-yes">7x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -320,8 +320,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">7x</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">7x</span>
@@ -444,8 +444,8 @@ export const promoteSolutionToProject = async (solutionId: number, name: string,
                 .where(inArray(projects.solutionId, allSolutionIdsForChallenge))
                 .limit(1);
             
-            <span class="missing-if-branch" title="if path not taken" >I</span>if (existingProject.length &gt; 0) {
-<span class="cstat-no" title="statement not covered" >                throw new Error("A project has already been created from a solution for this challenge.");</span>
+            if (existingProject.length &gt; 0) {
+                throw new Error("A project has already been created from a solution for this challenge.");
             }
         }
 &nbsp;
@@ -476,9 +476,9 @@ export const promoteSolutionToProject = async (solutionId: number, name: string,
     });
 };
 &nbsp;
-export const createProjectIdea = <span class="fstat-no" title="function not covered" >async </span>(projectId: number, body: string, authorId: number) =&gt; {
-    const [newIdea] = <span class="cstat-no" title="statement not covered" >await db.insert(projectIdeas).values({ projectId, body, ownedBy: authorId, upvotes: 0 }).returning();</span>
-<span class="cstat-no" title="statement not covered" >    return newIdea;</span>
+export const createProjectIdea = async (projectId: number, body: string, authorId: number) =&gt; {
+    const [newIdea] = await db.insert(projectIdeas).values({ projectId, body, ownedBy: authorId, upvotes: 0 }).returning();
+    return newIdea;
 };
 &nbsp;
 export const deleteProjectIdea = <span class="fstat-no" title="function not covered" >async </span>(ideaId: number) =&gt; {
@@ -541,7 +541,7 @@ export const advanceProjectStage = <span class="fstat-no" title="function not co
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2025-07-27T01:58:00.854Z
+                at 2025-07-27T18:31:40.470Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

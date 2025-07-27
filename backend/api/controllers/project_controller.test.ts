@@ -166,6 +166,21 @@ describe("Project Controller", () => {
       expect(res.status).toBe(400);
       expect(res.body.success).toBe(false);
     });
+
+    it("should return 400 when trying to promote an already promoted solution", async () => {
+      const res = await request(app)
+        .post('/api/project/promote')
+        .set('Cookie', cookie)
+        .send({
+          solutionId: solutionId, // Use the same solutionId again
+          name: 'Duplicate Project',
+          description: 'This should fail',
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toBe('A project has already been created from a solution for this challenge.');
+    });
   });
 
   describe('GET /api/project/:id', () => {
@@ -536,6 +551,22 @@ it("should reject vote if project is already done", async () => {
     expect(res.body.message).toMatch(/Tasks can only be created/i);
   });
 
+  it("should not create a task if project is not in development stage", async () => {
+    // This project is in 'brainstorming' by default
+    const res = await request(app)
+      .post('/api/project/task/create')
+      .set('Cookie', cookie)
+      .send({
+        projectId: createdProjectId,
+        title: 'Failed Task',
+        description: 'This task should not be created',
+      });
+
+    expect(res.status).toBe(403);
+    expect(res.body.success).toBe(false);
+    expect(res.body.message).toBe('Tasks can only be created during the development phase');
+  });
+
   it("should return 404 if project does not exist", async () => {
     const res = await request(app)
       .post("/api/project/task/create")
@@ -886,6 +917,30 @@ it("should reject vote if project is already done", async () => {
 
       expect(res.status).toBe(401);
       expect(res.body.success).toBe(false);
+    });
+
+    it("should return 403 when a non-admin user tries to delete another user's idea", async () => {
+      // First, create an idea with the primary user
+      const ideaRes = await request(app)
+        .post('/api/project/idea/create')
+        .set('Cookie', cookie)
+        .send({
+          projectId: createdProjectId,
+          body: 'Idea to be deleted by another user',
+        });
+      const ideaId = ideaRes.body.data.id;
+
+      // Now, register and login a second user
+      const { cookie: cookie2 } = await registerAndLogin();
+
+      // Try to delete the idea with the second user
+      const res = await request(app)
+        .delete(`/api/project/idea/${ideaId}`)
+        .set('Cookie', cookie2);
+
+      expect(res.status).toBe(403);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toBe('Forbidden');
     });
   });
 });
