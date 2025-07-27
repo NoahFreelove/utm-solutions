@@ -6,6 +6,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
 import MarkdownRenderer from '@/components/MarkdownRenderer';
@@ -20,6 +21,9 @@ import {
   getMyReactionForComment,
   checkIfAuthor,
 } from '@/lib/api';
+import SolutionDialog from './SolutionDialog';
+import type { proCon } from '@/pages/ChallengePage';
+import type { User } from '@/components/types.ts';
 
 type SolFeedback = {
   name: string | undefined;
@@ -29,8 +33,8 @@ type SolFeedback = {
 
 interface SolutionCardProps {
   solution: Solution;
-  user: any;
-  initialProConList?: any[];
+  user: User | null;
+  initialProConList?: proCon[];
   onPromoteToProject?: (projectData: {
     title: string;
     description: string;
@@ -38,6 +42,11 @@ interface SolutionCardProps {
   }) => void;
   onSolutionDeleted?: (solutionId: number) => void;
   challengeId: number;
+  pros: proCon[];
+  setPros: (val: proCon[]) => void;
+  cons: proCon[];
+  setCons: (val: proCon[]) => void;
+  fetchChallengeData: () => Promise<void>;
 }
 
 const SolutionCard = ({
@@ -47,8 +56,12 @@ const SolutionCard = ({
   onPromoteToProject,
   onSolutionDeleted,
   challengeId,
+  pros,
+  setPros,
+  cons,
+  setCons,
+  fetchChallengeData,
 }: SolutionCardProps) => {
-  // Internal state management
   const [userVote, setUserVote] = useState<'up' | 'down' | null>(null);
   const [prosConsView, setProsConsView] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -62,13 +75,12 @@ const SolutionCard = ({
   const [currSol, setCurrSol] = useState<number | null>(null);
   const [amIAuthor, setAmIAuthor] = useState(false);
 
-  // Load feedback when component mounts
   useEffect(() => {
     const loadFeedback = async () => {
       try {
         const comments = await getCommentsBySolutionId(solution.id);
         const feedbackData: SolFeedback[] = await Promise.all(
-          comments.data.map(async (comment: any) => {
+          comments.data.map(async (comment) => {
             const type = await getMyReactionForComment(comment.id);
             return {
               name:
@@ -95,7 +107,7 @@ const SolutionCard = ({
       try {
         const res = await checkIfAuthor(challengeId);
         setAmIAuthor(res.data);
-      } catch (error: any) {
+      } catch (error) {
         console.error('Error checking if user is author:', error);
         setAmIAuthor(false);
       }
@@ -190,8 +202,8 @@ const SolutionCard = ({
   const handlePromoteToProject = (projectData: { title: string; description: string }) => {
     onPromoteToProject?.({ ...projectData, solutionId: solution.id });
   };
-  console.log('solution author:', solution.author.id);
-  console.log('user:', user.id);
+  // console.log('solution author:', solution.author.id);
+  // console.log('user:', user.id);
 
   return (
     <div>
@@ -199,23 +211,38 @@ const SolutionCard = ({
         <div className="flex justify-between">
           <MarkdownRenderer content={solution.bodyMd} />
           {solution.author.id === user?.id && (
-            <div
-              className="mx-3 hover:bg-red-700 rounded-md min-h-7 max-h-7 min-w-7 max-w-7 flex items-center justify-center hover:fill-white cursor-pointer"
-              onClick={handleDeleteSolution}
-            >
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 15 15"
-                xmlns="http://www.w3.org/2000/svg"
-                className="fill-red-700 hover:fill-white w-full h-full p-1"
+            <div className="flex">
+              <SolutionDialog
+                type="edit"
+                id={challengeId}
+                pros={pros}
+                setPros={setPros}
+                cons={cons}
+                setCons={setCons}
+                fetchChallengeData={fetchChallengeData}
+                text={solution.bodyMd}
+                anonymous={solution.isAnonymous}
+                existingProsCons={solution.prosCons}
+                solutionId={solution.id}
+              />
+              <div
+                className="mx-3 hover:bg-red-700 rounded-md min-h-7 max-h-7 min-w-7 max-w-7 flex items-center justify-center hover:fill-white cursor-pointer"
+                onClick={handleDeleteSolution}
               >
-                <path
-                  d="M5.5 1C5.22386 1 5 1.22386 5 1.5C5 1.77614 5.22386 2 5.5 2H9.5C9.77614 2 10 1.77614 10 1.5C10 1.22386 9.77614 1 9.5 1H5.5ZM3 3.5C3 3.22386 3.22386 3 3.5 3H5H10H11.5C11.7761 3 12 3.22386 12 3.5C12 3.77614 11.7761 4 11.5 4H11V12C11 12.5523 10.5523 13 10 13H5C4.44772 13 4 12.5523 4 12V4L3.5 4C3.22386 4 3 3.77614 3 3.5ZM5 4H10V12H5V4Z"
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                />
-              </svg>
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 15 15"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="fill-red-700 hover:fill-white w-full h-full p-1"
+                >
+                  <path
+                    d="M5.5 1C5.22386 1 5 1.22386 5 1.5C5 1.77614 5.22386 2 5.5 2H9.5C9.77614 2 10 1.77614 10 1.5C10 1.22386 9.77614 1 9.5 1H5.5ZM3 3.5C3 3.22386 3.22386 3 3.5 3H5H10H11.5C11.7761 3 12 3.22386 12 3.5C12 3.77614 11.7761 4 11.5 4H11V12C11 12.5523 10.5523 13 10 13H5C4.44772 13 4 12.5523 4 12V4L3.5 4C3.22386 4 3 3.77614 3 3.5ZM5 4H10V12H5V4Z"
+                    fillRule="evenodd"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </div>
             </div>
           )}
         </div>

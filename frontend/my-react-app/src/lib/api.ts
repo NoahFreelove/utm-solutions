@@ -222,6 +222,24 @@ export const deleteSolution = async (
   }
 };
 
+export const updateSolution = async (
+  solutionId: number,
+  bodyMd: string,
+  isAnonymous: boolean
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const response = await axiosInstance.put(`/solution/${solutionId}`, {
+      bodyMd,
+      isAnonymous,
+    });
+    console.log('response:', response.data);
+    return { success: true, message: 'Solution updated successfully' };
+  } catch (err) {
+    console.error('Error', err);
+    return { success: false, message: 'Failed to update solution' };
+  }
+};
+
 export const createProCon = async (
   id: number,
   title: string,
@@ -242,6 +260,39 @@ export const createProCon = async (
   } catch (err) {
     console.error('Error', err);
     return { success: false, message: 'Failed to create pro cons' };
+  }
+};
+
+export const updateProCon = async (
+  proConId: number,
+  title: string,
+  bodyMd: string,
+  type: 'pro' | 'con',
+  isAnonymous: boolean
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const response = await axiosInstance.put(`/solution/procon/${proConId}`, {
+      title,
+      bodyMd,
+      type,
+      isAnonymous,
+    });
+    return { success: true, message: 'Pro/Con updated successfully' };
+  } catch (err) {
+    console.error('Error', err);
+    return { success: false, message: 'Failed to update pro/con' };
+  }
+};
+
+export const deleteProCon = async (
+  proConId: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const response = await axiosInstance.delete(`/solution/procon/${proConId}`);
+    return { success: true, message: 'Pro/Con deleted successfully' };
+  } catch (err) {
+    console.error('Error', err);
+    return { success: false, message: 'Failed to delete pro/con' };
   }
 };
 

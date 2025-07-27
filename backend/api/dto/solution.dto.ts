@@ -6,6 +6,18 @@ export const CreateSolutionSchema = z.object({
     isAnonymous: z.boolean().optional(),
 }).strict();
 
+export const UpdateSolutionSchema = z.object({
+    bodyMd: z.string().min(1, {message: "Solution body cannot be empty."}),
+    isAnonymous: z.boolean().optional(),
+}).strict();
+
+export const UpdateProConSchema = z.object({
+    title: z.string().min(1, {message: "Title cannot be empty."}),
+    bodyMd: z.string().min(1, {message: "Body cannot be empty."}),
+    type: z.enum(['pro', 'con']),
+    isAnonymous: z.boolean().optional(),
+}).strict();
+
 export const CreateProConSchema = z.object({
     title: z.string().min(1, {message: "Title cannot be empty."}),
     bodyMd: z.string().min(1, {message: "Body cannot be empty."}),
@@ -48,6 +60,8 @@ export const SolutionResponseSchema = z.object({
 
 export type CreateProConDto = z.infer<typeof CreateProConSchema>;
 export type CreateSolutionDto = z.infer<typeof CreateSolutionSchema>;
+export type UpdateProConDto = z.infer<typeof UpdateProConSchema>;
+export type UpdateSolutionDto = z.infer<typeof UpdateSolutionSchema>;
 export type VoteOnSolutionDto = z.infer<typeof VoteOnSolutionSchema>;
 export type SolutionResponseDto = z.infer<typeof SolutionResponseSchema>;
 export type ProConResponseDto = z.infer<typeof ProConResponseSchema>;

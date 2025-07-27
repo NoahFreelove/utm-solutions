@@ -3,29 +3,13 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate, useParams } from 'react-router-dom';
-import {
-  getPostById,
-  logPostView,
-  createSolution,
-  createProCon,
-  deleteSolution,
-  promoteSolutionToProject,
-} from '@/lib/api';
+import { getPostById, logPostView, deleteSolution, promoteSolutionToProject } from '@/lib/api';
 import type { Post, Solution, proConsType } from '@/components/types';
 import PostView from '@/components/PostView';
 import Layout from '@/components/Layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import ThreadView from '@/components/ThreadView.tsx';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import { Switch } from '@/components/ui/switch';
-import ProConInputs from '@/components/ProConInputs';
+import SolutionDialog from '@/components/SolutionDialog';
 import SolutionCard from '@/components/SolutionCard';
 
 export type proCon = {
@@ -47,14 +31,9 @@ const ChallengePage = () => {
   const [error, setError] = useState<string | null>(null);
   const [promotionError, setPromotionError] = useState<string | null>(null);
   const navigate = useNavigate();
-  const [solutionText, setSolutionText] = useState<string>('');
-  const [solutionErr, setSolutionErr] = useState<boolean>(false);
-  const [openSolutionDialog, setOpenSolutionDialog] = useState<boolean>(false);
   const [pros, setPros] = useState<proCon[]>([]);
   const [cons, setCons] = useState<proCon[]>([]);
-  const [proConErr, setProConErr] = useState<'pro' | 'con' | 'procon' | null>(null);
   const [proConList, setProConList] = useState<Record<number, proCon[]>>({});
-  const [anon, setAnon] = useState<boolean>(false);
 
   const fetchChallengeData = useCallback(async () => {
     setLoading(true);
@@ -115,50 +94,6 @@ const ChallengePage = () => {
       fetchChallengeData();
     }
   }, [id, fetchChallengeData]);
-
-  const handleSolutionSubmit = async () => {
-    if (!solutionText) {
-      setSolutionErr(true);
-      return;
-    }
-    const incompleteProFields = pros.some((pro) => !pro.title.trim() || !pro.body.trim());
-    if (incompleteProFields) {
-      setProConErr('pro');
-      return;
-    }
-    const incompleteConFields = cons.some((con) => !con.title.trim() || !con.body.trim());
-    if (incompleteConFields) {
-      setProConErr('con');
-      return;
-    }
-    const submitSolution = await createSolution(Number(id), solutionText, anon);
-    const mergedProCon = pros.concat(cons);
-    for (const procon of mergedProCon) {
-      if (procon.title && procon.body) {
-        await createProCon(Number(submitSolution.id), procon.title, procon.body, procon.type, anon);
-      }
-    }
-    if (submitSolution.success) {
-      setOpenSolutionDialog(false);
-      setSolutionText('');
-      setAnon(false);
-      fetchChallengeData();
-      console.log('solution submitted', submitSolution);
-    } else {
-      console.log('failed to submit solution');
-    }
-    return;
-  };
-
-  useEffect(() => {
-    if (openSolutionDialog === false) {
-      setPros([]);
-      setCons([]);
-      setSolutionErr(false);
-      setProConErr(null);
-      setAnon(false);
-    }
-  }, [openSolutionDialog]);
 
   const handleDeleteSolution = async (id: number) => {
     try {
@@ -251,45 +186,15 @@ const ChallengePage = () => {
         <div className="mt-8">
           <div className="flex justify-between w-full">
             <h2 className="text-2xl font-bold mb-4">Solutions</h2>
-            <Dialog
-              open={openSolutionDialog}
-              onOpenChange={(isOpen) => setOpenSolutionDialog(isOpen)}
-            >
-              <DialogTrigger className="px-4 h-[38px] border rounded-lg text-sm shadow hover:bg-blue-600 hover:text-white">
-                Add Solution
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader className="font-semibold text-xl">
-                  <DialogTitle className="text-xl">Propose a Solution</DialogTitle>
-                  <DialogDescription>
-                    Submit your thoughts to help solve this challenge.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="flex items-center space-x-2">
-                  <p className="text-sm">Anonymous</p>
-                  <Switch className="mt-[1px]" checked={anon} onCheckedChange={setAnon} />
-                </div>
-                <textarea
-                  className="border p-2 rounded-lg w-full min-h-[42px] max-h-[350px]"
-                  placeholder="Enter thoughts and feedback"
-                  onChange={(e) => setSolutionText(e.target.value)}
-                />
-                <div className="flex">
-                  {solutionErr && (
-                    <p className="text-red-500 text-sm">Cannot submit empty solution</p>
-                  )}
-                  <button
-                    className="ml-auto mr-3 bg-gray-100 shadow-sm hover:bg-blue-600 hover:text-white px-6 py-[3px] rounded-lg"
-                    onClick={() => handleSolutionSubmit()}
-                  >
-                    Send
-                  </button>
-                </div>
-                <ProConInputs lst={pros} setLst={setPros} err={proConErr} PorC={'Pro'} />
-                <div className="h-2" />
-                <ProConInputs lst={cons} setLst={setCons} err={proConErr} PorC={'Con'} />
-              </DialogContent>
-            </Dialog>
+            <SolutionDialog
+              type="create"
+              id={Number(id)}
+              pros={pros}
+              setPros={setPros}
+              cons={cons}
+              setCons={setCons}
+              fetchChallengeData={fetchChallengeData}
+            />
           </div>
           {solutions.length > 0 ? (
             <div className="space-y-6">
@@ -302,6 +207,11 @@ const ChallengePage = () => {
                   initialProConList={proConList[solution.id] || []}
                   onPromoteToProject={handlePromoteToProject}
                   onSolutionDeleted={handleDeleteSolution}
+                  pros={pros}
+                  setPros={setPros}
+                  cons={cons}
+                  setCons={setCons}
+                  fetchChallengeData={fetchChallengeData}
                 />
               ))}
             </div>
