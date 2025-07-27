@@ -23,9 +23,9 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">63.49% </span>
+                <span class="strong">60.31% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>40/63</span>
+                <span class='fraction'>38/63</span>
             </div>
         
             
@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">65% </span>
+                <span class="strong">61.66% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>39/60</span>
+                <span class='fraction'>37/60</span>
             </div>
         
             
@@ -236,44 +236,44 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">7x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -335,8 +335,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">7x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">7x</span>
@@ -391,15 +391,15 @@ export const checkProjectMembership = async (userId: number, projectId: number):
         .where(eq(projects.id, projectId))
         .limit(1);
 &nbsp;
-    <span class="missing-if-branch" title="if path not taken" >I</span>if (project.length === 0 || !project[0].teamId) {
+    <span class="missing-if-branch" title="else path not taken" >E</span>if (project.length === 0 || !project[0].teamId) {
         // Project doesn't exist or has no team associated with it (shouldnt happen).
-<span class="cstat-no" title="statement not covered" >        return { isMember: false, isRevealed: null };</span>
+        return { isMember: false, isRevealed: null };
     }
 &nbsp;
-    const teamId = project[0].teamId;
+    const teamId = <span class="cstat-no" title="statement not covered" >project[0].teamId;</span>
 &nbsp;
     // see if the user is a member of that team
-    const membership = await db.select()
+    const membership = <span class="cstat-no" title="statement not covered" >await db.select()</span>
         .from(teamMembers)
         .where(and(
             eq(teamMembers.teamId, teamId),
@@ -408,8 +408,8 @@ export const checkProjectMembership = async (userId: number, projectId: number):
         .limit(1);
 &nbsp;
     // they aint, so return false
-    <span class="missing-if-branch" title="else path not taken" >E</span>if (membership.length === 0) {
-        return { isMember: false, isRevealed: null };
+<span class="cstat-no" title="statement not covered" >    if (membership.length === 0) {</span>
+<span class="cstat-no" title="statement not covered" >        return { isMember: false, isRevealed: null };</span>
     }
 &nbsp;
     // see if the team is revealed or not - will decide if we show the team member names
@@ -429,8 +429,8 @@ export const promoteSolutionToProject = async (solutionId: number, name: string,
     return db.transaction(async (tx) =&gt; {
         // verify the solution actually exists
         const solutionResult = await tx.select({ challengeId: solutions.challengeId }).from(solutions).where(eq(solutions.id, solutionId)).limit(1);
-        <span class="missing-if-branch" title="if path not taken" >I</span>if (solutionResult.length === 0) {
-<span class="cstat-no" title="statement not covered" >            throw new Error("Solution not found");</span>
+        if (solutionResult.length === 0) {
+            throw new Error("Solution not found");
         }
         const challengeId = solutionResult[0].challengeId;
 &nbsp;
@@ -541,7 +541,7 @@ export const advanceProjectStage = <span class="fstat-no" title="function not co
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2025-07-26T19:56:14.146Z
+                at 2025-07-27T01:58:00.854Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
