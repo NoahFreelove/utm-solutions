@@ -30,9 +30,14 @@ const steps = [
       "Here's your navigation sidebar! Explore challenges, connect with the community, and share your ideas using these main sections.",
   },
   {
+    selector: '[data-tour="search"]',
+    content:
+      'Use the search bar to quickly find specific challenges, posts, projects or users you\'re interested in.',
+  },
+  {
     selector: '[data-tour="featured-challenge"]',
     content:
-      'This is the Featured Challenge section on your dashboard - the same content you can access from the sidebar.',
+      'This is the Featured Challenge section - participate in the current challenge that the community is working on.',
   },
   {
     selector: '[data-tour="profile-dropdown"]',
@@ -150,9 +155,9 @@ export default function Dashboard() {
                     ...base,
                     '--reactour-accent': '#3b82f6',
                     borderRadius: 10,
-                    maxWidth: '400px',
-                    minWidth: '350px',
-                    padding: '20px',
+                    maxWidth: '500px',
+                    minWidth: '420px',
+                    padding: '28px',
                     fontSize: '16px',
                     lineHeight: '1.5',
                 }),

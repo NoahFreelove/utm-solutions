@@ -119,7 +119,7 @@ export default function SkeletonTopBar() {
         </Link>
 
         {/* Search Bar - desktop only */}
-        <div className="hidden md:flex flex-1 max-w-md mx-8">
+        <div className="hidden md:flex flex-1 max-w-md mx-8" data-tour="search">
           <form onSubmit={handleSearch} className="w-full relative">
             <input
               type="text"
