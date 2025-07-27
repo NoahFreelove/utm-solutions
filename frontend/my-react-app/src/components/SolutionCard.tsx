@@ -21,17 +21,21 @@ import {
   checkIfAuthor,
 } from '@/lib/api';
 
-type SolFeedback = { 
-  name: string | undefined; 
-  response: string; 
-  type: 'up' | 'down' | null 
+type SolFeedback = {
+  name: string | undefined;
+  response: string;
+  type: 'up' | 'down' | null;
 };
 
 interface SolutionCardProps {
   solution: Solution;
   user: any;
   initialProConList?: any[];
-  onPromoteToProject?: (projectData: { title: string; description: string; solutionId: number }) => void;
+  onPromoteToProject?: (projectData: {
+    title: string;
+    description: string;
+    solutionId: number;
+  }) => void;
   onSolutionDeleted?: (solutionId: number) => void;
   challengeId: number;
 }
@@ -69,9 +73,7 @@ const SolutionCard = ({
             return {
               name:
                 comment.author?.first_name || comment.author?.last_name
-                  ? `${comment.author.first_name || ''} ${
-                      comment.author.last_name || ''
-                    }`.trim()
+                  ? `${comment.author.first_name || ''} ${comment.author.last_name || ''}`.trim()
                   : 'Anonymous',
               response: comment.bodyMd,
               type:
@@ -121,13 +123,13 @@ const SolutionCard = ({
   }, [openFeedbackDialog, submitSuccess, currSol, userVote]);
 
   const handleUpvote = () => {
-    setUserVote(prev => prev === 'up' ? null : 'up');
+    setUserVote((prev) => (prev === 'up' ? null : 'up'));
     setOpenFeedbackDialog(true);
     setCurrSol(solution.id);
   };
 
   const handleDownvote = () => {
-    setUserVote(prev => prev === 'down' ? null : 'down');
+    setUserVote((prev) => (prev === 'down' ? null : 'down'));
     setOpenFeedbackDialog(true);
     setCurrSol(solution.id);
   };
@@ -144,21 +146,24 @@ const SolutionCard = ({
 
     try {
       setOpenFeedbackDialog(false);
-      setSolutionFeedback(prev => [...prev, {
-        name: anon
-          ? solution.author.anonAlias
-          : `${solution.author.first_name} ${solution.author.last_name}`,
-        response: feedback,
-        type: userVote,
-      }]);
-      
+      setSolutionFeedback((prev) => [
+        ...prev,
+        {
+          name: anon
+            ? solution.author.anonAlias
+            : `${solution.author.first_name} ${solution.author.last_name}`,
+          response: feedback,
+          type: userVote,
+        },
+      ]);
+
       console.log('ANON Status:', anon);
       const res = await createComment({
         bodyMd: feedback.trim(),
         solutionId: solution.id,
         isAnonymous: anon,
       });
-      
+
       if (userVote) {
         const response = await reactToComment(
           res.data.id,
@@ -166,7 +171,7 @@ const SolutionCard = ({
         );
         console.log('Voted', response.message);
       }
-      
+
       setSubmitSuccess(true);
     } catch (error) {
       console.error('Error submitting feedback:', error);
@@ -185,14 +190,12 @@ const SolutionCard = ({
   const handlePromoteToProject = (projectData: { title: string; description: string }) => {
     onPromoteToProject?.({ ...projectData, solutionId: solution.id });
   };
+  console.log('solution author:', solution.author.id);
+  console.log('user:', user.id);
 
   return (
     <div>
-      <div
-        className={`p-4 border shadow-xs ${
-          prosConsView ? 'rounded-t-lg' : 'rounded-lg'
-        }`}
-      >
+      <div className={`p-4 border shadow-xs ${prosConsView ? 'rounded-t-lg' : 'rounded-lg'}`}>
         <div className="flex justify-between">
           <MarkdownRenderer content={solution.bodyMd} />
           {solution.author.id === user?.id && (
@@ -263,9 +266,7 @@ const SolutionCard = ({
                 height={17}
                 width={17}
                 onClick={() => setShowFeedback(!showFeedback)}
-                className={`cursor-pointer ${
-                  showFeedback ? 'fill-blue-500' : 'fill-black'
-                }`}
+                className={`cursor-pointer ${showFeedback ? 'fill-blue-500' : 'fill-black'}`}
               >
                 <path d="M123.6 391.3c12.9-9.4 29.6-11.8 44.6-6.4c26.5 9.6 56.2 15.1 87.8 15.1c124.7 0 208-80.5 208-160s-83.3-160-208-160S48 160.5 48 240c0 32 12.4 62.8 35.7 89.2c8.6 9.7 12.8 22.5 11.8 35.5c-1.4 18.1-5.7 34.7-11.3 49.4c17-7.9 31.1-16.7 39.4-22.7zM21.2 431.9c1.8-2.7 3.5-5.4 5.1-8.1c10-16.6 19.5-38.4 21.4-62.9C17.7 326.8 0 285.1 0 240C0 125.1 114.6 32 256 32s256 93.1 256 208s-114.6 208-256 208c-37.1 0-72.3-6.4-104.1-17.9c-11.9 8.7-31.3 20.6-54.3 30.6c-15.1 6.6-32.3 12.6-50.1 16.1c-.8 .2-1.6 .3-2.4 .5c-4.4 .8-8.7 1.5-13.2 1.9c-.2 0-.5 .1-.7 .1c-5.1 .5-10.2 .8-15.3 .8c-6.5 0-12.3-3.9-14.8-9.9c-2.5-6-1.1-12.8 3.4-17.4c4.1-4.2 7.8-8.7 11.3-13.5c1.7-2.3 3.3-4.6 4.8-6.9l.3-.5z" />
               </svg>
@@ -318,18 +319,12 @@ const SolutionCard = ({
                   />
                   <div className="flex">
                     {feedbackErr && (
-                      <p className="text-red-500 text-sm">
-                        Cannot submit empty {feedbackErr}
-                      </p>
+                      <p className="text-red-500 text-sm">Cannot submit empty {feedbackErr}</p>
                     )}
                     <div className="flex justify-between w-full items-center">
                       <div className="flex space-x-2">
                         <p className="text-sm">Anonymous</p>
-                        <Switch
-                          className="mt-[2px]"
-                          checked={anon}
-                          onCheckedChange={setAnon}
-                        />
+                        <Switch className="mt-[2px]" checked={anon} onCheckedChange={setAnon} />
                       </div>
                       <button
                         className="ml-auto mr-3 bg-gray-100 shadow-sm hover:bg-blue-600 hover:text-white px-6 py-[3px] rounded-lg"
@@ -348,26 +343,32 @@ const SolutionCard = ({
 
       {/* Promote Action Bar */}
       {amIAuthor && (
-      <div className="bg-gradient-to-r from-green-50 to-blue-50 border border-t-0 px-6 py-4">
-        <div className="flex justify-between items-center">
-          <div className="flex flex-col">
-            <span className="text-sm font-medium text-gray-700">Like this solution?</span>
-            <span className="text-xs text-gray-500">Turn it into a project and start building!</span>
+        <div className="bg-gradient-to-r from-green-50 to-blue-50 border border-t-0 px-6 py-4">
+          <div className="flex justify-between items-center">
+            <div className="flex flex-col">
+              <span className="text-sm font-medium text-gray-700">Like this solution?</span>
+              <span className="text-xs text-gray-500">
+                Turn it into a project and start building!
+              </span>
+            </div>
+            <PromoteToProjectDialog
+              solution={solution}
+              trigger={
+                <button className="flex items-center gap-2 px-6 py-3 rounded-lg transition bg-gradient-to-r from-green-600 to-blue-600 text-white hover:from-green-700 hover:to-blue-700 font-medium shadow-sm">
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fillRule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.293l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                  <span className="text-sm">Promote to Project</span>
+                </button>
+              }
+              onPromote={handlePromoteToProject}
+            />
           </div>
-          <PromoteToProjectDialog
-            solution={solution}
-            trigger={
-              <button className="flex items-center gap-2 px-6 py-3 rounded-lg transition bg-gradient-to-r from-green-600 to-blue-600 text-white hover:from-green-700 hover:to-blue-700 font-medium shadow-sm">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.293l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clipRule="evenodd" />
-                </svg>
-                <span className="text-sm">Promote to Project</span>
-              </button>
-            }
-            onPromote={handlePromoteToProject}
-          />
         </div>
-      </div>
       )}
 
       {/* Pros & Cons Section */}
@@ -385,10 +386,7 @@ const SolutionCard = ({
       {/* Feedback Section */}
       {showFeedback &&
         solutionFeedback?.map((feedback, idx) => (
-          <div
-            key={idx}
-            className="border border-t-0 rounded-b-lg w-[97%] ml-auto p-3 bg-white"
-          >
+          <div key={idx} className="border border-t-0 rounded-b-lg w-[97%] ml-auto p-3 bg-white">
             <p className="mb-2">{feedback.response}</p>
             <div className="flex space-x-1">
               {feedback.type === 'up' && (

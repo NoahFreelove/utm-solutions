@@ -88,7 +88,7 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
     } else {
         if (post.isAnonymous) {
             authorDto = {
-                id: -1,
+                id: author.id,
                 first_name: "Anonymous",
                 last_name: "",
                 anonAlias: author.anonAlias,

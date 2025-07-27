@@ -1,13 +1,8 @@
 //DOCUMENTATION: This file was documented with the help of Cursor using the Claude-4-Sonnet model.
 
-/**
- * ChallengePage.tsx
- * Page for viewing individual challenges with solutions and discussion.
- */
-
 import { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { redirect, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
   getPostById,
   logPostView,
@@ -89,7 +84,7 @@ const ChallengePage = () => {
               console.error('Failed to record viewed challenge locally', e);
             }
             setSolutions(challengeRes.data.solutions);
-            console.log(challengeRes.data.solutions);
+            console.log('solutions:', challengeRes.data.solutions);
             for (const solution of challengeRes.data.solutions) {
               if (Array.isArray(solution.prosCons)) {
                 setProConList((prev) => ({
@@ -101,7 +96,6 @@ const ChallengePage = () => {
                   })),
                 }));
               }
-
             }
           }
         } else {
@@ -175,10 +169,18 @@ const ChallengePage = () => {
     }
   };
 
-  const handlePromoteToProject = async (projectData: { title: string; description: string; solutionId: number }) => {
+  const handlePromoteToProject = async (projectData: {
+    title: string;
+    description: string;
+    solutionId: number;
+  }) => {
     try {
       setPromotionError(null); // Clear any previous promotion errors
-      const result = await promoteSolutionToProject(projectData.solutionId, projectData.title, projectData.description);
+      const result = await promoteSolutionToProject(
+        projectData.solutionId,
+        projectData.title,
+        projectData.description
+      );
       if (result.success) {
         navigate(`/project/${result.data?.id}`);
       } else {
@@ -222,18 +224,22 @@ const ChallengePage = () => {
     <Layout>
       <div className="max-w-4xl mx-auto p-4">
         <PostView post={challenge} />
-        
+
         {/* Promotion Error Display */}
         {promotionError && (
           <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
             <div className="flex items-center">
               <svg className="w-5 h-5 text-red-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                <path
+                  fillRule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                  clipRule="evenodd"
+                />
               </svg>
               <p className="text-red-700 font-medium">Promotion Error</p>
             </div>
             <p className="text-red-600 mt-1">{promotionError}</p>
-            <button 
+            <button
               onClick={() => setPromotionError(null)}
               className="mt-2 text-sm text-red-600 hover:text-red-800 underline"
             >
