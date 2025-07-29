@@ -3,8 +3,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate, useParams } from 'react-router-dom';
-import { getPostById, logPostView, deleteSolution, promoteSolutionToProject } from '@/lib/api';
-import type { Post, Solution, proConsType } from '@/components/types';
+import { getPostById, logPostView, deleteSolution, promoteSolutionToProject, updatePost } from '@/lib/api';
+import type { Post, Solution, proConsType, Challenge } from '@/components/types';
 import PostView from '@/components/PostView';
 import Layout from '@/components/Layout';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -117,6 +117,16 @@ const ChallengePage = () => {
         projectData.description
       );
       if (result.success) {
+        if (challenge && id) {
+          try {
+            await updatePost(Number(id), {
+              acceptedSolutionId: projectData.solutionId
+            });
+            await fetchChallengeData();
+          } catch (updateError) {
+            console.error('Error updating challenge accepted solution:', updateError);
+          }
+        }
         navigate(`/project/${result.data?.id}`);
       } else {
         setPromotionError(`Failed to promote solution to project: ${result.message}`);
@@ -204,6 +214,7 @@ const ChallengePage = () => {
                   challengeId={Number(id)}
                   solution={solution}
                   user={user}
+                  challenge={challenge as Challenge}
                   initialProConList={proConList[solution.id] || []}
                   onPromoteToProject={handlePromoteToProject}
                   onSolutionDeleted={handleDeleteSolution}

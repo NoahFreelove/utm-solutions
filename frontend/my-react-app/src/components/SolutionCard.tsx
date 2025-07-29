@@ -9,10 +9,11 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
+import { Badge } from '@/components/ui/badge';
 import MarkdownRenderer from '@/components/MarkdownRenderer';
 import PromoteToProjectDialog from '@/components/PromoteToProjectDialog';
 import PCList from '@/components/PCList';
-import type { Solution } from '@/components/types';
+import type { Solution, Challenge } from '@/components/types';
 import {
   createComment,
   reactToComment,
@@ -37,6 +38,7 @@ type SolFeedback = {
 interface SolutionCardProps {
   solution: Solution;
   user: User | null;
+  challenge?: Challenge;
   initialProConList?: proCon[];
   onPromoteToProject?: (projectData: {
     title: string;
@@ -55,6 +57,7 @@ interface SolutionCardProps {
 const SolutionCard = ({
   solution,
   user,
+  challenge,
   initialProConList = [],
   onPromoteToProject,
   onSolutionDeleted,
@@ -223,7 +226,17 @@ const SolutionCard = ({
     <div>
       <div className={`p-4 border shadow-xs ${prosConsView ? 'rounded-t-lg' : 'rounded-lg'}`}>
         <div className="flex justify-between">
-          <MarkdownRenderer content={solution.bodyMd} />
+          <div className="flex-1">
+            <MarkdownRenderer content={solution.bodyMd} />
+            {/* Accepted Solution Badge */}
+            {challenge?.acceptedSolutionId === solution.id && (
+              <div className="mt-3">
+                <Badge variant="default" className="bg-green-600 text-white">
+                  ✓ Accepted Solution
+                </Badge>
+              </div>
+            )}
+          </div>
           {solution.author.id === user?.id && (
             <div className="flex">
               <SolutionDialog

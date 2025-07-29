@@ -17,6 +17,7 @@ import {
   createProCon,
   deleteSolution,
   promoteSolutionToProject,
+  updatePost,
 } from '@/lib/api';
 import { type Challenge, type Solution, type proConsType } from '@/components/types';
 import ThreadView from '@/components/ThreadView';
@@ -166,6 +167,16 @@ export default function FeaturedChallenge() {
       setPromotionError(null); // Clear any previous promotion errors
       const result = await promoteSolutionToProject(projectData.solutionId, projectData.title, projectData.description);
       if (result.success) {
+        if (featuredPost) {
+          try {
+            await updatePost(featuredPost.id, {
+              acceptedSolutionId: projectData.solutionId
+            });
+            await fetchFeaturedChallengeData();
+          } catch (updateError) {
+            console.error('Error updating featured challenge accepted solution:', updateError);
+          }
+        }
         navigate(`/project/${result.data?.id}`);
       } else {
         setPromotionError(`Failed to promote solution to project: ${result.message}`);
@@ -293,9 +304,15 @@ export default function FeaturedChallenge() {
                   challengeId={featuredPost.id}
                   solution={solution}
                   user={user}
+                  challenge={featuredPost}
                   initialProConList={proConList[solution.id] || []}
                   onPromoteToProject={handlePromoteToProject}
                   onSolutionDeleted={handleDeleteSolution}
+                  pros={pros}
+                  setPros={setPros}
+                  cons={cons}
+                  setCons={setCons}
+                  fetchChallengeData={fetchFeaturedChallengeData}
                 />
               ))}
             </div>
