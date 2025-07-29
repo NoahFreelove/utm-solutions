@@ -24,6 +24,7 @@ export type AdminUserDto = {
     verified: boolean | null;
     language: "English" | "French" | null;
     region: string | null;
+    banned: boolean | null;
 };
 
 /**
@@ -48,6 +49,7 @@ export const getAllUsers = async (options?: {
         verified: users.verified,
         language: users.language,
         region: users.region,
+        banned: users.banned,
     })
     .from(users);
 
@@ -73,6 +75,7 @@ export const getAllAdmins = async (): Promise<AdminUserDto[]> => {
         verified: users.verified,
         language: users.language,
         region: users.region,
+        banned: users.banned,
     })
     .from(users)
     .where(gte(users.adminLevel, 1))
@@ -109,6 +112,7 @@ export const promoteUserToAdmin = async (userId: number): Promise<AdminUserDto |
             verified: users.verified,
             language: users.language,
             region: users.region,
+            banned: users.banned,
         });
 
     return result ?? null;
@@ -144,6 +148,7 @@ export const demoteAdminToUser = async (userId: number): Promise<AdminUserDto | 
             verified: users.verified,
             language: users.language,
             region: users.region,
+            banned: users.banned,
         });
 
     return result ?? null;
@@ -179,6 +184,7 @@ export const promoteAdminToSuperAdmin = async (userId: number): Promise<AdminUse
             verified: users.verified,
             language: users.language,
             region: users.region,
+            banned: users.banned,
         });
 
     return result ?? null;
@@ -211,8 +217,78 @@ export const deleteReport = async (reportId: number): Promise<boolean> => {
 };
 
 /**
- * Bans a user by ID.
+ * Bans a user by setting their banned status to true.
  */
-export const banUser = async (userId: number): Promise<boolean> => {
+export const banUser = async (userId: number): Promise<AdminUserDto | null> => {
+    // Check if user exists
+    const currentUser = await getUserById(userId);
+    if (!currentUser) {
+        throw new Error(`User with ID ${userId} does not exist.`);
+    }
 
+    // Prevent banning super admins
+    if (currentUser.adminLevel === 2) {
+        throw new Error("Super admins cannot be banned.");
+    }
+
+    // Check if already banned
+    if (currentUser.banned) {
+        throw new Error("User is already banned.");
+    }
+
+    const [ result ] = await db.update(users)
+        .set({ banned: true })
+        .where(eq(users.id, userId))
+        .returning({
+            id: users.id,
+            email: users.email,
+            first_name: users.first_name,
+            last_name: users.last_name,
+            anonAlias: users.anonAlias,
+            avatarUrl: users.avatarUrl,
+            createdAt: users.createdAt,
+            adminLevel: users.adminLevel,
+            verified: users.verified,
+            language: users.language,
+            region: users.region,
+            banned: users.banned,
+        });
+
+    return result ?? null;
+};
+
+/**
+ * Unbans a user by setting their banned status to false.
+ */
+export const unbanUser = async (userId: number): Promise<AdminUserDto | null> => {
+    // Check if user exists
+    const currentUser = await getUserById(userId);
+    if (!currentUser) {
+        throw new Error(`User with ID ${userId} does not exist.`);
+    }
+
+    // Check if already unbanned
+    if (!currentUser.banned) {
+        throw new Error("User is not currently banned.");
+    }
+
+    const [ result ] = await db.update(users)
+        .set({ banned: false })
+        .where(eq(users.id, userId))
+        .returning({
+            id: users.id,
+            email: users.email,
+            first_name: users.first_name,
+            last_name: users.last_name,
+            anonAlias: users.anonAlias,
+            avatarUrl: users.avatarUrl,
+            createdAt: users.createdAt,
+            adminLevel: users.adminLevel,
+            verified: users.verified,
+            language: users.language,
+            region: users.region,
+            banned: users.banned,
+        });
+
+    return result ?? null;
 };

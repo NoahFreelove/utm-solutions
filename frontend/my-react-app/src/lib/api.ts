@@ -1114,3 +1114,126 @@ export const unfollowPost = async (postId: number): Promise<{ success: boolean; 
   }
 };
 
+// ============================================================================
+// ADMIN API FUNCTIONS
+// ============================================================================
+
+export const getAllUsers = async (options?: {
+  limit?: number;
+  offset?: number;
+}): Promise<{ success: boolean; data: any[]; pagination?: any; message: string }> => {
+  try {
+    const { limit = 50, offset = 0 } = options || {};
+    const res = await axiosInstance.get(`/admin/users?limit=${limit}&offset=${offset}`);
+    return res.data;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to fetch users',
+      data: []
+    };
+  }
+};
+
+export const getAllAdmins = async (): Promise<{ success: boolean; data: any[]; message: string }> => {
+  try {
+    const res = await axiosInstance.get('/admin/admins');
+    return res.data;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to fetch admins',
+      data: []
+    };
+  }
+};
+
+export const promoteUserToAdmin = async (userId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/admin/users/${userId}/promote`);
+    return res.data;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to promote user'
+    };
+  }
+};
+
+export const demoteAdminToUser = async (userId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/admin/users/${userId}/demote`);
+    return res.data;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to demote admin'
+    };
+  }
+};
+
+export const promoteAdminToSuperAdmin = async (userId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/admin/admins/${userId}/promote-super`);
+    return res.data;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to promote to super admin'
+    };
+  }
+};
+
+export const banUser = async (userId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/admin/users/${userId}/ban`);
+    return res.data;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to ban user'
+    };
+  }
+};
+
+export const unbanUser = async (userId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/admin/users/${userId}/unban`);
+    return res.data;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to unban user'
+    };
+  }
+};
+
+export const getAllReports = async (options?: {
+  limit?: number;
+  offset?: number;
+}): Promise<{ success: boolean; data: any[]; pagination?: any; message: string }> => {
+  try {
+    const { limit = 50, offset = 0 } = options || {};
+    const res = await axiosInstance.get(`/admin/reports?limit=${limit}&offset=${offset}`);
+    return res.data;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to fetch reports',
+      data: []
+    };
+  }
+};
+
+export const deleteReport = async (reportId: number): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.delete(`/admin/reports/${reportId}`);
+    return res.data;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to delete report'
+    };
+  }
+};
+
