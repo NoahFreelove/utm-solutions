@@ -20,12 +20,15 @@ import {
   getCommentsBySolutionId,
   getMyReactionForComment,
   checkIfAuthor,
+  deleteCommentById,
 } from '@/lib/api';
 import SolutionDialog from './SolutionDialog';
 import type { proCon } from '@/pages/ChallengePage';
 import type { User } from '@/components/types.ts';
 
 type SolFeedback = {
+  id: number;
+  author_id: number;
   name: string | undefined;
   response: string;
   type: 'up' | 'down' | null;
@@ -83,6 +86,8 @@ const SolutionCard = ({
           comments.data.map(async (comment) => {
             const type = await getMyReactionForComment(comment.id);
             return {
+              id: comment.id,
+              author_id: comment.author.id,
               name:
                 comment.author?.first_name || comment.author?.last_name
                   ? `${comment.author.first_name || ''} ${comment.author.last_name || ''}`.trim()
@@ -158,16 +163,6 @@ const SolutionCard = ({
 
     try {
       setOpenFeedbackDialog(false);
-      setSolutionFeedback((prev) => [
-        ...prev,
-        {
-          name: anon
-            ? solution.author.anonAlias
-            : `${solution.author.first_name} ${solution.author.last_name}`,
-          response: feedback,
-          type: userVote,
-        },
-      ]);
 
       console.log('ANON Status:', anon);
       const res = await createComment({
@@ -175,6 +170,16 @@ const SolutionCard = ({
         solutionId: solution.id,
         isAnonymous: anon,
       });
+      setSolutionFeedback((prev) => [
+        ...prev,
+        {
+          id: res.data.id,
+          author_id: Number(user?.id),
+          name: anon ? user?.anonAlias : `${user?.first_name} ${user?.last_name}`,
+          response: feedback,
+          type: userVote,
+        },
+      ]);
 
       if (userVote) {
         const response = await reactToComment(
@@ -196,6 +201,15 @@ const SolutionCard = ({
       onSolutionDeleted?.(solution.id);
     } catch (error) {
       console.error('Error deleting solution:', error);
+    }
+  };
+
+  const handleDeleteFeedback = async (feedback_id: number) => {
+    try {
+      await deleteCommentById(feedback_id);
+      fetchChallengeData();
+    } catch (error) {
+      console.error('Error deleteing solution feedback');
     }
   };
 
@@ -414,7 +428,29 @@ const SolutionCard = ({
       {showFeedback &&
         solutionFeedback?.map((feedback, idx) => (
           <div key={idx} className="border border-t-0 rounded-b-lg w-[97%] ml-auto p-3 bg-white">
-            <p className="mb-2">{feedback.response}</p>
+            <div className="flex justify-between">
+              <p className="mb-2">{feedback.response}</p>
+              {feedback.author_id === Number(user?.id) && (
+                <div
+                  className="mx-3 hover:bg-red-700 rounded-md min-h-7 max-h-7 min-w-7 max-w-7 flex items-center justify-center hover:fill-white cursor-pointer"
+                  onClick={() => handleDeleteFeedback(feedback.id)}
+                >
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 15 15"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="fill-red-700 hover:fill-white w-full h-full p-1"
+                  >
+                    <path
+                      d="M5.5 1C5.22386 1 5 1.22386 5 1.5C5 1.77614 5.22386 2 5.5 2H9.5C9.77614 2 10 1.77614 10 1.5C10 1.22386 9.77614 1 9.5 1H5.5ZM3 3.5C3 3.22386 3.22386 3 3.5 3H5H10H11.5C11.7761 3 12 3.22386 12 3.5C12 3.77614 11.7761 4 11.5 4H11V12C11 12.5523 10.5523 13 10 13H5C4.44772 13 4 12.5523 4 12V4L3.5 4C3.22386 4 3 3.77614 3 3.5ZM5 4H10V12H5V4Z"
+                      fillRule="evenodd"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </div>
+              )}
+            </div>
             <div className="flex space-x-1">
               {feedback.type === 'up' && (
                 <div className="bg-blue-600 items-center justify-center flex p-1 rounded-full text-white">

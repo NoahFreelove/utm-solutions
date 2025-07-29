@@ -46,7 +46,7 @@ export default function SolutionDialog({
   existingProsCons,
   solutionId,
 }: SolutionDialogProps) {
-  console.log('anonymous:', anonymous);
+  // console.log('anonymous:', anonymous);
   const [openSolutionDialog, setOpenSolutionDialog] = useState<boolean>(false);
   const [anon, setAnon] = useState<boolean>(anonymous ? anonymous : false);
   const [solutionErr, setSolutionErr] = useState<boolean>(false);
@@ -54,7 +54,7 @@ export default function SolutionDialog({
   const [solutionText, setSolutionText] = useState<string>(text ? text : '');
   const [existingProsConsData, setExistingProsConsData] = useState<proConsType[]>([]);
   const [originalProsCons, setOriginalProsCons] = useState<proConsType[]>([]);
-  console.log('solution dialog procon:', pros, cons);
+  // console.log('solution dialog procon:', pros, cons);
 
   useEffect(() => {
     if (type === 'edit' && existingProsCons && openSolutionDialog) {
