@@ -1,9 +1,23 @@
+/**
+ * @file chatbot_controller.ts
+ * @description Controller for handling chatbot-related operations including sending messages to the AI assistant
+ * and processing responses. This controller interacts with OpenAI services to provide an accessibility
+ * assistant for site navigation help.
+ */
+
 import {NextFunction, Request, Response} from "express";
 import {getUserById} from "../db/queries/user_queries.js";
 import {enforceSchema} from "../dto/common.dto.js";
 import {ChatBotRequestDto, ChatBotRequestSchema, MessageRole, ChatBotResponseDto} from "../dto/chatbot.dto.js"
 import {getGptResponse} from "../services/openai_service.js";
 
+/**
+ * @description Generates the initial system prompt for the chatbot based on user information.
+ * This prompt sets up the chatbot as "Site Guide", an accessibility assistant for the website.
+ * 
+ * @param {number} userId - The ID of the user initiating the conversation
+ * @returns {Promise<string | null>} The formatted system prompt or null if user not found
+ */
 const getStarterPrompt = async (userId: number): Promise<string | null> => {
     const user = await getUserById(userId);
     if (!user) {
@@ -32,6 +46,17 @@ When answering:\n1. Use clear, concise language.\n2. Favour step-by-step instruc
 }
 
 
+/**
+ * @route POST /api/chatbot/send
+ * @access Private
+ * @description Processes a user message to the chatbot, generates a response using OpenAI,
+ * and returns the structured response with any extracted links.
+ * 
+ * @param {Request} req - Express request object containing the message data and user context
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function
+ * @returns {Promise<any>} JSON response with status code, success flag, message, and chatbot response data
+ */
 export const sendMessage = async (req: Request, res: Response, next: NextFunction): Promise<any>  => {
     const userId = req.user.userId;
     if (!userId) return res.status(401).json({ success: false, message: "Unauthorized" });

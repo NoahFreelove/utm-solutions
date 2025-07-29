@@ -207,7 +207,7 @@ cd project-4-utm-solutions/frontend/my-react-app
 #### b. Install dependencies:
 
 ```bash
-npm install
+npm install --legacy-peer-deps
 ```
 
 #### c. Start the frontend development server:

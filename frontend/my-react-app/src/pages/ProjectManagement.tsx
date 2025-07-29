@@ -440,20 +440,30 @@ const TaskManager = ({
   const [taskTitle, setTaskTitle] = useState('');
   const [taskDesc, setTaskDesc] = useState('');
   const [taskDue, setTaskDue] = useState<Date | undefined>();
+  const [taskTime, setTaskTime] = useState('');
 
   const handleCreateTask = async () => {
     if (!taskTitle.trim()) return;
+    
+    let dueDateTime = taskDue;
+    if (taskDue && taskTime) {
+      const [hours, minutes] = taskTime.split(':').map(Number);
+      dueDateTime = new Date(taskDue);
+      dueDateTime.setHours(hours, minutes, 0, 0);
+    }
+    
     const res = await createProjectTask({
       projectId,
       title: taskTitle.trim(),
       description: taskDesc || undefined,
-      dueDate: taskDue?.toISOString(),
+      dueDate: dueDateTime?.toISOString(),
     });
     if (res.success && res.data) {
       setTaskList((prev) => [...prev, res.data]);
       setTaskTitle('');
       setTaskDesc('');
       setTaskDue(undefined);
+      setTaskTime('');
       setOpenTaskDialog(false);
     }
   };
@@ -478,8 +488,8 @@ const TaskManager = ({
     <Card className="p-4 hover:shadow-md transition-shadow flex items-start gap-4">
       <button
         onClick={() => toggleTask(task.id, !(task.is_done || task.isDone))}
-        className="mt-1"
-        title={task.is_done || task.isDone ? 'Mark as not done' : 'Mark as done'}
+        className="mt-1 cursor-pointer"
+        title={task.is_done || task.isDone ? 'Mark as incomplete' : 'Mark as complete'}
         disabled={isDone}
       >
         <CheckCircleIcon
@@ -504,13 +514,18 @@ const TaskManager = ({
             <CalendarIcon className="w-4 h-4 text-gray-400" />
             <span className="text-sm text-gray-500">
               {new Date(task.dueDate || task.due_date).toLocaleDateString()}
+              {' at '}
+              {new Date(task.dueDate || task.due_date).toLocaleTimeString([], { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+              })}
             </span>
           </div>
         )}
       </div>
       <button
         onClick={() => deleteProjectTask(task.id)}
-        className="text-gray-400 hover:text-red-500"
+        className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors duration-200"
         title="Delete task"
         disabled={isDone}
       >
@@ -544,6 +559,15 @@ const TaskManager = ({
               <div>
                 <p className="text-sm mb-2">Due Date</p>
                 <Calendar mode="single" selected={taskDue} onSelect={setTaskDue as any} />
+              </div>
+              <div>
+                <p className="text-sm mb-2">Due Time (optional)</p>
+                <Input 
+                  type="time" 
+                  value={taskTime} 
+                  onChange={(e) => setTaskTime(e.target.value)}
+                  placeholder="Select time"
+                />
               </div>
             </div>
             <DialogFooter>
@@ -681,13 +705,10 @@ const FinishedProject = (projectData) => {
             {project.memberData.map((member: any, idx: number) => (
               <div key={idx} className="bg-white border rounded-lg p-4 shadow-sm">
                 <h3 className="font-semibold text-lg text-gray-800">
-                  {/* SECURITY: Triple-check that we only show real names for done projects */}
                   {isProjectDone && member.realName ? member.realName : member.name}
                 </h3>
-                {isProjectDone && (
-                  <p className="text-xs text-green-600 mb-2">✅ Identity revealed - project completed</p>
-                )}
-                <div className="mt-2">
+
+               {/* <div className="mt-2">
                   <p className="text-sm font-medium text-gray-600 mb-1">Contributed Skills:</p>
                   <div className="flex flex-wrap gap-1">
                     {member.strengths.map((strength: string, i: number) => (
@@ -696,7 +717,7 @@ const FinishedProject = (projectData) => {
                       </Badge>
                     ))}
                   </div>
-                </div>
+                </div>*/}
               </div>
             ))}
           </div>

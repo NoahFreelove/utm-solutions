@@ -1,3 +1,10 @@
+/**
+ * @file profile_controller.ts
+ * @description Controller for handling user profile routes including viewing, updating, and managing
+ * user profiles. This controller interacts with the database to perform operations related to user profiles,
+ * followers/following, user attributes, interests, profile pictures, posts, and projects.
+ */
+
 import {NextFunction, Request, Response} from "express";
 import {
     getUserById,
@@ -39,8 +46,25 @@ import {
 } from "../db/queries/project_queries.js";
 import {eq} from "drizzle-orm";
 
+/**
+ * @typedef {typeof users.$inferSelect} User
+ * @description Represents a user entity from the database schema
+ */
 type User = typeof users.$inferSelect;
 
+/**
+ * @function getUserProfile
+ * @description Retrieves a user profile by their ID, including attributes, interests, follower counts,
+ * and following status relative to the current authenticated user.
+ * 
+ * @route GET /api/profile/:id
+ * @access Private - Only for authenticated users
+ * 
+ * @param {Request} req - Express request object with user ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with user profile data
+ */
 export const getUserProfile = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const {id} = req.params;
@@ -86,6 +110,18 @@ export const getUserProfile = async (req: Request, res: Response, next: NextFunc
     }
 }
 
+/**
+ * @function getProfile
+ * @description Retrieves the profile of the currently authenticated user.
+ * 
+ * @route GET /api/profile/me
+ * @access Private - Requires authentication
+ * 
+ * @param {Request} req - Express request object with authenticated user information
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with user profile data
+ */
 export const getProfile = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const userId = req.user.userId;
@@ -111,6 +147,18 @@ export const getProfile = async (req: Request, res: Response, next: NextFunction
     }
 }
 
+/**
+ * @function follow
+ * @description Allows the authenticated user to follow another user by their ID.
+ * 
+ * @route POST /api/profile/follow/:id
+ * @access Private - Requires authentication
+ * 
+ * @param {Request} req - Express request object with target user ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response indicating success or failure of the follow action
+ */
 export const follow = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -136,6 +184,18 @@ export const follow = async (req: Request, res: Response, next: NextFunction): P
     }
 }
 
+/**
+ * @function unfollow
+ * @description Allows the authenticated user to unfollow another user they are currently following.
+ * 
+ * @route DELETE /api/profile/unfollow/:id
+ * @access Private - Requires authentication
+ * 
+ * @param {Request} req - Express request object with target user ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response indicating success or failure of the unfollow action
+ */
 export const unfollow = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
@@ -161,6 +221,19 @@ export const unfollow = async (req: Request, res: Response, next: NextFunction):
     }
 }
 
+/**
+ * @function updateAttributesHandler
+ * @description Updates the attributes of the authenticated user. This is a legacy handler that
+ * delegates to updateUserAttributes.
+ * 
+ * @route PUT /api/profile/attributes
+ * @access Private - Requires authentication
+ * 
+ * @param {Request} req - Express request object with attribute data in the body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response indicating success or failure of the attribute update
+ */
 export const updateAttributesHandler = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const data = enforceSchema<UpdateUserAttributesDto>(UpdateUserAttributesSchema, req.body, res);
@@ -175,6 +248,19 @@ export const updateAttributesHandler = async (req: Request, res: Response, next:
     }
 };
 
+/**
+ * @function uploadProfilePicture
+ * @description Uploads a new profile picture for the authenticated user to Cloudinary.
+ * The image is stored in Cloudinary and the URL is saved to the user's profile.
+ * 
+ * @route POST /api/profile/upload-profile-picture
+ * @access Private - Requires authentication
+ * 
+ * @param {Request} req - Express request object with image data in the body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with the uploaded image URL
+ */
 export const uploadProfilePicture = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const userId = req.user.userId;
@@ -211,6 +297,19 @@ export const uploadProfilePicture = async (req: Request, res: Response, next: Ne
     }
 }
 
+/**
+ * @function deleteProfilePicture
+ * @description Deletes the current profile picture of the authenticated user from Cloudinary
+ * and removes the reference from the user's profile.
+ * 
+ * @route DELETE /api/profile/delete-profile-picture
+ * @access Private - Requires authentication
+ * 
+ * @param {Request} req - Express request object
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response indicating success of the deletion
+ */
 export const deleteProfilePicture = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const userId = req.user.id;
@@ -235,6 +334,18 @@ export const deleteProfilePicture = async (req: Request, res: Response, next: Ne
 }
 
 
+/**
+ * @function updateUserAttributes
+ * @description Updates the custom attributes of the authenticated user's profile.
+ * 
+ * @route PUT /api/profile/attributes
+ * @access Private - Requires authentication
+ * 
+ * @param {Request} req - Express request object with attribute data in the body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response indicating success of the attribute update
+ */
 export const updateUserAttributes = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const userId = req.user.userId;
@@ -250,6 +361,18 @@ export const updateUserAttributes = async (req: Request, res: Response, next: Ne
     }
 }
 
+/**
+ * @function updateUserInterests
+ * @description Updates the interests of the authenticated user's profile.
+ * 
+ * @route PUT /api/profile/interests
+ * @access Private - Requires authentication
+ * 
+ * @param {Request} req - Express request object with interest data in the body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response indicating success of the interests update
+ */
 export const updateUserInterests = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const userId = req.user.userId;
@@ -265,6 +388,18 @@ export const updateUserInterests = async (req: Request, res: Response, next: Nex
     }
 }
 
+/**
+ * @function updateUserProfile
+ * @description Updates the core profile information of the authenticated user, such as name, email, etc.
+ * 
+ * @route PUT /api/profile/update
+ * @access Private - Requires authentication
+ * 
+ * @param {Request} req - Express request object with profile data in the body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with updated user data
+ */
 export const updateUserProfile = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const userId = req.user.userId;
@@ -323,7 +458,19 @@ export const updateUserProfile = async (req: Request, res: Response, next: NextF
 }
 
 
-// get list of human interests
+/**
+ * @function getHumanInterests
+ * @description Retrieves the list of all available human interests from the database.
+ * These are predefined interests that users can select for their profiles.
+ * 
+ * @route GET /api/profile/valid-interests
+ * @access Public
+ * 
+ * @param {Request} req - Express request object
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with list of available interests
+ */
 export const getHumanInterests = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const interests = await db.select().from(humanInterests);
@@ -336,6 +483,19 @@ export const getHumanInterests = async (req: Request, res: Response, next: NextF
     }
 }
 
+/**
+ * @function getHumanAttributes
+ * @description Retrieves the list of all available human attributes from the database.
+ * These are predefined attributes that users can set for their profiles.
+ * 
+ * @route GET /api/profile/valid-attributes
+ * @access Public
+ * 
+ * @param {Request} req - Express request object
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with list of available attributes
+ */
 export const getHumanAttributes = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const attributes = await db.select().from(humanAttributes);
@@ -348,6 +508,18 @@ export const getHumanAttributes = async (req: Request, res: Response, next: Next
     }
 }
 
+/**
+ * @function getUserFollowerCount
+ * @description Gets the count of followers for a specified user by their ID.
+ * 
+ * @route GET /api/profile/:id/follower-count
+ * @access Public
+ * 
+ * @param {Request} req - Express request object with user ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with follower count
+ */
 export const getUserFollowerCount = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const userId = parseInt(req.params.id);
@@ -361,6 +533,18 @@ export const getUserFollowerCount = async (req: Request, res: Response, next: Ne
     }
 };
 
+/**
+ * @function getUserFollowingCount
+ * @description Gets the count of users that a specified user is following.
+ * 
+ * @route GET /api/profile/:id/following-count
+ * @access Public
+ * 
+ * @param {Request} req - Express request object with user ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with following count
+ */
 export const getUserFollowingCount = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const userId = parseInt(req.params.id);
@@ -374,6 +558,18 @@ export const getUserFollowingCount = async (req: Request, res: Response, next: N
     }
 };
 
+/**
+ * @function getFollowersList
+ * @description Gets the list of users who follow a specified user by their ID.
+ * 
+ * @route GET /api/profile/:id/followers
+ * @access Public
+ * 
+ * @param {Request} req - Express request object with user ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with list of followers
+ */
 export const getFollowersList = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const userId = parseInt(req.params.id);
@@ -387,6 +583,18 @@ export const getFollowersList = async (req: Request, res: Response, next: NextFu
     }
 };
 
+/**
+ * @function getFollowingList
+ * @description Gets the list of users that a specified user is following.
+ * 
+ * @route GET /api/profile/:id/following
+ * @access Public
+ * 
+ * @param {Request} req - Express request object with user ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with list of users being followed
+ */
 export const getFollowingList = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const userId = parseInt(req.params.id);
@@ -400,6 +608,18 @@ export const getFollowingList = async (req: Request, res: Response, next: NextFu
     }
 };
 
+/**
+ * @function getUserPosts
+ * @description Retrieves all posts created by a specified user by their ID.
+ * 
+ * @route GET /api/profile/:id/posts
+ * @access Public
+ * 
+ * @param {Request} req - Express request object with user ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with list of user's posts
+ */
 export const getUserPosts = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const userId = parseInt(req.params.id);
@@ -416,6 +636,18 @@ export const getUserPosts = async (req: Request, res: Response, next: NextFuncti
     }
 }
 
+/**
+ * @function getUserProjects
+ * @description Retrieves all projects associated with a specified user by their ID.
+ * 
+ * @route GET /api/profile/:id/projects
+ * @access Public
+ * 
+ * @param {Request} req - Express request object with user ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with list of user's projects
+ */
 export const getUserProjects = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
     try {
         const userId = parseInt(req.params.id);

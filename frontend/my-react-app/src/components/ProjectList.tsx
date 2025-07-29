@@ -82,6 +82,7 @@ function ProjectFilterCategories({ onStageFilter, allowFilters }: { onStageFilte
 
   const filters = [
     { key: 'all', label: 'All Projects' },
+    { key: 'interests', label: 'My Interests' },
     { key: 'brainstorming', label: 'Brainstorming' },
     { key: 'development', label: 'Development' },
     { key: 'done', label: 'Completed' },

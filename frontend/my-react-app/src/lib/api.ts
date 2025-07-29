@@ -1,4 +1,4 @@
-import type { ProjectIdea } from '@/components/types';
+import type { ProjectIdea, proConsType } from '@/components/types';
 import axiosInstance from './axios';
 
 // post api/auth/login
@@ -161,6 +161,19 @@ export const getCommentsByProjectId = async (
   }
 };
 
+export const getCommentsBySolutionId = async (
+  solutionId: number
+): Promise<{ success: boolean; data: any[] }> => {
+  try {
+    const res = await axiosInstance.get(`/comment/post/by_solution/${solutionId}`);
+    console.log('chats responses:');
+    return res.data;
+  } catch (error) {
+    console.error('Failed to fetch comments for solution', error);
+    return { success: false, data: [] };
+  }
+};
+
 export const getSolutionsByChallengeId = async (
   challengeId: number
 ): Promise<{
@@ -174,6 +187,72 @@ export const getSolutionsByChallengeId = async (
   } catch (error) {
     console.error('Failed to fetch solutions for challenge', error);
     return { success: false, message: 'Failed to fetch solutions for challenge', data: [] };
+  }
+};
+
+export const createSolution = async (
+  challengeId: number,
+  bodyMd: string,
+  isAnonymous: boolean
+): Promise<{ success: boolean; message: string; id: number }> => {
+  try {
+    const response = await axiosInstance.post(`/solution/`, {
+      challengeId,
+      bodyMd,
+      isAnonymous,
+    });
+    console.log('RESONSE:', response.data);
+    return { success: true, message: response.data, id: response.data.id };
+  } catch (err) {
+    console.error('Error:', err);
+    return { success: false, message: 'Failed to create solution', id: challengeId };
+  }
+};
+
+export const deleteSolution = async (
+  solutionId: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const response = await axiosInstance.delete(`/solution/${solutionId}`);
+    console.log(response.data);
+    return { success: true, message: 'Solution deleted successfuly' };
+  } catch (err) {
+    console.error('Error', err);
+    return { success: false, message: 'Failed to delete solution' };
+  }
+};
+
+export const createProCon = async (
+  id: number,
+  title: string,
+  bodyMd: string,
+  type: 'pro' | 'con',
+  isAnonymous: boolean | undefined
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    console.log('pro data:', { id, title, bodyMd, type, isAnonymous });
+    const response = await axiosInstance.post(`/solution/${id}/procon`, {
+      title: title,
+      bodyMd: bodyMd,
+      type: type,
+      isAnonymous: isAnonymous,
+    });
+    console.log('pro result', response.data);
+    return { success: true, message: response.data };
+  } catch (err) {
+    console.error('Error', err);
+    return { success: false, message: 'Failed to create pro cons' };
+  }
+};
+
+export const getProsCons = async (
+  id: number
+): Promise<{ success: true; message: proConsType[] } | { success: false; error: string }> => {
+  try {
+    const response = await axiosInstance.get(`/solution/${id}`);
+    return { success: true, message: response.data };
+  } catch (err) {
+    return { success: false, error: 'Failed to fetch pros and cons' };
   }
 };
 
@@ -229,6 +308,7 @@ export const createComment = async (commentData: {
   postId?: number;
   projectId?: number;
   parentId?: number;
+  solutionId?: number;
   isAnonymous?: boolean;
 }): Promise<{ success: boolean; data?: any; message: string }> => {
   try {
@@ -833,11 +913,16 @@ export const addProjectInterest = async (projectId: number, interestName: string
 
 export const removeProjectInterest = async (projectId: number, interestName: string) => {
   try {
-    const response = await axiosInstance.delete(`/project/${projectId}/interests`, { data: { interestName } });
+    const response = await axiosInstance.delete(`/project/${projectId}/interests`, {
+      data: { interestName },
+    });
     return response.data;
   } catch (error: any) {
     console.error('Error removing project interest:', error);
-    return { success: false, message: error.response?.data?.message || 'Failed to remove interest' };
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to remove interest',
+    };
   }
 };
 
@@ -856,7 +941,9 @@ export const getAllAttributes = async () => {
 
 export const addProjectAttribute = async (projectId: number, attributeName: string) => {
   try {
-    const response = await axiosInstance.post(`/project/${projectId}/attributes`, { attributeName });
+    const response = await axiosInstance.post(`/project/${projectId}/attributes`, {
+      attributeName,
+    });
     return response.data;
   } catch (error: any) {
     console.error('Error adding project attribute:', error);
@@ -866,11 +953,16 @@ export const addProjectAttribute = async (projectId: number, attributeName: stri
 
 export const removeProjectAttribute = async (projectId: number, attributeName: string) => {
   try {
-    const response = await axiosInstance.delete(`/project/${projectId}/attributes`, { data: { attributeName } });
+    const response = await axiosInstance.delete(`/project/${projectId}/attributes`, {
+      data: { attributeName },
+    });
     return response.data;
   } catch (error: any) {
     console.error('Error removing project attribute:', error);
-    return { success: false, message: error.response?.data?.message || 'Failed to remove attribute' };
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to remove attribute',
+    };
   }
 };
 
@@ -933,7 +1025,9 @@ export const joinProject = async (
   }
 };
 
-export const leaveProject = async (projectId: number): Promise<{ success: boolean; message: string }> => {
+export const leaveProject = async (
+  projectId: number
+): Promise<{ success: boolean; message: string }> => {
   try {
     const res = await axiosInstance.post(`/project/${projectId}/leave`);
     return { success: true, message: res.data.message };
@@ -1084,7 +1178,9 @@ export const deleteProjectTaskApi = async (
 
 // ---------------- Post Follow ----------------
 
-export const getMyFollowForPost = async (postId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+export const getMyFollowForPost = async (
+  postId: number
+): Promise<{ success: boolean; data?: any; message: string }> => {
   try {
     const res = await axiosInstance.get(`/post/follow/${postId}`);
     return { success: true, data: res.data.data, message: res.data.message } as any;
@@ -1096,7 +1192,9 @@ export const getMyFollowForPost = async (postId: number): Promise<{ success: boo
   }
 };
 
-export const followPost = async (postId: number): Promise<{ success: boolean; message: string }> => {
+export const followPost = async (
+  postId: number
+): Promise<{ success: boolean; message: string }> => {
   try {
     const res = await axiosInstance.post(`/post/follow/${postId}`);
     return { success: true, message: res.data.message };
@@ -1105,7 +1203,9 @@ export const followPost = async (postId: number): Promise<{ success: boolean; me
   }
 };
 
-export const unfollowPost = async (postId: number): Promise<{ success: boolean; message: string }> => {
+export const unfollowPost = async (
+  postId: number
+): Promise<{ success: boolean; message: string }> => {
   try {
     const res = await axiosInstance.delete(`/post/follow/${postId}`);
     return { success: true, message: res.data.message };
@@ -1237,3 +1337,33 @@ export const deleteReport = async (reportId: number): Promise<{ success: boolean
   }
 };
 
+// ---------------- Post Featured ----------------
+
+export const makePostFeatured = async (postId: number): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/post/promote_challenge_to_featured/${postId}`);
+    console.log(res);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    console.log(error);
+    return { success: false, message: error.response?.data?.message || 'Failed to make post featured' };
+  }
+};
+
+export const checkIfAuthor = async (postId: number): Promise<{ success: boolean; data: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/post/am_i_author/${postId}`);
+    return { success: true, data: res.data.data, message: res.data.message };
+  } catch (error: any) {
+    return { success: false, data: false, message: error.response?.data?.message || 'Failed to check if user is author' };
+  }
+};
+
+export const promoteSolutionToProject = async (solutionId: number, name: string, description: string): Promise<{ success: boolean; message: string; data?: any }> => {
+  try {
+    const res = await axiosInstance.post(`/project/promote`, { solutionId, name, description });
+    return { success: true, message: res.data.message, data: res.data.data };
+  } catch (error: any) {
+    return { success: false, message: error.response?.data?.message || 'Failed to promote solution to project' };
+  }
+};

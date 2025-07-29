@@ -12,6 +12,7 @@ import Layout from '@/components/Layout';
 import ProjectList from '@/components/ProjectList';
 import { type Project, ProjectStage } from '@/components/types';
 import { getProjects } from '../lib/api';
+import { useAuth } from '@/contexts/AuthContext';
 
 // Utility to adapt API response to Project type (mainly camelCase to snake)
 const adaptProject = (p: any): Project => ({
@@ -38,6 +39,7 @@ const adaptProject = (p: any): Project => ({
 });
 
 export default function Projects() {
+  const { user } = useAuth();
   const [projects, setProjects] = useState<Project[]>([]);
   const [filteredProjects, setFilteredProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(false);
@@ -85,6 +87,21 @@ export default function Projects() {
         case 'top':
           filtered = projects.sort((a, b) => b.idea_count - a.idea_count);
           break;
+        case 'interests':
+          // Filter projects that match user's interests
+          if (user?.interests && user.interests.length > 0) {
+            filtered = projects.filter(project => {
+              // Check if project categories/interests intersect with user interests
+              const projectInterests = project.interests || project.categories || [];
+              return projectInterests.some((interest: string) => 
+                user.interests!.includes(interest)
+              );
+            });
+          } else {
+            // If user has no interests, show empty state
+            filtered = [];
+          }
+          break;
         case 'all':
         default:
           filtered = projects;
@@ -116,7 +133,7 @@ export default function Projects() {
           <div className="flex justify-center mr-[200px] mt-[70px] mb-[40px] min-w-[500px]">
             <ProjectList
               projects={filteredProjects}
-              allowFilters={['All Projects', 'Brainstorming', 'Development', 'Completed', 'Recent']}
+              allowFilters={['All Projects', 'Brainstorming', 'Development', 'Completed', 'Recent', 'My Interests']}
               onStageFilter={handleStageFilter}
               loading={loading}
             />
