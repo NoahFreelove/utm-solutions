@@ -138,7 +138,7 @@ export const getProjectHandler = async (req: Request, res: Response, next: NextF
     const tasksRaw = await getProjectTasks((params as any).id);
     const tasks = await Promise.all(tasksRaw.map(async (task) => {
         const creator = task.creatorId ? await getUserById(task.creatorId) : null;
-        return { ...task, creator: formatUserForProject(creator, isRevealed, isProjectDone) };
+        return { ...task, creator: creator ? formatUserForProject(creator, isRevealed, isProjectDone) : null };
     }));
 
     const categories = await getProjectCategories((params as any).id);
@@ -148,6 +148,7 @@ export const getProjectHandler = async (req: Request, res: Response, next: NextF
     const teamWithMemberCount = { ...team, member_count: memberIDs.length };
     let memberData: { name: string; realName?: string; strengths: string[]; weaknesses: string[] }[] = [];
     for (const memberID of memberIDs) {
+    
       const user = await getUserById(memberID);
       const userAttributes = await getUserAttributes(Number(memberID))
       if (user) {

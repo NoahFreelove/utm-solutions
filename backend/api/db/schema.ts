@@ -58,6 +58,7 @@ export const users = pgTable('users', {
     verified: boolean('verified').default(false),
     language: language('language').default('English'),
     region: text('region'),
+    banned: boolean('banned').default(false),
 }, t => [unique('users_email_uq').on(t.email)]);
 
 
