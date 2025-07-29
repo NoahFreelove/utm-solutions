@@ -19,6 +19,7 @@ import PromoteToProjectDialog from '@/components/PromoteToProjectDialog';
 import PCList from '@/components/PCList';
 import type { proCon } from '@/pages/ChallengePage';
 import type { Solution } from '@/components/types';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   createComment,
   reactToComment,
@@ -27,6 +28,7 @@ import {
   getMyReactionForComment,
   checkIfAuthor,
   createProCon,
+  deleteProCon,
 } from '@/lib/api';
 
 type SolFeedback = {
@@ -37,25 +39,22 @@ type SolFeedback = {
 
 interface SolutionCardProps {
   solution: Solution;
-  user: any;
-  initialProConList?: any[];
-  onPromoteToProject?: (projectData: {
-    title: string;
-    description: string;
-    solutionId: number;
-  }) => void;
+  initialProConList: proCon[];
+  onPromoteToProject?: (projectData: { title: string; description: string; solutionId: number }) => void;
   onSolutionDeleted?: (solutionId: number) => void;
   challengeId: number;
 }
 
 const SolutionCard = ({
   solution,
-  user,
-  initialProConList = [],
+  initialProConList,
   onPromoteToProject,
   onSolutionDeleted,
   challengeId,
 }: SolutionCardProps) => {
+  // Get user from auth context
+  const { user } = useAuth();
+  
   // Internal state management
   const [userVote, setUserVote] = useState<'up' | 'down' | null>(null);
   const [prosConsView, setProsConsView] = useState(false);
@@ -120,6 +119,7 @@ const SolutionCard = ({
 
     loadFeedback();
     authorCheck();
+    setAmIAuthor(false);
   }, [solution.id]);
 
   // Reset state when feedback dialog closes
@@ -227,10 +227,12 @@ const SolutionCard = ({
     if (!validateProCon()) return;
 
     const newProCon: proCon = {
+      id: Date.now(), // Temporary ID, will be replaced when data is refetched
       title: newProConTitle.trim(),
       body: newProConBody.trim(),
       type: newProConType,
-      author_name: proConAnon ? 'Anonymous' : `${user.first_name} ${user.last_name}`,
+      author_name: proConAnon ? 'Anonymous' : `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || 'Unknown User',
+      author_id: proConAnon ? "-1" : user?.id || "-1",
     };
 
     const res = await createProCon(
@@ -270,6 +272,19 @@ const SolutionCard = ({
     setProConAnon(false);
     setProConErrors({ title: '', body: '' });
     setShowAddProCon(false);
+  };
+
+  const handleDeleteProCon = async (proConId: number, index: number) => {
+    try {
+      const res = await deleteProCon(proConId);
+      if (res.success) {
+        setProConList((prev) => prev.filter((_, i) => i !== index));
+      } else {
+        setProConError(res.message || 'Failed to delete pro/con. Please try again.');
+      }
+    } catch (error) {
+      setProConError('Failed to delete pro/con. Please try again.');
+    }
   };
 
   const handlePromoteToProject = (projectData: { title: string; description: string }) => {
@@ -504,10 +519,18 @@ const SolutionCard = ({
           {/* Pros and Cons Lists */}
           <div className="flex max-md:flex-col w-full px-4 pb-4">
             <div className="w-full md:w-1/2 md:pr-4">
-              <PCList lst={proConList} type={'pro'} />
+              <PCList 
+                lst={proConList} 
+                type={'pro'} 
+                onDelete={handleDeleteProCon}
+              />
             </div>
             <div className="w-full md:w-1/2 md:pl-4 max-md:mt-4">
-              <PCList lst={proConList} type={'con'} />
+              <PCList 
+                lst={proConList} 
+                type={'con'} 
+                onDelete={handleDeleteProCon}
+              />
             </div>
           </div>
         </div>
