@@ -237,11 +237,22 @@ export const createProCon = async (
       type: type,
       isAnonymous: isAnonymous,
     });
-    console.log('pro result', response.data);
     return { success: true, message: response.data };
   } catch (err) {
     console.error('Error', err);
     return { success: false, message: 'Failed to create pro cons' };
+  }
+};
+
+export const deleteProCon = async (
+  id: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const response = await axiosInstance.delete(`/solution/procon/${id}`);
+    return { success: true, message: 'Pro con deleted successfuly' };
+  } catch (err) {
+    console.error('Error', err);
+    return { success: false, message: 'Failed to delete pro con' };
   }
 };
 

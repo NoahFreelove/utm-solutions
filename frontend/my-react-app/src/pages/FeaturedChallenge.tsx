@@ -32,12 +32,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import ProConInputs from '@/components/ProConInputs';
 import SolutionCard from '@/components/SolutionCard';
-
-export type proCon = {
-  title: string;
-  body: string;
-  type: 'pro' | 'con';
-};
+import { type proCon } from '@/pages/ChallengePage';
 
 /**
  * FeaturedChallenge Component
@@ -80,9 +75,15 @@ export default function FeaturedChallenge() {
             setProConList((prev) => ({
               ...prev,
               [solution.id]: solution.prosCons.map((item: proConsType) => ({
+                id: item.id,
                 title: item.title,
                 body: item.bodyMd,
                 type: item.type,
+                author_name:
+                  item.author.first_name && item.author.last_name
+                    ? `${item.author.first_name} ${item.author.last_name}`
+                    : item.author.anonAlias,
+                author_id: item.author.id,
               })),
             }));
           }
@@ -292,7 +293,6 @@ export default function FeaturedChallenge() {
                   key={solution.id}
                   challengeId={featuredPost.id}
                   solution={solution}
-                  user={user}
                   initialProConList={proConList[solution.id] || []}
                   onPromoteToProject={handlePromoteToProject}
                   onSolutionDeleted={handleDeleteSolution}

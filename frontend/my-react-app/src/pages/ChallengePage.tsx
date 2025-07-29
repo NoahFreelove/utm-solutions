@@ -34,9 +34,12 @@ import ProConInputs from '@/components/ProConInputs';
 import SolutionCard from '@/components/SolutionCard';
 
 export type proCon = {
+  id: number;
   title: string;
   body: string;
   type: 'pro' | 'con';
+  author_name: string;
+  author_id: string;
 };
 
 /**
@@ -95,9 +98,14 @@ const ChallengePage = () => {
                 setProConList((prev) => ({
                   ...prev,
                   [solution.id]: solution.prosCons.map((item: proConsType) => ({
+                    id: item.id,
                     title: item.title,
                     body: item.bodyMd,
                     type: item.type,
+                    author_name: item.author.first_name && item.author.last_name
+                      ? `${item.author.first_name} ${item.author.last_name}`
+                      : item.author.anonAlias,
+                    author_id: item.author.id,
                   })),
                 }));
               }
@@ -292,7 +300,6 @@ const ChallengePage = () => {
                   key={solution.id}
                   challengeId={Number(id)}
                   solution={solution}
-                  user={user}
                   initialProConList={proConList[solution.id] || []}
                   onPromoteToProject={handlePromoteToProject}
                   onSolutionDeleted={handleDeleteSolution}
