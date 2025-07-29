@@ -11,7 +11,13 @@ import ProConInputs from '@/components/ProConInputs';
 import type { proCon } from '@/pages/ChallengePage';
 import type { proConsType } from '@/components/types';
 import { useState, useEffect } from 'react';
-import { createSolution, createProCon, updateSolution, updateProCon, deleteProCon } from '@/lib/api';
+import {
+  createSolution,
+  createProCon,
+  updateSolution,
+  updateProCon,
+  deleteProCon,
+} from '@/lib/api';
 
 interface SolutionDialogProps {
   type: 'create' | 'edit';
@@ -53,26 +59,26 @@ export default function SolutionDialog({
   useEffect(() => {
     if (type === 'edit' && existingProsCons && openSolutionDialog) {
       const existingPros = existingProsCons
-        .filter(item => item.type === 'pro')
-        .map(item => ({
+        .filter((item) => item.type === 'pro')
+        .map((item) => ({
           title: item.title,
           body: item.bodyMd,
-          type: item.type as 'pro' | 'con'
+          type: item.type as 'pro' | 'con',
         }));
-      
+
       const existingCons = existingProsCons
-        .filter(item => item.type === 'con')
-        .map(item => ({
+        .filter((item) => item.type === 'con')
+        .map((item) => ({
           title: item.title,
           body: item.bodyMd,
-          type: item.type as 'pro' | 'con'
+          type: item.type as 'pro' | 'con',
         }));
-      
+
       setPros(existingPros);
       setCons(existingCons);
       setExistingProsConsData(existingProsCons);
       setOriginalProsCons(existingProsCons);
-      
+
       if (anonymous !== undefined) {
         setAnon(anonymous);
       }
@@ -100,7 +106,13 @@ export default function SolutionDialog({
       const mergedProCon = pros.concat(cons);
       for (const procon of mergedProCon) {
         if (procon.title && procon.body) {
-          await createProCon(Number(submitSolution.id), procon.title, procon.body, procon.type, anon);
+          await createProCon(
+            Number(submitSolution.id),
+            procon.title,
+            procon.body,
+            procon.type,
+            anon
+          );
         }
       }
       if (submitSolution.success) {
@@ -116,10 +128,10 @@ export default function SolutionDialog({
       const updateResult = await updateSolution(solutionId, solutionText, anon);
       if (updateResult.success) {
         const mergedProCon = pros.concat(cons);
-        
-        const originalPros = originalProsCons.filter(item => item.type === 'pro');
-        const originalCons = originalProsCons.filter(item => item.type === 'con');
-        
+
+        const originalPros = originalProsCons.filter((item) => item.type === 'pro');
+        const originalCons = originalProsCons.filter((item) => item.type === 'con');
+
         for (let i = 0; i < pros.length; i++) {
           const pro = pros[i];
           if (pro.title && pro.body) {
@@ -130,7 +142,7 @@ export default function SolutionDialog({
             }
           }
         }
-        
+
         for (let i = 0; i < cons.length; i++) {
           const con = cons[i];
           if (con.title && con.body) {
@@ -141,15 +153,15 @@ export default function SolutionDialog({
             }
           }
         }
-        
+
         for (let i = pros.length; i < originalPros.length; i++) {
           await deleteProCon(originalPros[i].id);
         }
-        
+
         for (let i = cons.length; i < originalCons.length; i++) {
           await deleteProCon(originalCons[i].id);
         }
-        
+
         setOpenSolutionDialog(false);
         setSolutionText('');
         setAnon(false);
@@ -184,7 +196,7 @@ export default function SolutionDialog({
       >
         {type === 'create' ? 'Add Solution' : 'Edit'}
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="overflow-y-auto max-h-[600px]">
         <DialogHeader className="font-semibold text-xl">
           <DialogTitle className="text-xl">
             {type === 'create' ? 'Propose a Solution' : 'Edit Solution'}
