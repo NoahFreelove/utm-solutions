@@ -37,6 +37,7 @@ export type proCon = {
   title: string;
   body: string;
   type: 'pro' | 'con';
+  author_name: string;
 };
 
 /**
@@ -98,6 +99,9 @@ const ChallengePage = () => {
                     title: item.title,
                     body: item.bodyMd,
                     type: item.type,
+                    author_name: item.author.first_name && item.author.last_name
+                      ? `${item.author.first_name} ${item.author.last_name}`
+                      : item.author.anonAlias,
                   })),
                 }));
               }
