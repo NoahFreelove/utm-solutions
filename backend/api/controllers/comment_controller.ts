@@ -542,6 +542,31 @@ export const unfollowCommentHandler = async (req: Request, res: Response, next: 
 }
 
 /**
+ * @route GET /api/comment/follow-status/:id
+ * @access Private
+ * @description Checks if the current user is following a specific comment.
+ * 
+ * @param {Request} req - Express request object containing comment ID in params
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function
+ * @returns {Promise<any>} JSON response with status code, success flag, and follow status
+ */
+export const getCommentFollowStatus = async (req: Request, res: Response, next: NextFunction): Promise<any> => {
+    try {
+        const reqParams = tryParse<IdRequestParams>(idRequestParams, req.params, res);
+        if (!reqParams) return;
+
+        const userId = req.user.userId;
+        if (!userId) return res.status(401).json({ success: false, message: "Unauthorized" });
+
+        const isFollowing = await isFollowingComment(userId, reqParams.id);
+        return res.status(200).json({ success: true, data: { isFollowing }, message: "Follow status retrieved" });
+    } catch (error) {
+        next(error);
+    }
+}
+
+/**
  * @route GET /api/comment/post/by_id/:id
  * @access Private
  * @description Retrieves a specific comment by its ID.

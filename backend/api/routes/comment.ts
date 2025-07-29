@@ -2,7 +2,7 @@ import express from "express";
 import {
     createNewComment, deleteExistingComment, getCommentsByPost, getCommentsByProject, getCommentsBySolution, getMyReactionForComment,
     reactToExistingComment, unreactToExistingComment, updateExistingComment, getCommentByIdHandler,
-    followCommentHandler, unfollowCommentHandler
+    followCommentHandler, unfollowCommentHandler, getCommentFollowStatus
 } from "../controllers/comment_controller.js";
 
 const router = express.Router();
@@ -21,5 +21,6 @@ router.get("/reaction/:id", getMyReactionForComment);
 
 router.post("/follow/:id", followCommentHandler);
 router.delete("/follow/:id", unfollowCommentHandler);
+router.get("/follow-status/:id", getCommentFollowStatus);
 
 export default router;

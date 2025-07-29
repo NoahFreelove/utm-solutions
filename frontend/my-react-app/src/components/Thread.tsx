@@ -8,7 +8,7 @@
 
 import type { Comment, User } from './types';
 import { useState, useEffect } from 'react';
-import { ThumbsUp, ThumbsDown, MessageSquare, MoreHorizontal, ChevronDown } from 'lucide-react';
+import { ThumbsUp, ThumbsDown, MessageSquare, MoreHorizontal, ChevronDown, Bell, BellOff } from 'lucide-react';
 import { Textarea } from "@/components/ui/textarea.tsx";
 import { updateComment, deleteCommentById } from '@/lib/api';
 import { useAuth } from "@/contexts/AuthContext";
@@ -17,7 +17,10 @@ import CreateComment from "@/components/CreateComment.tsx";
 import {
     getMyReactionForComment,
     reactToComment,
-    removeCommentReaction
+    removeCommentReaction,
+    followComment,
+    unfollowComment,
+    getCommentFollowStatus
 } from "@/lib/api.ts";
 import {useNavigate} from "react-router-dom";
 import ReportDialog from "@/components/ReportDialog.tsx";
@@ -72,22 +75,30 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
   const [editBody, setEditBody] = useState(comment.bodyMd);
   const [processing, setProcessing] = useState(false);
   const [isReportOpen, setIsReportOpen] = useState(false);
+  const [isFollowing, setIsFollowing] = useState(false);
 
   const isAdmin = user && user.adminLevel !== undefined && user.adminLevel! > 0;
   const isOwner = user && user.id === comment.author.id;
   const canModify = (isOwner && !comment.isAnonymous) || isAdmin;
 
   /**
-   * Fetches user's current reaction for this comment.
+   * Fetches user's current reaction and follow status for this comment.
    */
   useEffect(() => {
-    const fetchReaction = async () => {
-      const res = await getMyReactionForComment(comment.id);
-      if (res.success && res.data) {
-        setVote(res.data.kind === 'upvote' ? 'up' : 'down');
+    const fetchData = async () => {
+      // Fetch reaction status
+      const reactionRes = await getMyReactionForComment(comment.id);
+      if (reactionRes.success && reactionRes.data) {
+        setVote(reactionRes.data.kind === 'upvote' ? 'up' : 'down');
+      }
+      
+      // Fetch follow status
+      const followRes = await getCommentFollowStatus(comment.id);
+      if (followRes.success && followRes.data) {
+        setIsFollowing(followRes.data.isFollowing);
       }
     };
-    fetchReaction();
+    fetchData();
   }, [comment.id]);
 
   /**
@@ -124,6 +135,32 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
         setScore(originalScore);
         alert("Failed to apply reaction");
       }
+    }
+  };
+
+  /**
+   * Handles follow/unfollow for comment
+   */
+  const handleFollowToggle = async () => {
+    const originalFollowState = isFollowing;
+    
+    // Optimistic UI update
+    setIsFollowing(!isFollowing);
+    
+    try {
+      const res = isFollowing 
+        ? await unfollowComment(comment.id)
+        : await followComment(comment.id);
+        
+      if (!res.success) {
+        // Revert on failure
+        setIsFollowing(originalFollowState);
+        alert(`Failed to ${isFollowing ? 'unfollow' : 'follow'} comment: ${res.message}`);
+      }
+    } catch (error) {
+      // Revert on error
+      setIsFollowing(originalFollowState);
+      alert(`Failed to ${isFollowing ? 'unfollow' : 'follow'} comment`);
     }
   };
 
@@ -234,13 +271,27 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
                 <ThumbsDown size={16} />
               </button>
             </div>
-            <button
-              onClick={() => setShowReplyForm(!showReplyForm)}
-              className="flex items-center text-blue-600 hover:text-blue-800"
-            >
-              <MessageSquare size={16} className="mr-1" />
-              Reply
-            </button>
+            <div className="flex items-center gap-4">
+              <button
+                onClick={handleFollowToggle}
+                className={`flex items-center ${
+                  isFollowing 
+                    ? 'text-orange-600 hover:text-orange-800' 
+                    : 'text-gray-600 hover:text-orange-600'
+                }`}
+                title={isFollowing ? 'Unfollow comment' : 'Follow comment'}
+              >
+                {isFollowing ? <BellOff size={16} className="mr-1" /> : <Bell size={16} className="mr-1" />}
+                {isFollowing ? 'Following' : 'Follow'}
+              </button>
+              <button
+                onClick={() => setShowReplyForm(!showReplyForm)}
+                className="flex items-center text-blue-600 hover:text-blue-800"
+              >
+                <MessageSquare size={16} className="mr-1" />
+                Reply
+              </button>
+            </div>
           </div>
           {showReplyForm && (
               <div className="mt-4 w-full">

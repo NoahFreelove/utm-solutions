@@ -416,6 +416,49 @@ export const getMyReactionForComment = async (
   }
 };
 
+export const followComment = async (
+  commentId: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/comment/follow/${commentId}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to follow comment',
+    };
+  }
+};
+
+export const unfollowComment = async (
+  commentId: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.delete(`/comment/follow/${commentId}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to unfollow comment',
+    };
+  }
+};
+
+export const getCommentFollowStatus = async (
+  commentId: number
+): Promise<{ success: boolean; data: { isFollowing: boolean } | null; message: string }> => {
+  try {
+    const res = await axiosInstance.get(`/comment/follow-status/${commentId}`);
+    return res.data;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to get follow status',
+      data: null,
+    };
+  }
+};
+
 export const updateUserProfile = async (
   profileData: any
 ): Promise<{ success: boolean; message: string }> => {
@@ -1089,31 +1132,6 @@ export const sendChatMessage = async (
     return { success: true, data: res.data.data, message: res.data.message } as any;
   } catch (error: any) {
     return { success: false, message: error.response?.data?.message || 'Failed to send message' };
-  }
-};
-
-export const followComment = async (
-  commentId: number
-): Promise<{ success: boolean; message: string }> => {
-  try {
-    const res = await axiosInstance.post(`/comment/follow/${commentId}`);
-    return { success: true, message: res.data.message };
-  } catch (error: any) {
-    return { success: false, message: error.response?.data?.message || 'Failed to follow comment' };
-  }
-};
-
-export const unfollowComment = async (
-  commentId: number
-): Promise<{ success: boolean; message: string }> => {
-  try {
-    const res = await axiosInstance.delete(`/comment/follow/${commentId}`);
-    return { success: true, message: res.data.message };
-  } catch (error: any) {
-    return {
-      success: false,
-      message: error.response?.data?.message || 'Failed to unfollow comment',
-    };
   }
 };
 
