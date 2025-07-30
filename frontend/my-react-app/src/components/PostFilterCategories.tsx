@@ -11,41 +11,39 @@ interface PostFilterCategoriesProps {
   currentForm: 'recent' | 'top' | 'closed';
 }
 
-
-export default function PostFilterCategories({ onFormChange, allowCategories, currentForm }: PostFilterCategoriesProps) {
+export default function PostFilterCategories({
+  onFormChange,
+  allowCategories,
+  currentForm,
+}: PostFilterCategoriesProps) {
   const handleFilterChange = (form: string) => {
     onFormChange(form);
   };
 
-  const getButtonClass = (form: string) => 
-    `${buttonStyle} ${currentForm === form ? 'transition-colors bg-blue-600 text-white' : 'bg-gray-100 text-black hover:bg-gray-200'}`;
+  const getButtonClass = (form: string) =>
+    `${buttonStyle} ${
+      currentForm === form
+        ? 'transition-colors bg-blue-600 text-white'
+        : 'bg-gray-100 text-black hover:bg-gray-200'
+    }`;
 
-
-  const buttonStyle = 'flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium';
+  const buttonStyle =
+    'flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium select-none';
 
   return (
-    <div className="flex gap-3 flex-wrap">
+    <div className="flex gap-3 flex-wrap select-none">
       {(!allowCategories || allowCategories.includes('Recent')) && (
-        <button
-          className={getButtonClass('recent')}
-          onClick={() => handleFilterChange('recent')}
-        >
+        <button className={getButtonClass('recent')} onClick={() => handleFilterChange('recent')}>
           Recent
         </button>
       )}
       {(!allowCategories || allowCategories.includes('Top')) && (
-        <button
-          className={getButtonClass('top')}
-          onClick={() => handleFilterChange('top')}
-        >
+        <button className={getButtonClass('top')} onClick={() => handleFilterChange('top')}>
           Top
         </button>
       )}
       {(!allowCategories || allowCategories.includes('Closed')) && (
-        <button
-          className={getButtonClass('closed')}
-          onClick={() => handleFilterChange('closed')}
-        >
+        <button className={getButtonClass('closed')} onClick={() => handleFilterChange('closed')}>
           Closed
         </button>
       )}

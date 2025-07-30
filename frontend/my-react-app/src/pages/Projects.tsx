@@ -66,23 +66,25 @@ export default function Projects() {
 
   const handleStageFilter = (filter: string) => {
     setLoading(true);
-    
+
     // Simulate API call delay
     setTimeout(() => {
       let filtered = [...projects];
-      
+
       switch (filter) {
         case 'brainstorming':
-          filtered = projects.filter(p => p.stage === ProjectStage.BRAINSTORMING);
+          filtered = projects.filter((p) => p.stage === ProjectStage.BRAINSTORMING);
           break;
         case 'development':
-          filtered = projects.filter(p => p.stage === ProjectStage.DEVELOPMENT);
+          filtered = projects.filter((p) => p.stage === ProjectStage.DEVELOPMENT);
           break;
         case 'done':
-          filtered = projects.filter(p => p.stage === ProjectStage.DONE);
+          filtered = projects.filter((p) => p.stage === ProjectStage.DONE);
           break;
         case 'recent':
-          filtered = projects.sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
+          filtered = projects.sort(
+            (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
+          );
           break;
         case 'top':
           filtered = projects.sort((a, b) => b.idea_count - a.idea_count);
@@ -90,10 +92,10 @@ export default function Projects() {
         case 'interests':
           // Filter projects that match user's interests
           if (user?.interests && user.interests.length > 0) {
-            filtered = projects.filter(project => {
+            filtered = projects.filter((project) => {
               // Check if project categories/interests intersect with user interests
               const projectInterests = project.interests || project.categories || [];
-              return projectInterests.some((interest: string) => 
+              return projectInterests.some((interest: string) =>
                 user.interests!.includes(interest)
               );
             });
@@ -107,7 +109,7 @@ export default function Projects() {
           filtered = projects;
           break;
       }
-      
+
       setFilteredProjects(filtered);
       setLoading(false);
     }, 300);
@@ -116,9 +118,7 @@ export default function Projects() {
   return (
     <Layout>
       <div className="w-full justify-center items-start flex flex-col px-4">
-        <h1 className="text-[36px] font-semibold text-center mb-[19px]">
-          Projects
-        </h1>
+        <h1 className="text-[36px] font-semibold text-center mb-[19px]">Projects</h1>
         <p className="text-center text-gray-600 mb-8">
           Explore and join existing projects or start your own collaborative initiative
         </p>
@@ -133,7 +133,14 @@ export default function Projects() {
           <div className="flex justify-center mr-[200px] mt-[70px] mb-[40px] min-w-[500px]">
             <ProjectList
               projects={filteredProjects}
-              allowFilters={['All Projects', 'Brainstorming', 'Development', 'Completed', 'Recent', 'My Interests']}
+              allowFilters={[
+                'All Projects',
+                'Brainstorming',
+                'Development',
+                'Completed',
+                'Recent',
+                'My Interests',
+              ]}
               onStageFilter={handleStageFilter}
               loading={loading}
             />
