@@ -255,7 +255,6 @@ export const createProCon = async (
       type: type,
       isAnonymous: isAnonymous,
     });
-    console.log('pro result', response.data);
     return { success: true, message: response.data };
   } catch (err) {
     console.error('Error', err);
@@ -462,6 +461,49 @@ export const getMyReactionForComment = async (
     return {
       success: false,
       message: error.response?.data?.message || 'Failed to get reaction for comment',
+      data: null,
+    };
+  }
+};
+
+export const followComment = async (
+  commentId: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.post(`/comment/follow/${commentId}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to follow comment',
+    };
+  }
+};
+
+export const unfollowComment = async (
+  commentId: number
+): Promise<{ success: boolean; message: string }> => {
+  try {
+    const res = await axiosInstance.delete(`/comment/follow/${commentId}`);
+    return { success: true, message: res.data.message };
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to unfollow comment',
+    };
+  }
+};
+
+export const getCommentFollowStatus = async (
+  commentId: number
+): Promise<{ success: boolean; data: { isFollowing: boolean } | null; message: string }> => {
+  try {
+    const res = await axiosInstance.get(`/comment/follow-status/${commentId}`);
+    return res.data;
+  } catch (error: any) {
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to get follow status',
       data: null,
     };
   }
@@ -1143,31 +1185,6 @@ export const sendChatMessage = async (
   }
 };
 
-export const followComment = async (
-  commentId: number
-): Promise<{ success: boolean; message: string }> => {
-  try {
-    const res = await axiosInstance.post(`/comment/follow/${commentId}`);
-    return { success: true, message: res.data.message };
-  } catch (error: any) {
-    return { success: false, message: error.response?.data?.message || 'Failed to follow comment' };
-  }
-};
-
-export const unfollowComment = async (
-  commentId: number
-): Promise<{ success: boolean; message: string }> => {
-  try {
-    const res = await axiosInstance.delete(`/comment/follow/${commentId}`);
-    return { success: true, message: res.data.message };
-  } catch (error: any) {
-    return {
-      success: false,
-      message: error.response?.data?.message || 'Failed to unfollow comment',
-    };
-  }
-};
-
 export const getProjects = async (
   limit: number = 50,
   skip: number = 0
@@ -1281,12 +1298,16 @@ export const getAllUsers = async (options?: {
     return {
       success: false,
       message: error.response?.data?.message || 'Failed to fetch users',
-      data: []
+      data: [],
     };
   }
 };
 
-export const getAllAdmins = async (): Promise<{ success: boolean; data: any[]; message: string }> => {
+export const getAllAdmins = async (): Promise<{
+  success: boolean;
+  data: any[];
+  message: string;
+}> => {
   try {
     const res = await axiosInstance.get('/admin/admins');
     return res.data;
@@ -1294,67 +1315,77 @@ export const getAllAdmins = async (): Promise<{ success: boolean; data: any[]; m
     return {
       success: false,
       message: error.response?.data?.message || 'Failed to fetch admins',
-      data: []
+      data: [],
     };
   }
 };
 
-export const promoteUserToAdmin = async (userId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+export const promoteUserToAdmin = async (
+  userId: number
+): Promise<{ success: boolean; data?: any; message: string }> => {
   try {
     const res = await axiosInstance.post(`/admin/users/${userId}/promote`);
     return res.data;
   } catch (error: any) {
     return {
       success: false,
-      message: error.response?.data?.message || 'Failed to promote user'
+      message: error.response?.data?.message || 'Failed to promote user',
     };
   }
 };
 
-export const demoteAdminToUser = async (userId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+export const demoteAdminToUser = async (
+  userId: number
+): Promise<{ success: boolean; data?: any; message: string }> => {
   try {
     const res = await axiosInstance.post(`/admin/users/${userId}/demote`);
     return res.data;
   } catch (error: any) {
     return {
       success: false,
-      message: error.response?.data?.message || 'Failed to demote admin'
+      message: error.response?.data?.message || 'Failed to demote admin',
     };
   }
 };
 
-export const promoteAdminToSuperAdmin = async (userId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+export const promoteAdminToSuperAdmin = async (
+  userId: number
+): Promise<{ success: boolean; data?: any; message: string }> => {
   try {
     const res = await axiosInstance.post(`/admin/admins/${userId}/promote-super`);
     return res.data;
   } catch (error: any) {
     return {
       success: false,
-      message: error.response?.data?.message || 'Failed to promote to super admin'
+      message: error.response?.data?.message || 'Failed to promote to super admin',
     };
   }
 };
 
-export const banUser = async (userId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+export const banUser = async (
+  userId: number
+): Promise<{ success: boolean; data?: any; message: string }> => {
   try {
     const res = await axiosInstance.post(`/admin/users/${userId}/ban`);
     return res.data;
   } catch (error: any) {
     return {
       success: false,
-      message: error.response?.data?.message || 'Failed to ban user'
+      message: error.response?.data?.message || 'Failed to ban user',
     };
   }
 };
 
-export const unbanUser = async (userId: number): Promise<{ success: boolean; data?: any; message: string }> => {
+export const unbanUser = async (
+  userId: number
+): Promise<{ success: boolean; data?: any; message: string }> => {
   try {
     const res = await axiosInstance.post(`/admin/users/${userId}/unban`);
     return res.data;
   } catch (error: any) {
     return {
       success: false,
-      message: error.response?.data?.message || 'Failed to unban user'
+      message: error.response?.data?.message || 'Failed to unban user',
     };
   }
 };
@@ -1371,50 +1402,70 @@ export const getAllReports = async (options?: {
     return {
       success: false,
       message: error.response?.data?.message || 'Failed to fetch reports',
-      data: []
+      data: [],
     };
   }
 };
 
-export const deleteReport = async (reportId: number): Promise<{ success: boolean; message: string }> => {
+export const deleteReport = async (
+  reportId: number
+): Promise<{ success: boolean; message: string }> => {
   try {
     const res = await axiosInstance.delete(`/admin/reports/${reportId}`);
     return res.data;
   } catch (error: any) {
     return {
       success: false,
-      message: error.response?.data?.message || 'Failed to delete report'
+      message: error.response?.data?.message || 'Failed to delete report',
     };
   }
 };
 
 // ---------------- Post Featured ----------------
 
-export const makePostFeatured = async (postId: number): Promise<{ success: boolean; message: string }> => {
+export const makePostFeatured = async (
+  postId: number
+): Promise<{ success: boolean; message: string }> => {
   try {
     const res = await axiosInstance.post(`/post/promote_challenge_to_featured/${postId}`);
     console.log(res);
     return { success: true, message: res.data.message };
   } catch (error: any) {
     console.log(error);
-    return { success: false, message: error.response?.data?.message || 'Failed to make post featured' };
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to make post featured',
+    };
   }
 };
 
-export const checkIfAuthor = async (postId: number): Promise<{ success: boolean; data: boolean; message: string }> => {
+export const checkIfAuthor = async (
+  postId: number
+): Promise<{ success: boolean; data: boolean; message: string }> => {
   try {
     const res = await axiosInstance.post(`/post/am_i_author/${postId}`);
     return { success: true, data: res.data.data, message: res.data.message };
   } catch (error: any) {
-    return { success: false, data: false, message: error.response?.data?.message || 'Failed to check if user is author' };
+    return {
+      success: false,
+      data: false,
+      message: error.response?.data?.message || 'Failed to check if user is author',
+    };
   }
 };
 
-export const promoteSolutionToProject = async (solutionId: number, name: string, description: string): Promise<{ success: boolean; message: string; data?: any }> => {
+export const promoteSolutionToProject = async (
+  solutionId: number,
+  name: string,
+  description: string
+): Promise<{ success: boolean; message: string; data?: any }> => {
   try {
     const res = await axiosInstance.post(`/project/promote`, { solutionId, name, description });
     return { success: true, message: res.data.message, data: res.data.data };
   } catch (error: any) {
-    return { success: false, message: error.response?.data?.message || 'Failed to promote solution to project' };
+    return {
+      success: false,
+      message: error.response?.data?.message || 'Failed to promote solution to project',
+    };
   }
 };

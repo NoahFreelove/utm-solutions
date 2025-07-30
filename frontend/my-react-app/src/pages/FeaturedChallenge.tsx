@@ -33,12 +33,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import ProConInputs from '@/components/ProConInputs';
 import SolutionCard from '@/components/SolutionCard';
-
-export type proCon = {
-  title: string;
-  body: string;
-  type: 'pro' | 'con';
-};
+import { type proCon } from '@/pages/ChallengePage';
 
 /**
  * FeaturedChallenge Component
@@ -52,7 +47,7 @@ export default function FeaturedChallenge() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [promotionError, setPromotionError] = useState<string | null>(null);
-  
+
   // Solution submission state
   const [solutionText, setSolutionText] = useState<string>('');
   const [solutionErr, setSolutionErr] = useState<boolean>(false);
@@ -74,16 +69,22 @@ export default function FeaturedChallenge() {
       if (res.success && res.data) {
         setFeaturedPost(res.data);
         setSolutions(res.data.solutions || []);
-        
+
         // Process pros/cons for each solution
         for (const solution of res.data.solutions || []) {
           if (Array.isArray(solution.prosCons)) {
             setProConList((prev) => ({
               ...prev,
               [solution.id]: solution.prosCons.map((item: proConsType) => ({
+                id: item.id,
                 title: item.title,
                 body: item.bodyMd,
                 type: item.type,
+                author_name:
+                  item.author.first_name && item.author.last_name
+                    ? `${item.author.first_name} ${item.author.last_name}`
+                    : item.author.anonAlias,
+                author_id: item.author.id,
               })),
             }));
           }
@@ -105,7 +106,7 @@ export default function FeaturedChallenge() {
 
   const handleSolutionSubmit = async () => {
     if (!featuredPost) return;
-    
+
     if (!solutionText) {
       setSolutionErr(true);
       return;
@@ -120,13 +121,19 @@ export default function FeaturedChallenge() {
       setProConErr('con');
       return;
     }
-    
+
     try {
       const submitSolution = await createSolution(featuredPost.id, solutionText, anon);
       const mergedProCon = pros.concat(cons);
       for (const procon of mergedProCon) {
         if (procon.title && procon.body) {
-          await createProCon(Number(submitSolution.id), procon.title, procon.body, procon.type, anon);
+          await createProCon(
+            Number(submitSolution.id),
+            procon.title,
+            procon.body,
+            procon.type,
+            anon
+          );
         }
       }
       if (submitSolution.success) {
@@ -162,15 +169,23 @@ export default function FeaturedChallenge() {
     }
   };
 
-  const handlePromoteToProject = async (projectData: { title: string; description: string; solutionId: number }) => {
+  const handlePromoteToProject = async (projectData: {
+    title: string;
+    description: string;
+    solutionId: number;
+  }) => {
     try {
       setPromotionError(null); // Clear any previous promotion errors
-      const result = await promoteSolutionToProject(projectData.solutionId, projectData.title, projectData.description);
+      const result = await promoteSolutionToProject(
+        projectData.solutionId,
+        projectData.title,
+        projectData.description
+      );
       if (result.success) {
         if (featuredPost) {
           try {
             await updatePost(featuredPost.id, {
-              acceptedSolutionId: projectData.solutionId
+              acceptedSolutionId: projectData.solutionId,
             });
             await fetchFeaturedChallengeData();
           } catch (updateError) {
@@ -229,22 +244,26 @@ export default function FeaturedChallenge() {
         <div className="flex justify-center mt-[50px] mb-[20px]">
           <h1 className="text-5xl font-bold">Featured Challenge</h1>
         </div>
-        
+
         <div className="flex justify-center items-center p-10">
-          <PostView post={featuredPost} minWidth={"min-w-[500px]"} />
+          <PostView post={featuredPost} minWidth={'min-w-[500px]'} />
         </div>
-        
+
         {/* Promotion Error Display */}
         {promotionError && (
           <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
             <div className="flex items-center">
               <svg className="w-5 h-5 text-red-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                <path
+                  fillRule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                  clipRule="evenodd"
+                />
               </svg>
               <p className="text-red-700 font-medium">Promotion Error</p>
             </div>
             <p className="text-red-600 mt-1">{promotionError}</p>
-            <button 
+            <button
               onClick={() => setPromotionError(null)}
               className="mt-2 text-sm text-red-600 hover:text-red-800 underline"
             >
