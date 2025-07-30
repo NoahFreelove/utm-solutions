@@ -85,7 +85,7 @@ export const fillCommentInfo = async (
     } else {
         if (effectiveIsAnonymous) {
             authorDto = {
-                id: -1,
+                id: author.id,
                 first_name: "Anonymous",
                 last_name: "",
                 anonAlias: author.anonAlias,

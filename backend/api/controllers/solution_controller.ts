@@ -12,6 +12,8 @@ import {
     deleteProCon,
     deleteSolution,
     removeVoteOnSolution,
+    updateProCon,
+    updateSolution,
     voteOnSolution
 } from "../db/actions/solution_actions.js";
 import {
@@ -25,7 +27,9 @@ import {
 import {
     CreateProConDto,
     CreateProConSchema, CreateSolutionDto,
-    CreateSolutionSchema, VoteOnSolutionDto,
+    CreateSolutionSchema, UpdateProConDto,
+    UpdateProConSchema, UpdateSolutionDto,
+    UpdateSolutionSchema, VoteOnSolutionDto,
     VoteOnSolutionSchema
 } from "../dto/solution.dto.js";
 import {posts, solutions, solutionsProsCons} from "../db/schema.js";
@@ -110,6 +114,49 @@ export const handleDeleteSolution = async (req: Request, res: Response, next: Ne
         } else {
             res.status(500).json({message: "Failed to delete solution."});
         }
+    } catch (error: any) {
+        next(error);
+    }
+}
+
+/**
+ * @function handleUpdateSolution
+ * @description Updates an existing solution if the user is the author or an admin.
+ * 
+ * @route PUT /api/solution/:solutionId
+ * @access Private - Requires authentication and ownership/admin rights
+ * 
+ * @param {Request} req - Express request object with solution ID in params and update data in body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with updated solution or error message
+ */
+export const handleUpdateSolution = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const solutionId = parseInt(req.params.solutionId, 10);
+        const data = enforceSchema<UpdateSolutionDto>(UpdateSolutionSchema, req.body, res);
+        if (!data) return;
+
+        const {bodyMd, isAnonymous} = data;
+        const user = req.user!;
+
+        const solution = await getSolutionById(solutionId);
+        if (!solution) {
+            res.status(404).json({message: "Solution not found."});
+            return;
+        }
+
+        if (solution.authorId !== user.userId && user.adminLevel === 0) {
+            res.status(403).json({message: "You are not authorized to update this solution."});
+            return;
+        }
+
+        const updatedSolution = await updateSolution(solutionId, {
+            bodyMd,
+            isAnonymous: isAnonymous ?? solution.isAnonymous,
+        });
+
+        res.status(200).json(updatedSolution);
     } catch (error: any) {
         next(error);
     }
@@ -213,6 +260,51 @@ export const handleDeleteProCon = async (req: Request, res: Response, next: Next
         } else {
             res.status(500).json({message: "Failed to delete pro/con."});
         }
+    } catch (error: any) {
+        next(error);
+    }
+}
+
+/**
+ * @function handleUpdateProCon
+ * @description Updates an existing pro/con entry if the user is the author or an admin.
+ * 
+ * @route PUT /api/solution/procon/:proConId
+ * @access Private - Requires authentication and ownership/admin rights
+ * 
+ * @param {Request} req - Express request object with pro/con ID in params and update data in body
+ * @param {Response} res - Express response object used to send back HTTP responses
+ * @param {NextFunction} next - Express next middleware function for error handling
+ * @returns {Promise<any>} JSON response with updated pro/con or error message
+ */
+export const handleUpdateProCon = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const proConId = parseInt(req.params.proConId, 10);
+        const data = enforceSchema<UpdateProConDto>(UpdateProConSchema, req.body, res);
+        if (!data) return;
+
+        const {title, bodyMd, type, isAnonymous} = data;
+        const user = req.user!;
+
+        const proCon = await getProConById(proConId);
+        if (!proCon) {
+            res.status(404).json({message: "Pro/Con not found."});
+            return;
+        }
+
+        if (proCon.authorId !== user.userId && user.adminLevel === 0) {
+            res.status(403).json({message: "You are not authorized to update this pro/con."});
+            return;
+        }
+
+        const updatedProCon = await updateProCon(proConId, {
+            title,
+            bodyMd,
+            type,
+            isAnonymous: isAnonymous ?? proCon.isAnonymous,
+        });
+
+        res.status(200).json(updatedProCon);
     } catch (error: any) {
         next(error);
     }

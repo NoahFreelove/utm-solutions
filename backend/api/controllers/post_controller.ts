@@ -74,7 +74,7 @@ type ChallengeInsert = typeof challenges.$inferInsert;
  * @returns A filled PostResponseDto or PostChallengeResponseDto object, or null if the post cannot be filled
  */
 const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallengeResponseDto | null> => {
-
+    console.log(post)
     const author = post.authorId ? await getUserById(post.authorId) : null;
     let authorDto: UserProfileResponseDto;
 
@@ -88,7 +88,7 @@ const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallenge
     } else {
         if (post.isAnonymous) {
             authorDto = {
-                id: -1,
+                id: author.id,
                 first_name: "Anonymous",
                 last_name: "",
                 anonAlias: author.anonAlias,

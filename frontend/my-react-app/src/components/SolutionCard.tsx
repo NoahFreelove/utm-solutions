@@ -8,8 +8,10 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -17,8 +19,7 @@ import { Label } from '@/components/ui/label';
 import MarkdownRenderer from '@/components/MarkdownRenderer';
 import PromoteToProjectDialog from '@/components/PromoteToProjectDialog';
 import PCList from '@/components/PCList';
-import type { proCon } from '@/pages/ChallengePage';
-import type { Solution } from '@/components/types';
+import type { Solution, Challenge } from '@/components/types';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   createComment,
@@ -27,11 +28,18 @@ import {
   getCommentsBySolutionId,
   getMyReactionForComment,
   checkIfAuthor,
+  deleteCommentById,
   createProCon,
   deleteProCon,
 } from '@/lib/api';
+import SolutionDialog from './SolutionDialog';
+import type { proCon } from '@/pages/ChallengePage';
+import type { User } from '@/components/types.ts';
+import { set } from 'date-fns';
 
 type SolFeedback = {
+  id: number;
+  author_id: number;
   name: string | undefined;
   response: string;
   type: 'up' | 'down' | null;
@@ -39,22 +47,39 @@ type SolFeedback = {
 
 interface SolutionCardProps {
   solution: Solution;
-  initialProConList: proCon[];
-  onPromoteToProject?: (projectData: { title: string; description: string; solutionId: number }) => void;
+  user: User | null;
+  challenge?: Challenge;
+  initialProConList?: proCon[];
+  onPromoteToProject?: (projectData: {
+    title: string;
+    description: string;
+    solutionId: number;
+  }) => void;
   onSolutionDeleted?: (solutionId: number) => void;
   challengeId: number;
+  pros: proCon[];
+  setPros: (val: proCon[]) => void;
+  cons: proCon[];
+  setCons: (val: proCon[]) => void;
+  fetchChallengeData: () => Promise<void>;
+  hasSolution?: boolean;
 }
 
 const SolutionCard = ({
   solution,
-  initialProConList,
+  user,
+  challenge,
+  initialProConList = [],
   onPromoteToProject,
   onSolutionDeleted,
   challengeId,
+  pros,
+  setPros,
+  cons,
+  setCons,
+  fetchChallengeData,
+  hasSolution = false,
 }: SolutionCardProps) => {
-  // Get user from auth context
-  const { user } = useAuth();
-  
   // Internal state management
   const [userVote, setUserVote] = useState<'up' | 'down' | null>(null);
   const [prosConsView, setProsConsView] = useState(false);
@@ -77,16 +102,26 @@ const SolutionCard = ({
   const [proConAnon, setProConAnon] = useState(false);
   const [proConErrors, setProConErrors] = useState({ title: '', body: '' });
   const [proConError, setProConError] = useState<string | null>(null);
+  const [hoverMessage, setHoverMessage] = useState<string>('');
 
-  // Load feedback when component mounts
+  useEffect(() => {
+    if (hoverMessage) {
+      console.log('Cannot vote');
+      const timer = setTimeout(() => setHoverMessage(''), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [hoverMessage]);
+
   useEffect(() => {
     const loadFeedback = async () => {
       try {
         const comments = await getCommentsBySolutionId(solution.id);
         const feedbackData: SolFeedback[] = await Promise.all(
-          comments.data.map(async (comment: any) => {
+          comments.data.map(async (comment) => {
             const type = await getMyReactionForComment(comment.id);
             return {
+              id: comment.id,
+              author_id: comment.author.id,
               name:
                 comment.author?.first_name || comment.author?.last_name
                   ? `${comment.author.first_name || ''} ${comment.author.last_name || ''}`.trim()
@@ -111,7 +146,7 @@ const SolutionCard = ({
       try {
         const res = await checkIfAuthor(challengeId);
         setAmIAuthor(res.data);
-      } catch (error: any) {
+      } catch (error) {
         console.error('Error checking if user is author:', error);
         setAmIAuthor(false);
       }
@@ -140,15 +175,24 @@ const SolutionCard = ({
   }, [openFeedbackDialog, submitSuccess, currSol, userVote]);
 
   const handleUpvote = () => {
-    setUserVote((prev) => (prev === 'up' ? null : 'up'));
-    setOpenFeedbackDialog(true);
-    setCurrSol(solution.id);
+    if (hasSolution) {
+      setHoverMessage('Cannot vote on selected solution');
+    } else {
+      console.log('upvote clicked');
+      setUserVote((prev) => (prev === 'up' ? null : 'up'));
+      setOpenFeedbackDialog(true);
+      setCurrSol(solution.id);
+    }
   };
 
   const handleDownvote = () => {
-    setUserVote((prev) => (prev === 'down' ? null : 'down'));
-    setOpenFeedbackDialog(true);
-    setCurrSol(solution.id);
+    if (hasSolution) {
+      setHoverMessage('Cannot vote on selected solution');
+    } else {
+      setUserVote((prev) => (prev === 'down' ? null : 'down'));
+      setOpenFeedbackDialog(true);
+      setCurrSol(solution.id);
+    }
   };
 
   const handleFeedbackSubmit = async () => {
@@ -163,16 +207,6 @@ const SolutionCard = ({
 
     try {
       setOpenFeedbackDialog(false);
-      setSolutionFeedback((prev) => [
-        ...prev,
-        {
-          name: anon
-            ? solution.author.anonAlias
-            : `${solution.author.first_name} ${solution.author.last_name}`,
-          response: feedback,
-          type: userVote,
-        },
-      ]);
 
       console.log('ANON Status:', anon);
       const res = await createComment({
@@ -180,6 +214,16 @@ const SolutionCard = ({
         solutionId: solution.id,
         isAnonymous: anon,
       });
+      setSolutionFeedback((prev) => [
+        ...prev,
+        {
+          id: res.data.id,
+          author_id: Number(user?.id),
+          name: anon ? user?.anonAlias : `${user?.first_name} ${user?.last_name}`,
+          response: feedback,
+          type: userVote,
+        },
+      ]);
 
       if (userVote) {
         const response = await reactToComment(
@@ -201,6 +245,15 @@ const SolutionCard = ({
       onSolutionDeleted?.(solution.id);
     } catch (error) {
       console.error('Error deleting solution:', error);
+    }
+  };
+
+  const handleDeleteFeedback = async (feedback_id: number) => {
+    try {
+      await deleteCommentById(feedback_id);
+      fetchChallengeData();
+    } catch (error) {
+      console.error('Error deleteing solution feedback');
     }
   };
 
@@ -231,8 +284,10 @@ const SolutionCard = ({
       title: newProConTitle.trim(),
       body: newProConBody.trim(),
       type: newProConType,
-      author_name: proConAnon ? 'Anonymous' : `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || 'Unknown User',
-      author_id: proConAnon ? "-1" : user?.id || "-1",
+      author_name: proConAnon
+        ? 'Anonymous'
+        : `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || 'Unknown User',
+      author_id: proConAnon ? '-1' : user?.id || '-1',
     };
 
     const res = await createProCon(
@@ -290,6 +345,8 @@ const SolutionCard = ({
   const handlePromoteToProject = (projectData: { title: string; description: string }) => {
     onPromoteToProject?.({ ...projectData, solutionId: solution.id });
   };
+  // console.log('solution author:', solution.author.id);
+  // console.log('user:', user.id);
 
   return (
     <div>
@@ -304,38 +361,69 @@ const SolutionCard = ({
               aria-label="Dismiss error"
             >
               <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                <path
+                  fillRule="evenodd"
+                  d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                  clipRule="evenodd"
+                />
               </svg>
             </button>
           </div>
         </div>
       )}
-      
+
       <div className={`p-4 border shadow-xs ${prosConsView ? 'rounded-t-lg' : 'rounded-lg'}`}>
         <div className="flex justify-between">
-          <MarkdownRenderer content={solution.bodyMd} />
+          <div className="flex-1">
+            <MarkdownRenderer content={solution.bodyMd} />
+            {/* Accepted Solution Badge */}
+            {challenge?.acceptedSolutionId === solution.id && (
+              <div className="mt-3">
+                <Badge variant="default" className="bg-green-600 text-white">
+                  ✓ Accepted Solution
+                </Badge>
+              </div>
+            )}
+          </div>
           {solution.author.id === user?.id && (
-            <div
-              className="mx-3 hover:bg-red-700 rounded-md min-h-7 max-h-7 min-w-7 max-w-7 flex items-center justify-center hover:fill-white cursor-pointer"
-              onClick={handleDeleteSolution}
-            >
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 15 15"
-                xmlns="http://www.w3.org/2000/svg"
-                className="fill-red-700 hover:fill-white w-full h-full p-1"
-              >
-                <path
-                  d="M5.5 1C5.22386 1 5 1.22386 5 1.5C5 1.77614 5.22386 2 5.5 2H9.5C9.77614 2 10 1.77614 10 1.5C10 1.22386 9.77614 1 9.5 1H5.5ZM3 3.5C3 3.22386 3.22386 3 3.5 3H5H10H11.5C11.7761 3 12 3.22386 12 3.5C12 3.77614 11.7761 4 11.5 4H11V12C11 12.5523 10.5523 13 10 13H5C4.44772 13 4 12.5523 4 12V4L3.5 4C3.22386 4 3 3.77614 3 3.5ZM5 4H10V12H5V4Z"
-                  fillRule="evenodd"
-                  clipRule="evenodd"
+            <div className="flex">
+              {!hasSolution && (
+                <SolutionDialog
+                  type="edit"
+                  id={challengeId}
+                  pros={pros}
+                  setPros={setPros}
+                  cons={cons}
+                  setCons={setCons}
+                  fetchChallengeData={fetchChallengeData}
+                  text={solution.bodyMd}
+                  anonymous={solution.isAnonymous}
+                  existingProsCons={solution.prosCons}
+                  solutionId={solution.id}
                 />
-              </svg>
+              )}
+              <div
+                className="mx-3 hover:bg-red-700 rounded-md min-h-7 max-h-7 min-w-7 max-w-7 flex items-center justify-center hover:fill-white cursor-pointer"
+                onClick={handleDeleteSolution}
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 15 15"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="fill-red-700 hover:fill-white w-full h-full p-1"
+                >
+                  <path
+                    d="M5.5 1C5.22386 1 5 1.22386 5 1.5C5 1.77614 5.22386 2 5.5 2H9.5C9.77614 2 10 1.77614 10 1.5C10 1.22386 9.77614 1 9.5 1H5.5ZM3 3.5C3 3.22386 3.22386 3 3.5 3H5H10H11.5C11.7761 3 12 3.22386 12 3.5C12 3.77614 11.7761 4 11.5 4H11V12C11 12.5523 10.5523 13 10 13H5C4.44772 13 4 12.5523 4 12V4L3.5 4C3.22386 4 3 3.77614 3 3.5ZM5 4H10V12H5V4Z"
+                    fillRule="evenodd"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </div>
             </div>
           )}
         </div>
-        <div className="flex max-lg:flex-col max-lg:space-y-2 justify-between mt-2 mr-4">
+        <div className="flex max-lg:flex-col max-lg:space-y-2 justify-between mt-2 mr-4 relative">
           <div className="flex space-x-6">
             <p className="text-sm text-gray-500">
               Submitted by:{' '}
@@ -355,29 +443,41 @@ const SolutionCard = ({
               Pros & Cons ({proConList.length})
             </button>
           </div>
+          {hoverMessage && (
+            <div
+              className="absolute -top-8 right-0 -translate-x-1/2 px-3 py-1 rounded bg-gray-100 text-red-700 text-xs rounded-lg pointer-events-none transition-opacity duration-500 opacity-100"
+              style={{ zIndex: 1000 }}
+            >
+              {hoverMessage}
+            </div>
+          )}
           <div className="flex items-center gap-2">
-            <button
-              onClick={handleUpvote}
-              className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
-                userVote === 'up'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-            >
-              <ArrowUpIcon className="w-3 h-3" />
-              <span className="text-[13px]">Up</span>
-            </button>
-            <button
-              onClick={handleDownvote}
-              className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
-                userVote === 'down'
-                  ? 'bg-red-500 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-            >
-              <ArrowDownIcon className="w-3 h-3" />
-              <span className="text-[13px]">Down</span>
-            </button>
+            {!hasSolution && (
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handleUpvote}
+                  className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
+                    userVote === 'up'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  }`}
+                >
+                  <ArrowUpIcon className="w-3 h-3" />
+                  <span className="text-[13px]">Up</span>
+                </button>
+                <button
+                  onClick={handleDownvote}
+                  className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
+                    userVote === 'down'
+                      ? 'bg-red-500 text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  }`}
+                >
+                  <ArrowDownIcon className="w-3 h-3" />
+                  <span className="text-[13px]">Down</span>
+                </button>
+              </div>
+            )}
             <div className="pl-5 flex">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -499,38 +599,32 @@ const SolutionCard = ({
           aria-label="Pros and cons section"
         >
           {/* Add Button */}
-          <div className="p-4 pb-2">
-            {!showAddProCon && (
-              <div className="flex justify-end">
-                <Button
-                  onClick={() => setShowAddProCon(true)}
-                  size="sm"
-                  variant="outline"
-                  className="flex items-center gap-2 hover:bg-gray-50"
-                  aria-label="Add a new pro or con"
-                >
-                  <PlusIcon className="w-4 h-4" />
-                  Add Pro / Con
-                </Button>
-              </div>
-            )}
-          </div>
+          {!hasSolution && (
+            <div className="p-4 pb-2">
+              {!showAddProCon && (
+                <div className="flex justify-end">
+                  <Button
+                    onClick={() => setShowAddProCon(true)}
+                    size="sm"
+                    variant="outline"
+                    className="flex items-center gap-2 hover:bg-gray-50"
+                    aria-label="Add a new pro or con"
+                  >
+                    <PlusIcon className="w-4 h-4" />
+                    Add Pro / Con
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Pros and Cons Lists */}
-          <div className="flex max-md:flex-col w-full px-4 pb-4">
+          <div className={`flex max-md:flex-col w-full px-4 pb-4 ${hasSolution ? 'pt-3' : ''}`}>
             <div className="w-full md:w-1/2 md:pr-4">
-              <PCList 
-                lst={proConList} 
-                type={'pro'} 
-                onDelete={handleDeleteProCon}
-              />
+              <PCList lst={proConList} type={'pro'} onDelete={handleDeleteProCon} />
             </div>
             <div className="w-full md:w-1/2 md:pl-4 max-md:mt-4">
-              <PCList 
-                lst={proConList} 
-                type={'con'} 
-                onDelete={handleDeleteProCon}
-              />
+              <PCList lst={proConList} type={'con'} onDelete={handleDeleteProCon} />
             </div>
           </div>
         </div>
@@ -540,7 +634,29 @@ const SolutionCard = ({
       {showFeedback &&
         solutionFeedback?.map((feedback, idx) => (
           <div key={idx} className="border border-t-0 rounded-b-lg w-[97%] ml-auto p-3 bg-white">
-            <p className="mb-2">{feedback.response}</p>
+            <div className="flex justify-between">
+              <p className="mb-2">{feedback.response}</p>
+              {feedback.author_id === Number(user?.id) && (
+                <div
+                  className="mx-3 hover:bg-red-700 rounded-md min-h-7 max-h-7 min-w-7 max-w-7 flex items-center justify-center hover:fill-white cursor-pointer"
+                  onClick={() => handleDeleteFeedback(feedback.id)}
+                >
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 15 15"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="fill-red-700 hover:fill-white w-full h-full p-1"
+                  >
+                    <path
+                      d="M5.5 1C5.22386 1 5 1.22386 5 1.5C5 1.77614 5.22386 2 5.5 2H9.5C9.77614 2 10 1.77614 10 1.5C10 1.22386 9.77614 1 9.5 1H5.5ZM3 3.5C3 3.22386 3.22386 3 3.5 3H5H10H11.5C11.7761 3 12 3.22386 12 3.5C12 3.77614 11.7761 4 11.5 4H11V12C11 12.5523 10.5523 13 10 13H5C4.44772 13 4 12.5523 4 12V4L3.5 4C3.22386 4 3 3.77614 3 3.5ZM5 4H10V12H5V4Z"
+                      fillRule="evenodd"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </div>
+              )}
+            </div>
             <div className="flex space-x-1">
               {feedback.type === 'up' && (
                 <div className="bg-blue-600 items-center justify-center flex p-1 rounded-full text-white">
@@ -622,7 +738,9 @@ const SolutionCard = ({
                 onChange={(e) => setNewProConTitle(e.target.value)}
                 placeholder="Enter a brief title..."
                 maxLength={100}
-                className={`text-base h-12 ${proConErrors.title ? 'border-red-500 focus:ring-red-500' : ''}`}
+                className={`text-base h-12 ${
+                  proConErrors.title ? 'border-red-500 focus:ring-red-500' : ''
+                }`}
                 aria-invalid={!!proConErrors.title}
                 aria-describedby={proConErrors.title ? 'title-error' : 'title-help'}
               />
@@ -654,7 +772,9 @@ const SolutionCard = ({
                 placeholder="Provide more details..."
                 maxLength={500}
                 rows={4}
-                className={`text-base ${proConErrors.body ? 'border-red-500 focus:ring-red-500' : ''}`}
+                className={`text-base ${
+                  proConErrors.body ? 'border-red-500 focus:ring-red-500' : ''
+                }`}
                 aria-invalid={!!proConErrors.body}
                 aria-describedby={proConErrors.body ? 'body-error' : 'body-help'}
               />

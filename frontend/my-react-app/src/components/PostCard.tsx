@@ -7,46 +7,56 @@
  */
 
 import ReactMarkdown from 'react-markdown';
-import {ArrowUpIcon, EyeIcon, ChatBubbleOvalLeftIcon, EllipsisHorizontalIcon, SparklesIcon} from '@heroicons/react/24/outline';
-import {type Post, type User} from "@/components/types.ts";
-import {useNavigate} from "react-router-dom";
-import { useAuth } from "@/contexts/AuthContext";
-import { deletePostById, createReport, makePostFeatured, getFeaturedChallenge } from "@/lib/api";
-import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import {
+  ArrowUpIcon,
+  EyeIcon,
+  ChatBubbleOvalLeftIcon,
+  EllipsisHorizontalIcon,
+  SparklesIcon,
+} from '@heroicons/react/24/outline';
+import { type Post, type User } from '@/components/types.ts';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
+import { deletePostById, createReport, makePostFeatured, getFeaturedChallenge } from '@/lib/api';
+import { useState } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
 
 /**
  * Truncates text to specified word count with ellipsis.
  */
 function truncateWords(text: string, maxWords: number) {
-    const words = text.split(' ');
-    return words.length > maxWords ? words.slice(0, maxWords).join(' ') + '...' : text;
+  const words = text.split(' ');
+  return words.length > maxWords ? words.slice(0, maxWords).join(' ') + '...' : text;
 }
 
 /**
  * Gets display name based on anonymity setting.
  */
 function getName(author: User | null, isAnonymous: boolean): string {
-    if (isAnonymous) {
-        return author?.anonAlias || 'Anonymous';
-    }
-    return `${author?.first_name || ''} ${author?.last_name || ''}`.trim() || 'User';
+  if (isAnonymous) {
+    return author?.anonAlias || 'Anonymous';
+  }
+  return `${author?.first_name || ''} ${author?.last_name || ''}`.trim() || 'User';
 }
 
 /**
  * Converts timestamp to friendly display format.
  */
 function convertToFriendlyTime(updatedAt: string | undefined): string {
-    if(!updatedAt)
-        return "?"
-    const prefix: string = "Updated ";
-    const date = new Date(updatedAt);
-    const now = new Date();
-    const diff = now.getTime() - date.getTime();
-    const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
-    if(diffDays < 1)
-        return prefix + "Today";
-    return prefix + date.toLocaleDateString();
+  if (!updatedAt) return '?';
+  const prefix: string = 'Updated ';
+  const date = new Date(updatedAt);
+  const now = new Date();
+  const diff = now.getTime() - date.getTime();
+  const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+  if (diffDays < 1) return prefix + 'Today';
+  return prefix + date.toLocaleDateString();
 }
 
 /**
@@ -55,302 +65,298 @@ function convertToFriendlyTime(updatedAt: string | undefined): string {
  */
 // Mock data for current featured challenge
 const mockFeaturedChallenge = {
-    id: 999,
-    title: "Current Featured Challenge",
-    author: {
-        first_name: "John",
-        last_name: "Doe",
-        id: "user-123"
-    },
-    bodyMd: "This is the current featured challenge that will be replaced if you promote a new challenge.",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    categories: ["Featured Challenge", "Programming"]
+  id: 999,
+  title: 'Current Featured Challenge',
+  author: {
+    first_name: 'John',
+    last_name: 'Doe',
+    id: 'user-123',
+  },
+  bodyMd:
+    'This is the current featured challenge that will be replaced if you promote a new challenge.',
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+  categories: ['Featured Challenge', 'Programming'],
 };
 
 export default function PostCard({
-    id,
-                                     author,
-                                     title,
-                                     type,
-                                     isAnonymous,
-                                     bodyMd,
-                                     createdAt,
-                                     updatedAt,
-                                     score,
-                                     views,
-                                     commentCount,
-                                     categories
-                                 }: Post) {
-    const navigate = useNavigate()
-    const { user } = useAuth();
-    const isAdmin = user && user.adminLevel !== undefined && user.adminLevel! > 0;
-    const isOwner = user && user.id === (author?.id ?? "");
-    const canModify = (!isAnonymous && isOwner) || isAdmin;
-    const [menuOpen,setMenuOpen] = useState(false);
-    const [showPromoteDialog, setShowPromoteDialog] = useState(false);
-    const [isLoadingFeatured, setIsLoadingFeatured] = useState(false);
-    const [featuredChallenge, setFeaturedChallenge] = useState<Post | null>(null);
-    if (!categories) {
-        categories = [];
-    }
+  id,
+  author,
+  title,
+  type,
+  isAnonymous,
+  bodyMd,
+  createdAt,
+  updatedAt,
+  score,
+  views,
+  commentCount,
+  categories,
+}: Post) {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAdmin = user && user.adminLevel !== undefined && user.adminLevel! > 0;
+  const isOwner = user && user.id === (author?.id ?? '');
+  const canModify = (!isAnonymous && isOwner) || isAdmin;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showPromoteDialog, setShowPromoteDialog] = useState(false);
+  const [isLoadingFeatured, setIsLoadingFeatured] = useState(false);
+  const [featuredChallenge, setFeaturedChallenge] = useState<Post | null>(null);
+  if (!categories) {
+    categories = [];
+  }
 
-    function handleDeleteClick(id: number) {
-        return async (e: React.MouseEvent<HTMLButtonElement>) => {
-            e.stopPropagation();
-            const confirmed = window.confirm('Delete this post?');
-            if (!confirmed){
-                return;
-            }
-            const res = await deletePostById(id);
-            if (res.success) {
-                window.location.reload(); // redirect to /explore
-            } else {
-                alert(res.message);
-            }
-        };
-    }
-
-    const handleMakeFeatured = async () => {
-      const res = await makePostFeatured(id);
+  function handleDeleteClick(id: number) {
+    return async (e: React.MouseEvent<HTMLButtonElement>) => {
+      e.stopPropagation();
+      const confirmed = window.confirm('Delete this post?');
+      if (!confirmed) {
+        return;
+      }
+      const res = await deletePostById(id);
       if (res.success) {
-        alert('Post successfully featured!');
-        navigate('/featured');
+        window.location.reload(); // redirect to /explore
       } else {
         alert(res.message);
       }
     };
-    
+  }
 
-    const handlePromoteClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
-        e.stopPropagation();
-        setShowPromoteDialog(true);
-        setIsLoadingFeatured(true);
-        
-        try {
-            const res = await getFeaturedChallenge();
-            if(res.success){
-                setFeaturedChallenge(res.data);
-            }
-        } catch (error) {
-            console.error("Error fetching featured challenge:", error);
-        } finally {
-            setIsLoadingFeatured(false);
-        }
-    };
+  const handleMakeFeatured = async () => {
+    const res = await makePostFeatured(id);
+    if (res.success) {
+      alert('Post successfully featured!');
+      navigate('/featured');
+    } else {
+      alert(res.message);
+    }
+  };
 
+  const handlePromoteClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    setShowPromoteDialog(true);
+    setIsLoadingFeatured(true);
 
-    return (
-      <>
-        <div
-          className="bg-white hover:bg-gray-50 cursor-pointer rounded-xl p-5 shadow-md border md:max-w-2xl max-w-lg w-full min-w-[500px] relative"
-          onClick={() => {
-            if (type == 'idea') {
-              navigate('/post/' + id);
-            } else {
-              navigate('/challenge/' + id);
-            }
-          }}
-        >
-          {/* Type Label */}
-          <div className="absolute -top-3 left-5">
-            <span
-              className={`px-4 py-1 rounded-full text-sm font-medium ${
-                type === 'challenge' ? 'bg-blue-950 text-white' : 'bg-green-800 text-white'
-              }`}
-            >
-              {type === 'challenge' ? 'Challenge' : 'Idea'}
-            </span>
-          </div>
+    try {
+      const res = await getFeaturedChallenge();
+      if (res.success) {
+        setFeaturedChallenge(res.data);
+      }
+    } catch (error) {
+      console.error('Error fetching featured challenge:', error);
+    } finally {
+      setIsLoadingFeatured(false);
+    }
+  };
 
-          {author && (
-            <div className="flex items-start gap-3">
-              <img
-                src={author.avatarUrl ?? '/images/defaultpfp.png'}
-                alt={`${getName(author, isAnonymous)}'s avatar`}
-                className="w-10 h-10 rounded-full object-cover"
-              />
-              <div className="flex-1">
-                <div className="text-sm font-medium text-gray-800">
-                  {getName(author, isAnonymous)}
-                </div>
-                <div className="text-xs text-black">
-                  {convertToFriendlyTime(updatedAt ?? createdAt)}
-                </div>
+  return (
+    <>
+      <div
+        className="bg-white hover:bg-gray-50 cursor-pointer rounded-xl p-5 shadow-md border md:max-w-2xl max-w-lg w-full min-w-[500px] relative"
+        onClick={() => {
+          if (type == 'idea') {
+            navigate('/post/' + id);
+          } else {
+            navigate('/challenge/' + id);
+          }
+        }}
+      >
+        {/* Type Label */}
+        <div className="absolute -top-3 left-5">
+          <span
+            className={`px-4 py-1 rounded-full text-sm font-medium ${
+              type === 'challenge' ? 'bg-blue-950 text-white' : 'bg-green-800 text-white'
+            }`}
+          >
+            {type === 'challenge' ? 'Challenge' : 'Idea'}
+          </span>
+        </div>
+
+        {author && (
+          <div className="flex items-start gap-3">
+            <img
+              src={author.avatarUrl ?? '/images/defaultpfp.png'}
+              alt={`${getName(author, isAnonymous)}'s avatar`}
+              className="w-10 h-10 rounded-full object-cover"
+            />
+            <div className="flex-1">
+              <div className="text-sm font-medium text-gray-800">
+                {getName(author, isAnonymous)}
               </div>
+              <div className="text-xs text-black">
+                {convertToFriendlyTime(updatedAt ?? createdAt)}
+              </div>
+            </div>
 
-              {/* Menu Icon */}
-              {canModify && (
-                <div className="relative">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setMenuOpen((v) => !v);
-                    }}
-                    className="text-gray-400 hover:text-gray-600 cursor-pointer"
-                  >
-                    <EllipsisHorizontalIcon className="w-5 h-5" />
-                  </button>
-                  {menuOpen && (
-                    <div className="absolute right-0 top-6 mt-2 w-56 bg-white border border-gray-200 rounded-md shadow-lg z-50 py-1">
-                      {isAdmin && type === 'challenge' && (
-                        <button
-                          onClick={handlePromoteClick}
-                          className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer"
-                        >
-                          Promote to Featured Challenge
-                        </button>
-                      )}
+            {/* Menu Icon */}
+            {canModify && (
+              <div className="relative">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setMenuOpen((v) => !v);
+                  }}
+                  className="text-gray-400 hover:text-gray-600 cursor-pointer"
+                >
+                  <EllipsisHorizontalIcon className="w-5 h-5" />
+                </button>
+                {menuOpen && (
+                  <div className="absolute right-0 top-6 mt-2 w-56 bg-white border border-gray-200 rounded-md shadow-lg z-50 py-1">
+                    {isAdmin && type === 'challenge' && (
                       <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(type === 'idea' ? `/post/${id}` : `/challenge/${id}`);
-                        }}
+                        onClick={handlePromoteClick}
                         className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer"
                       >
-                        Edit
+                        Promote to Featured Challenge
                       </button>
-                      <button
-                        onClick={handleDeleteClick(id)}
-                        className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer text-red-600"
-                      >
-                        Delete
-                      </button>
-                      <button
-                        onClick={async (e) => {
-                          e.stopPropagation();
-                          const reason = window.prompt('Reason for report:');
-                          if (reason) {
-                            const res = await createReport({ postId: id, reason });
-                            if (res.success) alert('Report submitted.');
-                            else alert(res.message);
-                          }
-                        }}
-                        className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer"
-                      >
-                        Report
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
-          <div className={`'mt-3'}`}>
-            <h2 className="font-semibold text-[15px] text-gray-900 leading-snug">{title}</h2>
-            <div className="text-sm text-gray-700 mt-1 leading-relaxed prose prose-sm max-w-none">
-              <ReactMarkdown>{truncateWords(bodyMd, 40)}</ReactMarkdown>
-            </div>
-          </div>
-
-          <div className="flex justify-between mr-[20px] mt-3 w-full">
-            <div className="flex items-center gap-2 w-full">
-              {/* add categories, use readable colors but make it colourful */}
-              {categories?.map(
-                (category, index) =>
-                  index < 4 && (
-                    <span
-                      key={index}
-                      className={`text-xs bg-gray-100 text-black rounded px-3 py-[3px] capitalize`}
+                    )}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(type === 'idea' ? `/post/${id}` : `/challenge/${id}`);
+                      }}
+                      className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer"
                     >
-                      {category}
-                    </span>
-                  )
-              )}
-              {categories?.length > 4 && (
-                <span className="text-xs bg-gray-100 text-black rounded px-3 py-[3px] capitalize">
-                  {categories.length - 4} more
-                </span>
-              )}
+                      Edit
+                    </button>
+                    <button
+                      onClick={handleDeleteClick(id)}
+                      className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer text-red-600"
+                    >
+                      Delete
+                    </button>
+                    <button
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        const reason = window.prompt('Reason for report:');
+                        if (reason) {
+                          const res = await createReport({ postId: id, reason });
+                          if (res.success) alert('Report submitted.');
+                          else alert(res.message);
+                        }
+                      }}
+                      className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer"
+                    >
+                      Report
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className={`'mt-3'}`}>
+          <h2 className="font-semibold text-[15px] text-gray-900 leading-snug">{title}</h2>
+          <div className="text-sm text-gray-700 mt-1 leading-relaxed prose prose-sm max-w-none">
+            <ReactMarkdown>{truncateWords(bodyMd, 40)}</ReactMarkdown>
+          </div>
+        </div>
+
+        <div className="flex justify-between mr-[20px] mt-3 w-full">
+          <div className="flex items-center gap-2 w-full">
+            {/* add categories, use readable colors but make it colourful */}
+            {categories?.map(
+              (category, index) =>
+                index < 4 && (
+                  <span
+                    key={index}
+                    className={`text-xs bg-gray-100 text-black rounded px-3 py-[3px] capitalize`}
+                  >
+                    {category}
+                  </span>
+                )
+            )}
+            {categories?.length > 4 && (
+              <span className="text-xs bg-gray-100 text-black rounded px-3 py-[3px] capitalize">
+                {categories.length - 4} more
+              </span>
+            )}
+          </div>
+          <div className="mt-3 flex items-center gap-6 text-black text-sm">
+            <div className="flex items-center gap-1">
+              <EyeIcon className="h-5 w-5 text-[#64758B]"></EyeIcon>
+              <span role="img" aria-label="views"></span>
+              <span>{views}</span>
             </div>
-            <div className="mt-3 flex items-center gap-6 text-black text-sm">
-              <div className="flex items-center gap-1">
-                <EyeIcon className="h-5 w-5 text-[#64758B]"></EyeIcon>
-                <span role="img" aria-label="views"></span>
-                <span>{views}</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <ChatBubbleOvalLeftIcon className="h-5 w-5 text-[#64758B]"></ChatBubbleOvalLeftIcon>
-                <span>{commentCount}</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <ArrowUpIcon className="h-5 w-5 text-[#64758B]"></ArrowUpIcon>
-                <span>{score}</span>
-              </div>
+            <div className="flex items-center gap-1">
+              <ChatBubbleOvalLeftIcon className="h-5 w-5 text-[#64758B]"></ChatBubbleOvalLeftIcon>
+              <span>{commentCount}</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <ArrowUpIcon className="h-5 w-5 text-[#64758B]"></ArrowUpIcon>
+              <span>{score}</span>
             </div>
           </div>
         </div>
-        <Dialog open={showPromoteDialog} onOpenChange={setShowPromoteDialog}>
-          <DialogContent className="sm:max-w-xl w-full">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <SparklesIcon className="h-5 w-5 text-yellow-500" />
-                Promote to Featured Challenge
-              </DialogTitle>
-            </DialogHeader>
+      </div>
+      <Dialog open={showPromoteDialog} onOpenChange={setShowPromoteDialog}>
+        <DialogContent className="sm:max-w-xl w-full">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <SparklesIcon className="h-5 w-5 text-yellow-500" />
+              Promote to Featured Challenge
+            </DialogTitle>
+          </DialogHeader>
 
-            <div className="space-y-4 py-4">
-              <p className="text-sm text-gray-600">
-                Are you sure you want to promote <span className="font-semibold">"{title}"</span> to
-                be the featured challenge?
-              </p>
+          <div className="space-y-4 py-4">
+            <p className="text-sm text-gray-600">
+              Are you sure you want to promote <span className="font-semibold">"{title}"</span> to
+              be the featured challenge?
+            </p>
 
-              <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-                <h3 className="text-sm font-medium mb-2">Current Featured Challenge:</h3>
-                {isLoadingFeatured ? (
-                  <div className="py-4 flex justify-center items-center">
-                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
-                    <span className="ml-2 text-sm text-gray-600">Loading featured challenge...</span>
-                  </div>
-                ) : (
-                  <div className="space-y-1">
-                    <p className="text-sm font-semibold">{featuredChallenge?.title}</p>
-                    <p className="text-xs text-gray-500">
-                      By {featuredChallenge?.author.first_name}{' '}
-                      {featuredChallenge?.author.last_name}
-                    </p>
-                    <p className="text-xs text-gray-600 line-clamp-2">
-                      {featuredChallenge?.bodyMd}
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              <p className="text-sm text-amber-600">
-                This action will replace the current featured challenge.
-              </p>
+            <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+              <h3 className="text-sm font-medium mb-2">Current Featured Challenge:</h3>
+              {isLoadingFeatured ? (
+                <div className="py-4 flex justify-center items-center">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+                  <span className="ml-2 text-sm text-gray-600">Loading featured challenge...</span>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold">{featuredChallenge?.title}</p>
+                  <p className="text-xs text-gray-500">
+                    By {featuredChallenge?.author.first_name} {featuredChallenge?.author.last_name}
+                  </p>
+                  <p className="text-xs text-gray-600 line-clamp-2">{featuredChallenge?.bodyMd}</p>
+                </div>
+              )}
             </div>
 
-            <DialogFooter className="sm:justify-between">
-              <button
-                onClick={() => setShowPromoteDialog(false)}
-                className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => {
-                  handleMakeFeatured();
-                  setShowPromoteDialog(false);
-                }}
-                className="px-4 py-2 text-sm bg-blue-600 text-white hover:bg-blue-700 rounded-md flex items-center gap-1 cursor-pointer"
-                disabled={isLoadingFeatured}
-              >
-                {isLoadingFeatured ? (
-                  <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                    <span>Loading...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Promote Challenge</span>
-                  </>
-                )}
-              </button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </>
-    );
+            <p className="text-sm text-amber-600">
+              This action will replace the current featured challenge.
+            </p>
+          </div>
+
+          <DialogFooter className="sm:justify-between">
+            <button
+              onClick={() => setShowPromoteDialog(false)}
+              className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-md cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={() => {
+                handleMakeFeatured();
+                setShowPromoteDialog(false);
+              }}
+              className="px-4 py-2 text-sm bg-blue-600 text-white hover:bg-blue-700 rounded-md flex items-center gap-1 cursor-pointer"
+              disabled={isLoadingFeatured}
+            >
+              {isLoadingFeatured ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                  <span>Loading...</span>
+                </>
+              ) : (
+                <>
+                  <span>Promote Challenge</span>
+                </>
+              )}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
 }

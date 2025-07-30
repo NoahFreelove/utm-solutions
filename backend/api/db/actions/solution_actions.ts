@@ -15,6 +15,18 @@ export const deleteSolution = async (solutionId: number) => {
     return deletedSolutions.length > 0;
 }
 
+export const updateSolution = async (solutionId: number, updateData: { bodyMd: string; isAnonymous: boolean }) => {
+    const updatedSolutions = await db.update(solutions)
+        .set({
+            bodyMd: updateData.bodyMd,
+            isAnonymous: updateData.isAnonymous,
+            editedAt: new Date(),
+        })
+        .where(eq(solutions.id, solutionId))
+        .returning();
+    return updatedSolutions[0];
+}
+
 type NewProCon = typeof solutionsProsCons.$inferInsert;
 export const createProCon = async (proCon: NewProCon) => {
     const newProsCons = await db.insert(solutionsProsCons).values(proCon).returning();
@@ -24,6 +36,19 @@ export const createProCon = async (proCon: NewProCon) => {
 export const deleteProCon = async (proConId: number) => {
     const deletedProsCons = await db.delete(solutionsProsCons).where(eq(solutionsProsCons.id, proConId)).returning();
     return deletedProsCons.length > 0;
+}
+
+export const updateProCon = async (proConId: number, updateData: { title: string; bodyMd: string; type: 'pro' | 'con'; isAnonymous: boolean }) => {
+    const updatedProsCons = await db.update(solutionsProsCons)
+        .set({
+            title: updateData.title,
+            bodyMd: updateData.bodyMd,
+            type: updateData.type,
+            isAnonymous: updateData.isAnonymous,
+        })
+        .where(eq(solutionsProsCons.id, proConId))
+        .returning();
+    return updatedProsCons[0];
 }
 
 type NewVote = typeof solutionVotes.$inferInsert;
