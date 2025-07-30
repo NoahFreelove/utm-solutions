@@ -322,28 +322,32 @@ const SolutionCard = ({
             </div>
           )}
           <div className="flex items-center gap-2">
-            <button
-              onClick={handleUpvote}
-              className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
-                userVote === 'up'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-            >
-              <ArrowUpIcon className="w-3 h-3" />
-              <span className="text-[13px]">Up</span>
-            </button>
-            <button
-              onClick={handleDownvote}
-              className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
-                userVote === 'down'
-                  ? 'bg-red-500 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-            >
-              <ArrowDownIcon className="w-3 h-3" />
-              <span className="text-[13px]">Down</span>
-            </button>
+            {!hasSolution && (
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handleUpvote}
+                  className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
+                    userVote === 'up'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  }`}
+                >
+                  <ArrowUpIcon className="w-3 h-3" />
+                  <span className="text-[13px]">Up</span>
+                </button>
+                <button
+                  onClick={handleDownvote}
+                  className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
+                    userVote === 'down'
+                      ? 'bg-red-500 text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  }`}
+                >
+                  <ArrowDownIcon className="w-3 h-3" />
+                  <span className="text-[13px]">Down</span>
+                </button>
+              </div>
+            )}
             <div className="pl-5 flex">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
