@@ -37,7 +37,7 @@ export const ChatProvider: React.FC<ChatProviderProps> = ({ children }) => {
     const saved = localStorage.getItem('chatbot-is-open');
     return saved ? JSON.parse(saved) : false;
   });
-  
+
   const [chatContext, setChatContext] = useState<ChatMessage[]>([]);
   const [query, setQuery] = useState('');
   const [response, setResponse] = useState<any>(null);
@@ -64,4 +64,4 @@ export const ChatProvider: React.FC<ChatProviderProps> = ({ children }) => {
   };
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
-}; 
+};

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { MessageCircle, X, Send } from 'lucide-react';
-import { askChatbot, type ChatBotResponse, type ChatMessage } from '../lib/api';
+import { askChatbot } from '../lib/api';
 import { useChat } from '../contexts/ChatContext';
 
 export default function FloatingChatbot() {
@@ -23,7 +23,7 @@ export default function FloatingChatbot() {
     chatContext,
     setChatContext,
   } = useChat();
-  
+
   const contentRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -156,7 +156,7 @@ export default function FloatingChatbot() {
                               <p className="text-xs text-muted-foreground">Quick Links:</p>
                               <div className="flex flex-col gap-1 mt-1">
                                 {parsedLinks.map(([name, url], i) => (
-                                  <a key={i} href={url} target="_blank" rel="noopener noreferrer">
+                                  <a key={i} href={url} rel="noopener noreferrer">
                                     <Button className="w-full text-xs justify-start">{name}</Button>
                                   </a>
                                 ))}

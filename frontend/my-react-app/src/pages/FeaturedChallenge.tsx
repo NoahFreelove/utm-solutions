@@ -175,7 +175,7 @@ export default function FeaturedChallenge() {
     solutionId: number;
   }) => {
     try {
-      setPromotionError(null); // Clear any previous promotion errors
+      setPromotionError(null);
       const result = await promoteSolutionToProject(
         projectData.solutionId,
         projectData.title,
