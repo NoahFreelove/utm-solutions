@@ -26,6 +26,7 @@ import {
 import SolutionDialog from './SolutionDialog';
 import type { proCon } from '@/pages/ChallengePage';
 import type { User } from '@/components/types.ts';
+import { set } from 'date-fns';
 
 type SolFeedback = {
   id: number;
@@ -52,6 +53,7 @@ interface SolutionCardProps {
   cons: proCon[];
   setCons: (val: proCon[]) => void;
   fetchChallengeData: () => Promise<void>;
+  hasSolution?: boolean;
 }
 
 const SolutionCard = ({
@@ -67,6 +69,7 @@ const SolutionCard = ({
   cons,
   setCons,
   fetchChallengeData,
+  hasSolution = false,
 }: SolutionCardProps) => {
   const [userVote, setUserVote] = useState<'up' | 'down' | null>(null);
   const [prosConsView, setProsConsView] = useState(false);
@@ -80,6 +83,15 @@ const SolutionCard = ({
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [currSol, setCurrSol] = useState<number | null>(null);
   const [amIAuthor, setAmIAuthor] = useState(false);
+  const [hoverMessage, setHoverMessage] = useState<string>('');
+
+  useEffect(() => {
+    if (hoverMessage) {
+      console.log('Cannot vote');
+      const timer = setTimeout(() => setHoverMessage(''), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [hoverMessage]);
 
   useEffect(() => {
     const loadFeedback = async () => {
@@ -143,15 +155,24 @@ const SolutionCard = ({
   }, [openFeedbackDialog, submitSuccess, currSol, userVote]);
 
   const handleUpvote = () => {
-    setUserVote((prev) => (prev === 'up' ? null : 'up'));
-    setOpenFeedbackDialog(true);
-    setCurrSol(solution.id);
+    if (hasSolution) {
+      setHoverMessage('Cannot vote on selected solution');
+    } else {
+      console.log('upvote clicked');
+      setUserVote((prev) => (prev === 'up' ? null : 'up'));
+      setOpenFeedbackDialog(true);
+      setCurrSol(solution.id);
+    }
   };
 
   const handleDownvote = () => {
-    setUserVote((prev) => (prev === 'down' ? null : 'down'));
-    setOpenFeedbackDialog(true);
-    setCurrSol(solution.id);
+    if (hasSolution) {
+      setHoverMessage('Cannot vote on selected solution');
+    } else {
+      setUserVote((prev) => (prev === 'down' ? null : 'down'));
+      setOpenFeedbackDialog(true);
+      setCurrSol(solution.id);
+    }
   };
 
   const handleFeedbackSubmit = async () => {
@@ -239,19 +260,21 @@ const SolutionCard = ({
           </div>
           {solution.author.id === user?.id && (
             <div className="flex">
-              <SolutionDialog
-                type="edit"
-                id={challengeId}
-                pros={pros}
-                setPros={setPros}
-                cons={cons}
-                setCons={setCons}
-                fetchChallengeData={fetchChallengeData}
-                text={solution.bodyMd}
-                anonymous={solution.isAnonymous}
-                existingProsCons={solution.prosCons}
-                solutionId={solution.id}
-              />
+              {!hasSolution && (
+                <SolutionDialog
+                  type="edit"
+                  id={challengeId}
+                  pros={pros}
+                  setPros={setPros}
+                  cons={cons}
+                  setCons={setCons}
+                  fetchChallengeData={fetchChallengeData}
+                  text={solution.bodyMd}
+                  anonymous={solution.isAnonymous}
+                  existingProsCons={solution.prosCons}
+                  solutionId={solution.id}
+                />
+              )}
               <div
                 className="mx-3 hover:bg-red-700 rounded-md min-h-7 max-h-7 min-w-7 max-w-7 flex items-center justify-center hover:fill-white cursor-pointer"
                 onClick={handleDeleteSolution}
@@ -273,7 +296,7 @@ const SolutionCard = ({
             </div>
           )}
         </div>
-        <div className="flex max-lg:flex-col max-lg:space-y-2 justify-between mt-2 mr-4">
+        <div className="flex max-lg:flex-col max-lg:space-y-2 justify-between mt-2 mr-4 relative">
           <div className="flex space-x-6">
             <p className="text-sm text-gray-500">
               Submitted by:{' '}
@@ -290,6 +313,14 @@ const SolutionCard = ({
               Pros & Cons
             </button>
           </div>
+          {hoverMessage && (
+            <div
+              className="absolute -top-8 right-0 -translate-x-1/2 px-3 py-1 rounded bg-gray-100 text-red-700 text-xs rounded-lg pointer-events-none transition-opacity duration-500 opacity-100"
+              style={{ zIndex: 1000 }}
+            >
+              {hoverMessage}
+            </div>
+          )}
           <div className="flex items-center gap-2">
             <button
               onClick={handleUpvote}

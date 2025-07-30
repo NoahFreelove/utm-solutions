@@ -3,7 +3,13 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate, useParams } from 'react-router-dom';
-import { getPostById, logPostView, deleteSolution, promoteSolutionToProject, updatePost } from '@/lib/api';
+import {
+  getPostById,
+  logPostView,
+  deleteSolution,
+  promoteSolutionToProject,
+  updatePost,
+} from '@/lib/api';
 import type { Post, Solution, proConsType, Challenge } from '@/components/types';
 import PostView from '@/components/PostView';
 import Layout from '@/components/Layout';
@@ -34,6 +40,7 @@ const ChallengePage = () => {
   const [pros, setPros] = useState<proCon[]>([]);
   const [cons, setCons] = useState<proCon[]>([]);
   const [proConList, setProConList] = useState<Record<number, proCon[]>>({});
+  const [hasSolution, setHasSolution] = useState(false);
 
   const fetchChallengeData = useCallback(async () => {
     setLoading(true);
@@ -63,7 +70,6 @@ const ChallengePage = () => {
               console.error('Failed to record viewed challenge locally', e);
             }
             setSolutions(challengeRes.data.solutions);
-            console.log('solutions:', challengeRes.data.solutions);
             for (const solution of challengeRes.data.solutions) {
               if (Array.isArray(solution.prosCons)) {
                 setProConList((prev) => ({
@@ -76,6 +82,7 @@ const ChallengePage = () => {
                 }));
               }
             }
+            setHasSolution(challengeRes.data.acceptedSolutionId);
           }
         } else {
           setError(challengeRes.message);
@@ -110,7 +117,7 @@ const ChallengePage = () => {
     solutionId: number;
   }) => {
     try {
-      setPromotionError(null); // Clear any previous promotion errors
+      setPromotionError(null);
       const result = await promoteSolutionToProject(
         projectData.solutionId,
         projectData.title,
@@ -120,7 +127,7 @@ const ChallengePage = () => {
         if (challenge && id) {
           try {
             await updatePost(Number(id), {
-              acceptedSolutionId: projectData.solutionId
+              acceptedSolutionId: projectData.solutionId,
             });
             await fetchChallengeData();
           } catch (updateError) {
@@ -196,15 +203,17 @@ const ChallengePage = () => {
         <div className="mt-8">
           <div className="flex justify-between w-full">
             <h2 className="text-2xl font-bold mb-4">Solutions</h2>
-            <SolutionDialog
-              type="create"
-              id={Number(id)}
-              pros={pros}
-              setPros={setPros}
-              cons={cons}
-              setCons={setCons}
-              fetchChallengeData={fetchChallengeData}
-            />
+            {!hasSolution && (
+              <SolutionDialog
+                type="create"
+                id={Number(id)}
+                pros={pros}
+                setPros={setPros}
+                cons={cons}
+                setCons={setCons}
+                fetchChallengeData={fetchChallengeData}
+              />
+            )}
           </div>
           {solutions.length > 0 ? (
             <div className="space-y-6">
@@ -223,6 +232,7 @@ const ChallengePage = () => {
                   cons={cons}
                   setCons={setCons}
                   fetchChallengeData={fetchChallengeData}
+                  hasSolution={hasSolution}
                 />
               ))}
             </div>
