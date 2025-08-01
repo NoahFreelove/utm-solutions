@@ -63,7 +63,6 @@ export const getPosts = async (
     let url = `/post/bulk?limit=${limit}&skip=${skip}&type=${type}&form=${form}`;
     if (form === 'interests' && interestSort) {
       url += `&interestSort=${interestSort}`;
-      url += `&interestSort=${interestSort}`;
     }
     const res = await axiosInstance.get(url);
     return res.data;
