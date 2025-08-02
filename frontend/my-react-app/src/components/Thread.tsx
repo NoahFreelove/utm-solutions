@@ -202,9 +202,12 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
     <div className="my-2 w-full">
       <div className="flex flex-col lg:flex-row w-full  bg-white p-3 sm:p-4 rounded-lg shadow-sm border border-gray-200">
         <div className="w-1.5 bg-orange-400 rounded-full mr-4"></div>
-        <div className={`flex-shrink-0 mr-4 ${comment.isAnonymous ? "" : "cursor-pointer"}`} onClick={handleAuthorClick}>
+        <div
+          className={`flex-shrink-0 mr-4 ${comment.isAnonymous ? '' : 'cursor-pointer'}`}
+          onClick={handleAuthorClick}
+        >
           <img
-            src={comment.author.avatarUrl??  "/images/defaultpfp.png"}
+            src={comment.author.avatarUrl ?? '/images/defaultpfp.png'}
             alt={`${authorName}'s avatar`}
             className="w-10 h-10 rounded-full"
           />
@@ -212,98 +215,156 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
         <div className="flex flex-col w-full">
           <div className="flex justify-between items-start">
             <div>
-              <span onClick={handleAuthorClick} className={`font-semibold text-gray-800 ${comment.isAnonymous ? "" : "cursor-pointer"}`}>{authorName}</span>
+              <span
+                onClick={handleAuthorClick}
+                className={`font-semibold text-gray-800 ${
+                  comment.isAnonymous ? '' : 'cursor-pointer'
+                }`}
+              >
+                {authorName}
+              </span>
               <span className="text-black text-sm ml-2">
-                {formatDate(comment.editedAt?? comment.createdAt)}
+                {formatDate(comment.editedAt ?? comment.createdAt)}
               </span>
             </div>
             <div className="relative" ref={menuRef}>
-              <button onClick={(e)=>{e.stopPropagation(); setMenuOpen(v=>!v);}} className="text-black hover:text-gray-700 cursor-pointer">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setMenuOpen((v) => !v);
+                }}
+                className="text-black hover:text-gray-700 cursor-pointer"
+              >
                 <MoreHorizontal size={20} />
               </button>
               {menuOpen && (
-                  <div className="absolute right-0 mt-1 w-28 bg-white border rounded shadow-md z-20">
-                      {canModify && (
-                          <>
-                              <button onClick={()=>{setIsEditing(true); setMenuOpen(false);}} className="block w-full text-left px-3 py-2 hover:bg-gray-100">Edit</button>
-                              <button onClick={async ()=>{
-                                  if(!window.confirm('Delete this comment?')) return;
-                                  setProcessing(true);
-                                  const res = await deleteCommentById(comment.id);
-                                  setProcessing(false);
-                                  if(res.success){
-                                      onCommentCreated();
-                                  } else {
-                                      alert(res.message);
-                                  }
-                              }} className="block w-full text-left px-3 py-2 hover:bg-gray-100 text-red-600">Delete</button>
-                          </>
-                      )}
-                      <button onClick={() => setIsReportOpen(true)} className="block w-full text-left px-3 py-2 hover:bg-gray-100">Report</button>
-                  </div>
+                <div className="absolute right-0 mt-1 w-28 bg-white border rounded shadow-md z-20">
+                  {canModify && (
+                    <>
+                      <button
+                        onClick={() => {
+                          setIsEditing(true);
+                          setMenuOpen(false);
+                        }}
+                        className="block w-full text-left px-3 py-2 hover:bg-gray-100"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={async () => {
+                          if (!window.confirm('Delete this comment?')) return;
+                          setProcessing(true);
+                          const res = await deleteCommentById(comment.id);
+                          setProcessing(false);
+                          if (res.success) {
+                            onCommentCreated();
+                          } else {
+                            alert(res.message);
+                          }
+                        }}
+                        className="block w-full text-left px-3 py-2 hover:bg-gray-100 text-red-600"
+                      >
+                        Delete
+                      </button>
+                    </>
+                  )}
+                  <button
+                    onClick={() => setIsReportOpen(true)}
+                    className="block w-full text-left px-3 py-2 hover:bg-gray-100"
+                  >
+                    Report
+                  </button>
+                </div>
               )}
             </div>
           </div>
           {!isEditing && (
-              <div className="text-gray-800 my-2">
-                <MarkdownRenderer content={comment.bodyMd}/>
-              </div>
+            <div className="text-gray-800 my-2">
+              <MarkdownRenderer content={comment.bodyMd} />
+            </div>
           )}
           {isEditing && (
-              <div className="w-full my-2">
-                  <Textarea value={editBody} onChange={(e)=>setEditBody(e.target.value)} className="w-full" rows={4} />
-                  <div className="flex gap-2 mt-2">
-                      <button disabled={processing} onClick={async ()=>{
-                          setProcessing(true);
-                          const res = await updateComment(comment.id, { bodyMd: editBody });
-                          setProcessing(false);
-                          if(res.success){
-                              setIsEditing(false);
-                              comment.bodyMd = editBody;
-                              onCommentCreated();
-                          } else {
-                              alert(res.message);
-                          }
-                      }} className={`px-3 py-1 rounded text-white ${processing? 'bg-gray-400':'bg-blue-800 hover:bg-blue-700'}`}>{processing? 'Saving...' : 'Save'}</button>
-                      <button onClick={()=>{setIsEditing(false); setEditBody(comment.bodyMd);}} className="px-3 py-1 rounded border">Cancel</button>
-                  </div>
+            <div className="w-full my-2">
+              <Textarea
+                value={editBody}
+                onChange={(e) => setEditBody(e.target.value)}
+                className="w-full"
+                rows={4}
+              />
+              <div className="flex gap-2 mt-2">
+                <button
+                  disabled={processing}
+                  onClick={async () => {
+                    setProcessing(true);
+                    const res = await updateComment(comment.id, { bodyMd: editBody });
+                    setProcessing(false);
+                    if (res.success) {
+                      setIsEditing(false);
+                      comment.bodyMd = editBody;
+                      onCommentCreated();
+                    } else {
+                      alert(res.message);
+                    }
+                  }}
+                  className={`px-3 py-1 rounded text-white ${
+                    processing ? 'bg-gray-400' : 'bg-blue-800 hover:bg-blue-700'
+                  }`}
+                >
+                  {processing ? 'Saving...' : 'Save'}
+                </button>
+                <button
+                  onClick={() => {
+                    setIsEditing(false);
+                    setEditBody(comment.bodyMd);
+                  }}
+                  className="px-3 py-1 rounded border"
+                >
+                  Cancel
+                </button>
               </div>
+            </div>
           )}
           <div className="flex justify-between items-center mt-2 pt-2 text-sm">
-            <div className="flex items-center text-black">
+            <div className="flex items-center gap-1 text-black">
               <button
                 onClick={() => handleVote('up')}
-                className={`flex items-center mr-2 cursor-pointer px-2 py-1 rounded-md transition-all duration-200 ${
-                  vote === 'up' 
-                    ? 'bg-blue-100 text-blue-600 border border-blue-300 shadow-sm' 
-                    : 'text-gray-600 hover:text-blue-600 hover:bg-blue-50'
+                className={`flex items-center justify-center w-7 h-7 rounded transition-all duration-150 cursor-pointer ${
+                  vote === 'up'
+                    ? 'bg-blue-500/20 text-blue-600'
+                    : 'text-gray-500 hover:text-blue-600 hover:bg-gray-50'
                 }`}
               >
-                <ThumbsUp size={16} className={vote === 'up' ? 'fill-current' : ''} />
+                <ThumbsUp size={13} className={`${vote === 'up' ? 'fill-current' : ''}`} />
               </button>
-              <span className="mr-4 font-medium">{score}</span>
+
+              <span className="mx-2 font-medium text-sm min-w-[20px] text-center">{score}</span>
+
               <button
                 onClick={() => handleVote('down')}
-                className={`flex items-center mr-2 cursor-pointer px-2 py-1 rounded-md transition-all duration-200 ${
-                  vote === 'down' 
-                    ? 'bg-red-100 text-red-700 border border-red-300 shadow-sm' 
-                    : 'text-gray-600 hover:text-red-600 hover:bg-red-50'
+                className={`flex items-center justify-center w-7 h-7 rounded transition-all duration-150 cursor-pointer ${
+                  vote === 'down'
+                    ? 'bg-red-500/20 text-red-600'
+                    : 'text-gray-500 hover:text-red-600 hover:bg-gray-50'
                 }`}
               >
-                <ThumbsDown size={16} className={vote === 'down' ? 'fill-current' : ''} />
+                <ThumbsDown size={13} className={`${vote === 'down' ? 'fill-current' : ''}`} />
               </button>
             </div>
             <div className="flex items-center gap-4">
               <button
                 onClick={handleFollowToggle}
                 className={`flex items-center cursor-pointer ${
-                  isFollowing 
-                    ? 'text-orange-600 hover:text-orange-800' 
+                  isFollowing
+                    ? 'text-orange-600 hover:text-orange-800'
                     : 'text-gray-600 hover:text-orange-600'
                 }`}
                 title={isFollowing ? 'Unfollow comment' : 'Follow comment'}
               >
-                {isFollowing ? <BellOff size={16} className="mr-1" /> : <Bell size={16} className="mr-1" />}
+                {isFollowing ? (
+                  <BellOff size={16} className="mr-1" />
+                ) : (
+                  <Bell size={16} className="mr-1" />
+                )}
                 {isFollowing ? 'Following' : 'Follow'}
               </button>
               <button
@@ -316,15 +377,15 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
             </div>
           </div>
           {showReplyForm && (
-              <div className="mt-4 w-full">
-                  <CreateComment
-                      postId={type === 'post' ? comment.postId : undefined}
-                      projectId={type === 'project' ? comment.projectId : undefined}
-                      parentId={comment.id}
-                      onCommentCreated={handleReplyCreated}
-                      showAnonSwitch={type === 'post'}
-                  />
-              </div>
+            <div className="mt-4 w-full">
+              <CreateComment
+                postId={type === 'post' ? comment.postId : undefined}
+                projectId={type === 'project' ? comment.projectId : undefined}
+                parentId={comment.id}
+                onCommentCreated={handleReplyCreated}
+                showAnonSwitch={type === 'post'}
+              />
+            </div>
           )}
 
           {comment.children.length > 0 && (
@@ -339,7 +400,8 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
                     showReplies ? 'rotate-0' : '-rotate-90'
                   }`}
                 />
-                {showReplies ? 'Hide' : 'Show'} {comment.children.length} repl{comment.children.length === 1 ? 'y' : 'ies'}
+                {showReplies ? 'Hide' : 'Show'} {comment.children.length} repl
+                {comment.children.length === 1 ? 'y' : 'ies'}
               </button>
               {showReplies && (
                 <div className="ml-4 mt-2 border-l-2 border-gray-200 pl-4">
@@ -358,9 +420,12 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
         </div>
       </div>
       <ReportDialog
-          open={isReportOpen}
-          onOpenChange={setIsReportOpen}
-          reportData={{ commentId: comment.id, reportedUserId: comment.author.id ? parseInt(comment.author.id) : undefined }}
+        open={isReportOpen}
+        onOpenChange={setIsReportOpen}
+        reportData={{
+          commentId: comment.id,
+          reportedUserId: comment.author.id ? parseInt(comment.author.id) : undefined,
+        }}
       />
     </div>
   );
