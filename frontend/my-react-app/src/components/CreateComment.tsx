@@ -29,11 +29,13 @@ export default function CreateComment({
   parentId,
   solutionId,
   onCommentCreated,
-  showAnonSwitch = true,
+  showAnonSwitch = false,
 }: CreateCommentProps) {
   const [body, setBody] = useState('');
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const uniqueId = `anonymous-${Math.random().toString(36).substring(2, 9)}`;
 
   /**
    * Handles comment submission and resets form on success.
@@ -77,14 +79,14 @@ export default function CreateComment({
             <input
               type="checkbox"
               className="cursor-pointer"
-              id="anonymous"
+              id={uniqueId}
               checked={isAnonymous}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setIsAnonymous(e.target.checked)
               }
               disabled={isSubmitting}
             />
-            <label className="cursor-pointer" htmlFor="anonymous">Post anonymously</label>
+            <label className="cursor-pointer" htmlFor={uniqueId}>Post anonymously</label>
           </div>
         ) : (
           <div />

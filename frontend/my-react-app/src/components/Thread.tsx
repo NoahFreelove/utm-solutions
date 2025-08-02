@@ -392,7 +392,7 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
             <div className="mt-4">
               <button
                 onClick={() => setShowReplies(!showReplies)}
-                className="flex items-center text-blue-600 hover:text-blue-800 text-sm"
+                className="flex items-center text-blue-600 hover:text-blue-800 text-sm cursor-pointer"
               >
                 <ChevronDown
                   size={16}
