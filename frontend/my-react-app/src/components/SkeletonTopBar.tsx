@@ -237,8 +237,11 @@ export default function SkeletonTopBar() {
                 <div className="py-1">
                   <Link to="/profile" className="block px-4 py-2 text-sm hover:bg-gray-100">Profile</Link>
                   {/*<Link to="/settings" className="block px-4 py-2 text-sm hover:bg-gray-100">Settings</Link>*/}
+                  {user?.adminLevel === 2 && (
+                    <Link to="/super-admin" className="block px-4 py-2 text-sm hover:bg-gray-100 text-red-600 font-medium">Super Admin</Link>
+                  )}
                   <hr className="my-1" />
-                  <button onClick={logout} className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100">Sign Out</button>
+                  <button onClick={logout} className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 cursor-pointer">Sign Out</button>
                 </div>
               </div>
             )}

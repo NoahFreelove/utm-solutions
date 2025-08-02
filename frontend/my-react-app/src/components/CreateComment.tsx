@@ -76,6 +76,7 @@ export default function CreateComment({
           <div className="flex items-center gap-2">
             <input
               type="checkbox"
+              className="cursor-pointer"
               id="anonymous"
               checked={isAnonymous}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -83,15 +84,15 @@ export default function CreateComment({
               }
               disabled={isSubmitting}
             />
-            <label htmlFor="anonymous">Post anonymously</label>
+            <label className="cursor-pointer" htmlFor="anonymous">Post anonymously</label>
           </div>
         ) : (
           <div />
         )}
-        <Button type="submit" disabled={isSubmitting || !body.trim()} className="self-end">
+        <Button type="submit" disabled={isSubmitting || !body.trim()} className={`self-end ${isSubmitting || !body.trim() ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
           {isSubmitting ? 'Posting...' : 'Post Comment'}
         </Button>
       </div>
-    </form>
+    </form> 
   );
 }

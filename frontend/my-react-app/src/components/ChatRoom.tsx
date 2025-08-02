@@ -211,7 +211,7 @@ export default function ChatRoomPanel({ projectId }: { projectId: string | undef
             onChange={(e) => setNewRoomTitle(e.target.value)}
             className="w-full border rounded px-2 py-1 text-sm"
           />
-          <Button className="w-full mt-2" onClick={handleCreateRoom}>
+          <Button className="w-full mt-2 cursor-pointer" onClick={handleCreateRoom}>
             Create
           </Button>
         </div>

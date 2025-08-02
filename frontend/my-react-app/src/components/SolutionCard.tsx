@@ -432,7 +432,7 @@ const SolutionCard = ({
                 : `${solution.author.first_name} ${solution.author.last_name}`}
             </p>
             <button
-              className={`text-sm border rounded-xl px-3 py-1 shadow-xs hover:bg-gray-100 select-none transition-colors ${
+              className={`text-sm border rounded-xl px-3 py-1 shadow-xs hover:bg-gray-100 select-none transition-colors cursor-pointer ${
                 prosConsView ? 'bg-gray-100' : ''
               }`}
               onClick={() => setProsConsView(!prosConsView)}
@@ -456,7 +456,7 @@ const SolutionCard = ({
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleUpvote}
-                  className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
+                  className={`flex items-center gap-1 px-3 py-1 rounded-full transition cursor-pointer ${
                     userVote === 'up'
                       ? 'bg-blue-600 text-white'
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -467,7 +467,7 @@ const SolutionCard = ({
                 </button>
                 <button
                   onClick={handleDownvote}
-                  className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
+                  className={`flex items-center gap-1 px-3 py-1 rounded-full transition cursor-pointer ${
                     userVote === 'down'
                       ? 'bg-red-500 text-white'
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -607,7 +607,7 @@ const SolutionCard = ({
                     onClick={() => setShowAddProCon(true)}
                     size="sm"
                     variant="outline"
-                    className="flex items-center gap-2 hover:bg-gray-50"
+                    className="flex items-center gap-2 hover:bg-gray-50 cursor-pointer"
                     aria-label="Add a new pro or con"
                   >
                     <PlusIcon className="w-4 h-4" />

@@ -332,16 +332,16 @@ const IdeationBoard = ({
         <h2 className="text-2xl font-bold">Idea Board</h2>
         <div className="flex items-center gap-3">
           <Button
-            className="flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white"
+            className="flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white cursor-pointer"
             onClick={aiGenerateIdeas}
             disabled={isGenerating || isDone}
           >
             <LightBulbIcon className="w-4 h-4" />
-            {isGenerating ? 'Generating...' : 'Brainstorm'}
+            {isGenerating ? 'Generating...' : 'Brainstorm With AI'}
           </Button>
           <Dialog open={showAddIdea} onOpenChange={setShowAddIdea}>
             <DialogTrigger asChild>
-              <Button className="flex items-center gap-2" disabled={isDone}>
+              <Button className="flex items-center gap-2 cursor-pointer" disabled={isDone}>
                 <PlusIcon className="w-4 h-4" /> Add Idea
               </Button>
             </DialogTrigger>
@@ -545,7 +545,7 @@ const TaskManager = ({
         <h2 className="text-2xl font-bold">Project Tasks</h2>
         <Dialog open={openTaskDialog} onOpenChange={setOpenTaskDialog}>
           <DialogTrigger asChild>
-            <Button className="flex items-center gap-2" disabled={isDone}>
+            <Button className="flex items-center gap-2 cursor-pointer" disabled={isDone}>
               <PlusIcon className="w-4 h-4" /> Add Task
             </Button>
           </DialogTrigger>
@@ -572,6 +572,7 @@ const TaskManager = ({
             </div>
             <DialogFooter>
               <Button
+                className="cursor-pointer"
                 onClick={handleCreateTask}
               >
                 Save
@@ -1033,7 +1034,7 @@ export default function ProjectManagement() {
           </div>
           <h2 className="text-xl font-semibold mb-4">You are not a member of this project.</h2>
           <p className="text-gray-500 mb-6">Join now to access the project management board.</p>
-          <Button onClick={handleJoinProject}>Join Project</Button>
+          <Button className="cursor-pointer" onClick={handleJoinProject}>Join Project</Button>
         </div>
       </Layout>
     );
@@ -1170,7 +1171,7 @@ export default function ProjectManagement() {
                   className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors"
                 >
                   <LogOut className="w-5 h-5" />
-                  <span>Leave Project</span>
+                  <span className="cursor-pointer">Leave Project</span>
                 </button>
               </div>
             )}
@@ -1358,7 +1359,7 @@ export default function ProjectManagement() {
                 <Button
                   variant="outline"
                   onClick={() => setLeaveProjectDialogOpen(false)}
-                  className="flex-1"
+                  className="flex-1 cursor-pointer"
                   disabled={isLeavingProject}
                 >
                   Cancel
@@ -1366,7 +1367,7 @@ export default function ProjectManagement() {
                 <Button
                   variant="destructive"
                   onClick={handleLeaveProject}
-                  className="flex-1"
+                  className="flex-1 cursor-pointer"
                   disabled={isLeavingProject}
                 >
                   {isLeavingProject ? "Leaving..." : "Yes, Leave Project"}

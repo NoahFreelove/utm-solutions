@@ -18,7 +18,7 @@ import { type Post, type User } from '@/components/types.ts';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { deletePostById, createReport, makePostFeatured, getFeaturedChallenge } from '@/lib/api';
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -102,9 +102,27 @@ export default function PostCard({
   const [showPromoteDialog, setShowPromoteDialog] = useState(false);
   const [isLoadingFeatured, setIsLoadingFeatured] = useState(false);
   const [featuredChallenge, setFeaturedChallenge] = useState<Post | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   if (!categories) {
     categories = [];
   }
+
+  // Close menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+
+    if (menuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [menuOpen]);
 
   function handleDeleteClick(id: number) {
     return async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -190,7 +208,7 @@ export default function PostCard({
 
             {/* Menu Icon */}
             {canModify && (
-              <div className="relative">
+              <div className="relative" ref={menuRef}>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();

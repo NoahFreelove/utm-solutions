@@ -7,7 +7,7 @@
  */
 
 import type { Comment, User } from './types';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ThumbsUp, ThumbsDown, MessageSquare, MoreHorizontal, ChevronDown, Bell, BellOff } from 'lucide-react';
 import { Textarea } from "@/components/ui/textarea.tsx";
 import { updateComment, deleteCommentById } from '@/lib/api';
@@ -76,6 +76,7 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
   const [processing, setProcessing] = useState(false);
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const isAdmin = user && user.adminLevel !== undefined && user.adminLevel! > 0;
   const isOwner = user && user.id === comment.author.id;
@@ -100,6 +101,23 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
     };
     fetchData();
   }, [comment.id]);
+
+  // Close menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+
+    if (menuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [menuOpen]);
 
   /**
    * Handles vote changes with optimistic UI updates and API calls.
@@ -199,8 +217,8 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
                 {formatDate(comment.editedAt?? comment.createdAt)}
               </span>
             </div>
-            <div className="relative">
-              <button onClick={(e)=>{e.stopPropagation(); setMenuOpen(v=>!v);}} className="text-black hover:text-gray-700">
+            <div className="relative" ref={menuRef}>
+              <button onClick={(e)=>{e.stopPropagation(); setMenuOpen(v=>!v);}} className="text-black hover:text-gray-700 cursor-pointer">
                 <MoreHorizontal size={20} />
               </button>
               {menuOpen && (
@@ -255,26 +273,30 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
             <div className="flex items-center text-black">
               <button
                 onClick={() => handleVote('up')}
-                className={`flex items-center mr-2 ${
-                  vote === 'up' ? 'text-blue-800' : 'hover:text-blue-800'
+                className={`flex items-center mr-2 cursor-pointer px-2 py-1 rounded-md transition-all duration-200 ${
+                  vote === 'up' 
+                    ? 'bg-blue-100 text-blue-600 border border-blue-300 shadow-sm' 
+                    : 'text-gray-600 hover:text-blue-600 hover:bg-blue-50'
                 }`}
               >
-                <ThumbsUp size={16} />
+                <ThumbsUp size={16} className={vote === 'up' ? 'fill-current' : ''} />
               </button>
               <span className="mr-4 font-medium">{score}</span>
               <button
                 onClick={() => handleVote('down')}
-                className={`flex items-center mr-2 ${
-                  vote === 'down' ? 'text-red-600' : 'hover:text-red-600'
+                className={`flex items-center mr-2 cursor-pointer px-2 py-1 rounded-md transition-all duration-200 ${
+                  vote === 'down' 
+                    ? 'bg-red-100 text-red-700 border border-red-300 shadow-sm' 
+                    : 'text-gray-600 hover:text-red-600 hover:bg-red-50'
                 }`}
               >
-                <ThumbsDown size={16} />
+                <ThumbsDown size={16} className={vote === 'down' ? 'fill-current' : ''} />
               </button>
             </div>
             <div className="flex items-center gap-4">
               <button
                 onClick={handleFollowToggle}
-                className={`flex items-center ${
+                className={`flex items-center cursor-pointer ${
                   isFollowing 
                     ? 'text-orange-600 hover:text-orange-800' 
                     : 'text-gray-600 hover:text-orange-600'
@@ -286,7 +308,7 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
               </button>
               <button
                 onClick={() => setShowReplyForm(!showReplyForm)}
-                className="flex items-center text-blue-600 hover:text-blue-800"
+                className="flex items-center cursor-pointer text-blue-600 hover:text-blue-800"
               >
                 <MessageSquare size={16} className="mr-1" />
                 Reply

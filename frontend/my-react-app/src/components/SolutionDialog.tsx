@@ -223,7 +223,7 @@ export default function SolutionDialog({
         <div className="flex">
           {solutionErr && <p className="text-red-500 text-sm">Cannot submit empty solution</p>}
           <button
-            className="ml-auto mr-3 bg-gray-100 shadow-sm hover:bg-blue-600 hover:text-white px-6 py-[3px] rounded-lg"
+            className="ml-auto mr-3 bg-gray-100 shadow-sm hover:bg-blue-600 hover:text-white px-6 py-[3px] rounded-lg cursor-pointer"
             onClick={handleSolutionSubmit}
           >
             Send
