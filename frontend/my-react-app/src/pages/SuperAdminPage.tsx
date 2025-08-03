@@ -180,10 +180,52 @@ export default function AdminDashboard() {
   const [editForm, setEditForm] = useState({
     role: ""
   })
+  
+  // Tab state
+  const [activeTab, setActiveTab] = useState("admins")
+  const [reportsDataLoaded, setReportsDataLoaded] = useState(false)
 
   // ============================================================================
   // DATA FETCHING
   // ============================================================================
+  
+  // Fetch additional reports data when reports tab is clicked
+  const fetchAdditionalReportsData = async () => {
+    try {
+      console.log('Fetching additional reports data...')
+      
+      // You can add additional API calls here for reports-specific data
+      // For example:
+      // const [detailedReports, reportStats, reportCategories] = await Promise.all([
+      //   getDetailedReports(),
+      //   getReportStatistics(),
+      //   getReportCategories()
+      // ])
+
+      
+      
+      // For now, let's refresh the reports data with more details
+      const reportsResponse = await getAllReports({ limit: 200, offset: 0 })
+      if (reportsResponse.success) {
+        setReports(reportsResponse.data)
+        console.log('Additional reports data fetched:', reportsResponse.data)
+      }
+      
+      setReportsDataLoaded(true)
+    } catch (err: any) {
+      console.error('Failed to fetch additional reports data:', err)
+      setError('Failed to load additional reports data: ' + err.message)
+    }
+  }
+  
+  // Handle tab change
+  const handleTabChange = async (value: string) => {
+    setActiveTab(value)
+    
+    if (value === 'reports' && !reportsDataLoaded) {
+      await fetchAdditionalReportsData()
+    }
+  }
   
   // Fetch all data on component mount
   useEffect(() => {
@@ -213,6 +255,7 @@ export default function AdminDashboard() {
 
         if (reportsResponse.success) {
           setReports(reportsResponse.data)
+          console.log(reportsResponse.data)
         }
 
         // Handle any errors
@@ -624,7 +667,7 @@ export default function AdminDashboard() {
         {/* ============================================================================
             MAIN TABS SECTION
         ============================================================================ */}
-        <Tabs defaultValue="admins" className="space-y-4">
+        <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
           {/* Tab Navigation */}
           <TabsList>
             <TabsTrigger className="hover:cursor-pointer" value="admins">Admin Management</TabsTrigger>

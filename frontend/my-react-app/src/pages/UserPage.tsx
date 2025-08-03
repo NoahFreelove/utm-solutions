@@ -112,7 +112,7 @@ export default function UserPage() {
                         <img src={user.avatarUrl ??  "/images/defaultpfp.png"} alt="avatar" className="w-40 h-40 rounded-full mb-4" />
                         <h1 className="text-3xl font-bold">{user.first_name} {user.last_name}</h1>
                         {currentUser && user && currentUser.id !== user.id && isFollowing !== undefined && (
-                            <Button onClick={handleFollowToggle} className="mt-4">
+                            <Button onClick={handleFollowToggle} className="mt-4 cursor-pointer">
                                 {isFollowing ? 'Following' : 'Follow'}
                             </Button>
                         )}

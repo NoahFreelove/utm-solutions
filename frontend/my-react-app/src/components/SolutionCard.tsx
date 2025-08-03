@@ -280,7 +280,7 @@ const SolutionCard = ({
     if (!validateProCon()) return;
 
     const newProCon: proCon = {
-      id: Date.now(), // Temporary ID, will be replaced when data is refetched
+      id: Date.now(),
       title: newProConTitle.trim(),
       body: newProConBody.trim(),
       type: newProConType,
@@ -298,7 +298,9 @@ const SolutionCard = ({
       proConAnon
     );
 
+
     if (res.success) {
+      newProCon.id = res.data.id;
       setProConList((prev) => [...prev, newProCon]);
       // Reset form on success
       setNewProConTitle('');
@@ -329,11 +331,12 @@ const SolutionCard = ({
     setShowAddProCon(false);
   };
 
-  const handleDeleteProCon = async (proConId: number, index: number) => {
+  const handleDeleteProCon = async (proConId: number) => {
     try {
+      console.log('Deleting pro/con:', proConId);
       const res = await deleteProCon(proConId);
       if (res.success) {
-        setProConList((prev) => prev.filter((_, i) => i !== index));
+        setProConList((prev) => prev.filter((item) => item.id !== proConId));
       } else {
         setProConError(res.message || 'Failed to delete pro/con. Please try again.');
       }
@@ -432,7 +435,7 @@ const SolutionCard = ({
                 : `${solution.author.first_name} ${solution.author.last_name}`}
             </p>
             <button
-              className={`text-sm border rounded-xl px-3 py-1 shadow-xs hover:bg-gray-100 select-none transition-colors ${
+              className={`text-sm border rounded-xl px-3 py-1 shadow-xs hover:bg-gray-100 select-none transition-colors cursor-pointer ${
                 prosConsView ? 'bg-gray-100' : ''
               }`}
               onClick={() => setProsConsView(!prosConsView)}
@@ -456,7 +459,7 @@ const SolutionCard = ({
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleUpvote}
-                  className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
+                  className={`flex items-center gap-1 px-3 py-1 rounded-full transition cursor-pointer ${
                     userVote === 'up'
                       ? 'bg-blue-600 text-white'
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -467,7 +470,7 @@ const SolutionCard = ({
                 </button>
                 <button
                   onClick={handleDownvote}
-                  className={`flex items-center gap-1 px-3 py-1 rounded-full transition ${
+                  className={`flex items-center gap-1 px-3 py-1 rounded-full transition cursor-pointer ${
                     userVote === 'down'
                       ? 'bg-red-500 text-white'
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -573,7 +576,7 @@ const SolutionCard = ({
             <PromoteToProjectDialog
               solution={solution}
               trigger={
-                <button className="flex items-center gap-2 px-6 py-3 rounded-lg transition bg-gradient-to-r from-green-600 to-blue-600 text-white hover:from-green-700 hover:to-blue-700 font-medium shadow-sm">
+                <button className="flex items-center gap-2 px-6 py-3 rounded-lg transition bg-gradient-to-r from-green-600 to-blue-600 text-white hover:from-green-700 hover:to-blue-700 font-medium shadow-sm cursor-pointer">
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                     <path
                       fillRule="evenodd"
@@ -607,7 +610,7 @@ const SolutionCard = ({
                     onClick={() => setShowAddProCon(true)}
                     size="sm"
                     variant="outline"
-                    className="flex items-center gap-2 hover:bg-gray-50"
+                    className="flex items-center gap-2 hover:bg-gray-50 cursor-pointer"
                     aria-label="Add a new pro or con"
                   >
                     <PlusIcon className="w-4 h-4" />
@@ -808,7 +811,7 @@ const SolutionCard = ({
                 variant="outline"
                 size="default"
                 onClick={handleCancelAddProCon}
-                className="text-base px-6 py-2"
+                className="text-base px-6 py-2 cursor-pointer"
               >
                 Cancel
               </Button>
@@ -816,7 +819,7 @@ const SolutionCard = ({
                 type="button"
                 size="default"
                 onClick={handleAddProCon}
-                className={`text-base px-6 py-2 ${
+                className={`text-base px-6 py-2 cursor-pointer ${
                   newProConType === 'pro'
                     ? 'bg-green-600 hover:bg-green-700'
                     : 'bg-red-600 hover:bg-red-700'

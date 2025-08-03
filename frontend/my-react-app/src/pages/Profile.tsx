@@ -27,7 +27,7 @@ export default function Profile() {
   const user2 = useAuth().user;
   const reloadUserData = useAuth().checkLoggedIn;
 
-  const [user, setUser] = useState(JSON.parse(JSON.stringify(user2)));
+  const [user, setUser] = useState(user2 ? JSON.parse(JSON.stringify(user2)) : null);
 
   const [newEmail, setNewEmail] = useState('');
   const [confirmEmail, setConfirmEmail] = useState('');
@@ -118,7 +118,7 @@ export default function Profile() {
         await new Promise((resolve) => setTimeout(resolve, 1000));
       }
       setUser(JSON.parse(JSON.stringify(user2)));
-      setImgPreview(user.avatarUrl ?? '/images/defaultpfp.png');
+      setImgPreview(user2.avatarUrl ?? '/images/defaultpfp.png');
     };
     tmp();
   }, []);
@@ -326,23 +326,30 @@ export default function Profile() {
               <div className="space-y-[30px]">
                 <InfoField
                   type="First Name"
-                  val={user?.first_name ?? ''}
+                  val={changesMap.get('first_name') ?? user?.first_name ?? ''}
                   maxLength={50}
                   changeVal={(val) => setChangesMap(new Map(changesMap).set('first_name', val))}
                   editMode={editMode}
                 />
                 <InfoField
                   type="Last Name"
-                  val={user?.last_name ?? ''}
+                  val={changesMap.get('last_name') ?? user?.last_name ?? ''}
                   maxLength={50}
                   changeVal={(val) => setChangesMap(new Map(changesMap).set('last_name', val))}
                   editMode={editMode}
                 />
                 <InfoField
                   type="Location"
-                  val={user?.region ?? ''}
+                  val={changesMap.get('region') ?? user?.region ?? ''}
                   maxLength={100}
                   changeVal={(val) => setChangesMap(new Map(changesMap).set('region', val))}
+                  editMode={editMode}
+                />
+                <InfoField
+                  type="Anonymous Alias"
+                  val={changesMap.get('anonAlias') ?? user?.anonAlias ?? ''}
+                  maxLength={30}
+                  changeVal={(val) => setChangesMap(new Map(changesMap).set('anonAlias', val))}
                   editMode={editMode}
                 />
               </div>

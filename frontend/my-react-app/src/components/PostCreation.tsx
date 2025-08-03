@@ -211,8 +211,8 @@ export default function PostCreation() {
             <div className="flex items-center">
               <input
                 type="checkbox"
+                className="cursor-pointer mr-2"
                 id="anonymous"
-                className="mr-2"
                 checked={isAnonymous}
                 onChange={() => setIsAnonymous(!isAnonymous)}
               />
@@ -229,7 +229,7 @@ export default function PostCreation() {
                 type="button"
                 onClick={handleEnhanceWithAI}
                 disabled={isEnhancing || !title || !content}
-                className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className={`flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 disabled:opacity-50 ${isEnhancing || !title || !content ? 'cursor-not-allowed' : 'cursor-pointer'}`}
               >
                 {isEnhancing ? (
                   <>
@@ -255,7 +255,7 @@ export default function PostCreation() {
                 type="button"
                 onClick={handleCreatePost}
                 disabled={isLoading}
-                className="bg-blue-800 text-white px-6 py-2 rounded-md hover:bg-blue-700 disabled:opacity-50"
+                className={`bg-blue-800 text-white px-6 py-2 rounded-md hover:bg-blue-700 disabled:opacity-50 ${isLoading ? 'cursor-not-allowed' : 'cursor-pointer'}`}
               >
                 {isLoading ? 'Publishing...' : 'Publish'}
               </button>

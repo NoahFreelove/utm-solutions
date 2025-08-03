@@ -63,7 +63,6 @@ export const getPosts = async (
     let url = `/post/bulk?limit=${limit}&skip=${skip}&type=${type}&form=${form}`;
     if (form === 'interests' && interestSort) {
       url += `&interestSort=${interestSort}`;
-      url += `&interestSort=${interestSort}`;
     }
     const res = await axiosInstance.get(url);
     return res.data;
@@ -246,19 +245,18 @@ export const createProCon = async (
   bodyMd: string,
   type: 'pro' | 'con',
   isAnonymous: boolean | undefined
-): Promise<{ success: boolean; message: string }> => {
+): Promise<{ success: boolean; data: any; message: string }> => {
   try {
-    console.log('pro data:', { id, title, bodyMd, type, isAnonymous });
     const response = await axiosInstance.post(`/solution/${id}/procon`, {
       title: title,
       bodyMd: bodyMd,
       type: type,
       isAnonymous: isAnonymous,
     });
-    return { success: true, message: response.data };
+    return { success: true, data: response.data, message: 'Pro/Con created successfully' };
   } catch (err) {
     console.error('Error', err);
-    return { success: false, message: 'Failed to create pro cons' };
+    return { success: false, data: null, message: 'Failed to create pro cons' };
   }
 };
 

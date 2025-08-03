@@ -13,7 +13,7 @@ export default function ProConInputs({ lst, setLst, err, PorC }: ProConInputsPro
       <div className="flex space-x-5">
         <p className="font-semibold text-lg">{PorC}s:</p>
         <button
-          className="bg-gray-100 hover:bg-blue-600 hover:text-white shadow rounded-lg text-sm p-[1px] w-fit px-3"
+          className="bg-gray-100 hover:bg-blue-600 hover:text-white shadow rounded-lg text-sm p-[1px] w-fit px-3 cursor-pointer"
           onClick={() =>
             setLst([
               ...lst,
@@ -62,7 +62,7 @@ export default function ProConInputs({ lst, setLst, err, PorC }: ProConInputsPro
                 viewBox="0 0 15 15"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                className="fill-red-600 hover:fill-white hover:bg-red-600 border-red-700 border rounded p-[3px] h-[28px] w-[28px]"
+                className="fill-red-600 hover:fill-white hover:bg-red-600 border-red-700 border rounded p-[3px] h-[28px] w-[28px] cursor-pointer"
                 onClick={() => setLst(lst.filter((_, idx) => key !== idx))}
               >
                 <path

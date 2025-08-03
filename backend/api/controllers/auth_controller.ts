@@ -122,6 +122,14 @@ export const login = async (req: Request, res: Response, next: NextFunction): Pr
                 message: 'Invalid credentials',
             });
         }
+
+        if (user.banned){
+            return res.status(401).json({
+                success: false,
+                message: 'Your account has been banned. Please email opsbrainworks@gmail.com for assistance.',
+            });
+        }
+        
         const isMatch = await bcrypt.compare(password, user.passwordHash);
         if (!isMatch) {
             return res.status(401).json({
