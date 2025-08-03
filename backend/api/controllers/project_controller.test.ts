@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { jest, expect, it, beforeAll, describe, beforeEach } from '@jest/globals';
 import request from 'supertest';
 import app from '../app.js';
 import jwt from 'jsonwebtoken';
@@ -943,4 +943,102 @@ it("should reject vote if project is already done", async () => {
       expect(res.body.message).toBe('Forbidden');
     });
   });
+  it("should allow a user to join a project", async () => {
+  const res = await request(app)
+    .post("/api/project/join")
+    .set("Cookie", cookie)
+    .send({ projectId: 4 });
+
+  expect(res.status).toBe(200);
+});
+it("should add a project interest", async () => {
+  const res = await request(app)
+    .post(`/api/project/4/interests`)
+    .set("Cookie", cookie)
+    .send({ interestName: "Technology" });
+
+  expect(res.status).toBe(200);
+});
+it("should remove a project interest", async () => {
+  const res = await request(app)
+    .delete(`/api/project/4/interests`)
+    .set("Cookie", cookie)
+    .send({ interestName: "Technology" });
+
+  expect(res.status).toBe(200);
+});
+
+it("should fetch available project interests", async () => {
+  const res = await request(app)
+    .get("/api/project/interests")
+    .set("Cookie", cookie);
+
+  expect(res.status).toBe(200);
+});
+
+let createdIdeaId: number;
+
+it("should create an idea successfully", async () => {
+  const res = await request(app)
+    .post("/api/project/idea/create")
+    .set("Cookie", cookie)
+    .send({
+      projectId: 4,
+      body: "This is a test idea",
+      type: "focus",
+    });
+
+  expect(res.status).toBe(201);
+  expect(res.body.success).toBe(true);
+  expect(res.body.data).toHaveProperty("id");
+  expect(res.body.data.body).toBe("This is a test idea");
+  createdIdeaId = res.body.data.id;
+});
+
+it("should delete the created idea", async () => {
+  const res = await request(app)
+    .delete(`/api/project/idea/${createdIdeaId}`)
+    .set("Cookie", cookie);
+
+  expect(res.status).toBe(200);
+});
+
+it("should allow a user to leave a project", async () => {
+  const res = await request(app)
+    .post(`/api/project/4/leave`)
+    .set("Cookie", cookie);
+
+  expect(res.status).toBe(200);
+});
+it("should not allow a user to join the same project twice", async () => {
+  await request(app)
+    .post("/api/project/join")
+    .set("Cookie", cookie)
+    .send({ projectId: 4 });
+
+  const res = await request(app)
+    .post("/api/project/join")
+    .set("Cookie", cookie)
+    .send({ projectId: 4 });
+
+  expect(res.status).toBe(200);
+  expect(res.body.success).toBe(true);
+  expect(res.body.message).toBe("User is already a member of the project team.");
+});
+
+it("should return 400 for invalid idea type", async () => {
+  const res = await request(app)
+    .post("/api/project/idea/create")
+    .set("Cookie", cookie)
+    .send({
+      projectId: 4,
+      body: "Invalid type idea",
+      type: "not_a_valid_type"
+    });
+
+  expect(res.status).toBe(400);
+  expect(res.body.success).toBe(false);
+});
+
+
 });
