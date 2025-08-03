@@ -349,7 +349,7 @@ const SolutionCard = ({
   // console.log('user:', user.id);
 
   return (
-    <div>
+    <div className="w-full">
       {/* API Error Message */}
       {proConError && (
         <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
@@ -423,7 +423,7 @@ const SolutionCard = ({
             </div>
           )}
         </div>
-        <div className="flex max-lg:flex-col max-lg:space-y-2 justify-between mt-2 mr-4 relative">
+        <div className="flex max-lg:flex-col max-lg:space-y-2 justify-between mt-2 sssm:mr-4 relative">
           <div className="flex space-x-6">
             <p className="text-sm text-gray-500">
               Submitted by:{' '}
