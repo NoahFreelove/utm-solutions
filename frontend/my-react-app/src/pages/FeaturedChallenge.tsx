@@ -206,7 +206,7 @@ export default function FeaturedChallenge() {
     return (
       <Layout>
         <div className="p-4 max-w-4xl mx-auto">
-          <div className="flex justify-center mt-[50px] mb-[20px]">
+          <div className="flex justify-center mt-[20px] ssm:mt-[50px] mb-[20px]">
             <h1 className="text-5xl font-bold">Featured Challenge</h1>
           </div>
           <Skeleton className="h-8 w-1/2 mb-4 mx-auto" />
@@ -228,7 +228,7 @@ export default function FeaturedChallenge() {
   if (!featuredPost) {
     return (
       <Layout>
-        <div className="flex justify-center mt-[50px] mb-[20px]">
+        <div className="flex justify-center mt-[20px] ssm:mt-[50px] mb-[20px]">
           <h1 className="text-5xl font-bold">Featured Challenge</h1>
         </div>
         <div className="flex justify-center mb-[20px]">
@@ -241,12 +241,17 @@ export default function FeaturedChallenge() {
   return (
     <Layout>
       <div className="max-w-4xl mx-auto p-4">
-        <div className="flex justify-center mt-[50px] mb-[20px]">
+        <div className="flex justify-center mt-[20px] ssm:mt-[50px] mb-[20px]">
           <h1 className="text-5xl font-bold">Featured Challenge</h1>
         </div>
 
         <div className="flex justify-center items-center p-10">
-          <PostView post={featuredPost} minWidth={'min-w-[500px]'} />
+          <PostView
+            post={featuredPost}
+            minWidth={
+              'min-w-[370px] xs:min-w-[430px] sssm:min-w-[470px] ssm:min-w-[430px] sm:min-w-[500px]'
+            }
+          />
         </div>
 
         {/* Promotion Error Display */}

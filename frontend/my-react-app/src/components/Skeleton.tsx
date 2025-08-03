@@ -10,24 +10,42 @@ import FloatingChatbot from './FloatingChatbot';
 import Footer from './Footer';
 import SkeletonSidebar from './SkeletonSidebar';
 import SkeletonTopBar from './SkeletonTopBar';
+import React, { useState, useEffect } from 'react';
 
 /**
  * Skeleton Component
  * Renders the main layout with top bar, sidebar, footer, and floating chatbot.
  */
 export default function Skeleton({ children }: { children: React.ReactNode }) {
+  const [openSidebar, setOpenSidebar] = useState(true);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 550) {
+        setOpenSidebar(false);
+      } else {
+        setOpenSidebar(true);
+      }
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   return (
     <div className="flex flex-col min-h-screen">
-      <SkeletonTopBar />
+      <SkeletonTopBar openSidebar={openSidebar} setOpenSidebar={setOpenSidebar} />
       <div className="flex flex-1">
-        <SkeletonSidebar />
-        <main className="flex-1 overflow-y-auto p-8 ml-20 md:ml-64">{children}</main>
+        {/* <div className="max-ssm:hidden"> */}
+        {openSidebar && <SkeletonSidebar />}
+        {/* <SkeletonSidebar /> */}
+        {/* </div> */}
+        <main className="flex-1 overflow-y-auto p-8 ssm:ml-20 md:ml-64">{children}</main>
       </div>
       <FloatingChatbot></FloatingChatbot>
-        <div className="ml-20 md:ml-64">
-            <Footer />
-
-        </div>
+      <div className="ml-20 md:ml-64">
+        <Footer />
+      </div>
     </div>
   );
 }

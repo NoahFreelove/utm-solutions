@@ -7,19 +7,46 @@
  */
 
 import { Link, useLocation } from 'react-router-dom';
-import {useAuth} from "@/contexts/AuthContext.tsx";
+import { useAuth } from '@/contexts/AuthContext.tsx';
 
 export default function SkeletonSidebar() {
-  const {user} = useAuth();
+  const { user } = useAuth();
   const location = useLocation();
-  
+
   const menuItems = [
-    { id: 1, title: "Featured Challenge", subtitle: "Participate in solving the challenge", icon: "badge", badgeColor: "bg-green-500", link: "/featured" },
-    { id: 2, title: "Explore", subtitle: "Explore New Threads", icon: "compass", link: "/explore" },
-    { id: 3, title: "Projects", subtitle: "Join a project", icon: "chart", link: "/projects" },
-    { id: 4, title: "Following", subtitle: "Explore from your favorite person", icon: "users", badge: "", badgeColor: "bg-orange-500", link: "/following" },
-    { id: 5, title: "Create a New Post", subtitle: "Create a new challenge or idea", icon: "plus", link: "/createpost" },
-    { id: 6, title: "Me", subtitle: "My ideas, challenges and projects", icon: "threads", link: "/user/" + user?.id },
+    {
+      id: 1,
+      title: 'Featured Challenge',
+      subtitle: 'Participate in solving the challenge',
+      icon: 'badge',
+      badgeColor: 'bg-green-500',
+      link: '/featured',
+    },
+    { id: 2, title: 'Explore', subtitle: 'Explore New Threads', icon: 'compass', link: '/explore' },
+    { id: 3, title: 'Projects', subtitle: 'Join a project', icon: 'chart', link: '/projects' },
+    {
+      id: 4,
+      title: 'Following',
+      subtitle: 'Explore from your favorite person',
+      icon: 'users',
+      badge: '',
+      badgeColor: 'bg-orange-500',
+      link: '/following',
+    },
+    {
+      id: 5,
+      title: 'Create a New Post',
+      subtitle: 'Create a new challenge or idea',
+      icon: 'plus',
+      link: '/createpost',
+    },
+    {
+      id: 6,
+      title: 'Me',
+      subtitle: 'My ideas, challenges and projects',
+      icon: 'threads',
+      link: '/user/' + user?.id,
+    },
   ];
 
   /**
@@ -33,64 +60,185 @@ export default function SkeletonSidebar() {
    * renderIcon - Renders appropriate icon based on menu item type with styled container
    */
   const renderIcon = (iconType: string) => {
-    const baseClass = "w-10 h-10 rounded-lg flex items-center justify-center";
+    const baseClass = 'w-10 h-10 rounded-lg flex items-center justify-center';
     switch (iconType) {
-      case 'badge': return <div className={`${baseClass} bg-green-100`}><svg className="w-5 h-5 text-green-950" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></div>;
-      case 'compass': return <div className={`${baseClass} bg-orange-100`}><svg className="w-8 h-8 text-orange-800" fill="currentColor" viewBox="-4 -4 24 24"><path d="M16 8C16 12.4183 12.4183 16 8 16C3.58172 16 0 12.4183 0 8C0 3.58172 3.58172 0 8 0C12.4183 0 16 3.58172 16 8ZM6 6L4 11L5 12L10 10L12 5L11 4L6 6Z"/></svg></div>;
-      case 'chart': return <div className={`${baseClass} bg-purple-100`}><svg className="w-5 h-5 text-purple-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg></div>;
-      case 'users': return <div className={`${baseClass} bg-orange-100`}><svg className="w-5 h-5 text-orange-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg></div>;
-      case 'plus': return <div className={`${baseClass} bg-blue-100`}><svg className="w-5 h-5 text-blue-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" /></svg></div>;
-      case 'threads': return <div className={`${baseClass} bg-red-100`}><svg className="w-5 h-5 text-red-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14-4l-4 4 4 4M9 7l-4 4 4 4" /></svg></div>;
-      default: return <div className={`${baseClass} bg-gray-100`}><svg className="w-5 h-5 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" /></svg></div>;
+      case 'badge':
+        return (
+          <div className={`${baseClass} bg-green-100`}>
+            <svg
+              className="w-5 h-5 text-green-950"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+          </div>
+        );
+      case 'compass':
+        return (
+          <div className={`${baseClass} bg-orange-100`}>
+            <svg className="w-8 h-8 text-orange-800" fill="currentColor" viewBox="-4 -4 24 24">
+              <path d="M16 8C16 12.4183 12.4183 16 8 16C3.58172 16 0 12.4183 0 8C0 3.58172 3.58172 0 8 0C12.4183 0 16 3.58172 16 8ZM6 6L4 11L5 12L10 10L12 5L11 4L6 6Z" />
+            </svg>
+          </div>
+        );
+      case 'chart':
+        return (
+          <div className={`${baseClass} bg-purple-100`}>
+            <svg
+              className="w-5 h-5 text-purple-800"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+              />
+            </svg>
+          </div>
+        );
+      case 'users':
+        return (
+          <div className={`${baseClass} bg-orange-100`}>
+            <svg
+              className="w-5 h-5 text-orange-800"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+              />
+            </svg>
+          </div>
+        );
+      case 'plus':
+        return (
+          <div className={`${baseClass} bg-blue-100`}>
+            <svg
+              className="w-5 h-5 text-blue-800"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+          </div>
+        );
+      case 'threads':
+        return (
+          <div className={`${baseClass} bg-red-100`}>
+            <svg
+              className="w-5 h-5 text-red-800"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M19 11H5m14-4l-4 4 4 4M9 7l-4 4 4 4"
+              />
+            </svg>
+          </div>
+        );
+      default:
+        return (
+          <div className={`${baseClass} bg-gray-100`}>
+            <svg
+              className="w-5 h-5 text-gray-800"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M4 6h16M4 12h16M4 18h16"
+              />
+            </svg>
+          </div>
+        );
     }
   };
 
-
-
   return (
     // Renders fixed sidebar with responsive navigation menu items
-    <aside data-tour="sidebar" className="fixed overflow-y-auto top-0 left-0 h-full w-20 md:w-64 bg-white border-r border-gray-200 transition-all duration-300 z-40 pt-28">
-        <div className="p-3 md:p-6 pt-6">
+    <aside
+      data-tour="sidebar"
+      className="fixed overflow-y-auto top-0 left-0 h-full w-20 md:w-64 bg-white/95 border-r border-gray-200 transition-all duration-300 z-40 pt-28"
+    >
+      <div className="p-3 md:p-6 pt-6">
         <nav className="space-y-4">
           {menuItems.map((item) => {
             // Add tour attributes for key navigation items
             const getTourAttribute = (id: number) => {
-              switch(id) {
-                case 1: return 'sidebar-featured';
-                case 2: return 'sidebar-explore';
-                case 3: return 'sidebar-projects';
-                case 4: return 'sidebar-following';
-                case 5: return 'sidebar-create';
-                case 6: return 'sidebar-me';
-                default: return undefined;
+              switch (id) {
+                case 1:
+                  return 'sidebar-featured';
+                case 2:
+                  return 'sidebar-explore';
+                case 3:
+                  return 'sidebar-projects';
+                case 4:
+                  return 'sidebar-following';
+                case 5:
+                  return 'sidebar-create';
+                case 6:
+                  return 'sidebar-me';
+                default:
+                  return undefined;
               }
             };
-            
-            return (
-            <Link
-              key={item.id}
-              to={item.link}
-              data-tour={getTourAttribute(item.id)}
-              className={`flex items-center md:items-start space-x-0 md:space-x-4 p-2 md:p-3 rounded-lg hover:bg-gray-100 transition-colors group border-2 border-black ${
-                isActive(item.link) ? 'bg-gray-200' : ''
-              }`}
-            >
-              {/* Icon */}
-              <div className="relative">
-                {renderIcon(item.icon)}
-                {item.badge && (
-                  <span className={`absolute -top-1 -right-1 ${item.badgeColor} text-white text-xs px-1.5 py-0.5 rounded-full font-medium`}>
-                    {item.badge}
-                  </span>
-                )}
-              </div>
 
-              {/* Text - hidden on mobile */}
-              <div className="hidden md:block flex-1 min-w-0">
-                <h3 className="text-sm font-semibold text-gray-900 group-hover:text-gray-700">{item.title}</h3>
-                <p className="text-sm text-black mt-1 leading-relaxed">{item.subtitle}</p>
-              </div>
-            </Link>
+            return (
+              <Link
+                key={item.id}
+                to={item.link}
+                data-tour={getTourAttribute(item.id)}
+                className={`flex items-center justify-center md:items-start space-x-0 md:space-x-4 p-2 md:p-3 rounded-lg hover:bg-gray-100 transition-colors group border-2 border-black ${
+                  isActive(item.link) ? 'bg-gray-200' : ''
+                }`}
+              >
+                {/* Icon */}
+                <div className="relative">
+                  {renderIcon(item.icon)}
+                  {item.badge && (
+                    <span
+                      className={`absolute -top-1 -right-1 ${item.badgeColor} text-white text-xs px-1.5 py-0.5 rounded-full font-medium`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </div>
+
+                {/* Text - hidden on mobile */}
+                <div className="hidden md:block flex-1 min-w-0">
+                  <h3 className="text-sm font-semibold text-gray-900 group-hover:text-gray-700">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-black mt-1 leading-relaxed">{item.subtitle}</p>
+                </div>
+              </Link>
             );
           })}
         </nav>

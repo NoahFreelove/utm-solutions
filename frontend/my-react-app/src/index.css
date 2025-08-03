@@ -24,6 +24,15 @@
   --color-text-light: #6e6e73;
   --color-border: #d2d2d7;
   --color-background: #ffffff;
+
+  --breakpoint-xs: 450px;
+  --breakpoint-sssm: 500px;
+  --breakpoint-ssm: 550px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
 }
 
 @theme inline {
