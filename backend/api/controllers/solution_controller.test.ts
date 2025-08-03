@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { jest, expect, beforeAll, beforeEach, it, describe } from '@jest/globals';
 import request from 'supertest';
 import app from '../app.js';
 import jwt from 'jsonwebtoken';
@@ -281,4 +281,91 @@ describe("Solution Controller", () => {
     expect(res.status).toBe(404);
     expect(res.body.message).toBe("Solution not found.");
   });
+
+  it("should update the body of a solution", async () => {
+  const create = await request(app)
+    .post("/api/solution")
+    .set("Cookie", cookie)
+    .send({
+      challengeId: createdPostId,
+      bodyMd: "Original body",
+      isAnonymous: false,
+    });
+
+  const update = await request(app)
+    .put(`/api/solution/${create.body.id}`)
+    .set("Cookie", cookie)
+    .send({
+      bodyMd: "Updated body",
+      isAnonymous: true,
+    });
+
+  expect(update.status).toBe(200);
+  expect(update.body.bodyMd).toBe("Updated body");
+  expect(update.body.isAnonymous).toBe(true);
+});
+
+it("should return 404 when updating a non-existent solution", async () => {
+  const res = await request(app)
+    .put(`/api/solution/999999`)
+    .set("Cookie", cookie)
+    .send({
+      bodyMd: "Doesn't matter",
+    });
+
+  expect(res.status).toBe(404);
+  expect(res.body.message).toBe("Solution not found.");
+});
+it("should update a pro/con entry", async () => {
+  const create = await request(app)
+    .post(`/api/solution/13/procon`)
+    .set("Cookie", cookie)
+    .send({
+      title: "Old title",
+      bodyMd: "Old content",
+      type: "pro",
+    });
+
+  const res = await request(app)
+    .put(`/api/solution/procon/${create.body.id}`)
+    .set("Cookie", cookie)
+    .send({
+      title: "New title",
+      bodyMd: "New content",
+      type: "con",
+    });
+
+  expect(res.status).toBe(200);
+  expect(res.body.title).toBe("New title");
+  expect(res.body.type).toBe("con");
+});
+it("should return 400 if updating pro/con with invalid schema", async () => {
+  const create = await request(app)
+    .post(`/api/solution/13/procon`)
+    .set("Cookie", cookie)
+    .send({
+      title: "Valid title",
+      bodyMd: "Valid content",
+      type: "pro",
+    });
+
+  const res = await request(app)
+    .put(`/api/solution/procon/${create.body.id}`)
+    .set("Cookie", cookie)
+    .send({
+      // Missing bodyMd and type
+      title: "",
+    });
+
+  expect(res.status).toBe(400);
+});
+it("should get pros/cons for a given solution", async () => {
+  const res = await request(app)
+    .get(`/api/solution/13/procon`)
+    .set("Cookie", cookie);
+
+  expect(res.status).toBe(200);
+  expect(Array.isArray(res.body)).toBe(true);
+});
+
 })

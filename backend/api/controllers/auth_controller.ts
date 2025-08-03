@@ -63,11 +63,11 @@ export const register = async (req: Request, res: Response, next: NextFunction):
             { expiresIn: '10m' }
         );
 
-        // res.cookie('email_verification_token', token, {
-        //     httpOnly: true,
-        //     secure: process.env.NODE_ENV === 'production',
-        //     maxAge: 60 * 60 * 1000
-        // });
+        res.cookie('email_verification_token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            maxAge: 60 * 60 * 1000
+        });
 
         await sendVerificationEmail(
             email, 
@@ -84,7 +84,6 @@ export const register = async (req: Request, res: Response, next: NextFunction):
             token: token
         });
     } catch (error) {
-
         if((error as any).code === '23505'){
             return res.status(409).json({
                 success: false,

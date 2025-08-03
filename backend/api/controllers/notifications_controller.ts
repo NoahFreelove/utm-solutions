@@ -141,7 +141,7 @@ export const notifyUserBulk = async (props: NotifyUserInput[]) => {
 
         // don't throw error, just log it since this will break the functionality of creating posts,
         // solutions, tasks, projects etc.
-        console.log(error);
+//        console.log(error);
     }
 }
 

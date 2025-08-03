@@ -1,4 +1,4 @@
-import { jest } from '@jest/globals';
+import { jest, it, expect, describe, beforeAll, beforeEach } from '@jest/globals';
 import request from 'supertest';
 import app from '../app.js';
 import jwt from 'jsonwebtoken';
@@ -149,7 +149,7 @@ describe("Notification Integration (Real DB)", () => {
     });
 
     const loginRes = await request(app).post('/api/auth/login').send({
-      email: 'recipient@example.com',
+      email: 'recipient@test.com',
       password: 'Test@12345',
     });
 
@@ -168,7 +168,7 @@ describe("Notification Integration (Real DB)", () => {
     await notifyUserPost(postId, actorId, NotificationType.REACTION);
 
     const loginRes = await request(app).post('/api/auth/login').send({
-      email: 'recipient@example.com',
+      email: 'recipient@test.com',
       password: 'Test@12345',
     });
 
