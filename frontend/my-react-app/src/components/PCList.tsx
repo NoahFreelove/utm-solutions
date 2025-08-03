@@ -1,16 +1,18 @@
 import type { proCon } from '@/pages/ChallengePage';
 import { useAuth } from '@/contexts/AuthContext';
+import { X } from 'lucide-react';
 
 interface PCListProps {
   lst: proCon[];
   type: 'pro' | 'con';
-  onDelete?: (proConId: number, index: number) => Promise<void>;
+  onDelete?: (proConId: number) => Promise<void>;
 }
 
 export default function PCList({ lst, type, onDelete }: PCListProps) {
   const { user } = useAuth();
   const filteredList = lst.filter(point => point.type === type);
   const isEmpty = filteredList.length === 0;
+
   
   return (
     <section 
@@ -77,15 +79,12 @@ export default function PCList({ lst, type, onDelete }: PCListProps) {
                 </div>
                 {onDelete && user && (point.author_id === user.id || (point.author_id === 'anonymous' && point.author_name === 'Anonymous')) && (
                   <button
-                    onClick={() => onDelete(point.id, idx)}
-                    className="ml-2 p-1 text-gray-400 hover:text-red-500 transition-colors"
+                    onClick={() => onDelete(point.id)}
+                    className="ml-2 p-2 text-gray-400 hover:text-red-500 transition-colors rounded-md hover:bg-red-50 cursor-pointer"
                     aria-label={`Delete ${type}`}
                     title={`Delete this ${type}`}
                   >
-                    <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" clipRule="evenodd" />
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 012 0v6a1 1 0 11-2 0V7zM12 7a1 1 0 10-2 0v6a1 1 0 102 0V7z" clipRule="evenodd" />
-                    </svg>
+                    <X />
                   </button>
                 )}
               </div>

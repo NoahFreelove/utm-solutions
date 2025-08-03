@@ -7,6 +7,8 @@
 
 'use client';
 
+import type { proCon } from "@/pages/ChallengePage";
+
 export interface User {
   id: string;
   email: string | undefined;
@@ -77,7 +79,7 @@ export type Solution = {
   createdAt: string;
   editedAt: string;
   isAnonymous: boolean;
-  prosCons: proConsType[];
+  prosCons: proCon[];
 };
 export type Challenge = Post & {
   acceptedSolutionId?: number;
