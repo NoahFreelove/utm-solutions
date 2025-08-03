@@ -50,12 +50,12 @@ export const register = async (req: Request, res: Response, next: NextFunction):
             anonAlias: anonAlias
         });
 
-        const verificationCode = Math.floor(100000 + Math.random() * 900000);
-        await createVerificationCode(
-            email,
-            verificationCode.toString(),
-            new Date(Date.now() + 60 * 60 * 1000)
-        );
+        // const verificationCode = Math.floor(100000 + Math.random() * 900000);
+        // await createVerificationCode(
+        //     email,
+        //     verificationCode.toString(),
+        //     new Date(Date.now() + 60 * 60 * 1000)
+        // );
 
         const token = jwt.sign(
             { email: userData.email },
@@ -69,13 +69,13 @@ export const register = async (req: Request, res: Response, next: NextFunction):
         //     maxAge: 60 * 60 * 1000
         // });
 
-        await sendVerificationEmail(
-            email, 
-            verificationCode.toString(), 
-            first_name,
-            last_name,
-            token
-        );
+        // await sendVerificationEmail(
+        //     email, 
+        //     //verificationCode.toString(), 
+        //     first_name,
+        //     last_name,
+        //     token
+        // );
 
         return res.status(201).json({
             success: true,
@@ -84,7 +84,6 @@ export const register = async (req: Request, res: Response, next: NextFunction):
             token: token
         });
     } catch (error) {
-
         if((error as any).code === '23505'){
             return res.status(409).json({
                 success: false,

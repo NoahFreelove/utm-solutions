@@ -44,6 +44,6 @@ export const sendVerificationEmail = async (
 
         await transporter.sendMail(mailOptions);
     } catch (error) {
-        console.error('Error sending verification email:', error);
+//        console.error('Error sending verification email:', error);
     }
 }

@@ -74,7 +74,7 @@ type ChallengeInsert = typeof challenges.$inferInsert;
  * @returns A filled PostResponseDto or PostChallengeResponseDto object, or null if the post cannot be filled
  */
 const fillPostInfo = async (post: Post): Promise<PostResponseDto | PostChallengeResponseDto | null> => {
-    console.log(post)
+//    console.log(post)
     const author = post.authorId ? await getUserById(post.authorId) : null;
     let authorDto: UserProfileResponseDto;
 
@@ -940,7 +940,7 @@ export const recommendPosts = async (req: Request, res: Response): Promise<any> 
         });
 
     } catch (err) {
-        console.error("Error fetching recommendations:", err);
+//        console.error("Error fetching recommendations:", err);
         return res.status(500).json({
             success: false,
             message: 'Error generating post recommendations',
