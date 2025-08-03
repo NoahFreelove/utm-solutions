@@ -230,19 +230,31 @@ The unit and integration tests are written using Jest and Supertest. They can be
 
 ---
 
-### Step 1. Modify environment variables
+### Step 1. Set up environment variables:
 
-Enter the following line and comment out any other DATABASE_URL entries: DATABASE_URL="postgresql://postgres.ffuduzezopixzcwqpbxu:0p5Password$$@aws-0-ca-central-1.pooler.supabase.com:6543/postgres"
+```bash
+cp .env.test.example .env
+```
 
 ---
 
-### Step 2. Navigate to the backend directory:
+### Step 2. Set up the database schema:
+
+If your database is empty, push the schema:
+
+```bash
+npm run db:push
+```
+
+---
+
+### Step 3. Navigate to the backend directory:
 
 ```bash
 cd backend/api
 ```
 
-### Step 3. Run the tests:
+### Step 4. Run the tests:
 
 ```bash
 npm test
