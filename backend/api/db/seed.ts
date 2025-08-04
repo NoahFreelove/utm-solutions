@@ -110,15 +110,6 @@ const seed = async () => {
         teamId:2,
         userId: 16
     });
-    
-    await db.insert(project_tasks).values({
-        id:49,
-        projectId: 1,
-        title: "Test Task",
-        description: "This is a task created during development",
-        isDone: false,
-        orderIndex: 0
-    })
 
     await db.insert(posts).values({
         id:7,
@@ -200,6 +191,13 @@ await db.insert(humanAttributes).values({ id: 22, name: "Decision-Making", descr
         id: 37,
         bodyMd: "another random comment"
     })
+        await db.insert(solutions).values({
+        id:13,
+        challengeId:54,
+        authorId:200,
+        bodyMd:"the is some text",
+        isAnonymous: false
+    })
 
         await db.insert(projects).values({
         id:1,
@@ -240,12 +238,13 @@ await db.insert(humanAttributes).values({ id: 22, name: "Decision-Making", descr
         stage: "brainstorming"
     })
 
-    await db.insert(solutions).values({
-        id:13,
-        challengeId:54,
-        authorId:200,
-        bodyMd:"the is some text",
-        isAnonymous: false
+    await db.insert(project_tasks).values({
+        id:49,
+        projectId: 1,
+        title: "Test Task",
+        description: "This is a task created during development",
+        isDone: false,
+        orderIndex: 0
     })
 
 }
