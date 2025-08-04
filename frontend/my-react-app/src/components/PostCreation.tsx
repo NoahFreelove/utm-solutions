@@ -6,12 +6,19 @@
  * Post creation form with rich text editor, category selection, and AI enhancement features.
  */
 
-import {useEffect, useState} from 'react';
+import { useEffect, useState } from 'react';
 import Editor from './Editor';
-import {useNavigate} from "react-router-dom";
+import { useNavigate } from 'react-router-dom';
 import { SaveAsDraft } from '../assets/SaveAsDraft.tsx';
 import { CheckCircle, Loader2, Wand2 } from 'lucide-react';
-import {createPost, saveDraft, getDraft, deleteDraft, getValidInterests, enhanceAccessibility} from "../lib/api.ts";
+import {
+  createPost,
+  saveDraft,
+  getDraft,
+  deleteDraft,
+  getValidInterests,
+  enhanceAccessibility,
+} from '../lib/api.ts';
 
 /**
  * PostCreation Component
@@ -44,11 +51,11 @@ export default function PostCreation() {
       }
     };
     const fetchInterests = async () => {
-        const res = await getValidInterests();
-        if (res.success) {
-            setInterests(res.data);
-        }
-    }
+      const res = await getValidInterests();
+      if (res.success) {
+        setInterests(res.data);
+      }
+    };
     fetchDraft();
     fetchInterests();
   }, []);
@@ -65,7 +72,7 @@ export default function PostCreation() {
    */
   const handleCreatePost = async () => {
     if (!tag) {
-      setError("Please select a post type.");
+      setError('Please select a post type.');
       return;
     }
     setIsLoading(true);
@@ -76,14 +83,17 @@ export default function PostCreation() {
       bodyMd: content,
       type: tag.toLowerCase() as 'idea' | 'challenge',
       isAnonymous,
-      categories: selectedInterests
+      categories: selectedInterests,
     };
     const result = await createPost(postData);
     setIsLoading(false);
     if (result.success) {
-      setSuccess("Post created successfully!");
+      setSuccess('Post created successfully!');
       await deleteDraft(); // Clear draft after successful post
-      setTimeout(() => navigate(`/${postData.type === 'idea' ? 'post' : 'challenge'}/${result.data.id}`), 1000);
+      setTimeout(
+        () => navigate(`/${postData.type === 'idea' ? 'post' : 'challenge'}/${result.data.id}`),
+        1000
+      );
     } else {
       setError(result.message);
     }
@@ -93,10 +103,10 @@ export default function PostCreation() {
    * Saves current content as draft for later editing.
    */
   const handleSaveDraft = async () => {
-      if (!tag) {
-          setError("Please select a post type to save a draft.");
-          return;
-      }
+    if (!tag) {
+      setError('Please select a post type to save a draft.');
+      return;
+    }
     setIsLoading(true);
     setError(null);
     setSuccess(null);
@@ -108,7 +118,7 @@ export default function PostCreation() {
     const result = await saveDraft(draftData);
     setIsLoading(false);
     if (result.success) {
-      setSuccess("Draft saved successfully!");
+      setSuccess('Draft saved successfully!');
     } else {
       setError(result.message);
     }
@@ -118,13 +128,13 @@ export default function PostCreation() {
    * Handles interest/category selection toggle.
    */
   const handleInterestToggle = (interestName: string) => {
-      setSelectedInterests(prev => {
-          if (prev.includes(interestName)) {
-              return prev.filter(name => name !== interestName);
-          } else {
-              return [...prev, interestName];
-          }
-      });
+    setSelectedInterests((prev) => {
+      if (prev.includes(interestName)) {
+        return prev.filter((name) => name !== interestName);
+      } else {
+        return [...prev, interestName];
+      }
+    });
   };
 
   /**
@@ -207,7 +217,7 @@ export default function PostCreation() {
           )}
           {error && <p className="text-red-500">{error}</p>}
           {success && <p className="text-green-500">{success}</p>}
-          <div className="flex flex-row justify-between items-center">
+          <div className="flex flex-col 1xl:flex-row justify-between 1xl:items-center max-1xl:space-y-3">
             <div className="flex items-center">
               <input
                 type="checkbox"
@@ -224,21 +234,23 @@ export default function PostCreation() {
                 Post anonymously: {isAnonymous ? 'Yes' : 'No'}
               </b>
             </div>
-            <div className="flex items-center gap-[18px] justify-end">
+            <div className="flex alg:items-center gap-[10px] 1xl:justify-end max-alg:justify-start alg:flex-row flex-col w-fit">
               <button
                 type="button"
                 onClick={handleEnhanceWithAI}
                 disabled={isEnhancing || !title || !content}
-                className={`flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 disabled:opacity-50 ${isEnhancing || !title || !content ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                className={`flex items-center justify-center gap-2 px-4 py-2 bg-purple-600 text-sm text-white rounded-md hover:bg-purple-700 disabled:opacity-50 ${
+                  isEnhancing || !title || !content ? 'cursor-not-allowed' : 'cursor-pointer'
+                }`}
               >
                 {isEnhancing ? (
                   <>
-                    <Loader2 size={16} className="animate-spin" />
+                    <Loader2 size={15} className="animate-spin" />
                     Enhancing...
                   </>
                 ) : (
                   <>
-                    <Wand2 size={16} />
+                    <Wand2 size={15} />
                     Enhance with AI
                   </>
                 )}
@@ -247,15 +259,18 @@ export default function PostCreation() {
                 type="button"
                 onClick={handleSaveDraft}
                 disabled={isLoading}
-                className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-md"
+                className="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-100 rounded-md bg-gray-200 justify-center"
               >
-                <SaveAsDraft />
+                {/* <SaveAsDraft /> */}
+                Save as draft
               </button>
               <button
                 type="button"
                 onClick={handleCreatePost}
                 disabled={isLoading}
-                className={`bg-blue-800 text-white px-6 py-2 rounded-md hover:bg-blue-700 disabled:opacity-50 ${isLoading ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                className={`bg-blue-800 text-white text-sm px-6 py-2 rounded-md hover:bg-blue-700 disabled:opacity-50 ${
+                  isLoading ? 'cursor-not-allowed' : 'cursor-pointer'
+                }`}
               >
                 {isLoading ? 'Publishing...' : 'Publish'}
               </button>

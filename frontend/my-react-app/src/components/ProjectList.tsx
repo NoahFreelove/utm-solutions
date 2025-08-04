@@ -103,12 +103,12 @@ function ProjectFilterCategories({
     : filters;
 
   return (
-    <div className="flex flex-wrap gap-2 justify-center max-sm:w-[400px]">
+    <div className="flex flex-wrap gap-2 justify-center max-xs:w-[360px] max-sm:w-[400px]">
       {availableFilters.map((filter) => (
         <button
           key={filter.key}
           onClick={() => handleFilterChange(filter.key)}
-          className={`px-4 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer ${
+          className={`px-3 xxs:px-4 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer ${
             activeFilter === filter.key
               ? 'bg-blue-600 text-white'
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'

@@ -172,22 +172,22 @@ export default function Profile() {
 
   return (
     <Layout>
-      <div className="bg-[#F9F9F9] min-h-screen flex justify-center">
-        <div className="bg-white w-[96%] h-[1400px] sm:h-[1350px] md:h-[1000px] lg:h-[850px] my-[40px] rounded-2xl shadow-md">
-          <div className="mx-[70px] mt-[50px] font-inter">
+      <div className="bg-[#F9F9F9] min-h-screen flex justify-center max-xs:mx-[-20px]">
+        <div className="bg-white w-[96%] min-h-screen my-[40px] rounded-2xl shadow-md pb-12">
+          <div className="mx-[25px] sssm:mx-[70px] mt-[50px] font-inter">
             {/*<h1 className="text-[26.5px] font-medium text-gray-800">Welcome, {user?.first_name ?? "?"}</h1>*/}
             <div className="flex flex-col lg:flex-row justify-between">
-              <div className="flex space-x-8 mt-[35px]">
+              <div className="flex alg:flex-row flex-col space-x-8 mt-[35px]">
                 <div className="relative w-[107px] h-[107px]">
                   {imgPreview && (
                     <img
                       src={imgPreview}
                       alt="Profile Picture"
-                      className="h-[100px] w-[100px] rounded-full object-cover border border-black top-1 left-0 absolute"
+                      className="h-[80px] w-[80px] alg:min-h-[100px] alg:min-w-[100px] alg:max-h-[100px] alg:max-w-[100px] rounded-full object-cover border border-black top-1 left-0 absolute"
                     />
                   )}
                   {!imgPreview && (
-                    <div className="h-[100px] w-[100px] rounded-full object-cover border border-black top-1 left-0 absolute" />
+                    <div className="h-[80px] w-[80px] alg:min-h-[100px] alg:min-w-[100px] alg:max-h-[100px] alg:max-w-[100px] rounded-full object-cover border border-black top-1 left-0 absolute" />
                   )}
                   <input
                     disabled={!editMode}

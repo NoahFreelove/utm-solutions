@@ -31,11 +31,17 @@
   --breakpoint-ssm: 550px;
   --breakpoint-sml: 590px;
   --breakpoint-sm: 640px;
+  --breakpoint-smd: 670px;
   --breakpoint-md: 768px;
   --breakpoint-slg: 815px;
+  --breakpoint-alg: 850px;
+  --breakpoint-lg0: 960px;
   --breakpoint-lg: 1024px;
+  --breakpoint-lgsr: 1100px;
+  --breakpoint-lgr0: 1180px;
   --breakpoint-lgr: 1210px;
   --breakpoint-xl: 1280px;
+  --breakpoint-1xl: 1375px;
   --breakpoint-2xl: 1536px;
 }
 

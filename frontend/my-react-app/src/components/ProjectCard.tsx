@@ -84,7 +84,7 @@ export default function ProjectCard({
 
   return (
     <div
-      className="bg-white hover:bg-gray-50 cursor-pointer rounded-xl p-5 shadow-md border w-full min-w-[400px] max-w-[420px] sml:max-w-[450px] sm:max-w-[500px] md:max-w-[470px] slg:min-w-[500px] relative"
+      className="bg-white hover:bg-gray-50 cursor-pointer rounded-xl p-5 shadow-md border w-full xs:min-w-[400px] max-w-[355px] xs:max-w-[420px] sml:max-w-[450px] sm:max-w-[500px] md:max-w-[470px] slg:min-w-[500px] relative"
       onClick={() => {
         navigate('/project/' + id);
       }}
