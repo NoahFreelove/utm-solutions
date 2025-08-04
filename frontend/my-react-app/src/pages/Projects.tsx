@@ -117,20 +117,20 @@ export default function Projects() {
 
   return (
     <Layout>
-      <div className="w-full justify-center items-start flex flex-col px-4 max-sm:ml-[-20px]">
+      <div className="w-full justify-center items-start flex flex-col px-1 xxs:px-4 max-sm:ml-[-20px]">
         <h1 className="text-[36px] font-semibold text-center mb-[19px]">Projects</h1>
         <p className="sm:text-center text-gray-600 mb-8">
           Explore and join existing projects or start your own collaborative initiative
         </p>
       </div>
 
-      <div className="mt-4 max-sm:ml-[-20px] max-sm:flex-start">
+      <div className="mt-4 max-sm:ml-[-20px] max-sm:justify-start">
         {initialLoading ? (
-          <div className="flex justify-center mt-8">
+          <div className="flex sm:justify-center mt-8">
             <p>Loading projects...</p>
           </div>
         ) : (
-          <div className="flex justify-center mr-[200px] mt-[70px] mb-[40px] min-w-[500px]">
+          <div className="flex max-xxs:ml-1 max-sm:ml-3 sm:justify-center mr-[200px] mt-[70px] mb-[40px] min-w-[500px]">
             <ProjectList
               projects={filteredProjects}
               allowFilters={[
