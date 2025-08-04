@@ -93,10 +93,30 @@ Currently, the website is accepting all emails, but after deployment, only email
 3. If you click on a post you will be able to see the post details, including the title, content, author, and comments. You can also add your own comment by typing in the comment box at the bottom of the post and pressing "Post Comment". When in this post view you can also upvote or downvote the post by clicking on "Up" or "Down" buttons in the post header.
 
 ### Turn Challenges into Projects:
- This feature is currently a work in progress. Once implemented, users will be able to:
-1. Convert a suggested solution to a challenge into a project.
-2. Track the progress of the project including tasks, brainstorming, and discussions.
-3. Complete the project anonymously with their team members.
+This feature allows users to convert promising solutions from challenges into collaborative projects. The system provides a complete project management environment where teams can work together anonymously to implement their ideas.
+
+**How Solution Promotion Works:**
+1. **Solution Selection**: When viewing a challenge (either from the Explore page or Featured Challenge), users can see all submitted solutions with their pros/cons and community feedback.
+2. **Promotion Process**: Click the "Promote to Project" button on a solution to convert it into a project. You'll need to provide a project name and description. This is only available to the author of the challenge, i.e only the person who created the challenge can promote a solution to a project.
+3. **Team Formation**: The system automatically creates an anonymous team and adds the challenge author as the project owner.
+4. **Project Launch**: Once promoted, the project enters the brainstorming phase and becomes accessible to other users who can join the team.
+
+**Project Management Features:**
+- **Three-Phase Lifecycle**: Projects progress through Brainstorming → Development → Done phases
+- **Anonymous Collaboration**: All team members work under anonymous aliases to encourage open participation
+- **Ideation Board**: Collaborative space for generating and organizing ideas during brainstorming
+- **Task Management**: Create, assign, and track project tasks with due dates and descriptions
+- **Team Chat**: Built-in chatroom for real-time team communication
+- **Skills Overview**: View team members' strengths and project requirements
+
+**Instructions:**
+1. **Finding Projects**: Navigate to the "Projects" page to browse active projects by stage (Brainstorming, Development, Completed) or filter by your interests.
+2. **Joining a Project**: Click on any project card to view details and join the team.
+3. **Managing Your Project**: Use the tabbed interface to switch between Ideation, Tasks, Team Skills, Chat, and Finished sections.
+4. **Adding Ideas**: During brainstorming, contribute ideas categorized as Key Questions, Focus Areas, or Resources.
+5. **Task Creation**: In the development phase, create and manage tasks with titles, descriptions, and due dates.
+6. **Team Communication**: Use the integrated chatroom to discuss progress, share updates, and coordinate with team members.
+7. **Project Completion**: When ready, vote to advance the project to the next stage. Projects automatically progress when a majority of team members vote.
 
 
 ## Deployment and Github Workflow
@@ -125,6 +145,14 @@ Explore Page
 ![img.png](readme-images/explore_page.png)
 Post Creation Page
 ![img.png](readme-images/post_creation.png)
+Challenge Page With Solutions
+![img.png](readme-images/challenge_page.png)
+Project Explore Page
+![img.png](readme-images/project_explore.png)
+Project Management Page
+![img.png](readme-images/project_management.png)
+
+
 
 
 # Technical Setup:
