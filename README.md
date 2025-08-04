@@ -204,7 +204,7 @@ cp .env.example .env
 
 > Open `.env` in a text editor and fill in your database credentials and configuration values.
 
-#### d. (Optional) Set up the database schema:
+#### d. Set up the database schema:
 
 If your database is empty, push the schema:
 
