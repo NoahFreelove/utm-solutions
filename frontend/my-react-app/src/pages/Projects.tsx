@@ -117,14 +117,14 @@ export default function Projects() {
 
   return (
     <Layout>
-      <div className="w-full justify-center items-start flex flex-col px-4">
+      <div className="w-full justify-center items-start flex flex-col px-4 max-sm:ml-[-20px]">
         <h1 className="text-[36px] font-semibold text-center mb-[19px]">Projects</h1>
-        <p className="text-center text-gray-600 mb-8">
+        <p className="sm:text-center text-gray-600 mb-8">
           Explore and join existing projects or start your own collaborative initiative
         </p>
       </div>
 
-      <div className="mt-4">
+      <div className="mt-4 max-sm:ml-[-20px] max-sm:flex-start">
         {initialLoading ? (
           <div className="flex justify-center mt-8">
             <p>Loading projects...</p>

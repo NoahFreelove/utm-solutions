@@ -36,7 +36,7 @@ import SolutionCard from '@/components/SolutionCard';
 import { type proCon } from '@/pages/ChallengePage';
 
 /**
- * FeaturedChallenge Component
+ * FeaturedChallenge ComponentIs FeaturedChallengeTest.jmx required? Its 
  * Displays featured challenge with solutions, submission, and discussion thread.
  */
 export default function FeaturedChallenge() {
@@ -206,7 +206,7 @@ export default function FeaturedChallenge() {
     return (
       <Layout>
         <div className="p-4 max-w-4xl mx-auto">
-          <div className="flex justify-center mt-[50px] mb-[20px]">
+          <div className="flex justify-center mt-[20px] ssm:mt-[50px] mb-[20px]">
             <h1 className="text-5xl font-bold">Featured Challenge</h1>
           </div>
           <Skeleton className="h-8 w-1/2 mb-4 mx-auto" />
@@ -228,7 +228,7 @@ export default function FeaturedChallenge() {
   if (!featuredPost) {
     return (
       <Layout>
-        <div className="flex justify-center mt-[50px] mb-[20px]">
+        <div className="flex justify-center mt-[20px] ssm:mt-[50px] mb-[20px]">
           <h1 className="text-5xl font-bold">Featured Challenge</h1>
         </div>
         <div className="flex justify-center mb-[20px]">
@@ -240,13 +240,18 @@ export default function FeaturedChallenge() {
 
   return (
     <Layout>
-      <div className="max-w-4xl mx-auto p-4">
-        <div className="flex justify-center mt-[50px] mb-[20px]">
+      <div className="max-w-4xl mx-auto p-4 flex flex-col items-center justify-center">
+        <div className="flex justify-center mt-[20px] ssm:mt-[50px] mb-[20px]">
           <h1 className="text-5xl font-bold">Featured Challenge</h1>
         </div>
 
-        <div className="flex justify-center items-center p-10">
-          <PostView post={featuredPost} minWidth={'min-w-[500px]'} />
+        <div className="flex justify-center items-center py-10">
+          <PostView
+            post={featuredPost}
+            minWidth={
+              'min-w-[370px] xs:min-w-[430px] sssm:min-w-[470px] ssm:min-w-[430px] sm:min-w-[500px]'
+            }
+          />
         </div>
 
         {/* Promotion Error Display */}
@@ -272,14 +277,14 @@ export default function FeaturedChallenge() {
           </div>
         )}
 
-        <div className="mt-8">
+        <div className="flex flex-col items-center justify-center mt-8 min-w-[370px] xs:min-w-[430px] sssm:min-w-[470px] ssm:min-w-[430px] sm:min-w-[500px] max-xs:px-2">
           <div className="flex justify-between w-full">
-            <h2 className="text-2xl font-bold mb-4">Solutions</h2>
+            <h2 className="text-2xl font-bold mb-4 max-xs:ml-2">Solutions</h2>
             <Dialog
               open={openSolutionDialog}
               onOpenChange={(isOpen) => setOpenSolutionDialog(isOpen)}
             >
-              <DialogTrigger className="cursor-pointer px-4 h-[38px] border rounded-lg text-sm shadow hover:bg-blue-600 hover:text-white">
+              <DialogTrigger className="cursor-pointer px-4 h-[38px] border rounded-lg text-sm shadow hover:bg-blue-600 hover:text-white max-xs:mr-2">
                 Add Solution
               </DialogTrigger>
               <DialogContent>
@@ -315,34 +320,35 @@ export default function FeaturedChallenge() {
               </DialogContent>
             </Dialog>
           </div>
-          {solutions.length > 0 ? (
-            <div className="space-y-6">
-              {solutions.map((solution) => (
-                <SolutionCard
-                  key={solution.id}
-                  challengeId={featuredPost.id}
-                  solution={solution}
-                  user={user}
-                  challenge={featuredPost}
-                  initialProConList={proConList[solution.id] || []}
-                  onPromoteToProject={handlePromoteToProject}
-                  onSolutionDeleted={handleDeleteSolution}
-                  pros={pros}
-                  setPros={setPros}
-                  cons={cons}
-                  setCons={setCons}
-                  fetchChallengeData={fetchFeaturedChallengeData}
-                />
-              ))}
-            </div>
-          ) : (
-            <p>No solutions have been submitted yet.</p>
-          )}
-        </div>
-
-        <div className="mt-8">
-          <h2 className="text-2xl font-bold mb-4">Discussion</h2>
-          <ThreadView id={featuredPost.id} type="post" />
+          <div className="w-full">
+            {solutions.length > 0 ? (
+              <div className="space-y-6">
+                {solutions.map((solution) => (
+                  <SolutionCard
+                    key={solution.id}
+                    challengeId={featuredPost.id}
+                    solution={solution}
+                    user={user}
+                    challenge={featuredPost}
+                    initialProConList={proConList[solution.id] || []}
+                    onPromoteToProject={handlePromoteToProject}
+                    onSolutionDeleted={handleDeleteSolution}
+                    pros={pros}
+                    setPros={setPros}
+                    cons={cons}
+                    setCons={setCons}
+                    fetchChallengeData={fetchFeaturedChallengeData}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p>No solutions have been submitted yet.</p>
+            )}
+          </div>
+          <div className="mt-8 w-full">
+            <h2 className="text-2xl font-bold mb-4 max-xs:ml-2">Discussion</h2>
+            <ThreadView id={featuredPost.id} type="post" />
+          </div>
         </div>
       </div>
     </Layout>

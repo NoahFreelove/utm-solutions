@@ -8,22 +8,30 @@
 
 import type { Comment, User } from './types';
 import { useState, useEffect, useRef } from 'react';
-import { ThumbsUp, ThumbsDown, MessageSquare, MoreHorizontal, ChevronDown, Bell, BellOff } from 'lucide-react';
-import { Textarea } from "@/components/ui/textarea.tsx";
-import { updateComment, deleteCommentById } from '@/lib/api';
-import { useAuth } from "@/contexts/AuthContext";
-import MarkdownRenderer from "@/components/MarkdownRenderer.tsx";
-import CreateComment from "@/components/CreateComment.tsx";
 import {
-    getMyReactionForComment,
-    reactToComment,
-    removeCommentReaction,
-    followComment,
-    unfollowComment,
-    getCommentFollowStatus
-} from "@/lib/api.ts";
-import {useNavigate} from "react-router-dom";
-import ReportDialog from "@/components/ReportDialog.tsx";
+  ThumbsUp,
+  ThumbsDown,
+  MessageSquare,
+  MoreHorizontal,
+  ChevronDown,
+  Bell,
+  BellOff,
+} from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea.tsx';
+import { updateComment, deleteCommentById } from '@/lib/api';
+import { useAuth } from '@/contexts/AuthContext';
+import MarkdownRenderer from '@/components/MarkdownRenderer.tsx';
+import CreateComment from '@/components/CreateComment.tsx';
+import {
+  getMyReactionForComment,
+  reactToComment,
+  removeCommentReaction,
+  followComment,
+  unfollowComment,
+  getCommentFollowStatus,
+} from '@/lib/api.ts';
+import { useNavigate } from 'react-router-dom';
+import ReportDialog from '@/components/ReportDialog.tsx';
 
 interface ThreadProps {
   comment: Comment;
@@ -39,22 +47,20 @@ const getAuthorDisplayName = (author: User) => {
     return author.anonAlias;
   }
 
-  return `${author.first_name} ${author?.last_name?? ""}`;
+  return `${author.first_name} ${author?.last_name ?? ''}`;
 };
 
 /**
  * Formats timestamp to friendly display format.
  */
 function formatDate(updatedAt: string | undefined): string {
-  if(!updatedAt)
-    return "?"
-  const prefix: string = "Updated ";
+  if (!updatedAt) return '?';
+  const prefix: string = 'Updated ';
   const date = new Date(updatedAt);
   const now = new Date();
   const diff = now.getTime() - date.getTime();
   const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
-  if(diffDays < 1)
-    return prefix + "Today";
+  if (diffDays < 1) return prefix + 'Today';
   return prefix + date.toLocaleDateString();
 }
 
@@ -92,7 +98,7 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
       if (reactionRes.success && reactionRes.data) {
         setVote(reactionRes.data.kind === 'upvote' ? 'up' : 'down');
       }
-      
+
       // Fetch follow status
       const followRes = await getCommentFollowStatus(comment.id);
       if (followRes.success && followRes.data) {
@@ -136,13 +142,15 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
       if (!res.success) {
         setVote(originalVote);
         setScore(originalScore);
-        alert("Failed to remove reaction");
+        alert('Failed to remove reaction');
       }
     } else {
       // Changing vote or new vote
-      if(vote) { // changing
+      if (vote) {
+        // changing
         scoreChange = newVote === 'up' ? 2 : -2;
-      } else { // new
+      } else {
+        // new
         scoreChange = newVote === 'up' ? 1 : -1;
       }
       setVote(newVote);
@@ -151,7 +159,7 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
       if (!res.success) {
         setVote(originalVote);
         setScore(originalScore);
-        alert("Failed to apply reaction");
+        alert('Failed to apply reaction');
       }
     }
   };
@@ -161,15 +169,13 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
    */
   const handleFollowToggle = async () => {
     const originalFollowState = isFollowing;
-    
+
     // Optimistic UI update
     setIsFollowing(!isFollowing);
-    
+
     try {
-      const res = isFollowing 
-        ? await unfollowComment(comment.id)
-        : await followComment(comment.id);
-        
+      const res = isFollowing ? await unfollowComment(comment.id) : await followComment(comment.id);
+
       if (!res.success) {
         // Revert on failure
         setIsFollowing(originalFollowState);
@@ -183,27 +189,27 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
   };
 
   const handleReplyCreated = () => {
-      setShowReplyForm(false);
-      onCommentCreated();
-  }
-  const navigate = useNavigate()
+    setShowReplyForm(false);
+    onCommentCreated();
+  };
+  const navigate = useNavigate();
 
   /**
    * Handles author profile navigation (disabled for anonymous comments).
    */
   // Disable navigation for anonymous comments to avoid exposing user profile
   const handleAuthorClick = () => {
-      if (!comment.isAnonymous) {
-          navigate("/user/" + (comment.author.id ?? "-1"));
-      }
+    if (!comment.isAnonymous) {
+      navigate('/user/' + (comment.author.id ?? '-1'));
+    }
   };
 
   return (
     <div className="my-2 w-full">
-      <div className="flex flex-col lg:flex-row w-full  bg-white p-3 sm:p-4 rounded-lg shadow-sm border border-gray-200">
-        <div className="w-1.5 bg-orange-400 rounded-full mr-4"></div>
+      <div className="flex flex-col lg:flex-row w-full bg-white p-3 sm:p-4 rounded-lg shadow-sm border border-gray-200">
+        <div className="w-1 bg-orange-400 rounded-full mr-2"></div>
         <div
-          className={`flex-shrink-0 mr-4 ${comment.isAnonymous ? '' : 'cursor-pointer'}`}
+          className={`flex-shrink-0 mr-2 ${comment.isAnonymous ? '' : 'cursor-pointer'}`}
           onClick={handleAuthorClick}
         >
           <img
@@ -227,7 +233,7 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
                 {formatDate(comment.editedAt ?? comment.createdAt)}
               </span>
             </div>
-            <div className="relative" ref={menuRef}>
+            <div className="mr-3" ref={menuRef}>
               <button
                 onClick={(e) => {
                   e.stopPropagation();
@@ -404,7 +410,7 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
                 {comment.children.length === 1 ? 'y' : 'ies'}
               </button>
               {showReplies && (
-                <div className="ml-4 mt-2 border-l-2 border-gray-200 pl-4">
+                <div className=" mt-2 border-l-2 border-gray-200 pl-2">
                   {comment.children.map((child) => (
                     <Thread
                       key={child.id}

@@ -13,9 +13,8 @@ import { Link } from 'react-router-dom';
  */
 export default function Footer() {
   return (
-    <footer className="bg-gray-100   py-8">
-      <div className="max-w-6xl mx-auto px-6  grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 text-sm text-gray-700">
-        
+    <footer className="bg-gray-100 py-8 max-ssm:w-full">
+      <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 text-sm text-gray-700">
         {/* Company Info */}
         <div>
           <h4 className="font-bold mb-2">OPS Brainworks</h4>
@@ -25,7 +24,12 @@ export default function Footer() {
         {/* Contact Info */}
         <div>
           <h4 className="font-bold mb-2">Contact</h4>
-          <p>Email: <a href="mailto:opsbrainworks@gmail.com" className="underline">opsbrainworks@gmail.com</a></p>
+          <p>
+            Email:{' '}
+            <a href="mailto:opsbrainworks@gmail.com" className="underline">
+              opsbrainworks@gmail.com
+            </a>
+          </p>
         </div>
       </div>
 

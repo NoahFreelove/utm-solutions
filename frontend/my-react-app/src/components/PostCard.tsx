@@ -168,9 +168,9 @@ export default function PostCard({
   };
 
   return (
-    <>
+    <div className="w-full">
       <div
-        className="bg-white hover:bg-gray-50 cursor-pointer rounded-xl p-5 shadow-md border md:max-w-2xl max-w-lg w-full min-w-[500px] relative"
+        className="bg-white hover:bg-gray-50 cursor-pointer rounded-xl p-5 shadow-md border slg:max-w-2xl md:max-w-[450px] sm:max-w-[550px] max-w-[500px] sssm:mr-6"
         onClick={() => {
           if (type == 'idea') {
             navigate('/post/' + id);
@@ -375,6 +375,6 @@ export default function PostCard({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </>
+    </div>
   );
 }
