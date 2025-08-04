@@ -110,58 +110,6 @@ const seed = async () => {
         teamId:2,
         userId: 16
     });
-
-    await db.insert(challenges).values({
-        postId: 54,
-        featured: true, 
-    })
-
-    await db.insert(solutions).values({
-        id:13,
-        challengeId:54,
-        authorId:200,
-        bodyMd:"the is some text",
-        isAnonymous: false
-    })
-
-    await db.insert(projects).values({
-        id:1,
-        name: "In Development",
-        stage: "development"
-    })
-    
-    await db.insert(projects).values({
-        id:3,
-        name: "DO NOT DELETE THIS PROJECT",
-        stage: "done"
-    })
-    
-    await db.insert(projects).values({
-        id:4,
-        teamId: 1,
-        name: "Project In Brainstorming",
-        stage: "brainstorming"
-    })
-    
-    await db.insert(projects).values({
-        id:5,
-        teamId: 1,
-        name: "Test Project",
-        stage: "brainstorming"
-    })
-    
-    await db.insert(projects).values({
-        id:6,
-        teamId: 2,
-        name: "Test Project",
-        stage: "brainstorming"
-    })
-    
-    await db.insert(projects).values({
-        id:90,
-        name: "My Promoted Project",
-        stage: "brainstorming"
-    })
     
     await db.insert(project_tasks).values({
         id:49,
@@ -196,6 +144,11 @@ const seed = async () => {
         isAnonymous: false,
         title: "title",
         bodyMd: "body"
+    })
+
+    await db.insert(challenges).values({
+        postId: 54,
+        featured: true, 
     })
 
     await db.insert(humanInterests).values({ id: 7, name: "Technology" });
@@ -246,6 +199,53 @@ await db.insert(humanAttributes).values({ id: 22, name: "Decision-Making", descr
     await db.insert(comments).values({
         id: 37,
         bodyMd: "another random comment"
+    })
+
+        await db.insert(projects).values({
+        id:1,
+        name: "In Development",
+        stage: "development"
+    })
+    
+    await db.insert(projects).values({
+        id:3,
+        name: "DO NOT DELETE THIS PROJECT",
+        stage: "done"
+    })
+    
+    await db.insert(projects).values({
+        id:4,
+        teamId: 1,
+        name: "Project In Brainstorming",
+        stage: "brainstorming"
+    })
+    
+    await db.insert(projects).values({
+        id:5,
+        teamId: 1,
+        name: "Test Project",
+        stage: "brainstorming"
+    })
+    
+    await db.insert(projects).values({
+        id:6,
+        teamId: 2,
+        name: "Test Project",
+        stage: "brainstorming"
+    })
+    
+    await db.insert(projects).values({
+        id:90,
+        name: "My Promoted Project",
+        stage: "brainstorming"
+    })
+
+    await db.insert(solutions).values({
+        id:13,
+        challengeId:54,
+        authorId:200,
+        bodyMd:"the is some text",
+        isAnonymous: false
     })
 
 }
