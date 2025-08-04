@@ -233,7 +233,7 @@ export default function Thread({ comment, onCommentCreated, type }: ThreadProps)
                 {formatDate(comment.editedAt ?? comment.createdAt)}
               </span>
             </div>
-            <div className="mr-3" ref={menuRef}>
+            <div className="relative" ref={menuRef}>
               <button
                 onClick={(e) => {
                   e.stopPropagation();
