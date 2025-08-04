@@ -51,7 +51,7 @@ export default function ThreadView({ id, type }) {
   };
 
   return (
-    <div className="p-2 sssm:p-8 min-h-screen flex flex-col items-center justify-center mt-4 min-w-[360px] xs:min-w-[430px] sssm:min-w-[470px] ssm:min-w-[430px] sm:min-w-[500px] max-xxs:max-w-[360px]">
+    <div className="p-2 sssm:p-8 flex flex-col items-center min-w-[360px] xs:min-w-[430px] sssm:min-w-[470px] ssm:min-w-[430px] sm:min-w-[500px] max-xxs:max-w-[360px]">
       <div className="flex flex-col items-start w-full">
         <div className="w-full">
           <CreateComment
@@ -71,7 +71,7 @@ export default function ThreadView({ id, type }) {
             />
           ))}
           {comments.length === 0 && (
-            <div className="text-black text-center mt-4">
+            <div className="text-black text-center mt-2">
               No comments yet. Start the discussion!
             </div>
           )}
