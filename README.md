@@ -230,15 +230,27 @@ The unit and integration tests are written using Jest and Supertest. They can be
 
 ---
 
-### Step 1. Set up environment variables:
+### Step 1. Navigate to the backend directory:
 
 ```bash
-cp .env.test.example .env
+cd backend/api
 ```
 
----
+### 2. Set up environment variables:
 
-### Step 2. Set up the database schema:
+```bash
+cp .env.example .env
+```
+
+> Open `.env` in a text editor and fill in your database credentials and configuration values.
+
+### 3. Build the testing environment:
+
+```bash
+npm run build
+```
+
+### 4. Set up the database schema:
 
 If your database is empty, push the schema:
 
@@ -246,15 +258,15 @@ If your database is empty, push the schema:
 npm run db:push
 ```
 
----
+### 5. Set up the database schema:
 
-### Step 3. Navigate to the backend directory:
+Plant the seed into the db
 
 ```bash
-cd backend/api
+npm run seed
 ```
 
-### Step 4. Run the tests:
+### 6. Run the Tests:
 
 ```bash
 npm test
