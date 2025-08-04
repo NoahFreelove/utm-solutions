@@ -43,7 +43,7 @@ export default function Skeleton({ children }: { children: React.ReactNode }) {
         <main className="flex-1 overflow-y-auto p-8 ssm:ml-20 md:ml-64">{children}</main>
       </div>
       <FloatingChatbot></FloatingChatbot>
-      <div className="ml-20 md:ml-64">
+      <div className="ssm:ml-20 md:ml-64">
         <Footer />
       </div>
     </div>
