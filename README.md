@@ -67,7 +67,7 @@ We have found from our testing that the tool works very well and provides the us
    - Enable users to create, view, and interact with posts, fostering a collaborative environment for sharing ideas and solutions.
    - Users can comment on posts, upvote or downvote them, and engage in discussions to refine ideas and solutions.
 
-3. **Turn Challenges into Projects** - WIP
+3. **Turn Challenges into Projects**
    - Turn challenges into projects
    - Track project progress
    - Collaborative task assignment
