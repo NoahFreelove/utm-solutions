@@ -5,6 +5,7 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/server.js",
+    "seed": "node dist/db/seed.js",
     "dev": "tsc && node dist/server.js",
     "test": "node --experimental-vm-modules --loader ts-node/esm ./node_modules/jest/bin/jest.js --config jest.config.js --coverage",
     "db:generate": "drizzle-kit generate",
