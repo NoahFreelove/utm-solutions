@@ -111,6 +111,11 @@ const seed = async () => {
         userId: 16
     });
 
+    await db.insert(challenges).values({
+        postId: 54,
+        featured: true, 
+    })
+
     await db.insert(solutions).values({
         id:13,
         challengeId:54,
@@ -241,11 +246,6 @@ await db.insert(humanAttributes).values({ id: 22, name: "Decision-Making", descr
     await db.insert(comments).values({
         id: 37,
         bodyMd: "another random comment"
-    })
-
-    await db.insert(challenges).values({
-        postId: 54,
-        featured: true, 
     })
 
 }
