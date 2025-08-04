@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">80% </span>
+                <span class="strong">77.77% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>108/135</span>
+                <span class='fraction'>105/135</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">61.7% </span>
+                <span class="strong">59.57% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>58/94</span>
+                <span class='fraction'>56/94</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">79.16% </span>
+                <span class="strong">75% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>19/24</span>
+                <span class='fraction'>18/24</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">84.16% </span>
+                <span class="strong">81.66% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>101/120</span>
+                <span class='fraction'>98/120</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line high'></div>
+    <div class='status-line medium'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -761,8 +761,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">11x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -775,7 +775,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">3x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1000,20 +1000,20 @@
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">7x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1022,7 +1022,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -1344,7 +1344,7 @@ export const notifyUserBulk = async (props: NotifyUserInput[]) =&gt; {
             ...(prop.postId &amp;&amp; { postId: prop.postId }),
             ...(prop.solutionId &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >{ solutionId: prop.solutionId })</span>,
             ...(prop.taskId &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >{ taskId: prop.taskId })</span>,
-            ...(prop.projectId &amp;&amp; { projectId: prop.projectId }),
+            ...(prop.projectId &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >{ projectId: prop.projectId })</span>,
             ...(prop.commentId &amp;&amp; { commentId: prop.commentId }),
             message: prop.message,
         }))
@@ -1584,10 +1584,10 @@ export const notifyProjectTeam = async (
                 : 'updated a task in'} project ${projectName}.
         `);
 &nbsp;
-        if(filteredUserIds.length === 0) return;
+        <span class="missing-if-branch" title="else path not taken" >E</span>if(filteredUserIds.length === 0) return;
   
-        const props: NotifyUserInput[] = filteredUserIds.map((userId) =&gt; {
-            return {
+        const props: NotifyUserInput[] = <span class="cstat-no" title="statement not covered" >filteredUserIds.map(<span class="fstat-no" title="function not covered" >(u</span>serId) =&gt; {</span>
+<span class="cstat-no" title="statement not covered" >            return {</span>
                 recipientId: userId,
                 actorId,
                 type,
@@ -1596,7 +1596,7 @@ export const notifyProjectTeam = async (
             }
         });
   
-    await notifyUserBulk(props);
+<span class="cstat-no" title="statement not covered" >    await notifyUserBulk(props);</span>
     } catch (error) {
 <span class="cstat-no" title="statement not covered" >        console.log(error);</span>
     }
@@ -1792,7 +1792,7 @@ export const getUnreadNotificationCount = async (req: Request, res: Response, ne
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2025-08-03T03:13:18.786Z
+                at 2025-08-04T02:22:02.010Z
             </div>
         <script src="../../prettify.js"></script>
         <script>
