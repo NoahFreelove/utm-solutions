@@ -1,11 +1,11 @@
-# Your Team Number and Name
+# Team 4 - UTM Solutions
 
  > _Note:_ This document is meant to be written during (or shortly after) your review meeting, which should happen fairly close to the due date.      
  >      
  > _Suggestion:_ Have your review meeting a day or two before the due date. This way you will have some time to go over (and edit) this document, and all team members should have a chance to make their contribution.
 
 
-## Iteration XX - Review & Retrospect
+## Iteration 3 - Review & Retrospect
 
 * When: Thursday August 2nd - 2025
 * Where: ONLINE
@@ -67,15 +67,9 @@ This does not apply to our project, as we started from scratch and did not have 
 ## Product - Review
 
 #### Q4. How was your product demo?
- * How did you prepare your demo?
- * What did you manage to demo to your partner?
- * Did your partner accept the features? And were there change requests?
- * What were your learnings through this process? This can be either from a process and/or product perspective.
- * *This section will be marked very leniently so keep it brief and just make sure the points are addressed*
-
 We prepared our demo by going through the process of logging in and a story about how one would use the site. We demoed all of the features including admin website features.
 
 We worked closely with our partner this whole project so he approved of the entire state of the project and had no complaints.
 
 Learnings:
-When demoing, if you make the features into a story it makes your demo much more engaging to watch
+When demoing, if you make the features into a story it makes your demo much more engaging to watch.
