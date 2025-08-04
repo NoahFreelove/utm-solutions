@@ -9,7 +9,7 @@
 import ProjectCard from './ProjectCard';
 import { useState } from 'react';
 import PageController from './PageController';
-import type { Project } from "@/components/types.ts";
+import type { Project } from '@/components/types.ts';
 
 interface ProjectListProps {
   projects: Project[];
@@ -22,7 +22,12 @@ interface ProjectListProps {
  * ProjectList Component
  * Renders paginated project list with filter controls (4 projects per page).
  */
-export default function ProjectList({ projects, onStageFilter, allowFilters, loading = false }: ProjectListProps) {
+export default function ProjectList({
+  projects,
+  onStageFilter,
+  allowFilters,
+  loading = false,
+}: ProjectListProps) {
   const [pageNum, setPageNum] = useState<number>(0);
 
   return (
@@ -30,7 +35,7 @@ export default function ProjectList({ projects, onStageFilter, allowFilters, loa
       <div className="mb-10">
         <ProjectFilterCategories onStageFilter={onStageFilter} allowFilters={allowFilters} />
       </div>
-      
+
       {/* Show loading state during filter changes */}
       {loading ? (
         <div className="text-center text-gray-500 py-8">
@@ -38,12 +43,10 @@ export default function ProjectList({ projects, onStageFilter, allowFilters, loa
         </div>
       ) : (
         <>
-          {(projects?.length === 0) && (
-            <div className="text-center text-black">
-              No projects available...
-            </div>
+          {projects?.length === 0 && (
+            <div className="text-center text-black">No projects available...</div>
           )}
-          <div className="space-y-4">
+          <div className="space-y-4 ">
             {projects
               .map((project, key) => (
                 <div key={key}>
@@ -69,7 +72,13 @@ export default function ProjectList({ projects, onStageFilter, allowFilters, loa
  * ProjectFilterCategories Component
  * Renders filter buttons for project stage and sorting options.
  */
-function ProjectFilterCategories({ onStageFilter, allowFilters }: { onStageFilter: (stage: string) => void, allowFilters: string[] | undefined }) {
+function ProjectFilterCategories({
+  onStageFilter,
+  allowFilters,
+}: {
+  onStageFilter: (stage: string) => void;
+  allowFilters: string[] | undefined;
+}) {
   const [activeFilter, setActiveFilter] = useState<string>('all');
 
   /**
@@ -89,12 +98,12 @@ function ProjectFilterCategories({ onStageFilter, allowFilters }: { onStageFilte
     { key: 'recent', label: 'Recent' },
   ];
 
-  const availableFilters = allowFilters 
-    ? filters.filter(filter => allowFilters.includes(filter.label) || filter.key === 'all')
+  const availableFilters = allowFilters
+    ? filters.filter((filter) => allowFilters.includes(filter.label) || filter.key === 'all')
     : filters;
 
   return (
-    <div className="flex flex-wrap gap-2 justify-center">
+    <div className="flex flex-wrap gap-2 justify-center max-sm:w-[400px]">
       {availableFilters.map((filter) => (
         <button
           key={filter.key}
@@ -110,4 +119,4 @@ function ProjectFilterCategories({ onStageFilter, allowFilters }: { onStageFilte
       ))}
     </div>
   );
-} 
+}
