@@ -304,3 +304,8 @@ npm test
 ## Further Comments on Testing
 
 Comprehensive testing was implemented using a mix of automated tools to ensure the reliability and performance of the application. Unit and integration tests were written with **Jest** and **Supertest**, achieving approximately **70% code coverage**. For UI validation, **Selenium** scripts were used to navigate and interact with key pages to confirm expected behavior. In addition, a **JMeter** script was developed to verify that the system can handle light load without performance degradation. All testing scripts and results are organized in the `test-assets` folder.
+
+<img width="1373" height="697" alt="Coverage1" src="https://github.com/user-attachments/assets/70cad057-815a-44ab-bcff-b646412c2272" />
+<img width="1333" height="813" alt="Coverage2" src="https://github.com/user-attachments/assets/de986afb-f09e-4b7d-8ad1-f198ed8f4c27" />
+<img width="742" height="217" alt="Coverage3" src="https://github.com/user-attachments/assets/f904ba89-473b-4fb1-a6e4-d9fc8bf2f07d" />
+
