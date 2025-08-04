@@ -1,6 +1,8 @@
 import z from 'zod';
 
-// Schema for validating query parameters for the global search endpoint
+/**
+ * Schema for validating query parameters for the global search endpoint
+ */
 export const SearchQuerySchema = z.object({
     q: z.string().min(1, "Query string cannot be empty"),
     limit: z.preprocess(
@@ -13,4 +15,5 @@ export const SearchQuerySchema = z.object({
     ),
 }).strict();
 
+/** Type for search query parameters */
 export type SearchQueryDto = z.infer<typeof SearchQuerySchema>; 

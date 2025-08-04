@@ -5,24 +5,45 @@ import {and, eq} from "drizzle-orm";
 import {challenges, solutions, solutionsProsCons, solutionVotes, users} from "../schema.js";
 import {alias} from "drizzle-orm/pg-core";
 
+/**
+ * Get a solution by ID
+ * @param solutionId - The solution ID
+ * @returns Solution object or undefined
+ */
 export const getSolutionById = async (solutionId: number) => {
     return db.query.solutions.findFirst({
         where: eq(solutions.id, solutionId),
     });
 }
 
+/**
+ * Get a challenge by its post ID
+ * @param challengeId - The post ID of the challenge
+ * @returns Challenge object or undefined
+ */
 export const getChallengeById = async (challengeId: number) => {
     return db.query.challenges.findFirst({
         where: eq(challenges.postId, challengeId),
     });
 }
 
+/**
+ * Get a pro/con entry by ID
+ * @param proConId - The pro/con ID
+ * @returns ProCon object or undefined
+ */
 export const getProConById = async (proConId: number) => {
     return db.query.solutionsProsCons.findFirst({
         where: eq(solutionsProsCons.id, proConId),
     });
 }
 
+/**
+ * Get a user's vote on a solution
+ * @param solutionId - The solution ID
+ * @param userId - The user ID
+ * @returns Vote object or undefined
+ */
 export const getSolutionVote = async (solutionId: number, userId: number) => {
     return db.query.solutionVotes.findFirst({
         where: and(
@@ -32,6 +53,11 @@ export const getSolutionVote = async (solutionId: number, userId: number) => {
     });
 }
 
+/**
+ * Get all solutions for a challenge with author info and pros/cons
+ * @param challengeId - The challenge post ID
+ * @returns Array of solutions with author and pros/cons
+ */
 export const getSolutionsForChallenge = async (challengeId: number) => {
     const author = alias(users, "author");
     const solutionRows = await db.select({
@@ -81,6 +107,11 @@ export const getSolutionsForChallenge = async (challengeId: number) => {
     return solutionsWithProsCons;
 }
 
+/**
+ * Get all pros and cons for a solution with author info
+ * @param solutionId - The solution ID
+ * @returns Array of pros/cons with author information
+ */
 export const getProsConsForSolution = async (solutionId: number) => {
     const author = alias(users, "author");
     const rows = await db.select({

@@ -1,5 +1,8 @@
 import z from 'zod';
 
+/**
+ * Schema for creating a report on content or users
+ */
 export const CreateReportSchema = z.object({
     reason: z.string().min(1, "A reason is required for the report."),
     postId: z.number().optional(),
@@ -21,4 +24,5 @@ export const CreateReportSchema = z.object({
     message: "You can report at most one piece of content (post, comment, or project)."
 });
 
+/** Type for creating a report */
 export type CreateReportDto = z.infer<typeof CreateReportSchema>; 

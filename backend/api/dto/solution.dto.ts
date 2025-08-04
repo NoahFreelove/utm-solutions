@@ -1,16 +1,25 @@
 import {z} from 'zod';
 
+/**
+ * Schema for creating a solution to a challenge
+ */
 export const CreateSolutionSchema = z.object({
     challengeId: z.number().int().positive(),
     bodyMd: z.string().min(1, {message: "Solution body cannot be empty."}),
     isAnonymous: z.boolean().optional(),
 }).strict();
 
+/**
+ * Schema for updating an existing solution
+ */
 export const UpdateSolutionSchema = z.object({
     bodyMd: z.string().min(1, {message: "Solution body cannot be empty."}),
     isAnonymous: z.boolean().optional(),
 }).strict();
 
+/**
+ * Schema for updating a pro/con entry
+ */
 export const UpdateProConSchema = z.object({
     title: z.string().min(1, {message: "Title cannot be empty."}),
     bodyMd: z.string().min(1, {message: "Body cannot be empty."}),
@@ -18,6 +27,9 @@ export const UpdateProConSchema = z.object({
     isAnonymous: z.boolean().optional(),
 }).strict();
 
+/**
+ * Schema for creating a pro/con entry for a solution
+ */
 export const CreateProConSchema = z.object({
     title: z.string().min(1, {message: "Title cannot be empty."}),
     bodyMd: z.string().min(1, {message: "Body cannot be empty."}),
@@ -25,10 +37,16 @@ export const CreateProConSchema = z.object({
     isAnonymous: z.boolean().optional(),
 }).strict();
 
+/**
+ * Schema for voting on a solution with optional feedback
+ */
 export const VoteOnSolutionSchema = z.object({
     feedbackMd: z.string().optional(),
 }).strict();
 
+/**
+ * Schema for solution author information
+ */
 const SolutionAuthorSchema = z.object({
     id: z.number().nullable(),
     first_name: z.string().nullable(),
@@ -37,8 +55,12 @@ const SolutionAuthorSchema = z.object({
     anonAlias: z.string().nullable().optional(),
 });
 
-const ProConAuthorSchema = SolutionAuthorSchema; // same structure
+/** Schema for pro/con author (same as solution author) */
+const ProConAuthorSchema = SolutionAuthorSchema;
 
+/**
+ * Schema for pro/con response data
+ */
 export const ProConResponseSchema = z.object({
     id: z.number(),
     author: ProConAuthorSchema,
@@ -48,6 +70,9 @@ export const ProConResponseSchema = z.object({
     isAnonymous: z.boolean(),
 });
 
+/**
+ * Schema for solution response with pro/con list
+ */
 export const SolutionResponseSchema = z.object({
     id: z.number(),
     author: SolutionAuthorSchema,

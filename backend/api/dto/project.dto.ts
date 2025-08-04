@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { UserProfileSchema } from "./user.dto.js";
 
+/**
+ * Schema for project idea with author and upvotes
+ */
 export const ProjectIdeaSchema = z.object({
   id: z.number(),
   body: z.string(),
@@ -8,6 +11,9 @@ export const ProjectIdeaSchema = z.object({
   upvotes: z.number(),
 });
 
+/**
+ * Schema for project task with details and status
+ */
 export const ProjectTaskSchema = z.object({
   id: z.number(),
   title: z.string(),
@@ -17,6 +23,9 @@ export const ProjectTaskSchema = z.object({
   creator: UserProfileSchema,
 });
 
+/**
+ * Schema for complete project response data
+ */
 export const ProjectResponseSchema = z.object({
   id: z.number(),
   name: z.string(),
@@ -36,18 +45,27 @@ export const ProjectResponseSchema = z.object({
   requiredAttributes: z.array(z.string()).optional(),
 });
 
+/**
+ * Schema for promoting a solution to a project
+ */
 export const PromoteToProjectSchema = z.object({
   solutionId: z.number(),
   name: z.string().min(1, "Project name is required"),
   description: z.string().optional(),
 });
 
+/**
+ * Schema for creating a new project idea
+ */
 export const CreateProjectIdeaSchema = z.object({
   projectId: z.number(),
   body: z.string().min(1, "Idea body cannot be empty"),
   type: z.enum(["key_questions", "focus", "resources"]).default("focus").optional(),
 });
 
+/**
+ * Schema for creating a new project task
+ */
 export const CreateProjectTaskSchema = z.object({
   projectId: z.number(),
   title: z.string().min(1, "Task title is required"),
@@ -55,35 +73,56 @@ export const CreateProjectTaskSchema = z.object({
   dueDate: z.string().datetime().optional(),
 });
 
+/**
+ * Schema for updating task completion status
+ */
 export const UpdateProjectTaskSchema = z.object({
   isDone: z.boolean(),
 });
 
+/**
+ * Schema for voting to change project stage
+ */
 export const VoteForStageChangeSchema = z.object({
   projectId: z.number(),
   stage: z.enum(["development", "done"]), // Can only vote to move to these stages
 });
 
+/**
+ * Schema for generating AI-powered idea board
+ */
 export const GenerateIdeaBoardSchema = z
   .object({
     projectId: z.number(),
   })
   .strict();
 
+/**
+ * Schema for joining a project
+ */
 export const JoinProjectSchema = z.object({
   projectId: z.number(),
 });
 
+/**
+ * Schema for updating project stage
+ */
 export const UpdateProjectStageSchema = z.object({
   stage: z.enum(["brainstorming", "development", "done"]),
 });
 
+/**
+ * Schema for managing project interests
+ */
 export const ManageProjectInterestSchema = z.object({
     interestName: z.string().min(1, "Interest name is required"),
 });
 
 export type ManageProjectInterestDto = z.infer<typeof ManageProjectInterestSchema>;
 
+/**
+ * Schema for managing project required attributes
+ */
 export const ManageProjectAttributeSchema = z.object({
     attributeName: z.string().min(1, "Attribute name is required"),
 });

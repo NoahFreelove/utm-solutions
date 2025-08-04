@@ -24,6 +24,9 @@ type CommentWithChildren = z.infer<typeof BaseCommentResponseSchema> & {
     children: CommentWithChildren[];
 };
 
+/**
+ * Schema for comment response with nested children
+ */
 export const CommentResponseSchema: z.ZodType<CommentWithChildren> = BaseCommentResponseSchema.extend({
     children: z.lazy(() => CommentResponseSchema.array()),
 });

@@ -7,6 +7,9 @@ export type MessageRole = z.infer<typeof MessageRoleEnum>;
 // Each message is a tuple of [role, content]
 export const ChatBotMessageTuple = z.tuple([MessageRoleEnum, z.string()]);
 
+/**
+ * Schema for chatbot request with query and optional context
+ */
 export const ChatBotRequestSchema = z.object({
     query: z.string({ required_error: "Query is required." }).min(1, "Query cannot be empty"),
     // [(role, message), ...]
