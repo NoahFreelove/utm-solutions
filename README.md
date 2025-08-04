@@ -301,3 +301,6 @@ npm run seed
 ```bash
 npm test
 ```
+## Further Comments on Testing
+
+Comprehensive testing was implemented using a mix of automated tools to ensure the reliability and performance of the application. Unit and integration tests were written with **Jest** and **Supertest**, achieving approximately **70% code coverage**. For UI validation, **Selenium** scripts were used to navigate and interact with key pages to confirm expected behavior. In addition, a **JMeter** script was developed to verify that the system can handle light load without performance degradation. All testing scripts and results are organized in the `test-assets` folder.
