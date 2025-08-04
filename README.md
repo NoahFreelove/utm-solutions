@@ -151,6 +151,8 @@ Project Explore Page
 ![img.png](readme-images/project_explore.png)
 Project Management Page
 ![img.png](readme-images/project_management.png)
+Super Admin Page
+![img.png](readme-images/super_admin.png)
 
 
 
