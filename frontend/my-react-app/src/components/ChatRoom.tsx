@@ -89,7 +89,7 @@ const Message = ({ message, onReplySubmit }: { message: ChatMessage, onReplySubm
     );
 };
 
-export default function ChatRoomPanel({ projectId }: { projectId: string | undefined }) {
+export default function ChatRoomPanel({ projectId, isMobile }: { projectId: string | undefined, isMobile?: boolean }) {
   const [chatrooms, setChatrooms] = useState<Chatroom[]>([]);
   const [selectedRoom, setSelectedRoom] = useState<Chatroom | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -97,6 +97,7 @@ export default function ChatRoomPanel({ projectId }: { projectId: string | undef
   const [messageBody, setMessageBody] = useState('');
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [showFullscreenChat, setShowFullscreenChat] = useState(false);
   const observer = useRef<IntersectionObserver>();
 
   const fetchMessages = async (roomId: number, offset: number, replace = false) => { // 🔄 updated
@@ -164,7 +165,24 @@ export default function ChatRoomPanel({ projectId }: { projectId: string | undef
       setChatrooms((prev) => [...prev, data]);
       setSelectedRoom(data); // Auto-select the new room
       setNewRoomTitle('');
+      
+      // On mobile, show fullscreen chat immediately
+      if (isMobile) {
+        setShowFullscreenChat(true);
+      }
     }
+  };
+
+  const handleRoomSelect = (room: Chatroom) => {
+    setSelectedRoom(room);
+    if (isMobile) {
+      setShowFullscreenChat(true);
+    }
+  };
+
+  const handleCloseMobileChat = () => {
+    setShowFullscreenChat(false);
+    setSelectedRoom(null);
   };
 
   const handleSendMessage = async (body: string, parentId?: number) => {
@@ -185,6 +203,113 @@ export default function ChatRoomPanel({ projectId }: { projectId: string | undef
 
   // Comment follow functionality has been disabled for chatrooms.
 
+  // Mobile fullscreen chat view
+  if (isMobile && showFullscreenChat && selectedRoom) {
+    return (
+      <div className="fixed inset-0 bg-white z-50 flex flex-col">
+        {/* Mobile Chat Header */}
+        <div className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-gray-800 truncate flex-1 mr-4">
+            {selectedRoom.title}
+          </h2>
+          <button
+            onClick={handleCloseMobileChat}
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors flex-shrink-0"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* Messages Area */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-3 flex flex-col-reverse">
+          <div>
+            {loading && <div className='text-center'>Loading more messages...</div>}
+            {!hasMore && <div className='text-center text-sm text-gray-500 py-4'>End of conversation</div>}
+            {(() => {
+                const rootMessages = buildMessageTree(messages);
+                return rootMessages.map((msg, index) => {
+                    if (index === 0) {
+                        return <div ref={lastMessageRef} key={msg.id}><Message message={msg} onReplySubmit={handleSendMessage} /></div>
+                    }
+                    return <Message key={msg.id} message={msg} onReplySubmit={handleSendMessage} />
+                })
+            })()}
+          </div>
+        </div>
+
+        {/* Message Input */}
+        <div className="border-t bg-white p-4 flex gap-2">
+          <Textarea
+            value={messageBody}
+            onChange={(e) => setMessageBody(e.target.value)}
+            placeholder="Type your message..."
+            className="flex-1 resize-none"
+            rows={2}
+          />
+          <Button 
+            onClick={() => handleSendMessage(messageBody)} 
+            className="self-end min-h-[44px] px-4"
+          >
+            Send
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Mobile room selector or desktop split view
+  if (isMobile) {
+    return (
+      <div className="space-y-4">
+        <h2 className="text-xl font-bold">Chatrooms</h2>
+        
+        {/* Create New Room */}
+        <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+          <h3 className="font-semibold text-gray-800">Create New Room</h3>
+          <input
+            type="text"
+            placeholder="Enter chatroom title"
+            value={newRoomTitle}
+            onChange={(e) => setNewRoomTitle(e.target.value)}
+            className="w-full border rounded-lg px-3 py-2 text-sm"
+          />
+          <Button 
+            className="w-full min-h-[44px]" 
+            onClick={handleCreateRoom}
+            disabled={!newRoomTitle.trim()}
+          >
+            Create Room
+          </Button>
+        </div>
+
+        {/* Room List */}
+        <div className="space-y-2">
+          {chatrooms.length > 0 ? (
+            chatrooms.map((room) => (
+              <button
+                key={room.id}
+                onClick={() => handleRoomSelect(room)}
+                className="w-full text-left p-4 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors min-h-[44px] flex items-center justify-between"
+              >
+                <div>
+                  <h4 className="font-semibold text-gray-800">{room.title}</h4>
+                  <p className="text-sm text-gray-500">Tap to join conversation</p>
+                </div>
+                <div className="text-gray-400">→</div>
+              </button>
+            ))
+          ) : (
+            <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg">
+              <p className="text-sm">No chatrooms yet</p>
+              <p className="text-xs mt-1">Create one above to get started</p>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Desktop split view (original layout)
   return (
     <div className="flex h-[66vh]">
       {/* Chatroom list */}

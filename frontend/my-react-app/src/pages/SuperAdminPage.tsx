@@ -89,6 +89,19 @@ interface User {
 }
 
 
+// API Report interface matching backend response
+interface ApiReport {
+  id: number
+  reporterId: number
+  postId: number | null
+  commentId: number | null
+  projectId: number | null
+  reportedUserId: number | null
+  reason: string
+  createdAt: string
+}
+
+// Frontend display interface
 interface Report {
   id: number
   reporterName: string
@@ -150,6 +163,36 @@ const convertApiUserToDisplayAdmin = (apiUser: ApiUser): Admin => {
   };
 };
 
+// Convert API report to frontend display format
+const convertApiReportToDisplayReport = (apiReport: ApiReport): Report => {
+  // Determine report type based on which ID field is present
+  let type = 'unknown';
+  let contentId = '';
+  
+  if (apiReport.postId) {
+    type = 'post';
+    contentId = `post-${apiReport.postId}`;
+  } else if (apiReport.commentId) {  
+    type = 'comment';
+    contentId = `comment-${apiReport.commentId}`;
+  } else if (apiReport.projectId) {
+    type = 'project';
+    contentId = `project-${apiReport.projectId}`;
+  }
+  
+  return {
+    id: apiReport.id,
+    reporterName: `User ${apiReport.reporterId}`, // Placeholder - could be enhanced with actual user lookup
+    reporteeName: apiReport.reportedUserId ? `User ${apiReport.reportedUserId}` : 'N/A',
+    type,
+    message: apiReport.reason,
+    status: 'pending', // Default status since API doesn't provide it
+    createdAt: apiReport.createdAt,
+    contentId,
+    postId: apiReport.postId?.toString()
+  };
+};
+
 
 
 // ============================================================================
@@ -161,9 +204,8 @@ export default function AdminDashboard() {
   // STATE MANAGEMENT
   // ============================================================================
   
-  // Search and filter states
+  // Search state
   const [searchTerm, setSearchTerm] = useState("")
-  const [reportFilter, setReportFilter] = useState("all")
   
   // Data states
   const [admins, setAdmins] = useState<Admin[]>([])
@@ -207,8 +249,10 @@ export default function AdminDashboard() {
       // For now, let's refresh the reports data with more details
       const reportsResponse = await getAllReports({ limit: 200, offset: 0 })
       if (reportsResponse.success) {
-        setReports(reportsResponse.data)
+        const convertedReports = reportsResponse.data.map(convertApiReportToDisplayReport)
+        setReports(convertedReports)
         console.log('Additional reports data fetched:', reportsResponse.data)
+        console.log('Converted additional reports:', convertedReports)
       }
       
       setReportsDataLoaded(true)
@@ -254,8 +298,10 @@ export default function AdminDashboard() {
         }
 
         if (reportsResponse.success) {
-          setReports(reportsResponse.data)
-          console.log(reportsResponse.data)
+          const convertedReports = reportsResponse.data.map(convertApiReportToDisplayReport)
+          setReports(convertedReports)
+          console.log('Raw API reports:', reportsResponse.data)
+          console.log('Converted reports:', convertedReports)
         }
 
         // Handle any errors
@@ -307,13 +353,6 @@ export default function AdminDashboard() {
       user.email.toLowerCase().includes(searchTerm.toLowerCase()),
   )
 
-  // Filter reports based on selected filter
-  const filteredReports = reports.filter((report: Report) => {
-    if (reportFilter === "all") return true
-    if (reportFilter === "pending") return report.status === "pending"
-    if (reportFilter === "resolved") return report.status === "resolved"
-    return report.type === reportFilter
-  })
 
   // ============================================================================
   // USER MANAGEMENT FUNCTIONS
@@ -468,19 +507,6 @@ export default function AdminDashboard() {
     }
   }
 
-  // Dismiss/delete a report
-  const dismissReport = async (reportId: number) => {
-    try {
-      const response = await deleteReport(reportId)
-      if (response.success) {
-        setReports(reports.filter(report => report.id !== reportId))
-      } else {
-        setError(response.message)
-      }
-    } catch (err: any) {
-      setError('Failed to dismiss report: ' + err.message)
-    }
-  }
 
   // ============================================================================
   // UTILITY FUNCTIONS
@@ -502,24 +528,58 @@ export default function AdminDashboard() {
 
   // Get the appropriate view button for different report types
   const getViewButton = (report: Report) => {
+    const handleViewClick = () => {
+      switch (report.type) {
+        case "comment":
+        case "post":
+          if (report.postId) {
+            window.open(`/post/${report.postId}`, '_blank');
+          }
+          break;
+        case "project":
+          // You can add project linking logic here if needed
+          // window.open(`/project/${projectId}`, '_blank');
+          break;
+        default:
+          break;
+      }
+    };
+
     switch (report.type) {
       case "comment":
         return (
-          <Button variant="outline" size="sm" className="mr-2 bg-transparent">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="mr-2 bg-transparent hover:cursor-pointer" 
+            onClick={handleViewClick}
+            disabled={!report.postId}
+          >
             <Eye className="h-3 w-3 mr-1" />
             View Post
           </Button>
         )
       case "post":
         return (
-          <Button variant="outline" size="sm" className="mr-2 bg-transparent">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="mr-2 bg-transparent hover:cursor-pointer" 
+            onClick={handleViewClick}
+            disabled={!report.postId}
+          >
             <Eye className="h-3 w-3 mr-1" />
             View Post
           </Button>
         )
       case "project":
         return (
-          <Button variant="outline" size="sm" className="mr-2 bg-transparent">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="mr-2 bg-transparent hover:cursor-pointer" 
+            onClick={handleViewClick}
+          >
             <Eye className="h-3 w-3 mr-1" />
             View Project
           </Button>
@@ -950,23 +1010,6 @@ export default function AdminDashboard() {
                 <CardDescription>Review and manage user reports for posts, comments, and projects</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {/* Report Filter */}
-                <div className="flex space-x-2">
-                  <Select value={reportFilter} onValueChange={setReportFilter}>
-                    <SelectTrigger className="w-48">
-                      <SelectValue placeholder="Filter reports" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Reports</SelectItem>
-                      <SelectItem value="pending">Pending</SelectItem>
-                      <SelectItem value="resolved">Resolved</SelectItem>
-                      <SelectItem value="comment">Comments</SelectItem>
-                      <SelectItem value="post">Posts</SelectItem>
-                      <SelectItem value="project">Projects</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
                 {/* Reports Table */}
                 <Table>
                   <TableHeader>
@@ -981,7 +1024,7 @@ export default function AdminDashboard() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredReports.map((report) => (
+                    {reports.map((report) => (
                       <TableRow key={report.id}>
                         <TableCell>
                           <div className="flex items-center space-x-2">
@@ -1003,24 +1046,14 @@ export default function AdminDashboard() {
                             
                             {/* Action Buttons (only for pending reports) */}
                             {report.status === "pending" && (
-                              <>
-                                <Button 
-                                  variant="outline" 
-                                  size="sm" 
-                                  className="hover:cursor-pointer"
-                                  onClick={() => resolveReport(report.id)}
-                                >
-                                  Resolve
-                                </Button>
-                                <Button 
-                                  variant="outline" 
-                                  size="sm" 
-                                  className="hover:cursor-pointer"
-                                  onClick={() => dismissReport(report.id)}
-                                >
-                                  Dismiss
-                                </Button>
-                              </>
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="hover:cursor-pointer"
+                                onClick={() => resolveReport(report.id)}
+                              >
+                                Resolve
+                              </Button>
                             )}
                           </div>
                         </TableCell>

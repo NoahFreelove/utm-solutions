@@ -11,6 +11,8 @@ import {
   ExclamationTriangleIcon,
   TrashIcon,
   SparklesIcon,
+  Bars3Icon,
+  XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { LogOut } from 'lucide-react';
 import {
@@ -89,27 +91,33 @@ const RolesAndSkills = ({
   projectData,
   isOwner,
   onAttributeDialogOpen,
+  isMobile,
 }: {
   members: { name: string; realName?: string; strengths: string[]; weaknesses: string[] }[];
   projectData: Project | null;
   isOwner: boolean;
   onAttributeDialogOpen: () => void;
+  isMobile?: boolean;
 }) => {
   // SECURITY: Only show real names if project is explicitly done
   const isProjectDone = projectData?.stage === 'done';
   
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold">Team Skills & Requirements</h2>
+      <h2 className={`font-bold ${isMobile ? 'text-xl' : 'text-2xl'}`}>Team Skills & Requirements</h2>
       
       {/* Project Required Attributes Section */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-blue-800">Skills Needed for this Project</h3>
+      <div className={`bg-blue-50 border border-blue-200 rounded-lg ${isMobile ? 'p-3' : 'p-4'}`}>
+        <div className={`flex items-start justify-between mb-4 ${isMobile ? 'flex-col gap-3' : 'flex-row'}`}>
+          <h3 className={`font-semibold text-blue-800 ${isMobile ? 'text-base' : 'text-lg'}`}>
+            Skills Needed for this Project
+          </h3>
           {isOwner && (
             <button
               onClick={onAttributeDialogOpen}
-              className="text-xs bg-blue-200 hover:bg-blue-300 text-blue-700 rounded-full px-3 py-1"
+              className={`bg-blue-200 hover:bg-blue-300 text-blue-700 rounded-full flex-shrink-0 ${
+                isMobile ? 'text-sm px-4 py-2 min-h-[44px]' : 'text-xs px-3 py-1'
+              }`}
             >
               + Manage Requirements
             </button>
@@ -117,45 +125,67 @@ const RolesAndSkills = ({
         </div>
         <div className="flex flex-wrap gap-2">
           {projectData?.requiredAttributes?.map((attribute) => (
-            <Badge key={attribute} variant="secondary" className="bg-blue-100 text-blue-800 border-blue-200">
+            <Badge key={attribute} variant="secondary" className={`bg-blue-100 text-blue-800 border-blue-200 ${
+              isMobile ? 'text-sm px-3 py-1' : ''
+            }`}>
               {attribute}
             </Badge>
-          )) || <p className="text-gray-600">No specific skills required yet</p>}
+          )) || <p className={`text-gray-600 ${isMobile ? 'text-sm' : ''}`}>No specific skills required yet</p>}
         </div>
       </div>
 
       {/* Team Members Skills */}
       <div>
-        <h3 className="text-lg font-semibold mb-4">Current Team Skills</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <h3 className={`font-semibold mb-4 ${isMobile ? 'text-base' : 'text-lg'}`}>Current Team Skills</h3>
+        <div className={`grid gap-4 ${isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}>
           {members.map((member, idx) => (
-            <Card key={idx} className="p-4">
+            <Card key={idx} className={isMobile ? 'p-3' : 'p-4'}>
               <div className="flex items-start justify-between mb-3">
-                <div>
-                  <h4 className="font-semibold text-lg">
+                <div className="flex-1 min-w-0">
+                  <h4 className={`font-semibold break-words ${isMobile ? 'text-base' : 'text-lg'}`}>
                     {/* SECURITY: Only display real names if project is done */}
                     {isProjectDone && member.realName ? member.realName : member.name}
                   </h4>
                   {isProjectDone && (
-                    <p className="text-xs text-green-600">✓ Project completed - identity revealed</p>
+                    <p className={`text-green-600 ${isMobile ? 'text-xs' : 'text-xs'}`}>
+                      ✓ Project completed - identity revealed
+                    </p>
                   )}
                 </div>
-                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                  <UserGroupIcon className="w-5 h-5 text-blue-600" />
+                <div className={`bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 ${
+                  isMobile ? 'w-12 h-12' : 'w-10 h-10'
+                }`}>
+                  <UserGroupIcon className={`text-blue-600 ${isMobile ? 'w-6 h-6' : 'w-5 h-5'}`} />
                 </div>
               </div>
               <div className="mb-2">
-                <p className="text-sm font-semibold mb-1">Strengths</p>
+                <p className={`font-semibold mb-2 ${isMobile ? 'text-sm' : 'text-sm'}`}>Strengths</p>
                 <div className="flex flex-wrap gap-2">
-                  {member.strengths.map((s, i) => (
-                    <Badge key={i} variant="outline" className="text-xs bg-green-100 text-green-800 border-green-200">
-                      {s}
-                    </Badge>
-                  ))}
+                  {member.strengths.length > 0 ? (
+                    member.strengths.map((s, i) => (
+                      <Badge key={i} variant="outline" className={`bg-green-100 text-green-800 border-green-200 break-words ${
+                        isMobile ? 'text-xs px-2 py-1' : 'text-xs'
+                      }`}>
+                        {s}
+                      </Badge>
+                    ))
+                  ) : (
+                    <p className={`text-gray-500 italic ${isMobile ? 'text-sm' : 'text-sm'}`}>
+                      No skills listed yet
+                    </p>
+                  )}
                 </div>
               </div>
             </Card>
           ))}
+          
+          {members.length === 0 && (
+            <div className="col-span-full text-center py-8 text-gray-500 bg-gray-50 rounded-lg">
+              <UserGroupIcon className="w-12 h-12 mx-auto mb-3 text-gray-300" />
+              <p className={isMobile ? 'text-sm' : 'text-base'}>No team members yet</p>
+              <p className={`mt-1 ${isMobile ? 'text-xs' : 'text-sm'}`}>Members will appear here once they join</p>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -166,10 +196,12 @@ const IdeationBoard = ({
   ideas,
   setIdeas,
   isDone,
+  isMobile,
 }: {
   ideas: ProjectIdea[];
   setIdeas: (ideas: ProjectIdea[]) => void;
   isDone: boolean;
+  isMobile?: boolean;
 }) => {
   const projectId = useParams<{ id: string }>().id;
   const [isGenerating, setIsGenerating] = useState(false);
@@ -328,21 +360,24 @@ const IdeationBoard = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Idea Board</h2>
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className={`font-bold ${isMobile ? 'text-xl' : 'text-2xl'}`}>Idea Board</h2>
+        <div className={`flex items-center ${isMobile ? 'gap-2' : 'gap-3'}`}>
           <Button
-            className="flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white cursor-pointer"
+            className={`flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white ${
+              isMobile ? 'px-3 py-2 text-sm' : ''
+            }`}
             onClick={aiGenerateIdeas}
             disabled={isGenerating || isDone}
           >
             <LightBulbIcon className="w-4 h-4" />
-            {isGenerating ? 'Generating...' : 'Brainstorm With AI'}
+            {isMobile ? (isGenerating ? 'Gen...' : 'AI') : (isGenerating ? 'Generating...' : 'Brainstorm With AI')}
           </Button>
           <Dialog open={showAddIdea} onOpenChange={setShowAddIdea}>
             <DialogTrigger asChild>
-              <Button className="flex items-center gap-2 cursor-pointer" disabled={isDone}>
-                <PlusIcon className="w-4 h-4" /> Add Idea
+              <Button className={`flex items-center gap-2 ${isMobile ? 'px-3 py-2 text-sm' : ''}`} disabled={isDone}>
+                <PlusIcon className="w-4 h-4" /> 
+                {isMobile ? 'Add' : 'Add Idea'}
               </Button>
             </DialogTrigger>
             <DialogContent>
@@ -396,32 +431,70 @@ const IdeationBoard = ({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold border-b pb-2">Key Questions</h3>
-          <div className="space-y-3">
-            {allIdeas
-              .filter((note) => note.type === 'key_questions')
-              .map((note) => renderIdeaCard(note))}
-          </div>
+      {isMobile ? (
+        // Mobile: Stack layout with horizontal scrolling categories
+        <div className="space-y-6">
+          {['key_questions', 'focus', 'resources'].map((type) => {
+            const typeIdeas = allIdeas.filter((note) => note.type === type);
+            const categoryName = type === 'key_questions' ? 'Key Questions' : 
+                               type === 'focus' ? 'Focus' : 'Resources';
+            
+            return (
+              <div key={type} className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-semibold">{categoryName}</h3>
+                  <Badge variant="outline" className="text-xs">
+                    {typeIdeas.length}
+                  </Badge>
+                </div>
+                
+                {typeIdeas.length > 0 ? (
+                  <div className="flex gap-3 overflow-x-auto pb-2">
+                    {typeIdeas.map((note) => (
+                      <div key={note.id} className="flex-shrink-0 w-72">
+                        {renderIdeaCard(note)}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg">
+                    <p className="text-sm">No {categoryName.toLowerCase()} yet</p>
+                    <p className="text-xs mt-1">Add ideas or generate with AI</p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
+      ) : (
+        // Desktop: Three-column grid layout
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold border-b pb-2">Key Questions</h3>
+            <div className="space-y-3">
+              {allIdeas
+                .filter((note) => note.type === 'key_questions')
+                .map((note) => renderIdeaCard(note))}
+            </div>
+          </div>
 
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold border-b pb-2">Focus</h3>
-          <div className="space-y-3">
-            {allIdeas.filter((note) => note.type === 'focus').map((note) => renderIdeaCard(note))}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold border-b pb-2">Focus</h3>
+            <div className="space-y-3">
+              {allIdeas.filter((note) => note.type === 'focus').map((note) => renderIdeaCard(note))}
+            </div>
           </div>
-        </div>
 
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold border-b pb-2">Resources</h3>
-          <div className="space-y-3">
-            {allIdeas
-              .filter((note) => note.type === 'resources')
-              .map((note) => renderIdeaCard(note))}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold border-b pb-2">Resources</h3>
+            <div className="space-y-3">
+              {allIdeas
+                .filter((note) => note.type === 'resources')
+                .map((note) => renderIdeaCard(note))}
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
@@ -430,10 +503,12 @@ const TaskManager = ({
   projectId,
   tasks,
   isDone,
+  isMobile,
 }: {
   projectId: number;
   tasks: any[];
   isDone: boolean;
+  isMobile?: boolean;
 }) => {
   const [taskList, setTaskList] = useState<any[]>(tasks);
   const [openTaskDialog, setOpenTaskDialog] = useState(false);
@@ -500,34 +575,40 @@ const TaskManager = ({
   };
 
   const TaskCard = ({ task }: { task: any }) => (
-    <Card className="p-4 hover:shadow-md transition-shadow flex items-start gap-4">
+    <Card className={`hover:shadow-md transition-shadow flex items-start gap-4 ${
+      isMobile ? 'p-3' : 'p-4'
+    }`}>
       <button
         onClick={() => toggleTask(task.id, !(task.is_done || task.isDone))}
-        className="mt-1 cursor-pointer"
+        className={`${isMobile ? 'mt-0.5 min-w-[44px] min-h-[44px] p-2' : 'mt-1'} cursor-pointer flex items-center justify-center`}
         title={task.is_done || task.isDone ? 'Mark as incomplete' : 'Mark as complete'}
         disabled={isDone}
       >
         <CheckCircleIcon
-          className={`w-6 h-6 ${
+          className={`${isMobile ? 'w-7 h-7' : 'w-6 h-6'} ${
             task.is_done || task.isDone
               ? 'text-green-600'
               : 'text-gray-300 hover:text-gray-400'
           }`}
         />
       </button>
-      <div className="flex-1">
+      <div className="flex-1 min-w-0">
         <h3
-          className={`font-semibold ${
+          className={`font-semibold ${isMobile ? 'text-base' : ''} ${
             task.is_done || task.isDone ? 'line-through text-gray-500' : ''
-          }`}
+          } break-words`}
         >
           {task.title}
         </h3>
-        <p className="text-sm text-gray-600 mt-1">{task.description}</p>
+        {task.description && (
+          <p className={`text-gray-600 mt-1 break-words ${isMobile ? 'text-sm' : 'text-sm'}`}>
+            {task.description}
+          </p>
+        )}
         {(task.dueDate || task.due_date) && (
           <div className="flex items-center gap-2 mt-2">
-            <CalendarIcon className="w-4 h-4 text-gray-400" />
-            <span className="text-sm text-gray-500">
+            <CalendarIcon className="w-4 h-4 text-gray-400 flex-shrink-0" />
+            <span className={`text-gray-500 ${isMobile ? 'text-xs' : 'text-sm'} break-words`}>
               {new Date(task.dueDate || task.due_date).toLocaleDateString()}
               {' at '}
               {new Date(task.dueDate || task.due_date).toLocaleTimeString([], { 
@@ -540,11 +621,13 @@ const TaskManager = ({
       </div>
       <button
         onClick={() => deleteProjectTask(task.id)}
-        className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors duration-200"
+        className={`text-gray-400 hover:text-red-500 cursor-pointer transition-colors duration-200 flex-shrink-0 ${
+          isMobile ? 'min-w-[44px] min-h-[44px] p-2 flex items-center justify-center' : ''
+        }`}
         title="Delete task"
         disabled={isDone}
       >
-        <TrashIcon className="w-5 h-5" />
+        <TrashIcon className={`${isMobile ? 'w-6 h-6' : 'w-5 h-5'}`} />
       </button>
     </Card>
   );
@@ -557,11 +640,12 @@ const TaskManager = ({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Project Tasks</h2>
+        <h2 className={`font-bold ${isMobile ? 'text-xl' : 'text-2xl'}`}>Project Tasks</h2>
         <Dialog open={openTaskDialog} onOpenChange={setOpenTaskDialog}>
           <DialogTrigger asChild>
-            <Button className="flex items-center gap-2 cursor-pointer" disabled={isDone}>
-              <PlusIcon className="w-4 h-4" /> Add Task
+            <Button className={`flex items-center gap-2 ${isMobile ? 'px-3 py-2 text-sm' : ''}`} disabled={isDone}>
+              <PlusIcon className="w-4 h-4" /> 
+              {isMobile ? 'Add' : 'Add Task'}
             </Button>
           </DialogTrigger>
           <DialogContent>
@@ -603,43 +687,106 @@ const TaskManager = ({
       </div>
 
       {/* Task Columns */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Upcoming */}
-        <div className="space-y-4">
-          <div className="flex items-center gap-2">
-            <CalendarIcon className="w-5 h-5 text-blue-600" />
-            <h3 className="text-lg font-semibold">Upcoming</h3>
-            <Badge variant="outline">{upcomingTasks.length}</Badge>
-          </div>
-          <div className="space-y-3">
-            {upcomingTasks.map((task) => <TaskCard key={task.id} task={task} />)}
-          </div>
-        </div>
+      {isMobile ? (
+        // Mobile: Single column stack layout
+        <div className="space-y-6">
+          {/* Show overdue tasks first if any */}
+          {overdueTasks.length > 0 && (
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <ExclamationTriangleIcon className="w-5 h-5 text-red-600" />
+                <h3 className="text-lg font-semibold text-red-600">Overdue</h3>
+                <Badge variant="destructive">{overdueTasks.length}</Badge>
+              </div>
+              <div className="space-y-3">
+                {overdueTasks.map((task) => <TaskCard key={task.id} task={task} />)}
+              </div>
+            </div>
+          )}
 
-        {/* Overdue */}
-        <div className="space-y-4">
-          <div className="flex items-center gap-2">
-            <ExclamationTriangleIcon className="w-5 h-5 text-red-600" />
-            <h3 className="text-lg font-semibold text-red-600">Overdue</h3>
-            <Badge variant="destructive">{overdueTasks.length}</Badge>
+          {/* Upcoming tasks */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <CalendarIcon className="w-5 h-5 text-blue-600" />
+              <h3 className="text-lg font-semibold">Upcoming</h3>
+              <Badge variant="outline">{upcomingTasks.length}</Badge>
+            </div>
+            <div className="space-y-3">
+              {upcomingTasks.length > 0 ? (
+                upcomingTasks.map((task) => <TaskCard key={task.id} task={task} />)
+              ) : (
+                <div className="text-center py-8 text-gray-500 bg-gray-50 rounded-lg">
+                  <p className="text-sm">No upcoming tasks</p>
+                  <p className="text-xs mt-1">Create a task to get started</p>
+                </div>
+              )}
+            </div>
           </div>
-          <div className="space-y-3">
-            {overdueTasks.map((task) => <TaskCard key={task.id} task={task} />)}
-          </div>
-        </div>
 
-        {/* Completed */}
-        <div className="space-y-4">
-          <div className="flex items-center gap-2">
-            <CheckCircleIcon className="w-5 h-5 text-green-600" />
-            <h3 className="text-lg font-semibold text-green-700">Completed</h3>
-            <Badge className="bg-green-100 text-green-800">{doneTasks.length}</Badge>
+          {/* Completed tasks - collapsible on mobile */}
+          {doneTasks.length > 0 && (
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <CheckCircleIcon className="w-5 h-5 text-green-600" />
+                <h3 className="text-lg font-semibold text-green-700">Completed</h3>
+                <Badge className="bg-green-100 text-green-800">{doneTasks.length}</Badge>
+              </div>
+              <div className="space-y-3">
+                <details className="group">
+                  <summary className="cursor-pointer text-sm text-gray-600 hover:text-gray-800 list-none">
+                    <div className="flex items-center gap-2 p-2 rounded bg-gray-50 hover:bg-gray-100">
+                      <span className="transform group-open:rotate-90 transition-transform">▶</span>
+                      Show completed tasks ({doneTasks.length})
+                    </div>
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    {doneTasks.map((task) => <TaskCard key={task.id} task={task} />)}
+                  </div>
+                </details>
+              </div>
+            </div>
+          )}
+        </div>
+      ) : (
+        // Desktop: Three-column grid layout
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Upcoming */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <CalendarIcon className="w-5 h-5 text-blue-600" />
+              <h3 className="text-lg font-semibold">Upcoming</h3>
+              <Badge variant="outline">{upcomingTasks.length}</Badge>
+            </div>
+            <div className="space-y-3">
+              {upcomingTasks.map((task) => <TaskCard key={task.id} task={task} />)}
+            </div>
           </div>
-          <div className="space-y-3">
-            {doneTasks.map((task) => <TaskCard key={task.id} task={task} />)}
+
+          {/* Overdue */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <ExclamationTriangleIcon className="w-5 h-5 text-red-600" />
+              <h3 className="text-lg font-semibold text-red-600">Overdue</h3>
+              <Badge variant="destructive">{overdueTasks.length}</Badge>
+            </div>
+            <div className="space-y-3">
+              {overdueTasks.map((task) => <TaskCard key={task.id} task={task} />)}
+            </div>
+          </div>
+
+          {/* Completed */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2">
+              <CheckCircleIcon className="w-5 h-5 text-green-600" />
+              <h3 className="text-lg font-semibold text-green-700">Completed</h3>
+              <Badge className="bg-green-100 text-green-800">{doneTasks.length}</Badge>
+            </div>
+            <div className="space-y-3">
+              {doneTasks.map((task) => <TaskCard key={task.id} task={task} />)}
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
@@ -768,6 +915,11 @@ export default function ProjectManagement() {
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
   const [projectDataActual, setProjectDataActual] = useState<Project | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  
+  // Mobile responsiveness state
+  const [isMobile, setIsMobile] = useState(false);
+  const [isTablet, setIsTablet] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isInterestDialogOpen, setInterestDialogOpen] = useState(false);
   const [allInterests, setAllInterests] = useState<{ id: number; name: string }[]>([]);
   const [isAttributeDialogOpen, setAttributeDialogOpen] = useState(false);
@@ -925,6 +1077,24 @@ export default function ProjectManagement() {
     }
   };
 
+  // Responsive breakpoint detection
+  useEffect(() => {
+    const checkScreenSize = () => {
+      const width = window.innerWidth;
+      setIsMobile(width < 768);
+      setIsTablet(width >= 768 && width < 1024);
+      
+      // Auto-close sidebar on mobile when screen resizes
+      if (width >= 1024) {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+    return () => window.removeEventListener('resize', checkScreenSize);
+  }, []);
+
   // Sync activeTab state with URL changes
   useEffect(() => {
     const tabFromUrl = (searchParams.get('tab') as TabType) || 'ideation';
@@ -976,6 +1146,188 @@ export default function ProjectManagement() {
     );
   };
 
+  // Mobile sidebar drawer component
+  const MobileSidebarDrawer = () => (
+    <>
+      {/* Backdrop overlay */}
+      {isSidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+      
+      {/* Drawer sidebar */}
+      <div className={`
+        fixed top-0 left-0 h-full w-80 bg-white border-r border-gray-200 z-50 
+        transform transition-transform duration-300 ease-in-out lg:hidden
+        ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+      `}>
+        <div className="p-4">
+          {/* Header with close button */}
+          <div className="flex items-center justify-between mb-6">
+            <h1 className="text-lg font-semibold text-gray-800">{projectDataActual?.name}</h1>
+            <button
+              onClick={() => setIsSidebarOpen(false)}
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <XMarkIcon className="w-6 h-6 text-gray-600" />
+            </button>
+          </div>
+
+          <p className="text-sm text-gray-600 mb-6">{projectDataActual?.description}</p>
+          
+          {/* Tags Section */}
+          <div className="mb-4">
+            <h3 className="text-sm font-medium text-gray-700 mb-2">Tags</h3>
+            <div className="flex flex-wrap gap-2">
+              {projectDataActual?.interests?.map((interest) => (
+                <Badge key={interest} variant="secondary">
+                  {interest}
+                </Badge>
+              ))}
+              {projectDataActual?.isOwner && (
+                <button
+                  onClick={() => {
+                    setInterestDialogOpen(true);
+                    setIsSidebarOpen(false);
+                  }}
+                  className="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full px-2 py-1"
+                >
+                  + Edit
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Required Skills Section */}
+          <div className="mb-4">
+            <h3 className="text-sm font-medium text-gray-700 mb-2">Required Skills</h3>
+            <div className="flex flex-wrap gap-2">
+              {projectDataActual?.requiredAttributes?.map((attribute) => (
+                <Badge key={attribute} variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                  {attribute}
+                </Badge>
+              ))}
+              {projectDataActual?.requiredAttributes?.length === 0 && (
+                <p className="text-xs text-gray-500">No specific requirements</p>
+              )}
+              {projectDataActual?.isOwner && (
+                <button
+                  onClick={() => {
+                    setAttributeDialogOpen(true);
+                    setIsSidebarOpen(false);
+                  }}
+                  className="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full px-2 py-1"
+                >
+                  + Edit
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Project Status Section */}
+          {projectDataActual && (
+            <div className="mb-6">
+              <label className="text-sm font-medium text-gray-700">Project Status</label>
+              {projectDataActual.isOwner ? (
+                <Select
+                  value={projectDataActual.stage}
+                  onValueChange={handleStatusChange}
+                  disabled={projectDataActual.stage === 'done'}
+                >
+                  <SelectTrigger
+                    className={`mt-1 w-full flex items-center justify-between capitalize ${
+                      stageConfig[projectDataActual.stage as Stage]?.bgColor
+                    } ${stageConfig[projectDataActual.stage as Stage]?.color} ${
+                      projectDataActual.stage === 'done' ? 'opacity-75 cursor-not-allowed' : ''
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <SelectValue>{stageConfig[projectDataActual.stage as Stage]?.label}</SelectValue>
+                      {projectDataActual.stage === 'done' && (
+                        <span className="text-xs text-gray-500 ml-2">(Locked)</span>
+                      )}
+                    </div>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.keys(stageConfig).map((stage) => {
+                      const Icon = stageConfig[stage as Stage].icon;
+                      return (
+                        <SelectItem key={stage} value={stage} className="capitalize">
+                          <div className="flex items-center gap-2">
+                            <Icon className={`w-4 h-4 ${stageConfig[stage as Stage].color}`} />
+                            {stageConfig[stage as Stage].label}
+                          </div>
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <div
+                  className={`mt-1 flex items-center gap-2 px-3 py-2 rounded-lg text-left capitalize ${
+                    stageConfig[projectDataActual.stage as Stage]?.bgColor
+                  } ${stageConfig[projectDataActual.stage as Stage]?.color}`}
+                >
+                  <UserGroupIcon className="w-5 h-5" />
+                  <span className="font-medium">
+                    {stageConfig[projectDataActual.stage as Stage]?.label}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Leave Project Button */}
+          {projectDataActual && projectDataActual.isMember && !projectDataActual.isOwner && projectDataActual.stage !== 'done' && (
+            <div className="mt-6 pt-4 border-t border-gray-200">
+              <button
+                onClick={() => {
+                  setLeaveProjectDialogOpen(true);
+                  setIsSidebarOpen(false);
+                }}
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors"
+              >
+                <LogOut className="w-5 h-5" />
+                <span>Leave Project</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
+
+  // Mobile bottom navigation component
+  const MobileBottomNavigation = () => (
+    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-2 z-30 lg:hidden">
+      <div className="flex justify-around items-center">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => handleTabChange(tab.id as TabType)}
+              className={`flex flex-col items-center justify-center p-2 rounded-lg transition-colors min-h-[44px] min-w-[44px] ${
+                isActive 
+                  ? 'text-blue-600 bg-blue-50' 
+                  : 'text-gray-600 hover:text-gray-800 hover:bg-gray-50'
+              }`}
+            >
+              <Icon className="w-5 h-5 mb-1" />
+              <span className="text-xs font-medium truncate max-w-16">
+                {tab.label === 'Roles & Skills' ? 'Roles' : 
+                 tab.label === 'Finished Project' ? 'Done' : tab.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
   const renderContent = (projectDataActual: Project | null) => {
     switch (activeTab) {
       case 'roles':
@@ -985,6 +1337,7 @@ export default function ProjectManagement() {
             projectData={projectDataActual}
             isOwner={projectDataActual?.isOwner || false}
             onAttributeDialogOpen={() => setAttributeDialogOpen(true)}
+            isMobile={isMobile}
           />
         );
       case 'ideation':
@@ -993,6 +1346,7 @@ export default function ProjectManagement() {
             ideas={projectDataActual?.ideas || []}
             setIdeas={handleIdeasGenerated}
             isDone={isDone}
+            isMobile={isMobile}
           />
         );
       case 'tasks':
@@ -1001,10 +1355,11 @@ export default function ProjectManagement() {
             projectId={parseInt(id!)}
             tasks={projectDataActual?.tasks || []}
             isDone={isDone}
+            isMobile={isMobile}
           />
         );
       case 'chatroom':
-        return <ChatRoomPanel projectId={id} />;
+        return <ChatRoomPanel projectId={id} isMobile={isMobile} />;
       case 'finished':
         // SECURITY: Only allow access to finished tab if project is actually done
         if (projectDataActual?.stage !== 'done') {
@@ -1027,6 +1382,7 @@ export default function ProjectManagement() {
             ideas={projectDataActual?.ideas || []}
             setIdeas={handleIdeasGenerated}
             isDone={isDone}
+            isMobile={isMobile}
           />
         );
     }
@@ -1062,9 +1418,34 @@ export default function ProjectManagement() {
 
   return (
     <Layout>
-      <div className="flex">
-        {/* Project Management Sidebar */}
-        <div className="w-64 bg-white border-r border-gray-200 min-h-screen p-4">
+      <div className="flex flex-col lg:flex-row min-h-screen">
+        {/* Mobile Header */}
+        {isMobile && (
+          <div className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between lg:hidden">
+            <button
+              onClick={() => setIsSidebarOpen(true)}
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <Bars3Icon className="w-6 h-6 text-gray-600" />
+            </button>
+            <div className="flex-1 mx-4 min-w-0">
+              <h1 className="text-lg font-semibold text-gray-800 truncate">{projectDataActual?.name}</h1>
+            </div>
+            {projectDataActual && (
+              <div className={`flex items-center gap-2 px-3 py-1 rounded-full text-sm ${
+                stageConfig[projectDataActual.stage as Stage]?.bgColor
+              } ${stageConfig[projectDataActual.stage as Stage]?.color}`}>
+                <div className="w-2 h-2 rounded-full bg-current" />
+                <span className="font-medium">
+                  {stageConfig[projectDataActual.stage as Stage]?.label}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Desktop Sidebar */}
+        <div className="hidden lg:block w-64 bg-white border-r border-gray-200 min-h-screen p-4">
           <div>
             <div className="mb-6">
               <h1 className="text-lg font-semibold text-gray-800">{projectDataActual?.name}</h1>
@@ -1082,7 +1463,7 @@ export default function ProjectManagement() {
               {projectDataActual?.isOwner && (
                 <button
                   onClick={() => setInterestDialogOpen(true)}
-                  className="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full px-2 py-1 cursor-pointer"
+                  className="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full px-2 py-1"
                 >
                   + Edit
                 </button>
@@ -1104,7 +1485,7 @@ export default function ProjectManagement() {
               {projectDataActual?.isOwner && (
                 <button
                   onClick={() => setAttributeDialogOpen(true)}
-                  className="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full px-2 py-1 cursor-pointer"
+                  className="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full px-2 py-1"
                 >
                   + Edit
                 </button>
@@ -1125,7 +1506,7 @@ export default function ProjectManagement() {
                     className={`mt-1 w-full flex items-center justify-between capitalize ${
                       stageConfig[projectDataActual.stage as Stage]?.bgColor
                     } ${stageConfig[projectDataActual.stage as Stage]?.color} ${
-                      projectDataActual.stage === 'done' ? 'opacity-75 cursor-not-allowed' : 'cursor-pointer'
+                      projectDataActual.stage === 'done' ? 'opacity-75 cursor-not-allowed' : ''
                     }`}
                   >
                     <div className="flex items-center gap-2">
@@ -1171,7 +1552,7 @@ export default function ProjectManagement() {
                 <button
                   key={tab.id}
                   onClick={() => handleTabChange(tab.id as TabType)}
-                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-colors cursor-pointer ${
+                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-colors ${
                     activeTab === tab.id
                       ? 'bg-blue-50 text-blue-700 border border-blue-200'
                       : 'text-gray-700 hover:bg-gray-50'
@@ -1191,7 +1572,7 @@ export default function ProjectManagement() {
                   className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors"
                 >
                   <LogOut className="w-5 h-5" />
-                  <span className="cursor-pointer">Leave Project</span>
+                  <span>Leave Project</span>
                 </button>
               </div>
             )}
@@ -1200,8 +1581,11 @@ export default function ProjectManagement() {
           </div>
         </div>
 
+        {/* Mobile Sidebar Drawer */}
+        <MobileSidebarDrawer />
+
         {/* Main Content */}
-        <div className="flex-1 p-6">
+        <div className={`flex-1 ${isMobile ? 'pb-20' : 'p-6'} ${isMobile ? 'p-4' : ''}`}>
           {renderContent(projectDataActual)}
           <Dialog open={isInterestDialogOpen} onOpenChange={setInterestDialogOpen}>
             <DialogContent>
@@ -1396,6 +1780,9 @@ export default function ProjectManagement() {
             </DialogContent>
           </Dialog>
         </div>
+
+        {/* Mobile Bottom Navigation */}
+        <MobileBottomNavigation />
       </div>
     </Layout>
   );
