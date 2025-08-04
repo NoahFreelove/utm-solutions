@@ -3,6 +3,7 @@
 node_modules/
 backend/api/.env
 backend/api/dist/
+backend/api/coverage/
 .env
 *package-lock.json*
 

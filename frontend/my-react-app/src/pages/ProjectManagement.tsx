@@ -288,7 +288,7 @@ const IdeationBoard = ({
                 e.stopPropagation();
                 deleteIdea(note.id);
               }}
-              className="text-gray-400 hover:text-red-500 ml-2"
+              className="text-gray-400 hover:text-red-500 ml-2 cursor-pointer"
               title="Delete idea"
               disabled={isDone}
             >
@@ -303,7 +303,7 @@ const IdeationBoard = ({
                 e.stopPropagation();
                 acceptIdea(note.id);
               }}
-              className="w-8 h-8 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-lg border-2 border-white transition-all duration-200 hover:scale-110 z-10"
+              className="w-8 h-8 bg-green-500 hover:bg-green-600 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-lg border-2 border-white transition-all duration-200 hover:scale-110 z-10 cursor-pointer"
               disabled={isDone}
             >
               ✓
@@ -313,7 +313,7 @@ const IdeationBoard = ({
                 e.stopPropagation();
                 rejectIdea(note.id);
               }}
-              className="w-8 h-8 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-lg border-2 border-white transition-all duration-200 hover:scale-110 z-10 -ml-2"
+              className="w-8 h-8 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center text-sm font-bold shadow-lg border-2 border-white transition-all duration-200 hover:scale-110 z-10 -ml-2 cursor-pointer"
               disabled={isDone}
             >
               ✗
@@ -441,9 +441,13 @@ const TaskManager = ({
   const [taskDesc, setTaskDesc] = useState('');
   const [taskDue, setTaskDue] = useState<Date | undefined>();
   const [taskTime, setTaskTime] = useState('');
+  const [taskError, setTaskError] = useState('');
 
   const handleCreateTask = async () => {
     if (!taskTitle.trim()) return;
+    
+    // Clear any previous errors
+    setTaskError('');
     
     let dueDateTime = taskDue;
     if (taskDue && taskTime) {
@@ -452,19 +456,30 @@ const TaskManager = ({
       dueDateTime.setHours(hours, minutes, 0, 0);
     }
     
-    const res = await createProjectTask({
-      projectId,
-      title: taskTitle.trim(),
-      description: taskDesc || undefined,
-      dueDate: dueDateTime?.toISOString(),
-    });
-    if (res.success && res.data) {
-      setTaskList((prev) => [...prev, res.data]);
-      setTaskTitle('');
-      setTaskDesc('');
-      setTaskDue(undefined);
-      setTaskTime('');
-      setOpenTaskDialog(false);
+    try {
+      const res = await createProjectTask({
+        projectId,
+        title: taskTitle.trim(),
+        description: taskDesc || undefined,
+        dueDate: dueDateTime?.toISOString(),
+      });
+      
+      if (res.success && res.data) {
+        setTaskList((prev) => [...prev, res.data]);
+        setTaskTitle('');
+        setTaskDesc('');
+        setTaskDue(undefined);
+        setTaskTime('');
+        setTaskError('');
+        setOpenTaskDialog(false);
+      } else {
+        // Handle API error response
+        setTaskError(res.message || 'Failed to create task. Please try again.');
+      }
+    } catch (error) {
+      // Handle network or other errors
+      console.error('Error creating task:', error);
+      setTaskError('Failed to create task. Please check your connection and try again.');
     }
   };
 
@@ -569,6 +584,11 @@ const TaskManager = ({
                   placeholder="Select time"
                 />
               </div>
+              {taskError && (
+                <div className="bg-red-50 border border-red-200 rounded-md p-3 mt-4">
+                  <p className="text-red-700 text-sm">{taskError}</p>
+                </div>
+              )}
             </div>
             <DialogFooter>
               <Button
@@ -1062,7 +1082,7 @@ export default function ProjectManagement() {
               {projectDataActual?.isOwner && (
                 <button
                   onClick={() => setInterestDialogOpen(true)}
-                  className="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full px-2 py-1"
+                  className="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full px-2 py-1 cursor-pointer"
                 >
                   + Edit
                 </button>
@@ -1084,7 +1104,7 @@ export default function ProjectManagement() {
               {projectDataActual?.isOwner && (
                 <button
                   onClick={() => setAttributeDialogOpen(true)}
-                  className="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full px-2 py-1"
+                  className="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full px-2 py-1 cursor-pointer"
                 >
                   + Edit
                 </button>
@@ -1199,7 +1219,7 @@ export default function ProjectManagement() {
                       <span>{interest}</span>
                       <button
                         onClick={() => handleInterestRemove(interest)}
-                        className="text-gray-500 hover:text-red-500"
+                        className="text-gray-500 hover:text-red-500 cursor-pointer"
                       >
                         &times;
                       </button>
@@ -1217,7 +1237,7 @@ export default function ProjectManagement() {
                       <button
                         key={interest.id}
                         onClick={() => handleInterestAdd(interest.name)}
-                        className="bg-blue-100 text-blue-700 hover:bg-blue-200 rounded-full px-3 py-1 text-sm"
+                        className="bg-blue-100 text-blue-700 hover:bg-blue-200 rounded-full px-3 py-1 text-sm cursor-pointer"
                       >
                         + {interest.name}
                       </button>
@@ -1243,7 +1263,7 @@ export default function ProjectManagement() {
                       <span>{attribute}</span>
                       <button
                         onClick={() => handleAttributeRemove(attribute)}
-                        className="text-gray-500 hover:text-red-500"
+                        className="text-gray-500 hover:text-red-500 cursor-pointer"
                       >
                         &times;
                       </button>
@@ -1261,7 +1281,7 @@ export default function ProjectManagement() {
                       <button
                         key={attribute.id}
                         onClick={() => handleAttributeAdd(attribute.name)}
-                        className="bg-green-100 text-green-700 hover:bg-green-200 rounded-full px-3 py-1 text-sm"
+                        className="bg-green-100 text-green-700 hover:bg-green-200 rounded-full px-3 py-1 text-sm cursor-pointer"
                         title={attribute.description || undefined}
                       >
                         + {attribute.name}
