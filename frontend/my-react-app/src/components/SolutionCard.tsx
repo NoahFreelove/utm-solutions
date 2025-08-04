@@ -280,7 +280,7 @@ const SolutionCard = ({
     if (!validateProCon()) return;
 
     const newProCon: proCon = {
-      id: Date.now(), // Temporary ID, will be replaced when data is refetched
+      id: Date.now(),
       title: newProConTitle.trim(),
       body: newProConBody.trim(),
       type: newProConType,
@@ -298,7 +298,9 @@ const SolutionCard = ({
       proConAnon
     );
 
+
     if (res.success) {
+      newProCon.id = res.data.id;
       setProConList((prev) => [...prev, newProCon]);
       // Reset form on success
       setNewProConTitle('');
@@ -329,11 +331,12 @@ const SolutionCard = ({
     setShowAddProCon(false);
   };
 
-  const handleDeleteProCon = async (proConId: number, index: number) => {
+  const handleDeleteProCon = async (proConId: number) => {
     try {
+      console.log('Deleting pro/con:', proConId);
       const res = await deleteProCon(proConId);
       if (res.success) {
-        setProConList((prev) => prev.filter((_, i) => i !== index));
+        setProConList((prev) => prev.filter((item) => item.id !== proConId));
       } else {
         setProConError(res.message || 'Failed to delete pro/con. Please try again.');
       }
@@ -573,7 +576,7 @@ const SolutionCard = ({
             <PromoteToProjectDialog
               solution={solution}
               trigger={
-                <button className="flex items-center gap-2 px-6 py-3 rounded-lg transition bg-gradient-to-r from-green-600 to-blue-600 text-white hover:from-green-700 hover:to-blue-700 font-medium shadow-sm">
+                <button className="flex items-center gap-2 px-6 py-3 rounded-lg transition bg-gradient-to-r from-green-600 to-blue-600 text-white hover:from-green-700 hover:to-blue-700 font-medium shadow-sm cursor-pointer">
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                     <path
                       fillRule="evenodd"
@@ -808,7 +811,7 @@ const SolutionCard = ({
                 variant="outline"
                 size="default"
                 onClick={handleCancelAddProCon}
-                className="text-base px-6 py-2"
+                className="text-base px-6 py-2 cursor-pointer"
               >
                 Cancel
               </Button>
@@ -816,7 +819,7 @@ const SolutionCard = ({
                 type="button"
                 size="default"
                 onClick={handleAddProCon}
-                className={`text-base px-6 py-2 ${
+                className={`text-base px-6 py-2 cursor-pointer ${
                   newProConType === 'pro'
                     ? 'bg-green-600 hover:bg-green-700'
                     : 'bg-red-600 hover:bg-red-700'

@@ -223,3 +223,39 @@ npm run dev
 ### Step 4. All Set!
 
 The project should now be running with both backend and frontend servers. You can begin development and testing locally.
+
+## Test Setup
+
+The unit and integration tests are written using Jest and Supertest. They can be run directly from the terminal using the steps below. Please note that some tests may fail due to timeout errors; however, under ideal conditions, all tests should pass.
+
+---
+
+### Step 1. Set up environment variables:
+
+```bash
+cp .env.test.example .env
+```
+
+---
+
+### Step 2. Set up the database schema:
+
+If your database is empty, push the schema:
+
+```bash
+npm run db:push
+```
+
+---
+
+### Step 3. Navigate to the backend directory:
+
+```bash
+cd backend/api
+```
+
+### Step 4. Run the tests:
+
+```bash
+npm test
+```

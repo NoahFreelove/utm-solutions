@@ -36,7 +36,7 @@ import SolutionCard from '@/components/SolutionCard';
 import { type proCon } from '@/pages/ChallengePage';
 
 /**
- * FeaturedChallenge Component
+ * FeaturedChallenge ComponentIs FeaturedChallengeTest.jmx required? Its 
  * Displays featured challenge with solutions, submission, and discussion thread.
  */
 export default function FeaturedChallenge() {
@@ -284,7 +284,7 @@ export default function FeaturedChallenge() {
               open={openSolutionDialog}
               onOpenChange={(isOpen) => setOpenSolutionDialog(isOpen)}
             >
-              <DialogTrigger className="px-4 h-[38px] border rounded-lg text-sm shadow hover:bg-blue-600 hover:text-white max-xs:mr-2">
+              <DialogTrigger className="cursor-pointer px-4 h-[38px] border rounded-lg text-sm shadow hover:bg-blue-600 hover:text-white max-xs:mr-2">
                 Add Solution
               </DialogTrigger>
               <DialogContent>
@@ -308,7 +308,7 @@ export default function FeaturedChallenge() {
                     <p className="text-red-500 text-sm">Cannot submit empty solution</p>
                   )}
                   <button
-                    className="ml-auto mr-3 bg-gray-100 shadow-sm hover:bg-blue-600 hover:text-white px-6 py-[3px] rounded-lg"
+                    className="ml-auto mr-3 bg-gray-100 shadow-sm hover:bg-blue-600 hover:text-white px-6 py-[3px] rounded-lg cursor-pointer"
                     onClick={() => handleSolutionSubmit()}
                   >
                     Send
