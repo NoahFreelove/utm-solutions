@@ -141,13 +141,13 @@ const PromoteToProjectDialog = ({ solution, trigger, onPromote }: PromoteToProje
             <Button
               variant="outline"
               onClick={handleCancel}
-              className="px-6"
+              className="px-6 cursor-pointer"
             >
               Cancel
             </Button>
             <Button
               onClick={handleAccept}
-              className="px-6 bg-blue-600 hover:bg-blue-700 text-white"
+              className="px-6 bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
             >
               Create Project
             </Button>

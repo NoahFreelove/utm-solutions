@@ -6,7 +6,7 @@
  * Individual post view component with voting, editing, and moderation features.
  */
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
     ArrowUpIcon,
     ArrowDownIcon,
@@ -80,6 +80,7 @@ export default function PostView({
   const [isFollowing, setIsFollowing] = useState(false);
   const [featuredChallenge, setFeaturedChallenge] = useState<Post | null>(null);
   const [isLoadingFeatured, setIsLoadingFeatured] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   // Disable navigation for anonymous posts so profile is not clickable
 
 
@@ -114,6 +115,23 @@ export default function PostView({
     fetchReaction();
     fetchFollow();
   }, [id]);
+
+  // Close menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+
+    if (menuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [menuOpen]);
 
   const handleFollow = async () => {
     if (isFollowing) {
@@ -227,7 +245,7 @@ return (
                     </p>
                 </div>
             </div>
-            <div className="relative">
+            <div className="relative" ref={menuRef}>
                 <button onClick={(e)=>{e.stopPropagation();setMenuOpen(v=>!v);}} className="text-gray-400 hover:text-gray-600 cursor-pointer">
                     <EllipsisHorizontalIcon className="w-5 h-5"/>
                 </button>

@@ -54,13 +54,13 @@ const Message = ({ message, onReplySubmit }: { message: ChatMessage, onReplySubm
                 {hasChildren && (
                     <button
                         onClick={() => setCollapsed(c => !c)}
-                        className="text-xs text-gray-500 hover:text-gray-700 mt-0.5"
+                        className="text-xs text-gray-500 hover:text-gray-700 mt-0.5 cursor-pointer"
                     >
                         {collapsed ? "►" : "▼"}
                     </button>
                 )}
                 <span>
-                    {message.author.first_name || message.author.anonAlias || 'Unknown'}{' '}
+                    {message.author.anonAlias || message.author.first_name || 'Unknown'}{' '}
                     {message.author.last_name || ''}
                 </span>
             </div>
@@ -68,13 +68,13 @@ const Message = ({ message, onReplySubmit }: { message: ChatMessage, onReplySubm
             <div className="text-xs text-gray-500 mt-1 flex justify-between items-center">
                 <span>{new Date(message.createdAt).toLocaleString()}</span>
                 <div className="flex items-center">
-                    <Button variant="link" size="sm" onClick={() => setIsReplying(v => !v)}>Reply</Button>
+                    <Button variant="link" size="sm" className="cursor-pointer" onClick={() => setIsReplying(v => !v)}>Reply</Button>
                 </div>
             </div>
             {isReplying && (
                 <div className="mt-2 flex gap-2">
                     <Textarea value={replyBody} onChange={e => setReplyBody(e.target.value)} placeholder="Write a reply..."/>
-                    <Button onClick={handleReply}>Send</Button>
+                    <Button onClick={handleReply} className="cursor-pointer">Send</Button>
                 </div>
             )}
             {hasChildren && !collapsed && (
@@ -195,7 +195,7 @@ export default function ChatRoomPanel({ projectId }: { projectId: string | undef
             <button
               key={room.id}
               onClick={() => setSelectedRoom(room)}
-              className={`block w-full text-left px-3 py-2 rounded-lg hover:bg-gray-100 ${
+              className={`block w-full text-left px-3 py-2 rounded-lg hover:bg-gray-100 cursor-pointer ${
                 selectedRoom?.id === room.id ? 'bg-blue-50 text-blue-700' : 'text-gray-700'
               }`}
             >
@@ -211,7 +211,7 @@ export default function ChatRoomPanel({ projectId }: { projectId: string | undef
             onChange={(e) => setNewRoomTitle(e.target.value)}
             className="w-full border rounded px-2 py-1 text-sm"
           />
-          <Button className="w-full mt-2" onClick={handleCreateRoom}>
+          <Button className="w-full mt-2 cursor-pointer" onClick={handleCreateRoom}>
             Create
           </Button>
         </div>
@@ -245,7 +245,7 @@ export default function ChatRoomPanel({ projectId }: { projectId: string | undef
                 placeholder="Type your message..."
                 className="flex-1"
               />
-              <Button onClick={() => handleSendMessage(messageBody)}>Send</Button>
+              <Button onClick={() => handleSendMessage(messageBody)} className="cursor-pointer">Send</Button>
             </div>
           </>
         ) : (

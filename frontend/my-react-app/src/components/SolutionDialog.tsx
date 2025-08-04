@@ -29,7 +29,7 @@ interface SolutionDialogProps {
   fetchChallengeData: () => Promise<void>;
   anonymous?: boolean;
   text?: string;
-  existingProsCons?: proConsType[];
+  existingProsCons?: proCon[];
   solutionId?: number;
 }
 
@@ -52,8 +52,8 @@ export default function SolutionDialog({
   const [solutionErr, setSolutionErr] = useState<boolean>(false);
   const [proConErr, setProConErr] = useState<'pro' | 'con' | 'procon' | null>(null);
   const [solutionText, setSolutionText] = useState<string>(text ? text : '');
-  const [existingProsConsData, setExistingProsConsData] = useState<proConsType[]>([]);
-  const [originalProsCons, setOriginalProsCons] = useState<proConsType[]>([]);
+  const [existingProsConsData, setExistingProsConsData] = useState<proCon[]>([]);
+  const [originalProsCons, setOriginalProsCons] = useState<proCon[]>([]);
   // console.log('solution dialog procon:', pros, cons);
 
   useEffect(() => {
@@ -62,16 +62,22 @@ export default function SolutionDialog({
         .filter((item) => item.type === 'pro')
         .map((item) => ({
           title: item.title,
-          body: item.bodyMd,
+          body: item.body,
           type: item.type as 'pro' | 'con',
+          id: item.id,
+          author_name: item.author_name,
+          author_id: item.author_id,
         }));
 
       const existingCons = existingProsCons
         .filter((item) => item.type === 'con')
         .map((item) => ({
           title: item.title,
-          body: item.bodyMd,
+          body: item.body,
           type: item.type as 'pro' | 'con',
+          id: item.id,
+          author_name: item.author_name,
+          author_id: item.author_id,
         }));
 
       setPros(existingPros);
@@ -188,7 +194,7 @@ export default function SolutionDialog({
   return (
     <Dialog open={openSolutionDialog} onOpenChange={setOpenSolutionDialog}>
       <DialogTrigger
-        className={`${
+        className={`cursor-pointer ${
           type === 'create'
             ? 'px-4 h-[38px] border rounded-lg text-sm shadow hover:bg-blue-600 hover:text-white'
             : 'border text-sm px-4 h-[25px] text-center items-center flex justify-center rounded-full shadow-xs cursor-pointer hover:bg-blue-600 hover:text-white'
@@ -223,7 +229,7 @@ export default function SolutionDialog({
         <div className="flex">
           {solutionErr && <p className="text-red-500 text-sm">Cannot submit empty solution</p>}
           <button
-            className="ml-auto mr-3 bg-gray-100 shadow-sm hover:bg-blue-600 hover:text-white px-6 py-[3px] rounded-lg"
+            className="ml-auto mr-3 bg-gray-100 shadow-sm hover:bg-blue-600 hover:text-white px-6 py-[3px] rounded-lg cursor-pointer"
             onClick={handleSolutionSubmit}
           >
             Send

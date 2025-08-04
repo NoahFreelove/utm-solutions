@@ -28,7 +28,7 @@ export default function PostFilterCategories({
     }`;
 
   const buttonStyle =
-    'flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium select-none';
+    'flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium select-none cursor-pointer';
 
   return (
     <div className="flex gap-3 flex-wrap select-none">
