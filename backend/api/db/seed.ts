@@ -21,7 +21,8 @@ const seed = async () => {
         passwordHash:"$2b$10$EMuqkjwnF3gc5TaMG4ybquJoMPtEFx6fNvbpsY9IoOwDy4P/jV1pi",
         first_name:"Test",
         last_name:"User",
-        anonAlias:"Anonymous"
+        anonAlias:"Anonymous",
+        adminLevel: 2
     });
 
         await db.insert(users).values({
@@ -30,7 +31,8 @@ const seed = async () => {
         passwordHash:"$2b$10$EMuqkjwnF3gc5TaMG4ybquJoMPtEFx6fNvbpsY9IoOwDy4P/jV1pi",
         first_name:"Test",
         last_name:"User",
-        anonAlias:"Anonymous"
+        anonAlias:"Anonymous",
+        adminLevel:1
     });
 
     await db.insert(users).values({
