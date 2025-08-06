@@ -271,8 +271,8 @@ export default function PostCard({
           </div>
         </div>
 
-        <div className="flex justify-between mr-[20px] mt-3 w-full">
-          <div className="flex items-center gap-2 w-full">
+        <div className="flex justify-between mr-[20px] mt-3 w-full flex-wrap">
+          <div className="flex items-center gap-2 w-full flex-wrap">
             {/* add categories, use readable colors but make it colourful */}
             {categories?.map(
               (category, index) =>
