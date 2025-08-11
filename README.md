@@ -167,5 +167,6 @@ If you're looking to:
 - Set up the database
 - Run backend/frontend servers
 - Execute unit and integration tests
+- Understand and interpret the codebase and its structure
 
 Please refer to the [README_development.md](README_development.md) for step-by-step guidance.
